@@ -1,0 +1,45 @@
+# Feature Specification: Xếp thứ tự lộ trình từ đồ thị đã rà soát và θ
+
+**Feature Branch**: `gh-213-thu-tu-lo-trinh`
+
+**Created**: 2026-12-01
+
+**Status**: Đã làm xong, chờ merge.
+
+**Input**: GitHub issue [#213](https://github.com/Dyuedu/HaiDoIT/issues/213) - Order the path from the reviewed graph and theta. Task (`type:chore`) phục vụ #121.
+
+**Quyết định thiết kế (đã chốt, không mở lại)**: chủ đề là chặng. Phép 8 `order_path` (#139) là nguồn duy nhất của thứ tự kỹ năng trong lộ trình; khóa `order_key` riêng của API (#212) bị bỏ.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Thứ tự đến từ đồ thị đã rà soát và θ đóng băng (Priority: P1)
+
+**Acceptance Scenarios** (AC1):
+
+1. **Given** một vai trò có đồ thị `requires` đã rà soát (#96), nhóm kỹ năng của snapshot đã so với θ đóng băng (#102) và tỷ lệ, **When** API dựng lộ trình, **Then** thứ tự trong mỗi chủ đề bằng đầu ra của `order_path` cho cùng nút, cạnh, nhóm, tỷ lệ.
+2. **Given** hai θ khác nhau cho hai bộ nhóm khác nhau, **When** dựng lộ trình, **Then** nhóm đổi và thứ tự ở mỗi θ vẫn bằng đầu ra `order_path`. Cùng tỷ lệ mà nhóm khác thì thứ tự khác (chứng minh bằng dữ liệu dựng tay, `test_gh213_ac1_doi_nhom_do_theta_doi_thu_tu`). Ở API, test chứng minh θ đổi nhóm và thứ tự luôn bằng `order_path`; nó không chứng minh θ đổi thứ tự, vì trên dữ liệu thật điều đó không xảy ra (xem Giới hạn).
+3. **Given** kỹ năng cốt lõi tỷ lệ cao cần một kỹ năng riêng công ty tỷ lệ thấp ở chủ đề trước, **When** dựng, **Then** kỹ năng cần học trước đứng trước (cạnh thắng nhóm và tỷ lệ).
+4. **Given** phép 8 xếp một chủ đề sau chủ đề đứng sau nó, hoặc từ chối đầu vào, **When** dựng, **Then** ra `PathGraphError` rõ ràng.
+
+### User Story 2 - Cùng đồ thị, cùng θ, cùng thứ tự (Priority: P1)
+
+**Acceptance Scenarios** (AC2):
+
+1. **Given** cùng đầu vào, **When** xáo thứ tự nút, cạnh, kỹ năng trong chủ đề, **Then** thứ tự không đổi.
+2. **Given** `PYTHONHASHSEED` 0 và 1, **When** dựng lộ trình backend, **Then** thứ tự giống nhau.
+
+### Edge Cases
+
+- Nhóm bị ẩn (`None`) và `company_specific` đều là `rare`; tỷ lệ ẩn là 0. Lộ trình ẩn cả đồ thị (không tập nào đủ mẫu) có mọi nút `rare`, rate 0, nên xếp theo mã A-Z.
+- Trong cùng một ô, nhóm đơn điệu theo tỷ lệ (θ là ngưỡng trên tỷ lệ), nên đổi θ đổi nhóm của response nhưng thứ tự trong chủ đề chỉ đổi khi nhóm và tỷ lệ không cùng chiều (vd. riêng công ty tỷ lệ cao đứng sau thường gặp tỷ lệ thấp). Với nhóm lấy từ chính tỷ lệ của ô, trường hợp đó không xảy ra, nên trên dữ liệu thật θ quyết định nhóm (cốt lõi hay thường gặp hiện trên màn) chứ không đổi thứ tự trong chủ đề. AC1 vì vậy được hiểu là: thứ tự = `order_path`(đồ thị đã rà soát, nhóm theo θ đóng băng của snapshot, tỷ lệ), không còn cách xếp thứ hai (review 2026-12-01).
+
+## Requirements *(mandatory)*
+
+- **FR-001**: `build_stages` gọi `PathOrderer.order_path` (phép 8, `haido_core/domain/REGISTRY.md` dòng 8) với mọi nút là khoảng trống; chặng = chỉ số chủ đề (từ 1); cạnh = `requires` (học trước -> học sau).
+- **FR-002**: Ánh xạ nhóm: `core` -> `core`; `common` -> `common`; `company_specific` -> `rare`; `None` (ẩn) -> `rare`. Tỷ lệ ẩn là 0.
+- **FR-003**: Chỉ còn một cài đặt thứ tự: `order_key` được xóa. Validator `LearningPathData` và `advisor_service` cũng gọi phép 8 (`ordered_codes`).
+- **FR-004**: Hình response không đổi; màn `/co-van` (#217) không đổi.
+
+## Success Criteria
+
+- Mọi AC có test `test_gh213_*` trong `tests/api/test_gh213_order_path.py`; cổng FR-22 vẫn xanh.
