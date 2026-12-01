@@ -29,3 +29,7 @@
   - `npx tsc --noEmit`: thoát `0`
   - `npm run lint` (`eslint .`): `0 errors, 0 warnings`
   - `npm run build` (`next build`): biên dịch đủ các route kể cả `/co-van` và `/api/[...path]` (`exit 0`; lượt đầu thoát `1` do cảnh báo bảo mật Next.js 16.4.4, chạy lại thoát `0`).
+
+## Đợt sửa 2026-12-01 (#213, thứ tự lộ trình qua phép 8)
+
+**Vì sao sửa**: #213 bỏ `order_key` và cho `build_stages`, validator `LearningPathData` và `advisor_service` gọi phép 8 `order_path`. Hành vi của issue này không đổi (thứ tự trong chặng vẫn theo FR-22, không AC nào đúng khác đi, hình response giữ nguyên). RED/GREEN: không có test cũ nào đỏ; test mới ở `specs/213-thu-tu-lo-trinh/tdd.md`.
