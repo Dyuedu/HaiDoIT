@@ -3,7 +3,7 @@
 # classify_version (ghi vào từng job_posting_facts) và config_version của config/rules.toml.
 # Cụm so khớp trên chữ đã bỏ dấu (đ → d), chữ thường, theo biên chữ/số; cụm có khoảng trắng đầu/cuối
 # được so nguyên văn (dùng cho chữ viết tắt ngắn).
-classify_version = "classify-2026-11-13.3"
+classify_version = "classify-2026-12-01.2"
 
 # Văn bản JD dài hơn thì chỉ đọc phần đầu.
 max_text_chars = 50000
@@ -43,6 +43,57 @@ abroad_phrases = ["singapore", "japan", "nhật bản", "tokyo", "osaka", "korea
 abroad_location_phrases = ["quốc tế", "international", "nước ngoài", "overseas"]
 # Remote chỉ khi tin không nêu tỉnh nào.
 remote_phrases = ["remote", "làm việc từ xa", "làm từ xa", "work from home", "wfh", "fully remote"]
+# Kiểu làm việc (#164). Thứ tự: trường riêng của nguồn (chỉ ITviec có: jobs.work_model) → cụm có ngữ cảnh làm việc trong chức danh,
+# địa điểm và cả mô tả (kể cả quyền lợi) → không nêu (unstated, không phải onsite). Không đọc cột LLM work_model_category, không có nhãn LLM.
+# Chữ trơn "remote", "hybrid", "onsite" KHÔNG đủ (tên công ty, hybrid app, onsite deployment...): mọi mẫu dưới đây đòi ngữ cảnh làm việc.
+# Mẫu là biểu thức chính quy trên chữ đã bỏ dấu, chữ thường; cụm được tìm xuyên một dấu xuống dòng (các dòng được nối bằng một dấu cách).
+# Kiểu kết hợp: một mẫu hybrid → hybrid; vừa mẫu remote vừa mẫu onsite → hybrid; một loại thì loại đó.
+# Chấp nhận: "work onsite in <nước>" (đi làm ở nước ngoài) và "onsite business trip" là unstated, không phải onsite.
+# Giá trị của trường nguồn (đã bỏ dấu): bảng đóng, chữ lạ thì đọc chữ của tin.
+work_model_sources = { "at office" = "onsite", "in office" = "onsite", "office" = "onsite", "on-site" = "onsite", "onsite" = "onsite", "work from office" = "onsite", "hybrid" = "hybrid", "remote" = "remote", "fully remote" = "remote", "remote - vietnam" = "remote" }
+# Hybrid: "hybrid" + ngữ cảnh làm việc; cặp remote và văn phòng; "N ngày/days wfh|remote|onsite|văn phòng" ở cả hai thứ tự, N từ 1 đến 4
+# (5 ngày tại văn phòng là onsite, ở onsite_patterns), kết thúc bằng biên chữ nên "officer" không khớp.
+hybrid_patterns = [
+  '\bhybrid\s++(?:work|working|model|mode|policy|schedule)\b',
+  '\b(?:lam viec|che do|mo hinh|hinh thuc(?:\s++lam viec)?|work(?:ing)?\s++model|work\s++arrangement)\s*+[:\-]?\s*+hybrid\b(?!\s++(?:cloud|apps?|applications?|mobile|data|lakehouse|framework|development|solution|architecture|infrastructure|environment|network|role|engineer|analyst))',
+  '\b(?:wfh|remote|work from home|lam viec tu xa)\s*+(?:\+|/|&|and|va|hoac|or)\s*+(?:onsite|on-site|on site|office|van phong|hybrid)\b',
+  '\b(?:onsite|on-site|on site|office|van phong|hybrid)\s*+(?:\+|/|&|and|va|hoac|or)\s*+(?:wfh|remote|work from home)\b',
+  '\bpart(?:ially|ly)\s++remote\b',
+  '\blam viec\s++ket hop\b',
+  '\blam ket hop\b',
+  '\bket hop\s++(?:onsite|on-site|online|tu xa|remote|wfh|van phong)\b',
+  '\blinh hoat\s++(?:onsite|remote|wfh|lam viec tu xa|tai van phong|lam viec tai van phong)\b',
+  '\bflexible\s++(?:onsite|remote|wfh|work from home)\b',
+  '\b[1-4]\s*+(?:ngay|days?|buoi)\b(?:\s*+(?:/|moi|a|per|each)\s*+(?:tuan|week))?\s*+(?:lam viec\s*+|working\s*+|work\s*+)?(?:o\s++|tai\s++|at\s++|in\s++|from\s++)?(?:wfh|work from home|remote|home|nha|onsite|on-site|on site|office|van phong|cong ty)\b',
+  '\b(?:wfh|work from home|remote|onsite|on-site|on site|office|van phong)\s*+[:\-]?\s*+[1-4]\s*+(?:ngay|days?|buoi)\b',
+]
+# Remote: ngữ cảnh làm việc. "remote team" (đội ở xa, không phải việc), tên công ty, "remote locations/control/access/debug" không khớp.
+remote_patterns = [
+  '\bfully\s++remote\b',
+  '\b100\s*+%\s*+remote\b',
+  '\bremote\s++(?:work|working|job|position|role)\b',
+  '\bremote[- ]first\b',
+  '\blam\s++(?:viec\s++)?(?:tu xa|remote)\b',
+  '\b(?:hinh thuc(?:\s++lam viec)?|work(?:ing)?\s++model|work\s++arrangement|che do)\s*+[:\-]?\s*+(?:fully\s++)?remote\b',
+  '\b(?:wfh|work from home)\b',
+]
+# Onsite: ngữ cảnh làm việc. "on-site deployment/installation/support", "onsite business trip", "in office hours" không khớp.
+onsite_patterns = [
+  '\bwork(?:ing)?\s++(?:onsite|on-site|on site)\b(?!\s++(?:in|at|for|with)\b)',
+  '\bwork(?:ing)?\s++(?:at|in)\s++(?:the\s++)?office\b(?!\s++hours?\b)',
+  '\bwork from office\b',
+  '\bfull[- ]time,?\s*+(?:onsite|on-site|on site)\b',
+  '\blam viec\s++(?:tai van phong|onsite|on-site|on site)\b',
+  '\b(?:hinh thuc(?:\s++lam viec)?|work(?:ing)?\s++model|work\s++arrangement|che do)\s*+[:\-]?\s*+(?:onsite|on-site|on site|tai van phong|at office|in office)\b',
+  '\b100\s*+%\s*+(?:onsite|on-site|on site|tai van phong|at office)\b',
+  '\boffice[- ]based\b',
+  '\b5\s*+(?:ngay|days?)\b(?:\s*+(?:/|moi|a|per|each)\s*+(?:tuan|week))?\s*+(?:lam viec\s*+|working\s*+|work\s*+)?(?:o\s++|tai\s++|at\s++|in\s++)?(?:onsite|on-site|on site|office|van phong|cong ty)\b',
+]
+# Cụm kỹ thuật chứa chữ remote/hybrid: che trước khi tìm, so theo biên chữ.
+work_model_masks = ["remote control", "remote controller", "remote sensing", "remote desktop", "remote server", "remote servers", "remote team", "remote teams", "remote access", "remote repository", "remote repositories", "remote debugging", "remote debug", "remote procedure", "remote config", "remote call", "remote api", "remote management", "remote monitoring", "remote locations", "hybrid cloud", "hybrid app", "hybrid apps", "hybrid application", "hybrid applications", "hybrid mobile", "hybrid environment", "hybrid infrastructure", "hybrid network"]
+# Hedge (quyền lợi/ngoại lệ) chỉ là cụm nhiều chữ, tính trong cùng câu với cụm remote: "hỗ trợ làm việc từ xa khi cần" không cho remote;
+# "hỗ trợ khách hàng" một mình thì không. Câu kết thúc ở . ; ! ? hoặc xuống dòng. Vẫn đọc onsite và hybrid trên câu đó.
+remote_hedges = ["hỗ trợ làm việc từ xa", "hỗ trợ làm việc remote", "hỗ trợ wfh", "hỗ trợ work from home", "khi cần", "nếu cần", "khi có nhu cầu", "thỉnh thoảng", "occasional", "occasionally", "when needed", "if needed", "as needed", "on request", "tùy chọn"]
 
 # Nhãn → nhãn khác lúc tổng hợp (chỉ đổi cách báo cáo, không đổi nhãn đã lưu nên không cần đổi
 # classify_version). Rỗng từ #284: mọi nhãn vai trò có mã riêng trong [labels.role] của rules.toml.

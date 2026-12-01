@@ -83,6 +83,7 @@ def test_ad4_cot_dung_thiet_ke_va_khong_co_cot_van_ban_jd(pg_engine: Engine) -> 
         "role", "branch", "seniority", "skills", "classify_version",
         "city",  # #285: nhãn nơi làm việc
         "vocab_version",  # #101: phiên bản từ vựng đã quét kỹ năng
+        "work_model",  # #164: kiểu làm việc của bộ phân loại
     }  # fmt: skip
     assert _columns(pg_engine, "job_observations") == {"posting_id", "snapshot_id", "pipeline_run_id"}
     assert _columns(pg_engine, "stat_job_lifecycle") == {

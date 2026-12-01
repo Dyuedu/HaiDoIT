@@ -10,11 +10,18 @@ Tin không có văn bản (dữ kiện cũ) đi đúng đường của luật v1
 """
 
 import re
+from bisect import bisect_left
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from haido_core.domain.posting_text import fold
-from haido_core.domain.registry import Classification, OneOrMany, PostingFacts, as_batch
+from haido_core.domain.registry import (
+    UNSTATED_WORK,
+    Classification,
+    OneOrMany,
+    PostingFacts,
+    as_batch,
+)
 
 NON_IT = "không thuộc IT"
 UNKNOWN = "không xác định"
@@ -126,6 +133,16 @@ class ClassifyConfig:
     abroad_phrases: tuple[str, ...] = ()
     abroad_location_phrases: tuple[str, ...] = ()
     remote_phrases: tuple[str, ...] = ()
+    work_model_sources: Mapping[str, str] = field(default_factory=dict)
+    """Chữ ở trường kiểu làm việc của nguồn (đã bỏ dấu) → mã; bảng đóng (#164). Chữ lạ thì đọc chữ của tin."""
+    hybrid_patterns: tuple[re.Pattern[str], ...] = ()
+    remote_patterns: tuple[re.Pattern[str], ...] = ()
+    onsite_patterns: tuple[re.Pattern[str], ...] = ()
+    """Mẫu có ngữ cảnh làm việc; chữ trơn remote/hybrid/onsite không đủ (#164)."""
+    work_model_masks: tuple[str, ...] = ()
+    """Cụm kỹ thuật chứa chữ remote/hybrid, che trước khi tìm (remote control, hybrid app…); so theo biên chữ."""
+    remote_hedges: tuple[str, ...] = ()
+    """Cụm nhiều chữ; câu có cụm này không cho ra remote (hỗ trợ làm việc từ xa khi cần)."""
     address: AddressRules = AddressRules(_NEVER)
     art_phrases: tuple[str, ...] = ()
     art_exceptions: tuple[str, ...] = ()
@@ -188,6 +205,34 @@ def _first_rule(text: str, rules: Sequence[PhraseRule]) -> tuple[str, int] | Non
     return None if winner is None else (winner[2], winner[0])
 
 
+def _word_alternation(phrases: Sequence[str], *, any_space: bool = False) -> re.Pattern[str]:
+    """Một biểu thức tìm bất kỳ cụm nào, hai đầu không được là chữ hoặc số. Rỗng thì không bao giờ khớp.
+
+    `any_space`: dấu cách giữa các chữ của cụm khớp một hay nhiều khoảng trắng bất kỳ (cả xuống dòng).
+    """
+    parts = [re.escape(p.strip()) for p in phrases if p.strip()]
+    if any_space:
+        parts = [r"\s+".join(re.split(r"\\ ", p)) for p in parts]
+    return re.compile(r"(?<![^\W_])(?:" + "|".join(parts) + r")(?![^\W_])") if parts else _NEVER
+
+
+_SENTENCE_END = re.compile(r"[.;!?…](?=\s|$)")
+
+
+def _sentence_breaks(text: str) -> list[int]:
+    """Vị trí các ranh giới câu (. ; ! ? … hoặc dấu xuống dòng), đã sắp xếp; tính một lần cho mỗi văn bản."""
+    return sorted([m.start() for m in _SENTENCE_END.finditer(text)] + [m.start() for m in re.finditer("\n", text)])
+
+
+def _sentence_around(text: str, breaks: Sequence[int], start: int, end: int) -> str:
+    """Câu chứa [start, end), cắt bằng `breaks` của `_sentence_breaks(text)` (tìm nhị phân, không quét lại text)."""
+    before = bisect_left(breaks, start)  # số ranh giới < start
+    left = breaks[before - 1] + 1 if before else 0
+    after = bisect_left(breaks, end)  # ranh giới đầu tiên >= end
+    right = breaks[after] if after < len(breaks) else len(text)
+    return text[left:right]
+
+
 def _first_at(text: str, phrases: Sequence[str]) -> int | None:
     hits = [at for at in (_phrase_at(text, p) for p in phrases) if at is not None]
     return min(hits) if hits else None
@@ -222,6 +267,8 @@ class RuleClassifier:
         self._specific = tuple(r for r in config.role_rules if r.label != OTHER_ROLE)
         self._generic = tuple(r for r in config.role_rules if r.label == OTHER_ROLE)
         self._strong = frozenset(r.label for r in self._specific) - {BA_ROLE}
+        self._mask = _word_alternation(config.work_model_masks, any_space=True)
+        self._hedge = _word_alternation(config.remote_hedges)
 
     def classify(self, postings: OneOrMany[PostingFacts]) -> OneOrMany[Classification]:
         batch = as_batch(postings)
@@ -347,7 +394,40 @@ class RuleClassifier:
         skills = dict(posting.skills)
         role = self._role(posting, skills)
         branch = self._branch(role, fold(posting.title)) if role not in (NON_IT, OTHER_ROLE) else None
-        return Classification(role=role, branch=branch, seniority=self._level(posting), city=self._city(posting))
+        return Classification(
+            role=role, branch=branch, seniority=self._level(posting), city=self._city(posting),
+            work_model=self._work_model(posting),
+        )
+
+    def _work_model(self, posting: PostingFacts) -> str:
+        """Kiểu làm việc (#164): trường có cấu trúc của nguồn → mẫu có ngữ cảnh trong chức danh, địa điểm, mô tả → `unstated`.
+
+        Mẫu hybrid cho hybrid; vừa remote vừa onsite cho hybrid; remote một mình cho remote; onsite một mình cho onsite.
+        Cụm kỹ thuật bị che trước; cụm tìm xuyên một dấu xuống dòng; cụm hedge chỉ chặn remote trong cùng câu.
+        """
+        cfg = self.config
+        mapped = cfg.work_model_sources.get(fold(posting.source_work_model))
+        if mapped is not None:
+            return mapped
+        remote = onsite = False
+        for text in (fold(posting.title), fold(posting.location_text), (posting.full_text or "")[: cfg.max_text_chars]):
+            flat = text.replace("\n", " ")  # cùng độ dài: vị trí khớp trên flat là vị trí trên text
+            flat = self._mask.sub(lambda m: " " * len(m.group()), flat)  # che cụm kỹ thuật, giữ nguyên độ dài
+            if any(p.search(flat) for p in cfg.hybrid_patterns):
+                return "hybrid"
+            onsite = onsite or any(p.search(flat) for p in cfg.onsite_patterns)
+            breaks: list[int] | None = None  # chỉ tính khi có lượt khớp remote
+            for p in cfg.remote_patterns:
+                for m in p.finditer(flat):
+                    breaks = _sentence_breaks(text) if breaks is None else breaks
+                    if self._hedge.search(_sentence_around(text, breaks, m.start(), m.end())) is None:
+                        remote = True
+                        break
+                if remote:
+                    break
+        if remote and onsite:
+            return "hybrid"
+        return "remote" if remote else "onsite" if onsite else UNSTATED_WORK
 
     def _city(self, posting: PostingFacts) -> str:
         """Tỉnh ở location → nước ngoài ở location → tỉnh ở dòng địa chỉ → nước ngoài ở dòng địa chỉ → remote (#285)."""

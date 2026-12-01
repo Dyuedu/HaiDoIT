@@ -52,6 +52,8 @@ class FactVersion:
     """Nhãn nơi làm việc của bộ phân loại (#285). `None` ở dữ kiện cũ."""
     vocab_version: str | None = None
     """Phiên bản từ vựng đã quét `skills` lúc ingest (#101). `None` ở dữ kiện cũ; `None` luôn được coi là khác."""
+    work_model: str | None = None
+    """Kiểu làm việc của bộ phân loại (#164): remote, hybrid, onsite, unstated. `None` ở dữ kiện cũ."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,7 +143,7 @@ def facts_at(conn: Connection, day: date) -> dict[int, FactVersion]:
         sa.select(
             t.c.posting_id, t.c.title, t.c.company, t.c.location_text, t.c.experience_level, t.c.job_level,
             t.c.years_min, t.c.role, t.c.branch, t.c.seniority, t.c.skills, t.c.classify_version, t.c.city,
-            t.c.vocab_version,
+            t.c.vocab_version, t.c.work_model,
         )
         .where(t.c.snapshot_id <= day)
         .ext(distinct_on(t.c.posting_id))
@@ -149,7 +151,7 @@ def facts_at(conn: Connection, day: date) -> dict[int, FactVersion]:
     )
     return {r.posting_id: FactVersion(r.title, r.company, r.location_text, r.experience_level, r.job_level,
                                       r.years_min, r.role, r.branch, r.seniority, _skills_tuple(r.skills),
-                                      r.classify_version, r.city, r.vocab_version)
+                                      r.classify_version, r.city, r.vocab_version, r.work_model)
             for r in conn.execute(stmt)}  # fmt: skip
 
 
@@ -235,6 +237,7 @@ def insert_facts(conn: Connection, day: date, rows: Sequence[tuple[int, FactVers
                 "classify_version": f.classify_version,
                 "city": f.city,
                 "vocab_version": f.vocab_version,
+                "work_model": f.work_model,
             }
             for posting_id, f in rows
         ],
@@ -404,6 +407,10 @@ def replace_stats(
                     "seniority_mix": c.seniority_mix,
                     "years_unstated": c.years_unstated,
                     "config_version": config_version,
+                    "remote_n": c.remote_n,
+                    "hybrid_n": c.hybrid_n,
+                    "onsite_n": c.onsite_n,
+                    "unstated_n": c.unstated_n,
                 }
                 for c in cells
             ],

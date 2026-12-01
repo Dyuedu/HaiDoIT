@@ -563,6 +563,16 @@ def _str_list(raw: dict[str, Any], key: str) -> tuple[str, ...]:
     return tuple(value)
 
 
+def _work_model_sources(value: Any) -> dict[str, str]:
+    """Bảng đóng chữ của trường kiểu làm việc ở nguồn → mã remote/hybrid/onsite (#164)."""
+    from haido_core.domain.posting_text import fold
+
+    allowed = {"remote", "hybrid", "onsite"}
+    if not isinstance(value, dict) or not value or not set(value.values()) <= allowed:
+        raise ConfigError("work_model_sources phải là bảng chữ → remote, hybrid hoặc onsite.")
+    return {fold(k): v for k, v in value.items()}
+
+
 def _regex(value: Any, where: str) -> re.Pattern[str]:
     if not isinstance(value, str) or not value:
         raise ConfigError(f"{where} phải là biểu thức chính quy không rỗng.")
@@ -739,6 +749,12 @@ def _build_classify(raw: dict[str, Any]) -> Any:
         abroad_phrases=_phrases(_need(raw, "abroad_phrases"), "abroad_phrases"),
         abroad_location_phrases=_phrases(_need(raw, "abroad_location_phrases"), "abroad_location_phrases"),
         remote_phrases=_phrases(_need(raw, "remote_phrases"), "remote_phrases"),
+        work_model_sources=_work_model_sources(_need(raw, "work_model_sources")),
+        hybrid_patterns=tuple(_regex(p, "hybrid_patterns") for p in _need(raw, "hybrid_patterns")),
+        remote_patterns=tuple(_regex(p, "remote_patterns") for p in _need(raw, "remote_patterns")),
+        onsite_patterns=tuple(_regex(p, "onsite_patterns") for p in _need(raw, "onsite_patterns")),
+        work_model_masks=_phrases(_need(raw, "work_model_masks"), "work_model_masks"),
+        remote_hedges=_phrases(_need(raw, "remote_hedges"), "remote_hedges"),
         address=_address_rules(raw),
         multi_city=str(_need(raw, "multi_city")),
         art_phrases=_phrases(_need(raw, "art_phrases"), "art_phrases"),

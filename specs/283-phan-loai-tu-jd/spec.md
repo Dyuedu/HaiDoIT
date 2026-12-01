@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-13
 
-**Status**: Implemented, chờ merge. SC-001 đạt trên mẫu chính sau đợt 2 nhưng IT recall trên mẫu giữ riêng là 81% (< 85%), xem tdd.md. SC-002, SC-003, SC-004 đạt.
+**Status**: Implemented, chờ merge. SC-001 đạt trên mẫu chính sau đợt 2 nhưng IT recall trên mẫu giữ riêng là 81% (< 85%), xem tdd.md. SC-002, SC-003, SC-004 đạt. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#283](https://github.com/Dyuedu/HaiDoIT/issues/283) — Classify each posting at ingest from its title and text, and store role, sub-role, skills, level and years. Thay phạm vi của [#279](https://github.com/Dyuedu/HaiDoIT/issues/279) (đã đóng). Phục vụ [#112](https://github.com/Dyuedu/HaiDoIT/issues/112), [#110](https://github.com/Dyuedu/HaiDoIT/issues/110), [#111](https://github.com/Dyuedu/HaiDoIT/issues/111). Bảng số năm → cấp: [#134](https://github.com/Dyuedu/HaiDoIT/issues/134). Việc tiếp theo dùng kết quả này: [#284](https://github.com/Dyuedu/HaiDoIT/issues/284) (danh sách vai trò), [#285](https://github.com/Dyuedu/HaiDoIT/issues/285) (thành phố), [#286](https://github.com/Dyuedu/HaiDoIT/issues/286) (chức danh trong nhóm).
 

@@ -24,6 +24,7 @@ from haido_core.domain.classify import ClassifyConfig, RuleClassifier
 from haido_core.domain.mapping import VocabularyMapper
 from haido_core.domain.posting_text import (
     address_text,
+    fold,
     requirement_text,
     resolve_years,
     skill_counts,
@@ -71,12 +72,13 @@ class PlannedFact:
     classify_version: str | None = None
     city: str | None = None
     vocab_version: str | None = None
+    work_model: str | None = None
 
     def version(self) -> FactVersion:
         return FactVersion(
             self.title, self.company, self.location_text, self.experience_level, self.job_level, self.years_min,
             self.role, self.branch, self.seniority, self.skills, self.classify_version, self.city,
-            self.vocab_version,
+            self.vocab_version, self.work_model,
         )
 
 
@@ -98,12 +100,15 @@ class FactLabeler:
             PostingFacts(
                 row.title or "", source, None, level_text, row.location, text=body, skills=skills, years_min=years,
                 address_text=address_text(row.text, self.cfg),
+                full_text=fold(row.text[: self.cfg.max_text_chars] if row.text else None),
+                source_work_model=row.work_model,
             )
         )
         assert isinstance(result, Classification)
         return PlannedFact(
             source, row.job_url, row.title, row.company, row.location, row.experience_level, row.job_level, years,
             result.role, result.branch, result.seniority, skills, self.cfg.version, result.city, self.vocab.version,
+            result.work_model,
         )
 
 

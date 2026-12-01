@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Implemented, chờ merge. Đã qua hai đợt rà lại (2026-11-27; đợt hai: D2 not_evaluable, trần 200 kỹ năng, `market.note`, checklist `present` null, 422 không nêu khóa lạ, D7 tương thích tiến): hợp đồng nay mang đủ #231–#247 chỉ bằng cách thêm giá trị, không đổi hình. Test và kiểm tra đều xanh (xem `tdd.md`).
+**Status**: Implemented, chờ merge. Đã qua hai đợt rà lại (2026-11-27; đợt hai: D2 not_evaluable, trần 200 kỹ năng, `market.note`, checklist `present` null, 422 không nêu khóa lạ, D7 tương thích tiến): hợp đồng nay mang đủ #231–#247 chỉ bằng cách thêm giá trị, không đổi hình. Test và kiểm tra đều xanh (xem `tdd.md`). Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#230](https://github.com/Dyuedu/HaiDoIT/issues/230) — Agree the pasted-posting response shape and add fake data. Phục vụ story #124 (US-D1) và để chừa chỗ cho #125 (US-D2: so với thị trường) và #126 (US-D3: dấu hiệu cần kiểm). Đọc sau này bởi #231 (trần tốc độ, câu chữ), #232 (đọc bằng model), #234 (đánh dấu có/thiếu bằng số thật), #235, #236, #237 (màn hình), #240–#243 (so thị trường), #244–#247 (kiểm cảnh báo). Yêu cầu gốc: FR-26 đến FR-32 (D1 đến D7) ở `_bmad-output/planning-artifacts/epics.md`, AD-9, AD-10, AD-11, AD-17, AD-22, AD-26.
 

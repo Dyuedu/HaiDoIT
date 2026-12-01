@@ -147,16 +147,26 @@ class PostingFacts:
     """Số năm tối thiểu đã giải (nguồn → bước trích → luật)."""
     address_text: str | None = None
     """Dòng địa chỉ của JD, đã bỏ dấu (#285). Chỉ trong bộ nhớ."""
+    full_text: str | None = None
+    """Cả mô tả JD đã bỏ dấu, kể cả mục quyền lợi (#164): kiểu làm việc hay nằm ở đó. Chỉ trong bộ nhớ."""
+    source_work_model: str | None = None
+    """Chữ kiểu làm việc nguồn tự ghi ở trường riêng (#164; nay chỉ ITviec: "At office", "Hybrid", "Remote")."""
+
+
+WORK_MODELS = ("remote", "hybrid", "onsite", "unstated")
+"""Mã kiểu làm việc (#164). `unstated` là tin không nêu, không phải onsite."""
+UNSTATED_WORK = "unstated"
 
 
 @dataclass(frozen=True, slots=True)
 class Classification:
-    """Một tin, một vai trò, một cấp bậc, một thành phố. Nhánh trống cho tới Story 1.9."""
+    """Một tin, một vai trò, một cấp bậc, một thành phố, một kiểu làm việc. Nhánh trống cho tới Story 1.9."""
 
     role: str
     branch: str | None
     seniority: str
     city: str
+    work_model: str = UNSTATED_WORK
 
 
 class MatchScope(StrEnum):

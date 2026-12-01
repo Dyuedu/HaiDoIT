@@ -474,7 +474,7 @@ def test_fr33_years_options_sai_thi_bao_loi_tieng_viet(tmp_path: Path, value: st
 def test_fr28_rules_that_co_trong_so_3_2_1_va_phien_ban_moi() -> None:
     rules = load_rules()
     assert rules.posting_match_weights == {"core": 3, "common": 2, "specific": 1}
-    assert rules.config_version == "2026-11-27.2"  # đổi giá trị trong rules.toml thì tăng phiên bản
+    assert rules.config_version == "2026-12-01.1"  # #164: đổi cùng classify_version  # đổi giá trị trong rules.toml thì tăng phiên bản
 
 
 def test_fr28_trong_so_tu_file_cau_hinh(tmp_path: Path) -> None:

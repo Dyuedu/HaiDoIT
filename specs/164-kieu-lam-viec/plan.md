@@ -1,0 +1,33 @@
+# Implementation Plan: Kiểu làm việc của tin và tỷ trọng theo ô (#164)
+
+**Input**: `specs/164-kieu-lam-viec/spec.md`
+
+## Tóm tắt
+
+Bộ phân loại (phép 6) trả thêm `work_model`; `ingest` lưu vào `job_posting_facts.work_model`; `aggregate` đếm bốn số (NULL cả bốn là chưa đo) cho mọi ô `stat_cells` bằng chính phép đếm cụm của `n`, chia theo kiểu làm việc. Không đổi API, không đổi web.
+
+## File code sẽ sửa
+
+- `config/classify.toml`: `classify_version`, `work_model_sources`, `hybrid_patterns`, `remote_patterns`, `onsite_patterns`, `work_model_masks`, `remote_hedges`. `config/rules.toml`: `config_version` (đợt review). `web/tests/fixtures/posting-check-*.json` (7 file): sinh lại.
+- `haido_core/config.py`: nạp các khóa mới (bảng đóng `work_model_sources`).
+- `haido_core/domain/registry.py`: `WORK_MODELS`, `Classification.work_model`, `PostingFacts.full_text`, `PostingFacts.source_work_model`.
+- `haido_core/domain/classify.py`: `ClassifyConfig` và `RuleClassifier._work_model`.
+- `haido_core/domain/REGISTRY.md`: phép 6 nay gồm kiểu làm việc.
+- `haido_core/domain/population.py`: `CountedPosting.work_model`.
+- `haido_core/domain/aggregate.py`: `CellRow` có bốn số; `_count_subset` đếm theo từng kiểu.
+- `haido_core/db/scraper_source.py`: đọc `jobs.work_model`.
+- `haido_core/db/tables.py`, `haido_core/db/snapshot_store.py`: cột mới; `FactVersion.work_model`; `replace_stats` ghi bốn số.
+- `haido_core/db/migrations/versions/0011_haido_work_model.py` (mới).
+- `haido_core/steps/ingest.py`: truyền JD đầy đủ và trường nguồn vào bộ phân loại, lưu `work_model`.
+- `haido_core/steps/aggregate.py`: `_stored_or_fresh` luôn dùng `work_model` đã lưu (NULL là `unstated`, không tính lại) và `CountedPosting` mang `work_model`.
+
+## File test
+
+- Mới: `tests/domain/test_gh164_work_model.py`, `tests/domain/test_gh164_aggregate_work_model.py`, `tests/steps/test_gh164_work_model_steps.py`, `tests/db/test_gh164_work_model_columns.py`, `tests/tools/test_gh164_ad7_work_model.py`.
+- Sửa theo head mới 0011: `tests/db/test_dat20_stat_tables.py`, `test_dat29_stat_skill_rates.py`, `test_fr33_stat_city_shares_level.py`, `test_fr33_stat_years.py`, `test_gh283_facts_labels.py`, `test_gh285_fact_city.py`. Sửa theo cột mới: `tests/db/test_ad4_snapshot_schema.py`, `tests/db/test_dat20_stat_tables.py`. Sửa theo trường mới của `PostingFacts`: `tests/domain/test_ad2_registry.py`.
+
+## Rủi ro
+
+- Hiệu năng: `aggregate` đếm thêm bốn phần; mỗi phần là tập con nên tổng công việc xấp xỉ gấp đôi phép đếm hiện có.
+- Dương tính giả của cụm chữ: có test; danh sách `work_model_masks` và `remote_hedges` là nơi chỉnh khi thấy lỗi trên dữ liệu thật (đổi thì tăng `classify_version`).
+- Đợt review 2026-12-01: sửa thêm `haido_core/domain/aggregate.py` (`CellRow` bốn số mặc định `None`), `tests/core/test_ad10_rules_config.py` (phiên bản), `tests/db/test_dat20_stat_tables.py` (bốn cột NULL được), `tests/domain/test_gh164_work_model.py` (ngữ cảnh làm việc), `tests/db/test_gh164_work_model_columns.py`, `tests/steps/test_gh164_work_model_steps.py`.

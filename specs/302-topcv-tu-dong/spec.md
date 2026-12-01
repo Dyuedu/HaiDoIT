@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: Code xong, test xanh. Image đã build trên VPS ngày 16/11; lượt thử đầu dừng sớm ở trang 15 (User Story 5), đã sửa; lượt thử lại thấy 2.294/2.293 tin, `complete=True`. Merge ngày 16/11 (PR #303). Đêm 17/11 TopCV crawl đủ (2.399 tin) nhưng ingest bỏ qua: thiếu trong danh sách nguồn tự động (User Story 6), đã sửa. Đêm 18/11 ingest có TopCV (8 lượt chạy) nhưng listing dừng ở trang rỗng 45 với 2.169/2.502 tin, snapshot chốt `partial`; hành vi trang rỗng của User Story 5 đổi trong #318.
+**Status**: Code xong, test xanh. Image đã build trên VPS ngày 16/11; lượt thử đầu dừng sớm ở trang 15 (User Story 5), đã sửa; lượt thử lại thấy 2.294/2.293 tin, `complete=True`. Merge ngày 16/11 (PR #303). Đêm 17/11 TopCV crawl đủ (2.399 tin) nhưng ingest bỏ qua: thiếu trong danh sách nguồn tự động (User Story 6), đã sửa. Đêm 18/11 ingest có TopCV (8 lượt chạy) nhưng listing dừng ở trang rỗng 45 với 2.169/2.502 tin, snapshot chốt `partial`; hành vi trang rỗng của User Story 5 đổi trong #318. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#302](https://github.com/Dyuedu/HaiDoIT/issues/302) — Run TopCV in the nightly crawl on the VPS.
 

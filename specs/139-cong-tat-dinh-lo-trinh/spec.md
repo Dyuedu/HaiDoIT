@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: AC1 và AC3 đã làm xong, chờ merge. AC2 (mức khớp, tín hiệu, câu Insights, hạn 2026-12-13) ngoài phạm vi đợt này, còn hoãn trong `tools/gates/deferred.json` (mục `FR-22`, hạn 2026-12-13).
+**Status**: AC1 và AC3 đã làm xong, chờ merge. AC2 (mức khớp, tín hiệu, câu Insights, hạn 2026-12-13) ngoài phạm vi đợt này, còn hoãn trong `tools/gates/deferred.json` (mục `FR-22`, hạn 2026-12-13). Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#139](https://github.com/Dyuedu/HaiDoIT/issues/139) — Determinism gate for path order, match level, signals, and insight sentences. Task ràng buộc (`type:chore`) phục vụ #110, #117, #121, #125, #126.
 

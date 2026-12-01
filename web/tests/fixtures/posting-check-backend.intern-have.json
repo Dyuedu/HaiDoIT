@@ -156,7 +156,7 @@
         "java",
         "docker"
       ],
-      "config_version": "2026-11-27.2"
+      "config_version": "2026-12-01.1"
     },
     "market": {
       "status": "not_ready",

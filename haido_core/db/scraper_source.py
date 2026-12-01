@@ -41,6 +41,8 @@ class SourceFactsRow:
     """Số năm kinh nghiệm tối thiểu (`jobs.years_experience_min`, #280); `None` là tin không ghi."""
     text: str | None = None
     """Mô tả JD (`description_consolidated`, rỗng thì `description`), #283. Chỉ dùng trong bộ nhớ."""
+    work_model: str | None = None
+    """Kiểu làm việc nguồn tự ghi (`jobs.work_model`, #164; chỉ ITviec có). Không phải cột LLM `work_model_category`."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,10 +104,10 @@ class ScraperPostgresReader:
 
 _FACT_COLUMNS = (
     "j.job_url, j.title, j.company, j.location, j.experience_level, j.job_level, j.years_experience_min, "
-    "coalesce(nullif(j.description_consolidated, ''), j.description)"
+    "coalesce(nullif(j.description_consolidated, ''), j.description), j.work_model"
 )
 
 
 def _fact(r: Sequence[object]) -> SourceFactsRow:
     years = r[6]
-    return SourceFactsRow(*r[:6], None if years is None else float(years), r[7])  # type: ignore[arg-type]
+    return SourceFactsRow(*r[:6], None if years is None else float(years), r[7], r[8])  # type: ignore[arg-type]

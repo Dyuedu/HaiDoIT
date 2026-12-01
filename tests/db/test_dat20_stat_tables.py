@@ -62,7 +62,7 @@ def test_dat20_migration_0003_noi_tiep_0002() -> None:
 
 def test_dat259_migration_0004_noi_tiep_0003_va_chi_con_mot_head() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == ["0010_haido_snapshot_theta"]  # #102 nối 0010, #101 nối 0009, #285 nối 0008  # #163 thêm 0005, #280 thêm 0006, #283 thêm 0007
+    assert script.get_heads() == ["0011_haido_work_model"]  # #164 nối 0011, #102 nối 0010, #101 nối 0009, #285 nối 0008  # #163 thêm 0005, #280 thêm 0006, #283 thêm 0007
     revision = script.get_revision("0004_haido_stat_sources")
     assert revision is not None and revision.down_revision == "0003_haido_city_share"
 
@@ -101,11 +101,13 @@ def test_dat20_stat_cells_co_dung_cot_va_khoa(pg_engine: Engine) -> None:
     cols = _columns(pg_engine, "stat_cells")
     assert set(cols) == {
         "snapshot_id", "role", "branch", "seniority", "years", "scope", "n", "seniority_mix", "years_unstated",
-        "config_version",
-    }  # fmt: skip  # #280 thêm `years`, `years_unstated`
+        "config_version", "remote_n", "hybrid_n", "onsite_n", "unstated_n",
+    }  # fmt: skip  # #280 thêm `years`, `years_unstated`; #164 thêm bốn số kiểu làm việc
     assert cols["seniority_mix"][0] == "jsonb"
     assert cols["n"][0] == "integer"
-    assert all(nullable == "NO" for _, nullable in cols.values())
+    counts = {"remote_n", "hybrid_n", "onsite_n", "unstated_n"}  # #164: NULL là chưa đo
+    assert all(nullable == "NO" for name, (_, nullable) in cols.items() if name not in counts)
+    assert all(cols[name][1] == "YES" for name in counts)
     assert _primary_key(pg_engine, "stat_cells") == ["snapshot_id", "role", "branch", "seniority", "years", "scope"]
 
 

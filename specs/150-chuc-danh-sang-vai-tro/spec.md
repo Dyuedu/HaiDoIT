@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: Implemented, chờ merge.
+**Status**: Implemented, chờ merge. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#150](https://github.com/Dyuedu/HaiDoIT/issues/150) — Map a typed job title to a role and show which role was used. Phục vụ story #111 (US-A2), AC 1 và 2. Phép 6 (`RuleClassifier`, `haido_core/domain/classify.py`).
 

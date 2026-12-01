@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-19
 
-**Status**: Code xong, RED/GREEN và đột biến đã ghi trong `tdd.md`, gồm đợt sửa theo review (2026-11-19). Chờ review lại và merge.
+**Status**: Code xong, RED/GREEN và đột biến đã ghi trong `tdd.md`, gồm đợt sửa theo review (2026-11-19). Chờ review lại và merge. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#102](https://github.com/Dyuedu/HaiDoIT/issues/102) — [DAT.30] Calibrate and freeze θ_core and θ_common. Task phục vụ #121; #101 đọc các giá trị.
 
