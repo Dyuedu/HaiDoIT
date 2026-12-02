@@ -20,10 +20,8 @@ from urllib.parse import quote_plus
 from haido_core.domain.mapping import VocabularyMapper
 from haido_core.domain.posting_text import fold, skill_counts
 from haido_core.extract.gate import (
-    ADVISOR_PROMPT_VERSION,
     ALLOWED_PROVIDER,
     DEFAULT_ANTHROPIC_BASE_URL,
-    DEFAULT_CLAUDE_MODEL,
     ExtractGateConfig,
     LlmCaller,
     call_claude_through_gate,
@@ -106,7 +104,10 @@ class RawAdvisorPlan:
     stages: list[RawStage]
     generation_mode: GenerationMode
     model_id: str | None = None
-    prompt_version: str = ADVISOR_PROMPT_VERSION
+    """Model đã trả lời (chỉ khi `generation_mode = llm`, #350)."""
+    prompt_version: str | None = None
+    config_version: str | None = None
+    """`extract_config_version` của `config/extract.toml` lúc gọi (#350)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,9 +115,12 @@ class AdvisorLlmConfig:
     mode: AdvisorMode = "auto"
     provider: str | None = ALLOWED_PROVIDER
     api_key: str | None = None
-    model: str | None = DEFAULT_CLAUDE_MODEL
+    model: str = ""
     base_url: str | None = None
-    prompt_version: str = ADVISOR_PROMPT_VERSION
+    prompt_version: str = ""
+    config_version: str = ""
+    effort: str = "low"
+    max_tokens: int = 8000
     timeout_seconds: float = 14.0
 
 
@@ -132,6 +136,9 @@ def load_advisor_config() -> AdvisorLlmConfig:
         model=gate.model,
         base_url=gate.base_url,
         prompt_version=gate.prompt_version,
+        config_version=gate.config_version,
+        effort=gate.effort,
+        max_tokens=gate.max_tokens,
         timeout_seconds=gate.timeout_seconds,
     )
 
@@ -277,7 +284,8 @@ def _normalize_plan(
     inp: AdvisorInput,
     mode: GenerationMode,
     model_id: str | None = None,
-    prompt_version: str = ADVISOR_PROMPT_VERSION,
+    prompt_version: str | None = None,
+    config_version: str | None = None,
 ) -> RawAdvisorPlan:
     vocab_map = {s.code: s for s in inp.vocab}
     market_map = {s.code: s for s in inp.market_skills}
@@ -373,6 +381,7 @@ def _normalize_plan(
         generation_mode=mode,
         model_id=model_id,
         prompt_version=prompt_version,
+        config_version=config_version,
     )
 
 
@@ -509,8 +518,11 @@ def generate_advisor_roadmap(
     system_prompt, user_prompt = _build_prompt(inp)
     gate_cfg = ExtractGateConfig(
         provider=cfg.provider or ALLOWED_PROVIDER,
-        model=cfg.model or DEFAULT_CLAUDE_MODEL,
+        model=cfg.model,
         prompt_version=cfg.prompt_version,
+        config_version=cfg.config_version,
+        effort=cfg.effort,
+        max_tokens=cfg.max_tokens,
         api_key=cfg.api_key,
         base_url=(cfg.base_url or DEFAULT_ANTHROPIC_BASE_URL).rstrip("/"),
         timeout_seconds=cfg.timeout_seconds,
@@ -536,6 +548,7 @@ def generate_advisor_roadmap(
             mode="llm",
             model_id=gate_resp.model,
             prompt_version=gate_resp.prompt_version,
+            config_version=gate_resp.config_version,
         )
     except Exception as exc:
         if cfg.mode == "llm" and llm_caller is None:

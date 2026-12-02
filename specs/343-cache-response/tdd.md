@@ -65,3 +65,9 @@ RED và GREEN: `specs/217-man-lo-trinh/tdd.md` đợt 4.
 Lý do: sửa file mà issue này từng đụng (trong số `stat_market.py`, `check_gates.py`, `envelope-meta.md`, `compose.prod.yml`, test lộ trình): chỉ phần lộ trình học. Hành vi và AC của issue này không đổi.
 
 RED và GREEN: `specs/216-lo-trinh-that/tdd.md`.
+
+## Đợt #350 (2026-12-02)
+
+Lý do: sửa `deploy/compose.prod.yml`: chỉ thêm `HAIDO_TRUSTED_PROXIES` cho trần lượt theo IP. Hành vi và AC của issue này không đổi.
+
+RED và GREEN: `specs/350-cong-extract-duy-nhat/tdd.md`.

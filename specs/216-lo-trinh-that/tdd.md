@@ -24,3 +24,9 @@ Bốn file test → 1 failed, 144 passed, 2 errors (`haido_api.stat_path` chưa 
 - Lượt toàn bộ đầu: 1 failed, 1899 passed. Test đỏ là test của #103 ghi "`learning-path` nguồn `stat` trả 404"; AC của #103 vẫn đúng, test và spec của #103 được cập nhật.
 - Lượt toàn bộ cuối: 1901 passed; `ruff check .` sạch; `check_gates.py` 10 pass; `npx vitest run` 442 passed (web không đổi).
 - Image thật, snapshot 2026-11-25: `main:app` mọi nguồn `stat` trả `not_ready` cho backend, data_engineer, frontend, 404 cho mã lạ; app demo trả Backend 50 kỹ năng, 16 chặng, có lưu ý `draft_path`.
+
+## Đợt #350 (2026-12-02)
+
+Lý do: sửa `deploy/compose.prod.yml`: chỉ thêm `HAIDO_TRUSTED_PROXIES` cho trần lượt theo IP. Hành vi và AC của issue này không đổi.
+
+RED và GREEN: `specs/350-cong-extract-duy-nhat/tdd.md`.

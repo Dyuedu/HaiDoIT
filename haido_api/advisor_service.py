@@ -13,6 +13,7 @@ from haido_api.learning_path import apply_have, order_key
 from haido_api.market_source import MarketReadModel, UnknownCell
 from haido_api.schemas.learning_path import (
     AdvisorRoadmapData,
+    ExtractTrace,
     LearningPathData,
     PathResource,
     PathSkill,
@@ -83,7 +84,7 @@ def _reference_paths() -> dict[str, RolePath]:
 
 
 def _default_llm_caller(cfg: AdvisorLlmConfig) -> Any:
-    """Hook để test inject LLM caller giả lập; runtime dùng `_call_llm_http` bên trong `haido_core`."""
+    """Hook để test inject LLM caller giả lập; runtime gọi Claude qua cổng `haido_core/extract/gate.py` (#350)."""
     _ = cfg
     return None
 
@@ -359,6 +360,11 @@ async def build_advisor_roadmap(
             missing_common_skills=missing_common,
             advisor_summary=plan.advisor_summary,
             generation_mode=plan.generation_mode,
+            extract=(
+                ExtractTrace(model=plan.model_id, prompt_version=plan.prompt_version, config_version=plan.config_version)
+                if plan.generation_mode == "llm" and plan.model_id and plan.prompt_version and plan.config_version
+                else None
+            ),
         ),
         meta=meta_out,
     )

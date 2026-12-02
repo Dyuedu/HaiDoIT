@@ -12,8 +12,6 @@ Thêm bản thật là thêm một mục vào `IMPLEMENTATIONS`; route và schem
 """
 
 import os
-import time
-from collections import defaultdict, deque
 from collections.abc import Callable, Mapping
 from typing import Annotated, Any, Literal
 
@@ -21,9 +19,9 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.exceptions import RequestValidationError
 
 from haido_api.advisor_service import build_advisor_roadmap
-from haido_api.errors import RateLimitedError
 from haido_api.fake_market import FakeMarket
 from haido_api.market_source import MarketReadModel, UnknownSkill
+from haido_api.rate_limit import check_advisor_rate_limit
 from haido_api.schemas.error import ErrorEnvelope
 from haido_api.schemas.learning_path import AdvisorRoadmapData, LearningPathData
 from haido_api.schemas.market import (
@@ -311,30 +309,6 @@ def get_skill_roles(
     return source.skill_roles(skill=skill)
 
 
-_ADVISOR_WINDOW_SECONDS = 60.0
-_advisor_hits: dict[str, deque[float]] = defaultdict(deque)
-
-
-def _check_advisor_rate_limit(request: Request) -> None:
-    raw_cap = os.environ.get("HAIDO_ADVISOR_RATE_LIMIT", "20").strip()
-    try:
-        cap = int(raw_cap)
-    except ValueError:
-        cap = 20
-    if cap <= 0:
-        return
-    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip()) or (
-        request.client.host if request.client else "unknown"
-    )
-    now = time.monotonic()
-    q = _advisor_hits[ip]
-    while q and now - q[0] >= _ADVISOR_WINDOW_SECONDS:
-        q.popleft()
-    if len(q) >= cap:
-        raise RateLimitedError()
-    q.append(now)
-
-
 @router.post(
     "/advisor/roadmap",
     response_model=Envelope[AdvisorRoadmapData],
@@ -345,5 +319,5 @@ async def post_advisor_roadmap(
     source: Annotated[MarketReadModel, Depends(_source_for("skill_rates"))],
 ) -> Envelope[AdvisorRoadmapData]:
     """Nhận file CV (PDF/DOCX trong bộ nhớ, không lưu), `role`, `level`, `consent` và sinh lộ trình học từ yêu cầu JD thật."""
-    _check_advisor_rate_limit(request)
+    check_advisor_rate_limit(request)
     return await build_advisor_roadmap(request, skill_rates_source=source)

@@ -1,0 +1,33 @@
+# Implementation Plan: Một cổng extract (#350)
+
+**Date**: 2026-12-02 | **Spec**: [spec.md](spec.md)
+
+## Summary
+
+Model, prompt, effort, trần token chuyển vào `config/extract.toml` có phiên bản; gate bỏ tham số sampling, thêm `output_config.effort`, báo lỗi khi model từ chối; kết quả mang `extract`. Trần lượt theo IP tách ra `haido_api/rate_limit.py`, chỉ tin `X-Forwarded-For` từ proxy tin cậy; proxy web chuyển tiếp header.
+
+## Technical Context
+
+Python 3.13, FastAPI, httpx (giữ như mã cũ; chuyển sang SDK `anthropic` để sau, cần thêm dependency). Không đổi DB.
+
+## Files
+
+```text
+config/extract.toml                      # Mới
+haido_core/extract/gate.py               # Đọc config, bỏ temperature, effort, refusal, config_version
+haido_core/extract/advisor.py            # Mang config_version, effort, max_tokens qua cổng
+haido_core/extract/__init__.py           # Xuất tên mới
+haido_api/rate_limit.py                  # Mới: client_ip, SlidingWindowLimiter, check_advisor_rate_limit
+haido_api/routes/market.py               # Gọi check_advisor_rate_limit (chuyển code #350 sang rate_limit.py)
+haido_api/schemas/learning_path.py       # ExtractTrace, AdvisorRoadmapData.extract
+haido_api/advisor_service.py             # Điền extract
+web/app/api/[...path]/route.ts           # POST chuyển tiếp x-forwarded-for
+web/lib/advisor-roadmap.ts               # Kiểu extract
+deploy/compose.prod.yml                  # HAIDO_TRUSTED_PROXIES
+docs/api/openapi.json                    # Sinh lại
+docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md   # Mới: đề xuất cho AC4
+tests/core/test_extract_gate.py          # Viết lại
+tests/api/test_gh350_cong_extract.py     # Mới
+```
+
+Spec cũ có file bị đụng: `cv-advisor-roadmap` (`advisor.py`, `schemas/learning_path.py`, `route.ts`, `advisor-roadmap.ts`), #343/#216/#309 (`compose.prod.yml`: chỉ thêm biến). `routes/market.py`: chỉ chuyển đoạn code do chính #350 thêm, không đổi route nào khác.
