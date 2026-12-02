@@ -13,6 +13,8 @@ Commit `f57a560` (2026-12-02) thêm link chia sẻ. Nghiệm thu cùng ngày th�
 ### Kịch bản 1 - Link chỉ mang vai trò, cấp, mã kỹ năng (AC1, #225)
 
 1. **When** bấm "Sao chép link lộ trình", **Then** link là `/co-van?role=…&level=…&skills=…`, không tên, không gì của CV.
+2. **Given** trình duyệt không cho chép (không có Clipboard API, bị từ chối, `execCommand` hỏng), **When** bấm, **Then** không báo "Đã sao chép link"; hiện thông báo và ô chữ chỉ đọc chứa link để tự chép. (2026-12-02)
+3. **Given** đã chép, **When** đổi vai trò, cấp hay kỹ năng, **Then** nút trở về "Sao chép link lộ trình". (2026-12-02)
 
 ### Kịch bản 2 - Mở link (AC2, #226)
 

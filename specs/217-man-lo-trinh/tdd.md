@@ -97,3 +97,9 @@ fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời
 Lý do: sửa `web/app/components/advisor/learning-path-screen.tsx`: đọc lộ trình đã tải trước khi đổi vai trò (#222); tick trên link chia sẻ khi chưa trả lời chỉ đổi bản trên màn (#123); truyền lộ trình cho form CV (#201). Màn lộ trình, chặng, ngăn chi tiết và các AC của #217 không đổi; `web/lib/learning-path.ts` không đổi.
 
 RED và GREEN: `specs/122-so-sanh-hai-huong/tdd.md`, `specs/123-chia-se-lo-trinh/tdd.md`. `npx vitest run tests/fr22-lo-trinh-hoc.test.tsx` vẫn pass trong lượt chạy toàn bộ (472 passed).
+
+## Đợt sửa nút sao chép (2026-12-02)
+
+Lý do: sửa `learning-path-screen.tsx` (nút "Sao chép link lộ trình" báo đã chép sai). Màn lộ trình và AC của #217 không đổi.
+
+RED và GREEN: `specs/123-chia-se-lo-trinh/tdd.md`.

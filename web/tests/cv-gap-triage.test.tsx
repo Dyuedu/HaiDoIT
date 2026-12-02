@@ -141,6 +141,24 @@ describe("US-B1 #119 (#200-#202) — trả lời từng kỹ năng thiếu, danh
     expect(readProfile().skills).not.toContain("java");
   });
 
+  it("không chép được danh sách thì không báo đã chép, hiện danh sách để tự chép (#201)", async () => {
+    const user = userEvent.setup();
+    routeApis();
+    await openPage();
+    await uploadCv(user);
+    await user.click(within(decisionGroup("Java")).getByRole("button", { name: "Đã biết, CV chưa ghi" }));
+
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    Object.defineProperty(document, "execCommand", { value: () => false, configurable: true, writable: true });
+    await user.click(screen.getByRole("button", { name: "Sao chép danh sách" }));
+
+    expect(screen.queryByRole("button", { name: "Đã sao chép" })).toBeNull();
+    const box = screen.getByRole("textbox", { name: "Danh sách bổ sung CV" }) as HTMLInputElement;
+    expect(box.value).toBe("Java");
+    expect(screen.getByText(/Trình duyệt không cho sao chép tự động/)).toBeTruthy();
+    Object.defineProperty(document, "execCommand", { value: undefined, configurable: true, writable: true });
+  });
+
   it("tải danh sách bổ sung CV kèm lộ trình học (#201)", async () => {
     const user = userEvent.setup();
     routeApis();

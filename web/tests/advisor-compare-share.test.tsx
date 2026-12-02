@@ -102,6 +102,41 @@ describe("US-C3 #123 (#225-#229) & #209 — Chia sẻ link lộ trình & xóa d�
     expect(screen.getByRole("button", { name: "Đã sao chép link" })).toBeTruthy();
   });
 
+  it("không chép được thì không báo đã chép, hiện link để tự chép (#225)", async () => {
+    const user = userEvent.setup();
+    saveProfile({ v: 1, role: "backend", level: "entry", skills: ["sql", "git"] });
+    routeCompareApis();
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    Object.defineProperty(document, "execCommand", { value: () => false, configurable: true, writable: true });
+
+    render(await AdvisoryPage({ searchParams: Promise.resolve({ role: "backend", level: "entry" }) }));
+    await screen.findByRole("list", { name: "Các chặng của lộ trình học" });
+
+    await user.click(screen.getByRole("button", { name: "Sao chép link lộ trình" }));
+    expect(screen.queryByRole("button", { name: "Đã sao chép link" })).toBeNull();
+    const box = screen.getByRole("textbox", { name: "Link lộ trình" }) as HTMLInputElement;
+    expect(box.value).toContain("/co-van?role=backend&level=entry&skills=sql%2Cgit");
+    expect(box.readOnly).toBe(true);
+    expect(screen.getByText(/Trình duyệt không cho sao chép tự động/)).toBeTruthy();
+    Object.defineProperty(document, "execCommand", { value: undefined, configurable: true, writable: true });
+  });
+
+  it("đổi cấp bậc sau khi chép thì nút trở lại trạng thái chưa chép (#225)", async () => {
+    const user = userEvent.setup();
+    saveProfile({ v: 1, role: "backend", level: "entry", skills: ["sql"] });
+    routeCompareApis();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+    render(await AdvisoryPage({ searchParams: Promise.resolve({ role: "backend", level: "entry" }) }));
+    await screen.findByRole("list", { name: "Các chặng của lộ trình học" });
+    await user.click(screen.getByRole("button", { name: "Sao chép link lộ trình" }));
+    expect(screen.getByRole("button", { name: "Đã sao chép link" })).toBeTruthy();
+
+    await user.selectOptions(screen.getByLabelText("Cấp bậc"), "junior");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sao chép link lộ trình" })).toBeTruthy());
+  });
+
   it("mở link chia sẻ có mã lạ sẽ bỏ qua mã lạ và hỏi trước khi ghi đè kỹ năng đã lưu (#226-#228)", async () => {
     const user = userEvent.setup();
     saveProfile({ v: 1, role: "backend", level: "entry", skills: ["java"] });

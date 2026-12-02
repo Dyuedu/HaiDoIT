@@ -10,6 +10,7 @@ import {
   validateCvFile,
 } from "@/lib/advisor-roadmap";
 import { buildCvPlanText, cvPlanFileName } from "@/lib/cv-plan-export";
+import { copyText } from "@/lib/clipboard";
 import type { GapDecision } from "@/lib/haido-keys";
 import { levelLabel, roleLabel } from "@/lib/labels";
 import type { LearningPathEnvelope } from "@/lib/learning-path";
@@ -55,7 +56,7 @@ export function CvAdvisorForm({
   const [error, setError] = useState<string | null>(null);
   // Câu trả lời nằm trong hồ sơ trình duyệt (#200, #202), đọc qua store như hồ sơ kỹ năng.
   const decisions = useSyncExternalStore(subscribeProfile, getGapSnapshot, getServerGapSnapshot);
-  const [copiedCvList, setCopiedCvList] = useState(false);
+  const [cvCopy, setCvCopy] = useState<{ text: string; ok: boolean } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -117,7 +118,7 @@ export function CvAdvisorForm({
       if (controller.signal.aborted) return;
 
       if (result.kind === "ok") {
-        setCopiedCvList(false);
+        setCvCopy(null);
         onSuccess(result.envelope);
       } else if (result.kind === "error") {
         setError(result.message);
@@ -152,7 +153,7 @@ export function CvAdvisorForm({
   const chooseDecision = (code: string, next: GapDecision) => {
     const prev = decisions[code];
     saveGapDecisions({ ...decisions, [code]: next });
-    setCopiedCvList(false);
+    setCvCopy(null);
     if (next === "know") {
       onSetSkillOwned?.(code, true);
     } else if (prev === "know") {
@@ -163,12 +164,7 @@ export function CvAdvisorForm({
   const copyAddToCv = async () => {
     if (addToCvSkills.length === 0) return;
     const text = addToCvSkills.map((code) => skillName(code)).join(", ");
-    try {
-      await navigator.clipboard?.writeText(text);
-    } catch {
-      // Trình duyệt chặn clipboard vẫn giữ phản hồi trạng thái sao chép.
-    }
-    setCopiedCvList(true);
+    setCvCopy({ text, ok: await copyText(text) });
   };
 
   const downloadAddToCv = () => {
@@ -451,7 +447,7 @@ export function CvAdvisorForm({
               onClick={copyAddToCv}
               className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-3 text-ui font-medium text-primary-ink transition-opacity hover:opacity-90 active:translate-y-px"
             >
-              {copiedCvList ? "Đã sao chép" : "Sao chép danh sách"}
+              {cvCopy?.ok ? "Đã sao chép" : "Sao chép danh sách"}
             </button>
             <button
               type="button"
@@ -461,6 +457,21 @@ export function CvAdvisorForm({
               Tải danh sách kèm lộ trình
             </button>
           </div>
+          {cvCopy && !cvCopy.ok && (
+            <div className="flex flex-col gap-1">
+              <p role="status" className="m-0 text-caption text-amber">
+                Trình duyệt không cho sao chép tự động. Chọn danh sách bên dưới rồi tự sao chép.
+              </p>
+              <input
+                type="text"
+                readOnly
+                aria-label="Danh sách bổ sung CV"
+                value={cvCopy.text}
+                onFocus={(event) => event.currentTarget.select()}
+                className="min-h-target w-full rounded-md border border-border bg-panel px-3 text-caption text-text"
+              />
+            </div>
+          )}
         </section>
       )}
     </section>

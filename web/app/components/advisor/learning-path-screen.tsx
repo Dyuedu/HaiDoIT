@@ -9,6 +9,7 @@ import {
   toLearningPathEnvelope,
 } from "@/lib/advisor-roadmap";
 import { MAX_PROFILE_SKILLS, type Profile, isSkillCode } from "@/lib/haido-keys";
+import { copyText } from "@/lib/clipboard";
 import { LEVEL_OPTIONS, ROLE_OPTIONS, roleLabel } from "@/lib/labels";
 import { type LearningPathResult, fetchLearningPath, learningPathUrl } from "@/lib/learning-path";
 import { peekLearningPath } from "@/lib/learning-path-cache";
@@ -101,7 +102,7 @@ export function LearningPathScreen({
   const [sharedDismissed, setSharedDismissed] = useState(false);
   /** Tick làm trên lộ trình chia sẻ khi chưa trả lời câu hỏi ghi đè (#123): chỉ giữ trên màn, chưa lưu. */
   const [sharedEdits, setSharedEdits] = useState<string[] | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [shareCopy, setShareCopy] = useState<{ query: string; url: string; ok: boolean } | null>(null);
   const [confirmClearData, setConfirmClearData] = useState(false);
   const [clearedNotice, setClearedNotice] = useState(false);
   const statusRef = useRef<HTMLParagraphElement>(null);
@@ -402,18 +403,21 @@ export function LearningPathScreen({
     );
   }
 
-  const copyShareLink = async () => {
-    if (!role) return;
+  const shareQuery = (() => {
+    if (!role) return "";
     const params = new URLSearchParams({ role, level });
     if (skills.length > 0) params.set("skills", skills.join(","));
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const shareUrl = `${origin}/co-van?${params.toString()}`;
-    try {
-      await navigator.clipboard?.writeText(shareUrl);
-    } catch {
-      // Vẫn xác nhận trạng thái khi môi trường test/headless không cấp quyền clipboard.
-    }
-    setCopiedLink(true);
+    return params.toString();
+  })();
+  // Trạng thái chép chỉ đúng với link đang hiện: đổi vai trò, cấp hay kỹ năng thì nút trở về "Sao chép".
+  const currentShareCopy = shareCopy !== null && shareCopy.query === shareQuery ? shareCopy : null;
+
+  const copyShareLink = async () => {
+    if (!role) return;
+    const query = shareQuery;
+    const url = `${window.location.origin}/co-van?${query}`;
+    const ok = await copyText(url);
+    setShareCopy({ query, url, ok });
   };
 
   const acceptSharedSkills = () => {
@@ -503,7 +507,7 @@ export function LearningPathScreen({
               onClick={copyShareLink}
               className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-border-chip bg-panel px-4 text-ui text-text transition-colors hover:border-selected active:translate-y-px"
             >
-              {copiedLink ? "Đã sao chép link" : "Sao chép link lộ trình"}
+              {currentShareCopy?.ok ? "Đã sao chép link" : "Sao chép link lộ trình"}
             </button>
             <Link
               href={skillProfileHref(role, level)}
@@ -511,6 +515,21 @@ export function LearningPathScreen({
             >
               Xem hồ sơ kỹ năng
             </Link>
+          </div>
+        )}
+        {currentShareCopy && !currentShareCopy.ok && (
+          <div className="flex w-full flex-col gap-1">
+            <p role="status" className="m-0 text-caption text-amber">
+              Trình duyệt không cho sao chép tự động. Chọn link bên dưới rồi tự sao chép.
+            </p>
+            <input
+              type="text"
+              readOnly
+              aria-label="Link lộ trình"
+              value={currentShareCopy.url}
+              onFocus={(event) => event.currentTarget.select()}
+              className="min-h-target w-full rounded-md border border-border bg-panel px-3 font-mono text-caption text-text"
+            />
           </div>
         )}
       </div>
