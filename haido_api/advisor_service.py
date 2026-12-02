@@ -9,7 +9,7 @@ from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 
 from haido_api.errors import MissingConsentError
-from haido_api.learning_path import apply_have, order_key
+from haido_api.learning_path import apply_have
 from haido_api.market_source import MarketReadModel, UnknownCell
 from haido_api.schemas.learning_path import (
     AdvisorRoadmapData,
@@ -19,6 +19,7 @@ from haido_api.schemas.learning_path import (
     PathSkill,
     PathStage,
     PathStatus,
+    ordered_codes,
 )
 from haido_api.schemas.market import SkillRatesData
 from haido_api.stat_path import RolePath, load_paths
@@ -292,7 +293,8 @@ async def build_advisor_roadmap(
             )
             for raw_node in items
         ]
-        stage_nodes.sort(key=order_key)
+        by_code = {n.skill: n for n in stage_nodes}
+        stage_nodes = [by_code[c] for c in ordered_codes(stage_nodes)]
         built_stages.append(
             PathStage(
                 stage=stage_idx,

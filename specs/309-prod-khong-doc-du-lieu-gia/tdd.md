@@ -64,6 +64,16 @@ Lý do: `learning-path` ở prod đổi từ 404 sang 200 `not_ready`; AC vẫn 
 
 RED và GREEN: `specs/216-lo-trinh-that/tdd.md`.
 
+## Đợt sửa 2026-11-27 (#230, hình tin dán "Soi tin")
+
+**Vì sao sửa**: #230 thêm nguồn `posting_check` vào `SOURCE_ENV`, bảng `[posting_match]` vào `config/rules.toml`, ô `vn.backend.junior` vào
+`fake_market.json`, route `posting-reads` và `posting-check`. Các file của issue này bị chạm: `deploy/compose.prod.yml`, `docs/api/envelope-meta.md`.
+
+**Hành vi của issue này**: không đổi; không AC nào của #309 đúng khác đi. Mọi thay đổi chỉ cộng thêm (khóa nguồn mới, mục cấu hình mới, ô và hàng
+fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời gọi `create_app` của test).
+
+**RED/GREEN**: RED (chạy thật): trả 13 file test cũ dựng create_app với năm nguồn về bản ở HEAD rồi chạy với code mới thì 109 failed, 54 lỗi, 32 passed (thiếu nguồn posting_check). GREEN: sau khi thêm nguồn và sửa các file, uv run pytest -q toàn bộ được 2029 passed (không còn test nào đỏ của issue này). Chi tiết ở specs/230-hinh-soi-tin/tdd.md.
+
 ## Đợt #350 (2026-12-02)
 
 Lý do: sửa `deploy/compose.prod.yml`: chỉ thêm `HAIDO_TRUSTED_PROXIES`. Mọi khóa `SOURCE_ENV` vẫn ở đó; AC của #309 không đổi.

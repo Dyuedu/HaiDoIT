@@ -25,6 +25,20 @@ Bốn file test → 1 failed, 144 passed, 2 errors (`haido_api.stat_path` chưa 
 - Lượt toàn bộ cuối: 1901 passed; `ruff check .` sạch; `check_gates.py` 10 pass; `npx vitest run` 442 passed (web không đổi).
 - Image thật, snapshot 2026-11-25: `main:app` mọi nguồn `stat` trả `not_ready` cho backend, data_engineer, frontend, 404 cho mã lạ; app demo trả Backend 50 kỹ năng, 16 chặng, có lưu ý `draft_path`.
 
+## Đợt sửa 2026-11-27 (#230, hình tin dán "Soi tin")
+
+**Vì sao sửa**: #230 thêm nguồn `posting_check` vào `SOURCE_ENV`, bảng `[posting_match]` vào `config/rules.toml`, ô `vn.backend.junior` vào
+`fake_market.json`, route `posting-reads` và `posting-check`. Các file của issue này bị chạm: `deploy/compose.prod.yml`, `docs/api/envelope-meta.md`, `haido_api/stat_market.py`, `tests/api/test_ad17_meta_nguon_stat.py`, `tests/api/test_fr22_learning_path_draft.py`, `tests/api/test_fr22_learning_path_stat.py`.
+
+**Hành vi của issue này**: không đổi; không AC nào của #216 đúng khác đi. Mọi thay đổi chỉ cộng thêm (khóa nguồn mới, mục cấu hình mới, ô và hàng
+fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời gọi `create_app` của test).
+
+**RED/GREEN**: RED (chạy thật): trả 13 file test cũ dựng create_app với năm nguồn về bản ở HEAD rồi chạy với code mới thì 109 failed, 54 lỗi, 32 passed (thiếu nguồn posting_check). GREEN: sau khi thêm nguồn và sửa các file, uv run pytest -q toàn bộ được 2029 passed (không còn test nào đỏ của issue này). Chi tiết ở specs/230-hinh-soi-tin/tdd.md.
+
+## Đợt sửa 2026-12-01 (#213, thứ tự lộ trình qua phép 8)
+
+**Vì sao sửa**: #213 bỏ `order_key` và cho `build_stages`, validator `LearningPathData` và `advisor_service` gọi phép 8 `order_path`. Hành vi của issue này không đổi (thứ tự trong chặng vẫn theo FR-22, không AC nào đúng khác đi, hình response giữ nguyên). RED/GREEN: không có test cũ nào đỏ; test mới ở `specs/213-thu-tu-lo-trinh/tdd.md`.
+
 ## Đợt #350 (2026-12-02)
 
 Lý do: sửa `deploy/compose.prod.yml`: chỉ thêm `HAIDO_TRUSTED_PROXIES` cho trần lượt theo IP. Hành vi và AC của issue này không đổi.

@@ -15,9 +15,11 @@ from haido_api.schemas.learning_path import (
     PathResource,
     PathSkill,
     PathStage,
-    order_key,
+    path_skill_input,
 )
 from haido_core.domain.envelope import Stat
+from haido_core.domain.path_order import PathOrderer, PathOrderError
+from haido_core.domain.registry import GraphEdge, PathRequest
 
 
 class PathGraphError(ValueError):
@@ -108,6 +110,37 @@ def topic_stages(topics: Sequence[Topic], requires: Mapping[str, Sequence[str]])
     return out
 
 
+def order_topics(
+    stages: Sequence[Topic],
+    requires: Mapping[str, Sequence[str]],
+    stats: Mapping[str, Stat],
+    groups: Mapping[str, str | None],
+) -> list[list[str]]:
+    """Mã của từng chủ đề theo thứ tự FR-22, lấy từ phép 8 (`order_path`), nguồn duy nhất của thứ tự (AD-2).
+
+    Chặng của nút là số thứ tự (từ 1) của chủ đề; nhóm và tỷ lệ lấy từ `groups` và `stats` (nhóm ẩn hoặc riêng công
+    ty là `rare`, tỷ lệ ẩn là 0); cạnh là `requires` (học trước -> học sau). Mọi nút là khoảng trống nên cả lộ trình
+    được trả về.
+
+    Raises:
+        PathGraphError: phép 8 từ chối đầu vào, hoặc một chủ đề bị xếp sau chủ đề đứng sau nó.
+    """
+    stage_of = {code: n for n, topic in enumerate(stages, start=1) for code in topic.skills}
+    inputs = tuple(
+        path_skill_input(code, stage_of[code], groups[code], stats[code].value) for code in sorted(stage_of)
+    )
+    edges = tuple(GraphEdge(before=need, after=code) for code in sorted(requires) for need in requires[code])
+    request = PathRequest(gaps=tuple(s.skill_id for s in inputs), edges=edges, skills=inputs)
+    try:
+        ordered = PathOrderer().order_path(request)
+    except PathOrderError as exc:
+        raise PathGraphError(f"Phép 8 từ chối lộ trình: {exc}") from exc
+    numbers = [stage_of[code] for code in ordered]
+    if numbers != sorted(numbers):
+        raise PathGraphError("Phép 8 xếp một chủ đề sau chủ đề đứng sau nó; cạnh phải đi sang chủ đề sau.")
+    return [[code for code in ordered if stage_of[code] == n] for n in range(1, len(stages) + 1)]
+
+
 def build_stages(
     topics: Sequence[Topic],
     nodes: Mapping[str, Mapping[str, Any]],
@@ -139,14 +172,15 @@ def build_stages(
             resource=PathResource(**node["resource"]),
         )
 
+    ordered = order_topics(stages, requires, stats, groups)
     return [
         PathStage(
             stage=number,
             title=topic.title,
             choose_one=topic.choose_one,
-            skills=sorted((skill(code) for code in topic.skills), key=order_key),
+            skills=[skill(code) for code in codes],
         )
-        for number, topic in enumerate(stages, start=1)
+        for number, (topic, codes) in enumerate(zip(stages, ordered, strict=True), start=1)
     ]
 
 

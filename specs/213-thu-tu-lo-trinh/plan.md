@@ -1,0 +1,19 @@
+# Implementation Plan: Thứ tự lộ trình qua phép 8
+
+**Branch**: `gh-213-thu-tu-lo-trinh` | **Date**: 2026-12-01 | **Spec**: `specs/213-thu-tu-lo-trinh/spec.md`
+
+## Summary
+
+`order_topics` (mới) dựng `PathRequest` cho mọi nút, gọi `PathOrderer().order_path`, kiểm thứ tự chủ đề không đảo rồi tách theo chủ đề. `build_stages` dựng lại từng chủ đề theo thứ tự đó. `stat_path.ready`, bản giả (`fake_market`) và bản nháp đều đi qua `build_stages` nên không sửa. `advisor_service` và validator schema dùng `ordered_codes` (cùng phép 8, không cạnh trong chặng).
+
+## Technical Context
+
+**Language/Version**: Python 3.13. **Dependencies**: không thêm. **Testing**: pytest, cổng `tools/gates/check_gates.py` (FR-22). **Storage**: không đổi.
+
+## Các file
+
+- `haido_api/learning_path.py`: thêm `order_topics`; `build_stages` dùng nó; bỏ `order_key`.
+- `haido_api/schemas/learning_path.py`: bỏ `order_key` và `_GROUP_RANK`; thêm `band_of`, `path_skill_input`, `ordered_codes`; validator thứ tự gọi `ordered_codes`.
+- `haido_api/advisor_service.py`: `ordered_codes` thay `order_key`.
+- Test: `tests/api/test_gh213_order_path.py` (mới).
+- Không đổi: `haido_core/domain/path_order.py`, `tools/gates/check_gates.py`, `web/`, fixture web.

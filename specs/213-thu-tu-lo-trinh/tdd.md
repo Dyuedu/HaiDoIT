@@ -1,0 +1,43 @@
+# TDD: Thứ tự lộ trình qua phép 8
+
+Theo `docs/templates/test-driven-tdd/test-driven-development.md`.
+
+Lệnh:
+
+```text
+uv run pytest -q tests/api/test_gh213_order_path.py   (cần HAIDO_TEST_DATABASE_URL cho test API)
+uv run pytest -q
+uv run python tools/gates/check_gates.py --require AD-1 AD-17 AD-25 AD-2 AD-7 FR-25/31/47 AD-11 FR-22 FR-24
+```
+
+## Các hành vi
+
+1. Thứ tự trong chủ đề bằng đầu ra `order_path` (nút, cạnh, nhóm, tỷ lệ).
+2. Đổi nhóm (θ) đổi thứ tự khi tỷ lệ giữ nguyên.
+3. Cạnh thắng nhóm và tỷ lệ.
+4. `company_specific` và nhóm ẩn là `rare`; tỷ lệ ẩn là 0.
+5. Không còn `order_key` ở `learning_path`, `schemas.learning_path`, `advisor_service`.
+6. Phép 8 đảo chủ đề hoặc từ chối thì `PathGraphError`.
+7. API: hai θ đóng băng cho nhóm khác nhau, thứ tự response bằng `order_path` ở mỗi θ.
+8. AC2: xáo đầu vào ra cùng thứ tự; hai `PYTHONHASHSEED` ra cùng thứ tự.
+
+## RED (2026-12-01)
+
+Chạy `tests/api/test_gh213_order_path.py` với code API ở HEAD (đã stash `haido_api/`): 4 failed, 6 passed. Đỏ: ánh xạ nhóm (`band_of` chưa có), không còn `order_key` (còn), hai test lỗi phép 8 (chưa gọi phép 8). Sáu test còn lại xanh vì khóa cũ cho cùng thứ tự với phép 8 trên dữ liệu trong chủ đề (không cạnh trong chủ đề); chúng canh hành vi khi nối phép 8 (xem mutant).
+
+## GREEN (2026-12-01)
+
+Sau khi nối phép 8: 10 passed.
+
+## Mutant (đã khôi phục từng cái, `cmp` khớp)
+
+| Mutant | Kết quả |
+|---|---|
+| `build_stages` xếp theo khóa riêng (core trước, còn lại theo tỷ lệ) | ban đầu sống sót; sau khi đặt a3 riêng công ty tỷ lệ 0.4 thì 1 failed |
+| mỗi chủ đề xếp theo mã A-Z | 3 failed |
+| chặng của mọi nút là 1 | 6 failed |
+
+## Đợt review (2026-12-01)
+
+Một reviewer (Sonnet): không có gì chặn; 166 test liên quan xanh. Một điểm sửa câu chữ: test API của AC1 chứng minh θ đổi nhóm và thứ tự bằng `order_path`, không chứng minh θ đổi thứ tự trong chủ đề (trên dữ liệu thật nhóm đơn điệu theo tỷ lệ nên không xảy ra). Đã ghi rõ trong `spec.md` (kịch bản 2 của US1 và mục Giới hạn). Không đổi code hay test, nên không có RED mới.
+

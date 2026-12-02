@@ -2,11 +2,12 @@
 
 Lộ trình đã xếp sẵn (AD-7). Mỗi chặng là một chủ đề có tên; chặng `choose_one` là các lựa chọn thay nhau. **Chặng là thuộc tính của từng nút kỹ năng**, không phụ thuộc `have`: lọc theo
 `have` không đổi chặng hay thứ tự, chỉ đổi cờ `have` và các số đếm (AD-22). Khóa xếp trong một chặng theo FR-22:
-(nhóm, tỷ lệ giảm dần, mã kỹ năng A–Z).
+(nhóm, tỷ lệ giảm dần, mã kỹ năng A–Z), do phép 8 (`order_path`) quyết định; không có khóa xếp thứ hai.
 """
 
 import re
 from collections import Counter
+from collections.abc import Sequence
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
@@ -14,16 +15,19 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from haido_core.domain.display_policy import DisplayState, MeasureKind
 from haido_core.domain.envelope import CellId, Ordinal, Stat
+from haido_core.domain.path_order import PathOrderer
+from haido_core.domain.registry import PathRequest, SkillBand
+from haido_core.domain.registry import PathSkill as RegistryPathSkill
 from haido_core.vocab.skills import is_skill_code
 
 _CONFIG = ConfigDict(
     extra="forbid", use_attribute_docstrings=True, revalidate_instances="always"
 )
-_GROUP_RANK: dict[str | None, int] = {
-    "core": 0,
-    "common": 1,
-    "company_specific": 2,
-    None: 3,
+_BAND_OF_GROUP: dict[str | None, SkillBand] = {
+    "core": SkillBand.CORE,
+    "common": SkillBand.COMMON,
+    "company_specific": SkillBand.RARE,
+    None: SkillBand.RARE,
 }
 _HTTPS = re.compile(r"https://\S+")
 
@@ -148,8 +152,22 @@ def _reachable(direct: dict[str, list[str]], start: str) -> set[str]:
     return seen
 
 
-def order_key(skill: PathSkill) -> tuple[int, float, str]:
-    return (_GROUP_RANK[skill.group], -(skill.rate.value or 0.0), skill.skill)
+def band_of(group: str | None) -> SkillBand:
+    """Nhóm của snapshot thành nhóm của phép 8: `core`, `common` giữ nguyên; `company_specific` và nhóm bị ẩn
+    (`None`) là `rare`. Nhóm đã so với θ đóng băng của snapshot (#102) nên đổi θ là đổi nhóm, rồi đổi thứ tự."""
+    return _BAND_OF_GROUP[group]
+
+
+def path_skill_input(code: str, stage: int, group: str | None, rate: float | None) -> RegistryPathSkill:
+    """Nút cho phép 8. Tỷ lệ bị ẩn (`None`) tính là 0."""
+    return RegistryPathSkill(skill_id=code, stage=stage, band=band_of(group), rate=rate or 0.0)
+
+
+def ordered_codes(skills: Sequence[PathSkill]) -> list[str]:
+    """Thứ tự FR-22 của các kỹ năng trong cùng một chặng: gọi phép 8 (`order_path`), không có cạnh trong chặng."""
+    inputs = tuple(path_skill_input(s.skill, 1, s.group, s.rate.value) for s in skills)
+    request = PathRequest(gaps=tuple(s.skill_id for s in inputs), edges=(), skills=inputs)
+    return list(PathOrderer().order_path(request))
 
 
 class LearningPathData(BaseModel):
@@ -212,8 +230,7 @@ class LearningPathData(BaseModel):
         if numbers != list(range(1, len(numbers) + 1)):
             raise ValueError(f"Các stage phải đánh số liền từ 1, nhận {numbers}.")
         for st in self.stages:
-            keys = [order_key(s) for s in st.skills]
-            if keys != sorted(keys):
+            if [s.skill for s in st.skills] != ordered_codes(st.skills):
                 raise ValueError(
                     f"Chặng {st.stage} sai thứ tự FR-22 (nhóm, tỷ lệ giảm dần, mã A–Z)."
                 )
