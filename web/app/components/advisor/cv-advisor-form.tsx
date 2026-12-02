@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   type AdvisorRoadmapData,
@@ -9,9 +9,17 @@ import {
   postAdvisorRoadmap,
   validateCvFile,
 } from "@/lib/advisor-roadmap";
+import { buildCvPlanText, cvPlanFileName } from "@/lib/cv-plan-export";
+import type { GapDecision } from "@/lib/haido-keys";
 import { levelLabel, roleLabel } from "@/lib/labels";
+import type { LearningPathEnvelope } from "@/lib/learning-path";
+import { getGapSnapshot, getServerGapSnapshot, saveGapDecisions, subscribeProfile } from "@/lib/profile-store";
 
-type GapDecision = "know" | "learn" | "skip";
+const GAP_OPTIONS: readonly { id: GapDecision; label: string }[] = [
+  { id: "know", label: "Đã biết, CV chưa ghi" },
+  { id: "learn", label: "Chưa biết" },
+  { id: "skip", label: "Không liên quan" },
+];
 
 interface CvAdvisorFormProps {
   role: string | null;
@@ -23,6 +31,8 @@ interface CvAdvisorFormProps {
   onSuccess: (envelope: AdvisorRoadmapEnvelope) => void;
   onSetSkillOwned?: (code: string, have: boolean) => void;
   onResetAdvisor?: () => void;
+  /** Lộ trình đang hiện, để tải kèm danh sách bổ sung CV (#201). */
+  pathEnvelope?: LearningPathEnvelope | null;
 }
 
 export function CvAdvisorForm({
@@ -35,6 +45,7 @@ export function CvAdvisorForm({
   onSuccess,
   onSetSkillOwned,
   onResetAdvisor,
+  pathEnvelope = null,
 }: CvAdvisorFormProps) {
   const fileId = useId();
   const consentId = useId();
@@ -42,7 +53,8 @@ export function CvAdvisorForm({
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [decisions, setDecisions] = useState<Record<string, GapDecision>>({});
+  // Câu trả lời nằm trong hồ sơ trình duyệt (#200, #202), đọc qua store như hồ sơ kỹ năng.
+  const decisions = useSyncExternalStore(subscribeProfile, getGapSnapshot, getServerGapSnapshot);
   const [copiedCvList, setCopiedCvList] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -105,7 +117,6 @@ export function CvAdvisorForm({
       if (controller.signal.aborted) return;
 
       if (result.kind === "ok") {
-        setDecisions({});
         setCopiedCvList(false);
         onSuccess(result.envelope);
       } else if (result.kind === "error") {
@@ -124,17 +135,23 @@ export function CvAdvisorForm({
   const remainingCommon = advisorData
     ? advisorData.missing_common_skills.filter((code) => !ownedSkills.has(code))
     : [];
+  // Mọi kỹ năng còn thiếu của ô JD đều trả lời được (#200), không cắt bớt.
   const allMissingForTriage = advisorData
     ? [
         ...advisorData.missing_core_skills.map((code) => ({ code, group: "Cốt lõi JD" as const })),
-        ...advisorData.missing_common_skills.map((code) => ({ code, group: "Thường gặp JD" as const })),
+        ...advisorData.missing_common_skills
+          .filter((code) => !advisorData.missing_core_skills.includes(code))
+          .map((code) => ({ code, group: "Thường gặp JD" as const })),
       ]
     : [];
-  const addToCvSkills = allMissingForTriage.filter((item) => decisions[item.code] === "know").map((item) => item.code);
+  // Danh sách bổ sung CV lấy từ câu trả lời đã lưu, nên vẫn còn ở lần mở sau khi CV đã không còn (#201, #202).
+  const addToCvSkills = Object.entries(decisions)
+    .filter(([, decision]) => decision === "know")
+    .map(([code]) => code);
 
   const chooseDecision = (code: string, next: GapDecision) => {
     const prev = decisions[code];
-    setDecisions((curr) => ({ ...curr, [code]: next }));
+    saveGapDecisions({ ...decisions, [code]: next });
     setCopiedCvList(false);
     if (next === "know") {
       onSetSkillOwned?.(code, true);
@@ -152,6 +169,31 @@ export function CvAdvisorForm({
       // Trình duyệt chặn clipboard vẫn giữ phản hồi trạng thái sao chép.
     }
     setCopiedCvList(true);
+  };
+
+  const downloadAddToCv = () => {
+    if (addToCvSkills.length === 0) return;
+    const planRole = pathEnvelope?.data.role ?? role ?? "";
+    const planLevel = pathEnvelope?.data.level ?? level;
+    const text = buildCvPlanText({
+      roleLabel: roleLabel(planRole),
+      levelLabel: levelLabel(planLevel),
+      addToCv: addToCvSkills.map((code) => skillName(code)),
+      stages:
+        pathEnvelope?.data.stages.map((stage) => ({
+          stage: stage.stage,
+          title: stage.title,
+          skills: stage.skills.map((node) => ({ name: skillName(node.skill), have: ownedSkills.has(node.skill) })),
+        })) ?? [],
+    });
+    const url = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = cvPlanFileName(planRole || "vai-tro", planLevel);
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   return (
@@ -344,12 +386,12 @@ export function CvAdvisorForm({
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h4 className="m-0 text-ui font-medium text-text">Xác nhận kỹ năng chưa thấy trong CV</h4>
                 <span className="text-caption text-text-muted">
-                  Đánh dấu kỹ năng bạn đã biết nhưng quên ghi để tạo danh sách sửa CV
+                  Trả lời cho từng kỹ năng; đổi lại được bất cứ lúc nào
                 </span>
               </div>
               <ul className="m-0 flex list-none flex-col divide-y divide-border-row rounded-lg border border-border-chip bg-panel p-0">
-                {allMissingForTriage.slice(0, 8).map((item) => {
-                  const decision = decisions[item.code] ?? (ownedSkills.has(item.code) ? "know" : "learn");
+                {allMissingForTriage.map((item) => {
+                  const decision = decisions[item.code] ?? null;
                   return (
                     <li
                       key={item.code}
@@ -360,13 +402,7 @@ export function CvAdvisorForm({
                         <span className="text-caption text-text-muted">{item.group}</span>
                       </div>
                       <div role="group" aria-label={`Trạng thái ${skillName(item.code)}`} className="flex flex-wrap gap-1.5">
-                        {(
-                          [
-                            { id: "know", label: "Đã biết, bổ sung CV" },
-                            { id: "learn", label: "Chưa biết, cần học" },
-                            { id: "skip", label: "Không liên quan" },
-                          ] as const
-                        ).map((opt) => {
+                        {GAP_OPTIONS.map((opt) => {
                           const active = decision === opt.id;
                           return (
                             <button
@@ -392,28 +428,38 @@ export function CvAdvisorForm({
             </div>
           )}
 
-          {addToCvSkills.length > 0 && (
-            <div
-              aria-labelledby="add-to-cv-heading"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-selected bg-panel p-3"
+        </section>
+      )}
+
+      {addToCvSkills.length > 0 && (
+        <section
+          aria-labelledby="add-to-cv-heading"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-selected bg-panel p-3"
+        >
+          <div className="flex flex-col gap-1">
+            <h3 id="add-to-cv-heading" className="m-0 text-ui font-semibold text-text">
+              Nên bổ sung ngay vào CV ({addToCvSkills.length})
+            </h3>
+            <p className="m-0 text-body-md text-text-secondary">
+              {addToCvSkills.map((code) => skillName(code)).join(", ")}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={copyAddToCv}
+              className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-3 text-ui font-medium text-primary-ink transition-opacity hover:opacity-90 active:translate-y-px"
             >
-              <div className="flex flex-col gap-1">
-                <h4 id="add-to-cv-heading" className="m-0 text-ui font-semibold text-text">
-                  Nên bổ sung ngay vào CV ({addToCvSkills.length})
-                </h4>
-                <p className="m-0 text-body-md text-text-secondary">
-                  {addToCvSkills.map((code) => skillName(code)).join(", ")}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={copyAddToCv}
-                className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-3 text-ui font-medium text-primary-ink transition-opacity hover:opacity-90 active:translate-y-px"
-              >
-                {copiedCvList ? "Đã sao chép" : "Sao chép danh sách"}
-              </button>
-            </div>
-          )}
+              {copiedCvList ? "Đã sao chép" : "Sao chép danh sách"}
+            </button>
+            <button
+              type="button"
+              onClick={downloadAddToCv}
+              className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-border-chip bg-inset px-3 text-ui text-text transition-colors hover:border-selected"
+            >
+              Tải danh sách kèm lộ trình
+            </button>
+          </div>
         </section>
       )}
     </section>

@@ -165,3 +165,9 @@ RED và GREEN: `specs/217-man-lo-trinh/tdd.md` đợt 4.
 Lý do: sửa file mà issue này từng đụng (trong số `stat_market.py`, `check_gates.py`, `envelope-meta.md`, `compose.prod.yml`, test lộ trình): chỉ phần lộ trình học. Hành vi và AC của issue này không đổi.
 
 RED và GREEN: `specs/216-lo-trinh-that/tdd.md`.
+
+## Đợt #200 (2026-12-02)
+
+Lý do: sửa `web/lib/haido-keys.ts` và `web/tests/ad23-haido-keys.test.ts`: thêm khóa `haido:cv-gaps` (câu trả lời cho kỹ năng CV còn thiếu, không chứa gì của CV) vào danh sách khóa đóng, cùng `readGapDecisions`/`writeGapDecisions`. Test danh sách khóa đổi từ bốn thành năm khóa. "Xóa hồ sơ" xóa theo tiền tố nên đúng với khóa mới. Các scenario khác của #205 không đổi.
+
+RED và GREEN: `specs/119-cv-thieu-ky-nang/tdd.md`.

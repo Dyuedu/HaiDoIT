@@ -29,3 +29,14 @@
   - `npx tsc --noEmit`: thoát `0`
   - `npm run lint` (`eslint .`): `0 errors, 0 warnings`
   - `npm run build` (`next build`): biên dịch đủ các route kể cả `/co-van` và `/api/[...path]` (`exit 0`; lượt đầu thoát `1` do cảnh báo bảo mật Next.js 16.4.4, chạy lại thoát `0`).
+
+## Đợt 2 — 2026-12-02: nghiệm thu #350, #119, #122, #123
+
+Lý do: sửa `haido_core/extract/advisor.py`, `haido_api/schemas/learning_path.py`, `haido_api/advisor_service.py`, `web/app/api/[...path]/route.ts`, `web/lib/advisor-roadmap.ts`, `cv-advisor-form.tsx`, `learning-path-screen.tsx`.
+
+Hành vi đổi:
+- Model, prompt, effort, trần token lấy từ `config/extract.toml` (model cũ `claude-sonnet-4-20250514` đã ngừng; gate bỏ `temperature`). Kết quả `POST /api/v1/advisor/roadmap` thêm `extract` (`null` khi không gọi model). Route có trần lượt theo IP sau proxy tin cậy.
+- Phần trả lời kỹ năng thiếu: mọi kỹ năng, không chọn sẵn, nhãn "Đã biết, CV chưa ghi" / "Chưa biết" / "Không liên quan", lưu ở `haido:cv-gaps`; khung bổ sung CV tải được kèm lộ trình.
+- Hướng B (LLM viết `blurb`, `advisor_summary`) giữ nguyên theo lựa chọn của người dùng ngày 2026-12-02; đề xuất đổi NFR-15 chờ nhóm duyệt: `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`.
+
+RED và GREEN: `specs/350-cong-extract-duy-nhat/tdd.md`, `specs/119-cv-thieu-ky-nang/tdd.md`, `specs/122-so-sanh-hai-huong/tdd.md`, `specs/123-chia-se-lo-trinh/tdd.md`.

@@ -20,10 +20,11 @@ afterEach(() => {
 });
 
 describe("AD-23 danh sách khóa đóng", () => {
-  it("mọi khóa có tiền tố haido: và đúng bốn khóa", () => {
+  it("mọi khóa có tiền tố haido: và đúng năm khóa", () => {
     expect(HAIDO_PREFIX).toBe("haido:");
+    // `haido:cv-gaps` thêm theo #200 (câu trả lời cho kỹ năng CV còn thiếu, không chứa gì của CV).
     expect(Object.values(HAIDO_KEYS).sort()).toEqual(
-      ["haido:eval", "haido:profile", "haido:session", "haido:theme"],
+      ["haido:cv-gaps", "haido:eval", "haido:profile", "haido:session", "haido:theme"],
     );
   });
 });

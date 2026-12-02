@@ -181,7 +181,7 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
 
     // #119 (#200-#202): Xác nhận kỹ năng thiếu là "Đã biết, bổ sung CV" -> thêm vào danh sách bổ sung CV & lưu hồ sơ
     const javaGroup = screen.getByRole("group", { name: "Trạng thái Java" });
-    await user.click(within(javaGroup).getByRole("button", { name: "Đã biết, bổ sung CV" }));
+    await user.click(within(javaGroup).getByRole("button", { name: "Đã biết, CV chưa ghi" }));
     expect(readProfile().skills).toContain("java");
     expect(screen.getByRole("heading", { name: /Nên bổ sung ngay vào CV/i })).toBeTruthy();
   });

@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 
 import { formatCount } from "@/lib/city-shares-view";
 import { levelLabel, roleLabel } from "@/lib/labels";
-import { type LearningPathEnvelope, type LearningPathResult, fetchLearningPath } from "@/lib/learning-path";
+import type { LearningPathEnvelope, LearningPathResult } from "@/lib/learning-path";
+import { fetchLearningPathCached } from "@/lib/learning-path-cache";
+import { skillProfileHref } from "@/lib/newcomer-roles-view";
 
 interface RoleCompareProps {
   currentRole: string;
@@ -16,22 +19,79 @@ interface RoleCompareProps {
   onSwitchRole: (nextRole: string) => void;
 }
 
-function envelopeStats(env: LearningPathEnvelope, skillName: (code: string) => string) {
-  const cell = env.data.cell_id ? env.meta.cells[env.data.cell_id] : undefined;
-  const postingCount = cell ? formatCount(cell.n) : null;
-  const allSkills = env.data.stages.flatMap((s) => s.skills);
-  const overlap = allSkills.filter((node) => node.have).map((node) => skillName(node.skill));
+interface Stats {
+  /** Số của API (AD-22): web không đếm lại. */
+  haveOnPath: number;
+  pathSize: number;
+  /** Số tin entry-level của vai trò: `meta.cells[entry_cell_id].n` (#221), có cả khi `cell_id` quay về. */
+  entryCount: string | null;
+  carried: string[];
+}
+
+function envelopeStats(env: LearningPathEnvelope, skillName: (code: string) => string): Stats {
+  const entryCell = env.meta.cells[env.data.entry_cell_id];
   return {
-    haveOnPath: env.data.have_on_path ?? overlap.length,
-    totalOnPath: allSkills.length,
-    postingCount,
-    overlap,
+    haveOnPath: env.data.have_on_path,
+    pathSize: env.data.path_size,
+    entryCount: entryCell ? formatCount(entryCell.n) : null,
+    carried: env.data.stages.flatMap((s) => s.skills).filter((node) => node.have).map((node) => skillName(node.skill)),
   };
 }
 
+function RoleCard({
+  testId,
+  title,
+  stats,
+  highlighted,
+  children,
+}: {
+  testId: string;
+  title: string;
+  stats: Stats | null;
+  highlighted: boolean;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div
+      data-testid={testId}
+      className={`flex flex-col gap-2 rounded-lg border bg-inset p-4 ${highlighted ? "border-selected" : "border-border-chip"}`}
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="m-0 text-ui font-semibold text-text">{title}</h3>
+        {stats?.entryCount && (
+          <span className="font-mono text-caption text-text-muted">{stats.entryCount} tin entry-level</span>
+        )}
+      </div>
+      {stats && (
+        <>
+          <p className="m-0 font-mono text-body-md text-text">
+            {stats.haveOnPath}/{stats.pathSize} kỹ năng trên lộ trình này bạn đã có
+          </p>
+          {stats.carried.length > 0 ? (
+            <ul aria-label="Kỹ năng mang sang được" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+              {stats.carried.map((name) => (
+                <li
+                  key={name}
+                  className="rounded-md border border-selected bg-selected/15 px-2 py-0.5 text-caption font-medium text-text"
+                >
+                  <span aria-hidden="true">✓</span> {name}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="m-0 text-caption text-text-secondary">Chưa có kỹ năng nào của bạn nằm trên lộ trình này.</p>
+          )}
+        </>
+      )}
+      {children}
+    </div>
+  );
+}
+
 /**
- * So sánh 2 hướng đi dựa trên kỹ năng đã có (#122, #220-#224).
- * Không đánh giá dễ/khó hay tỷ lệ thành công; chỉ nêu số kỹ năng trùng và cỡ mẫu tin.
+ * So sánh hai hướng theo kỹ năng đã có (#122, #220-#224). Chỉ nêu số kỹ năng của bạn trên mỗi lộ trình và số tin
+ * entry-level của mỗi vai trò; không đánh giá việc đổi hướng, không nêu tỷ lệ. Lộ trình của vai trò được chọn tải
+ * trước vào `learning-path-cache`, nên bấm đổi vai trò hiện ngay (#222).
  */
 export function RoleCompare({
   currentRole,
@@ -54,10 +114,11 @@ export function RoleCompare({
   useEffect(() => {
     if (!requestKey || !effectiveTarget) return;
     const controller = new AbortController();
-    fetchLearningPath(effectiveTarget, currentLevel, skills, { signal: controller.signal }).then((result) => {
+    fetchLearningPathCached(effectiveTarget, currentLevel, skills, { signal: controller.signal }).then((result) => {
       if (!controller.signal.aborted) setLoaded({ key: requestKey, result });
     });
     return () => controller.abort();
+    // `requestKey` gộp vai trò đích, cấp và kỹ năng.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestKey]);
 
@@ -75,7 +136,7 @@ export function RoleCompare({
           So sánh với hướng khác
         </h2>
         <span className="text-caption text-text-muted">
-          Đối chiếu số kỹ năng bạn đã có trên hai lộ trình ({levelLabel(currentLevel)})
+          Kỹ năng bạn đã có trên hai lộ trình ({levelLabel(currentLevel)})
         </span>
       </div>
 
@@ -99,66 +160,35 @@ export function RoleCompare({
       </div>
 
       {skills.length === 0 ? (
-        <p className="m-0 rounded-lg border border-border-chip bg-inset p-3 text-body-md text-text-secondary">
-          Hãy đánh dấu các kỹ năng bạn đã có trên lộ trình hoặc tải CV lên trước để xem mức độ trùng khớp khi đổi hướng.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-chip bg-inset p-3">
+          <p className="m-0 text-body-md text-text-secondary">
+            Đánh dấu các kỹ năng bạn đã có để xem kỹ năng nào nằm trên lộ trình của vai trò khác.
+          </p>
+          <Link
+            href={skillProfileHref(currentRole, currentLevel)}
+            className="inline-flex min-h-target items-center justify-center rounded-md border border-primary bg-primary px-3 text-ui font-medium text-primary-ink transition-opacity hover:opacity-90"
+          >
+            Chọn kỹ năng đã có
+          </Link>
+        </div>
       ) : (
         effectiveTarget && (
           <div className="grid gap-3 md:grid-cols-2">
-            <div className="flex flex-col gap-2 rounded-lg border border-border-chip bg-inset p-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="m-0 text-ui font-semibold text-text">{roleLabel(currentRole)} (đang xem)</h3>
-                {leftStats?.postingCount && (
-                  <span className="font-mono text-caption text-text-muted">{leftStats.postingCount} tin</span>
-                )}
-              </div>
-              {leftStats ? (
-                <>
-                  <p className="m-0 font-mono text-body-md text-text">
-                    {leftStats.haveOnPath} trên {leftStats.totalOnPath} kỹ năng đã có nằm trên lộ trình
-                  </p>
-                  <p className="m-0 text-caption text-text-secondary">
-                    {leftStats.overlap.length > 0
-                      ? `Mang sang được: ${leftStats.overlap.join(", ")}`
-                      : "Chưa có kỹ năng nào trùng với lộ trình này."}
-                  </p>
-                </>
+            <RoleCard testId="compare-current" title={`${roleLabel(currentRole)} (đang xem)`} stats={leftStats} highlighted={false}>
+              {!leftStats && <p className="m-0 text-caption text-text-muted">Chưa có lộ trình cho hướng đang xem.</p>}
+            </RoleCard>
+            <RoleCard testId="compare-target" title={roleLabel(effectiveTarget)} stats={rightStats} highlighted>
+              {activeResult === null ? (
+                <p role="status" className="m-0 text-caption text-text-muted">
+                  Đang tải lộ trình {roleLabel(effectiveTarget)}…
+                </p>
               ) : (
-                <p className="m-0 text-caption text-text-muted">Chưa có lộ trình soạn sẵn cho hướng đang xem.</p>
-              )}
-            </div>
-
-            <div className="flex flex-col justify-between gap-3 rounded-lg border border-selected bg-inset p-4">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="m-0 text-ui font-semibold text-text">{roleLabel(effectiveTarget)}</h3>
-                  {rightStats?.postingCount && (
-                    <span className="font-mono text-caption text-text-muted">{rightStats.postingCount} tin</span>
-                  )}
-                </div>
-                {activeResult === null ? (
-                  <p role="status" className="m-0 text-caption text-text-muted">
-                    Đang đối chiếu lộ trình {roleLabel(effectiveTarget)}…
-                  </p>
-                ) : rightStats ? (
-                  <>
-                    <p className="m-0 font-mono text-body-md text-text">
-                      {rightStats.haveOnPath} trên {rightStats.totalOnPath} kỹ năng đã có nằm trên lộ trình
-                    </p>
-                    <p className="m-0 text-caption text-text-secondary">
-                      {rightStats.overlap.length > 0
-                        ? `Mang sang được: ${rightStats.overlap.join(", ")}`
-                        : "Chưa có kỹ năng nào trùng với lộ trình này."}
-                    </p>
-                  </>
-                ) : (
+                !rightStats && (
                   <p className="m-0 text-caption text-text-muted">
-                    {activeResult.kind === "error"
-                      ? activeResult.message
-                      : "Không đọc được lộ trình đối chiếu."}
+                    {activeResult.kind === "error" ? activeResult.message : "Không đọc được lộ trình đối chiếu."}
                   </p>
-                )}
-              </div>
+                )
+              )}
               <div>
                 <button
                   type="button"
@@ -168,7 +198,7 @@ export function RoleCompare({
                   Chuyển sang hướng {roleLabel(effectiveTarget)}
                 </button>
               </div>
-            </div>
+            </RoleCard>
           </div>
         )
       )}

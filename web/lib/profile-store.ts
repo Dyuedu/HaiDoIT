@@ -8,16 +8,34 @@
  * - Khi không còn màn nào nghe (rời trang), bản giữ bị bỏ: mở lại trang thì đọc lại từ bộ nhớ.
  */
 
-import { EMPTY_PROFILE, MAX_PROFILE_SKILLS, type Profile, clearHaidoData, readProfile, writeProfile } from "./haido-keys";
+import {
+  EMPTY_PROFILE,
+  type GapDecision,
+  MAX_PROFILE_SKILLS,
+  type Profile,
+  clearHaidoData,
+  readGapDecisions,
+  readProfile,
+  writeGapDecisions,
+  writeProfile,
+} from "./haido-keys";
+
+export type GapDecisions = Readonly<Record<string, GapDecision>>;
+
+const EMPTY_GAPS: GapDecisions = Object.freeze({});
 
 let cached: Profile | null = null;
+let cachedGaps: GapDecisions | null = null;
 const listeners = new Set<() => void>();
 
 export function subscribeProfile(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) cached = null;
+    if (listeners.size === 0) {
+      cached = null;
+      cachedGaps = null;
+    }
   };
 }
 
@@ -38,9 +56,28 @@ export function saveProfile(next: Profile): boolean {
   return stored;
 }
 
+/** Câu trả lời cho kỹ năng CV còn thiếu (#200), cùng cơ chế nghe với hồ sơ. Server và lần hydrate đầu: rỗng. */
+export function getGapSnapshot(): GapDecisions {
+  cachedGaps ??= readGapDecisions();
+  return cachedGaps;
+}
+
+export function getServerGapSnapshot(): GapDecisions {
+  return EMPTY_GAPS;
+}
+
+/** Ghi câu trả lời và báo các màn đang nghe. Trả `false` khi trình duyệt không cho lưu. */
+export function saveGapDecisions(next: Record<string, GapDecision>): boolean {
+  cachedGaps = { ...next };
+  const stored = writeGapDecisions(cachedGaps);
+  for (const listener of listeners) listener();
+  return stored;
+}
+
 /** Xóa toàn bộ dữ liệu trang đã lưu trên trình duyệt (#209) và đặt lại trạng thái. */
 export function clearAllProfileData(): void {
   clearHaidoData();
   cached = { v: EMPTY_PROFILE.v, role: null, level: null, skills: [] };
+  cachedGaps = EMPTY_GAPS;
   for (const listener of listeners) listener();
 }

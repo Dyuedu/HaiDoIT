@@ -11,6 +11,7 @@ import {
 import { MAX_PROFILE_SKILLS, type Profile, isSkillCode } from "@/lib/haido-keys";
 import { LEVEL_OPTIONS, ROLE_OPTIONS, roleLabel } from "@/lib/labels";
 import { type LearningPathResult, fetchLearningPath, learningPathUrl } from "@/lib/learning-path";
+import { peekLearningPath } from "@/lib/learning-path-cache";
 import {
   ALL_DONE_TEXT,
   DEFAULT_PATH_LEVEL,
@@ -98,6 +99,8 @@ export function LearningPathScreen({
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [advisorLoaded, setAdvisorLoaded] = useState<AdvisorLoaded | null>(null);
   const [sharedDismissed, setSharedDismissed] = useState(false);
+  /** Tick làm trên lộ trình chia sẻ khi chưa trả lời câu hỏi ghi đè (#123): chỉ giữ trên màn, chưa lưu. */
+  const [sharedEdits, setSharedEdits] = useState<string[] | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [confirmClearData, setConfirmClearData] = useState(false);
   const [clearedNotice, setClearedNotice] = useState(false);
@@ -120,13 +123,14 @@ export function LearningPathScreen({
   }, [initialSharedSkills, vocabCodeSet]);
 
   const viewingShared = knownSharedSkills !== null && !sharedDismissed;
+  // Cùng một tập kỹ năng, khác thứ tự, không phải xung đột.
   const hasConflictWithSaved =
     viewingShared &&
     profile.skills.length > 0 &&
     (profile.skills.length !== knownSharedSkills.length ||
-      knownSharedSkills.some((code, idx) => profile.skills[idx] !== code));
+      knownSharedSkills.some((code) => !profile.skills.includes(code)));
 
-  const skills = viewingShared ? knownSharedSkills : profile.skills;
+  const skills = viewingShared ? (sharedEdits ?? knownSharedSkills) : profile.skills;
   const savedRole = profile.role !== null && ROLE_CODES.has(profile.role) ? profile.role : null;
   const savedLevel = profile.level !== null && LEVEL_CODES.has(profile.level) ? profile.level : null;
   const role = chosenRole === undefined ? savedRole : chosenRole;
@@ -145,15 +149,39 @@ export function LearningPathScreen({
   useEffect(() => {
     const controller = new AbortController();
     fetchSkills({ signal: controller.signal }).then((result) => {
-      if (!controller.signal.aborted) setVocab(result);
+      if (controller.signal.aborted) return;
+      setVocab(result);
+      // Link chia sẻ (#123, #226): người nhận chưa lưu kỹ năng nào thì nhận luôn vai trò, cấp và kỹ năng của link;
+      // cùng tập với kỹ năng đã lưu thì thôi xem bản chia sẻ. Làm sau khi có bộ từ vựng để bỏ mã lạ (#228), và đọc
+      // hồ sơ mới nhất từ store, không phải bản rỗng của lần hydrate đầu.
+      if (initialSharedSkills === null || result.kind !== "ok") return;
+      const codes = new Set(result.skills.map((s) => s.code));
+      const shared = initialSharedSkills.filter((code) => codes.has(code));
+      const latest = getProfileSnapshot();
+      if (latest.skills.length === 0) {
+        if (shared.length === 0) return;
+        saveProfile({
+          ...latest,
+          role: initialRole ?? latest.role,
+          level: initialRole !== null ? profileLevel : latest.level ?? DEFAULT_PATH_LEVEL,
+          skills: shared,
+        });
+        setSharedDismissed(true);
+      } else if (latest.skills.length === shared.length && shared.every((code) => latest.skills.includes(code))) {
+        setSharedDismissed(true);
+      }
     });
     return () => controller.abort();
+    // Chỉ chạy một lần khi mở trang: tham số link không đổi trong vòng đời màn.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const requestKey = role && !activeAdvisor ? `${learningPathUrl(role, level, skills)}#${retry}` : null;
 
   useEffect(() => {
     if (!role || requestKey === null || activeAdvisor) return;
+    // Đã có bản tải trước (#222): màn đọc thẳng từ `prefetched`, không gọi lại API.
+    if (peekLearningPath(role, level, skills)) return;
     const controller = new AbortController();
     fetchLearningPath(role, level, skills, { signal: controller.signal }).then((result) => {
       if (!controller.signal.aborted) setLoaded({ key: requestKey, role, level, result });
@@ -184,14 +212,20 @@ export function LearningPathScreen({
 
   // Số của lần tải đúng vai trò & cấp bậc đang chọn. Sau khi tick, giữ số cũ tới khi số mới về để màn không nhảy.
   const current = role && loaded?.role === role && loaded?.level === level ? loaded : null;
+  // Lộ trình đã tải trước khi so sánh hai hướng (#222): hiện ngay khi đổi sang vai trò đó.
+  const prefetched = role && !activeAdvisor ? peekLearningPath(role, level, skills) : null;
   const result = useMemo<LearningPathResult | null>(
     () =>
       advisorEnvelope
         ? { kind: "ok", envelope: toLearningPathEnvelope(advisorEnvelope) }
-        : current && (current.key === requestKey || current.result.kind === "ok")
+        : current && current.key === requestKey
           ? current.result
-          : null,
-    [advisorEnvelope, current, requestKey],
+          : prefetched
+            ? prefetched
+            : current && current.result.kind === "ok"
+              ? current.result
+              : null,
+    [advisorEnvelope, current, requestKey, prefetched],
   );
   const view = useMemo(
     () => (result?.kind === "ok" ? buildLearningPathView(result.envelope, (code) => nameOf(code) ?? code, shortNameOf) : null),
@@ -206,23 +240,24 @@ export function LearningPathScreen({
     document.getElementById(pathNodeId(openNode.skill))?.scrollIntoView?.({ block: "start" });
   }, [openNode, initialSkill]);
 
+  // Mọi lần đổi tick đi qua đây. Đang xem link chia sẻ mà chưa trả lời câu hỏi ghi đè thì chỉ đổi bản trên màn,
+  // hồ sơ đã lưu không bị thay khi chưa có câu "có" (#123 AC3).
+  const writeSkills = (next: string[]) => {
+    if (hasConflictWithSaved) {
+      setSharedEdits(next);
+      return;
+    }
+    if (viewingShared) setSharedDismissed(true);
+    saveProfile({ ...profile, skills: next });
+  };
+
   const toggle = (skill: string) => {
-    saveProfile({
-      ...profile,
-      skills: owned.has(skill) ? skills.filter((code) => code !== skill) : [...skills, skill],
-    });
+    writeSkills(owned.has(skill) ? skills.filter((code) => code !== skill) : [...skills, skill]);
   };
 
   const setSkillOwned = (skill: string, have: boolean) => {
-    const nextSkills = have
-      ? owned.has(skill)
-        ? skills
-        : [...skills, skill]
-      : skills.filter((code) => code !== skill);
-    saveProfile({
-      ...profile,
-      skills: nextSkills,
-    });
+    if (have === owned.has(skill)) return;
+    writeSkills(have ? [...skills, skill] : skills.filter((code) => code !== skill));
   };
 
   const chooseRole = (next: string) => {
@@ -240,8 +275,11 @@ export function LearningPathScreen({
   };
 
   const handleAdvisorSuccess = (envelope: AdvisorRoadmapEnvelope) => {
+    // Tải CV là việc của chính người dùng: gộp vào hồ sơ của họ, không vào bản chia sẻ đang chờ trả lời.
+    const base = hasConflictWithSaved ? profile.skills : skills;
+    if (viewingShared) setSharedDismissed(true);
     const mergedSkills = Array.from(
-      new Set([...skills, ...envelope.data.cv_skills.filter((code) => isSkillCode(code))]),
+      new Set([...base, ...envelope.data.cv_skills.filter((code) => isSkillCode(code))]),
     ).slice(0, MAX_PROFILE_SKILLS);
     saveProfile({
       ...profile,
@@ -384,17 +422,22 @@ export function LearningPathScreen({
       ...profile,
       role,
       level,
-      skills: knownSharedSkills,
+      skills: sharedEdits ?? knownSharedSkills,
     });
+    setSharedEdits(null);
     setSharedDismissed(true);
   };
 
   const keepOwnSkills = () => {
+    setSharedEdits(null);
     setSharedDismissed(true);
   };
 
   const handleClearAllData = () => {
     clearAllProfileData();
+    // Không nhận lại kỹ năng của link chia sẻ ngay sau khi người dùng vừa xóa dữ liệu.
+    setSharedEdits(null);
+    setSharedDismissed(true);
     setAdvisorLoaded(null);
     setConfirmClearData(false);
     setClearedNotice(true);
@@ -482,6 +525,7 @@ export function LearningPathScreen({
           ownedSkills={owned}
           onSuccess={handleAdvisorSuccess}
           onSetSkillOwned={setSkillOwned}
+          pathEnvelope={result?.kind === "ok" ? result.envelope : null}
           onResetAdvisor={activeAdvisor ? () => setAdvisorLoaded(null) : undefined}
         />
       </div>

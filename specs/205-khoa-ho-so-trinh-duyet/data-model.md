@@ -27,3 +27,7 @@ Không thêm bảng, không thêm cột, không thêm revision Alembic.
 ```
 
 `skills` xếp theo `code`. `source` không được phát qua API.
+
+## Cập nhật 2026-12-02 (#200)
+
+Thêm khóa `haido:cv-gaps` = `{"v": 1, "decisions": {"<mã kỹ năng>": "know" | "learn" | "skip"}}`, tối đa 200 mã.

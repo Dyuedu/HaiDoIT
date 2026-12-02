@@ -78,3 +78,9 @@ RED và GREEN: `specs/216-lo-trinh-that/tdd.md`.
 ## Đợt 5 (2026-11-27, Hướng B): mở khóa chọn cấp bậc & lộ trình từ CV
 
 Chi tiết RED/GREEN cho chọn `level` và tải CV trên `/co-van`: [specs/cv-advisor-roadmap/tdd.md](../cv-advisor-roadmap/tdd.md).
+
+## Đợt #122, #123 (2026-12-02)
+
+Lý do: sửa `web/app/components/advisor/learning-path-screen.tsx`: đọc lộ trình đã tải trước khi đổi vai trò (#222); tick trên link chia sẻ khi chưa trả lời chỉ đổi bản trên màn (#123); truyền lộ trình cho form CV (#201). Màn lộ trình, chặng, ngăn chi tiết và các AC của #217 không đổi; `web/lib/learning-path.ts` không đổi.
+
+RED và GREEN: `specs/122-so-sanh-hai-huong/tdd.md`, `specs/123-chia-se-lo-trinh/tdd.md`. `npx vitest run tests/fr22-lo-trinh-hoc.test.tsx` vẫn pass trong lượt chạy toàn bộ (472 passed).
