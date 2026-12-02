@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { label: "Bản đồ", href: "/" },
   { label: "Insights", href: "/insights" },
   { label: "Cố vấn", href: "/co-van" },
+  { label: "Soi tin", href: "/soi-tin" },
 ];
 
 export function AppHeader() {
