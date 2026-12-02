@@ -29,6 +29,7 @@ import { SnapshotCaption } from "../map/snapshot-caption";
 import { CvAdvisorForm } from "./cv-advisor-form";
 import { PathGraph } from "./path-graph";
 import { pathNodeId } from "./path-node";
+import { RoleCompare } from "./role-compare";
 import { SkillPanel } from "./skill-panel";
 
 const LOADING = "Đang tải lộ trình…";
@@ -386,6 +387,20 @@ export function LearningPathScreen({
         )}
         {content}
       </div>
+
+      {role && (
+        <div className="order-5">
+          <RoleCompare
+            currentRole={role}
+            currentLevel={level}
+            currentEnvelope={result?.kind === "ok" ? result.envelope : null}
+            roles={PATH_ROLES}
+            skills={skills}
+            skillName={(code) => nameOf(code) ?? code}
+            onSwitchRole={chooseRole}
+          />
+        </div>
+      )}
     </div>
   );
 }
