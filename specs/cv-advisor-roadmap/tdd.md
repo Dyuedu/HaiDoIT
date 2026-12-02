@@ -44,3 +44,9 @@ Hành vi đổi:
 - Hướng B (LLM viết `blurb`, `advisor_summary`) giữ nguyên theo lựa chọn của người dùng ngày 2026-12-02; đề xuất đổi NFR-15 chờ nhóm duyệt: `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`.
 
 RED và GREEN: `specs/350-cong-extract-duy-nhat/tdd.md`, `specs/119-cv-thieu-ky-nang/tdd.md`, `specs/122-so-sanh-hai-huong/tdd.md`, `specs/123-chia-se-lo-trinh/tdd.md`.
+
+## Đợt #355 (2026-12-02)
+
+Lý do: sửa `advisor.py`, `cv-advisor-form.tsx`, `web/tests/advisor-cv-roadmap.test.tsx`: xóa định danh khỏi văn bản CV trước khi gửi model; câu đồng ý mới. Hành vi User Story 1–3 không đổi, trừ việc model nhận bản đã xóa định danh.
+
+RED và GREEN: `specs/355-xoa-dinh-danh-cv/tdd.md`.

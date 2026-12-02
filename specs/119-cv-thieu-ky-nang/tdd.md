@@ -29,3 +29,9 @@ Commit không ghi RED/GREEN.
 - Lần đầu `eslint` báo `react-hooks/set-state-in-effect` khi đọc câu trả lời trong effect: chuyển sang store `useSyncExternalStore`.
 - Lần đầu cổng AD-23 đỏ vì test gọi `localStorage.getItem`: đổi sang đọc thuộc tính của `Storage`.
 - `cd web && npx vitest run`: **472 passed (39 file)**. `npx tsc --noEmit` và `npx eslint .`: sạch. Cổng: 10/10.
+
+## Đợt #355 (2026-12-02)
+
+Lý do: sửa `web/app/components/advisor/cv-advisor-form.tsx`: câu đồng ý nêu Anthropic (Mỹ) và các loại thông tin bị xóa. Phần trả lời kỹ năng thiếu và danh sách bổ sung CV không đổi; test #119 vẫn tìm ô đồng ý bằng "Tôi đồng ý gửi nội dung CV".
+
+RED và GREEN: `specs/355-xoa-dinh-danh-cv/tdd.md`.

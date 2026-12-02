@@ -52,4 +52,5 @@ Chọn **lựa chọn 2**. NFR-15 đổi thành: lúc người dùng dùng thậ
 
 - `config/extract.toml`: `model = "claude-haiku-5-5"`, `extract_config_version = "2026-12-02.2"`.
 - Ước tính: khoảng 0,0023 USD mỗi CV, khoảng 2,3 USD cho 1.000 CV/tháng.
+- Văn bản CV gửi model đã được xóa họ tên, email, số điện thoại, địa chỉ, ngày sinh, số giấy tờ và link (#355).
 - Việc còn lại (chưa làm): đo `usage` thật trên 20–50 CV, xem chất lượng lời dẫn trên vài CV mẫu, và đặt spend limit ở Anthropic Console để chặn chi phí tháng.

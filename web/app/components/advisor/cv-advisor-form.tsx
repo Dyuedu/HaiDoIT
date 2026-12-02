@@ -261,8 +261,9 @@ export function CvAdvisorForm({
             className="mt-0.5 size-4 shrink-0 cursor-pointer accent-selected"
           />
           <span>
-            Tôi đồng ý gửi nội dung CV để phân tích lộ trình học (hệ thống đọc văn bản trên RAM để đối chiếu với yêu
-            cầu tuyển dụng và có thể gửi tới LLM khi bật khóa API; không lưu bản gốc hay nội dung hồ sơ lên máy chủ).
+            Tôi đồng ý gửi nội dung CV để phân tích lộ trình học. Máy chủ đọc CV trên RAM, xóa họ tên, email, số điện
+            thoại, địa chỉ, ngày sinh, số giấy tờ và đường link, rồi gửi phần còn lại tới Anthropic (Mỹ) để phân tích.
+            Không lưu CV.
           </span>
         </label>
 

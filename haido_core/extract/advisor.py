@@ -11,7 +11,7 @@ import logging
 import os
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -27,6 +27,7 @@ from haido_core.extract.gate import (
     call_claude_through_gate,
     load_gate_config,
 )
+from haido_core.extract.redact import redact_cv_text
 from haido_core.vocab.skills import (
     MAX_PROFILE_SKILLS,
     SeedSkill,
@@ -515,7 +516,10 @@ def generate_advisor_roadmap(
     if cfg.mode == "offline" or (cfg.mode == "auto" and not cfg.api_key and llm_caller is None):
         return build_fallback_plan(inp)
 
-    system_prompt, user_prompt = _build_prompt(inp)
+    # #355: văn bản CV rời máy chủ chỉ sau khi xóa định danh; bộ dựng dự phòng vẫn đọc bản gốc trên RAM.
+    redacted = redact_cv_text(inp.document_chars)
+    logger.info("advisor_cv_redacted counts=%s", sorted(redacted.counts.items()))
+    system_prompt, user_prompt = _build_prompt(replace(inp, document_chars=redacted.text))
     gate_cfg = ExtractGateConfig(
         provider=cfg.provider or ALLOWED_PROVIDER,
         model=cfg.model,

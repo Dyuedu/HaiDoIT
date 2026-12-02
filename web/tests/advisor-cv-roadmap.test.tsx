@@ -125,6 +125,17 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
     expect(readProfile().level).toBe("mid");
   });
 
+  it("câu đồng ý nói rõ nơi nhận ở nước ngoài và việc xóa định danh trước khi gửi (#355)", async () => {
+    routeAdvisorApis();
+    await open({ role: "backend", level: "junior" });
+    const consentBox = await screen.findByRole("checkbox", { name: /Tôi đồng ý gửi nội dung CV/i });
+    const label = consentBox.closest("label")?.textContent ?? "";
+    expect(label).toMatch(/Anthropic/);
+    expect(label).toMatch(/Mỹ/);
+    expect(label).toMatch(/xóa họ tên, email, số điện thoại, địa chỉ, ngày sinh, số giấy tờ và đường link/);
+    expect(label).not.toMatch(/khi bật khóa API/);
+  });
+
   it("chặn gửi CV khi chưa đánh dấu đồng ý; khi đồng ý sẽ gửi POST, hiện tiến trình, đồng bộ cv_skills và vẽ PathGraph", async () => {
     const user = userEvent.setup();
     writeProfile({ v: 1, role: "backend", level: "junior", skills: ["git"] });

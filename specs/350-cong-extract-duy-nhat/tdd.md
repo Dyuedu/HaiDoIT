@@ -54,3 +54,9 @@ Lý do: người dùng chốt quyết định NFR-15, chọn `claude-haiku-5-5`.
 - `uv run pytest tests/core/test_extract_gate.py -q`: **9 passed in 0.30s**.
 - `uv run pytest -q`: **1567 passed, 368 skipped, 1 warning in 77.05s (0:01:17)**. Cổng: 10 gates: 10 pass, 0 skipped (code not present yet), 0 failed. Ruff: All checks passed!.
 - Chưa gọi model thật (cần khóa API và tốn phí): chất lượng lời dẫn của Haiku chưa được kiểm trên CV mẫu.
+
+## Đợt #355 (2026-12-02)
+
+Lý do: sửa `haido_core/extract/advisor.py`: văn bản CV qua `redact_cv_text` trước khi dựng prompt gửi cổng extract. Cổng, config, trần lượt và các AC của #350 không đổi.
+
+RED và GREEN: `specs/355-xoa-dinh-danh-cv/tdd.md`.
