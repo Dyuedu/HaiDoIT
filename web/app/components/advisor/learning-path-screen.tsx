@@ -178,6 +178,18 @@ export function LearningPathScreen({
     });
   };
 
+  const setSkillOwned = (skill: string, have: boolean) => {
+    const nextSkills = have
+      ? owned.has(skill)
+        ? skills
+        : [...skills, skill]
+      : skills.filter((code) => code !== skill);
+    saveProfile({
+      ...profile,
+      skills: nextSkills,
+    });
+  };
+
   const chooseRole = (next: string) => {
     if (!ROLE_CODES.has(next)) return;
     setChosenRole(next);
@@ -356,6 +368,7 @@ export function LearningPathScreen({
           advisorData={advisorEnvelope?.data ?? null}
           ownedSkills={owned}
           onSuccess={handleAdvisorSuccess}
+          onSetSkillOwned={setSkillOwned}
           onResetAdvisor={activeAdvisor ? () => setAdvisorLoaded(null) : undefined}
         />
       </div>

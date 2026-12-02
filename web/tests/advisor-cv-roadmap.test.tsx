@@ -166,7 +166,7 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
     expect(summarySection.textContent).toContain("CV đã thể hiện SQL và Git.");
     expect(summarySection.textContent).toContain("Phân tích bằng AI + dữ liệu JD");
     expect(within(summarySection).getByText("SQL")).toBeTruthy();
-    expect(within(summarySection).getByText("Java")).toBeTruthy();
+    expect(within(summarySection).getAllByText("Java").length).toBeGreaterThanOrEqual(1);
 
     expect(readProfile().skills).toEqual(["git", "sql"]);
 
@@ -178,6 +178,12 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
     expect(api.postCalls).toHaveLength(postCountBefore);
     expect(api.getCalls).toHaveLength(getCountBefore);
     expect(screen.getByTestId("path-count").textContent).toContain("3/");
+
+    // #119 (#200-#202): Xác nhận kỹ năng thiếu là "Đã biết, bổ sung CV" -> thêm vào danh sách bổ sung CV & lưu hồ sơ
+    const javaGroup = screen.getByRole("group", { name: "Trạng thái Java" });
+    await user.click(within(javaGroup).getByRole("button", { name: "Đã biết, bổ sung CV" }));
+    expect(readProfile().skills).toContain("java");
+    expect(screen.getByRole("heading", { name: /Nên bổ sung ngay vào CV/i })).toBeTruthy();
   });
 
   it("chặn tệp sai định dạng hoặc vượt quá 5 MB ngay tại trình duyệt và hiện lỗi từ server khi CV là bản scan", async () => {

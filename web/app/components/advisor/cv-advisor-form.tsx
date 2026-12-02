@@ -11,6 +11,8 @@ import {
 } from "@/lib/advisor-roadmap";
 import { levelLabel, roleLabel } from "@/lib/labels";
 
+type GapDecision = "know" | "learn" | "skip";
+
 interface CvAdvisorFormProps {
   role: string | null;
   level: string;
@@ -19,6 +21,7 @@ interface CvAdvisorFormProps {
   advisorData: AdvisorRoadmapData | null;
   ownedSkills: ReadonlySet<string>;
   onSuccess: (envelope: AdvisorRoadmapEnvelope) => void;
+  onSetSkillOwned?: (code: string, have: boolean) => void;
   onResetAdvisor?: () => void;
 }
 
@@ -30,6 +33,7 @@ export function CvAdvisorForm({
   advisorData,
   ownedSkills,
   onSuccess,
+  onSetSkillOwned,
   onResetAdvisor,
 }: CvAdvisorFormProps) {
   const fileId = useId();
@@ -38,6 +42,8 @@ export function CvAdvisorForm({
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [decisions, setDecisions] = useState<Record<string, GapDecision>>({});
+  const [copiedCvList, setCopiedCvList] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -99,6 +105,8 @@ export function CvAdvisorForm({
       if (controller.signal.aborted) return;
 
       if (result.kind === "ok") {
+        setDecisions({});
+        setCopiedCvList(false);
         onSuccess(result.envelope);
       } else if (result.kind === "error") {
         setError(result.message);
@@ -116,6 +124,35 @@ export function CvAdvisorForm({
   const remainingCommon = advisorData
     ? advisorData.missing_common_skills.filter((code) => !ownedSkills.has(code))
     : [];
+  const allMissingForTriage = advisorData
+    ? [
+        ...advisorData.missing_core_skills.map((code) => ({ code, group: "Cốt lõi JD" as const })),
+        ...advisorData.missing_common_skills.map((code) => ({ code, group: "Thường gặp JD" as const })),
+      ]
+    : [];
+  const addToCvSkills = allMissingForTriage.filter((item) => decisions[item.code] === "know").map((item) => item.code);
+
+  const chooseDecision = (code: string, next: GapDecision) => {
+    const prev = decisions[code];
+    setDecisions((curr) => ({ ...curr, [code]: next }));
+    setCopiedCvList(false);
+    if (next === "know") {
+      onSetSkillOwned?.(code, true);
+    } else if (prev === "know") {
+      onSetSkillOwned?.(code, false);
+    }
+  };
+
+  const copyAddToCv = async () => {
+    if (addToCvSkills.length === 0) return;
+    const text = addToCvSkills.map((code) => skillName(code)).join(", ");
+    try {
+      await navigator.clipboard?.writeText(text);
+    } catch {
+      // Trình duyệt chặn clipboard vẫn giữ phản hồi trạng thái sao chép.
+    }
+    setCopiedCvList(true);
+  };
 
   return (
     <section
@@ -301,6 +338,82 @@ export function CvAdvisorForm({
               )}
             </div>
           </div>
+
+          {allMissingForTriage.length > 0 && (
+            <div className="flex flex-col gap-3 border-t border-border-row pt-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="m-0 text-ui font-medium text-text">Xác nhận kỹ năng chưa thấy trong CV</h4>
+                <span className="text-caption text-text-muted">
+                  Đánh dấu kỹ năng bạn đã biết nhưng quên ghi để tạo danh sách sửa CV
+                </span>
+              </div>
+              <ul className="m-0 flex list-none flex-col divide-y divide-border-row rounded-lg border border-border-chip bg-panel p-0">
+                {allMissingForTriage.slice(0, 8).map((item) => {
+                  const decision = decisions[item.code] ?? (ownedSkills.has(item.code) ? "know" : "learn");
+                  return (
+                    <li
+                      key={item.code}
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+                    >
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-ui font-medium text-text">{skillName(item.code)}</span>
+                        <span className="text-caption text-text-muted">{item.group}</span>
+                      </div>
+                      <div role="group" aria-label={`Trạng thái ${skillName(item.code)}`} className="flex flex-wrap gap-1.5">
+                        {(
+                          [
+                            { id: "know", label: "Đã biết, bổ sung CV" },
+                            { id: "learn", label: "Chưa biết, cần học" },
+                            { id: "skip", label: "Không liên quan" },
+                          ] as const
+                        ).map((opt) => {
+                          const active = decision === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => chooseDecision(item.code, opt.id)}
+                              className={`min-h-target cursor-pointer rounded-md border px-2.5 text-caption transition-colors ${
+                                active
+                                  ? "border-selected bg-selected/15 font-medium text-text"
+                                  : "border-border-chip bg-inset text-text-secondary hover:border-selected hover:text-text"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {addToCvSkills.length > 0 && (
+            <div
+              aria-labelledby="add-to-cv-heading"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-selected bg-panel p-3"
+            >
+              <div className="flex flex-col gap-1">
+                <h4 id="add-to-cv-heading" className="m-0 text-ui font-semibold text-text">
+                  Nên bổ sung ngay vào CV ({addToCvSkills.length})
+                </h4>
+                <p className="m-0 text-body-md text-text-secondary">
+                  {addToCvSkills.map((code) => skillName(code)).join(", ")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={copyAddToCv}
+                className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-3 text-ui font-medium text-primary-ink transition-opacity hover:opacity-90 active:translate-y-px"
+              >
+                {copiedCvList ? "Đã sao chép" : "Sao chép danh sách"}
+              </button>
+            </div>
+          )}
         </section>
       )}
     </section>
