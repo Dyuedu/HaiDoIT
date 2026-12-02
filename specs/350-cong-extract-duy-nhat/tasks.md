@@ -11,5 +11,5 @@
 - [x] T004 [KB1.7] `schemas/learning_path.py`, `advisor_service.py`, `web/lib/advisor-roadmap.ts`, `docs/api/openapi.json`
 - [x] T005 [KB2] `haido_api/rate_limit.py`, `routes/market.py`, `web/app/api/[...path]/route.ts`, `deploy/compose.prod.yml`
 - [x] T006 [KB3] `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`
-- [ ] T007 [KB3] Nhóm duyệt quyết định NFR-15 (mở issue `type:decision`)
+- [x] T007 [KB3] Chốt quyết định NFR-15: Haiku 5.5 (2026-12-02); `config/extract.toml` đổi model, `extract_config_version = "2026-12-02.2"`
 - [x] T008 Ghi đợt mới vào `tdd.md` của `cv-advisor-roadmap`, #343, #216, #309

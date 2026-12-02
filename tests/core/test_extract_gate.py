@@ -78,6 +78,11 @@ def test_config_that_co_phien_ban_va_khong_tro_vao_model_da_ngung() -> None:
     assert cfg.prompt_version
 
 
+def test_config_dung_model_theo_quyet_dinh_nfr15() -> None:
+    # docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md, chốt 2026-12-02: Haiku 5.5 để nằm trong trần chi phí NFR-15.
+    assert load_gate_config().model == "claude-haiku-5-5"
+
+
 def test_config_sai_bi_tu_choi(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         load_gate_config(_write_config(tmp_path, model=""))

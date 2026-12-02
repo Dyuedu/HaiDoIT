@@ -1,13 +1,14 @@
 # Cổng extract duy nhất (AD-9, #350): model và phiên bản prompt cho mọi lần gọi mô hình lúc người dùng gửi yêu cầu.
 # Đổi bất kỳ giá trị nào ở đây thì tăng extract_config_version; mỗi kết quả trả về ghi lại model, prompt_version và
 # extract_config_version đã dùng. Khóa API đọc từ biến môi trường (ANTHROPIC_API_KEY hoặc HAIDO_LLM_API_KEY), không nằm ở đây.
-extract_config_version = "2026-12-02.1"
+extract_config_version = "2026-12-02.2"
 
 # AD-9: v1 chỉ gọi Claude.
 provider = "anthropic"
 
-# claude-sonnet-4-20250514 (mặc định cũ trong mã) đã ngừng phục vụ từ 2026-06-15. Sonnet hiện hành.
-model = "claude-sonnet-5-5"
+# Haiku 5.5 theo quyết định NFR-15 (docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md, 2026-12-02): ~0,0023 USD
+# mỗi CV, nằm trong trần chi phí tháng. claude-sonnet-4-20250514 (mặc định cũ trong mã) đã ngừng từ 2026-06-15.
+model = "claude-haiku-5-5"
 
 # Tăng khi đổi nội dung prompt trong haido_core/extract/advisor.py.
 prompt_version = "advisor-v2"

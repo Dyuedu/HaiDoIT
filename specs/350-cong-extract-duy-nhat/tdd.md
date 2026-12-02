@@ -41,3 +41,16 @@ Lần chạy đầu: lỗi lúc collect (`DEFAULT_EXTRACT_CONFIG_PATH` chưa có
 - `uv run pytest -q`: **1566 passed, 368 skipped, 1 warning in 91.89s (0:01:31)**.
 - `uv run ruff check .`: sạch (sau khi đổi `re.M` thành `re.MULTILINE`).
 - `uv run python tools/gates/check_gates.py`: **10/10 pass**.
+
+## RED — Đợt 2 (2026-12-02): chốt AC4 bằng Haiku 5.5
+
+Lý do: người dùng chốt quyết định NFR-15, chọn `claude-haiku-5-5`. Thêm `test_config_dung_model_theo_quyet_dinh_nfr15`.
+
+`uv run pytest tests/core/test_extract_gate.py -q`: **1 fail, 8 pass**. Lỗi `assert 'claude-sonnet-5-5' == 'claude-haiku-5-5'`.
+
+## GREEN — Đợt 2 (2026-12-02)
+
+- Đổi `config/extract.toml` (`model`, `extract_config_version`) và ghi quyết định vào `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`.
+- `uv run pytest tests/core/test_extract_gate.py -q`: **9 passed in 0.30s**.
+- `uv run pytest -q`: **1567 passed, 368 skipped, 1 warning in 77.05s (0:01:17)**. Cổng: 10 gates: 10 pass, 0 skipped (code not present yet), 0 failed. Ruff: All checks passed!.
+- Chưa gọi model thật (cần khóa API và tốn phí): chất lượng lời dẫn của Haiku chưa được kiểm trên CV mẫu.

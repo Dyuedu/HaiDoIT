@@ -1,6 +1,6 @@
-# Đề xuất quyết định: cho LLM viết lời dẫn Cố vấn lúc người dùng gửi CV (đổi NFR-15)
+# Quyết định: cho LLM viết lời dẫn Cố vấn lúc người dùng gửi CV, dùng Claude Haiku 5.5 (đổi NFR-15)
 
-**Trạng thái**: Chờ nhóm duyệt. Chưa có hiệu lực cho tới khi nhóm chốt (mở issue `type:decision` trỏ về file này).
+**Trạng thái**: Đã chốt 2026-12-02 (lựa chọn 2). Người chốt: chủ repo, trong buổi nghiệm thu #350.
 **Ngày**: 2026-12-02
 **Liên quan**: #350 (AC4), `specs/cv-advisor-roadmap/spec.md` (Hướng B, 27/11/2026), `specs/350-cong-extract-duy-nhat/`.
 
@@ -31,8 +31,8 @@ Giá theo bảng giá API của Anthropic (USD / 1 triệu token, tra ngày 2026
 
 | Model | Mỗi lần gọi | 300 CV/tháng | 1.000 CV/tháng | 3.000 CV/tháng |
 |---|---|---|---|---|
-| `claude-sonnet-5-5` (đang đặt trong `config/extract.toml`) | ~$0,046 | ~$14 | ~$46 | ~$138 |
-| `claude-haiku-5-5` | ~$0,0023 | ~$0,7 | ~$2,3 | ~$7 |
+| `claude-sonnet-5-5` | ~$0,046 | ~$14 | ~$46 | ~$138 |
+| `claude-haiku-5-5` (đã chọn) | ~$0,0023 | ~$0,7 | ~$2,3 | ~$7 |
 | `claude-opus-5-5` | ~$0,092 | ~$28 | ~$92 | ~$276 |
 
 Lưu ý:
@@ -46,4 +46,10 @@ Lưu ý:
 2. **Giữ LLM nhưng dùng Haiku 5.5**: đổi `model` trong `config/extract.toml`, tăng `extract_config_version`, kiểm chất lượng lời dẫn trên vài CV mẫu.
 3. **Không đổi NFR-15**: model chỉ trích kỹ năng, lời dẫn và tóm tắt lấy từ text soạn sẵn (`build_fallback_plan` đã có sẵn). Khi đó cập nhật `specs/cv-advisor-roadmap/spec.md` (bỏ phần Hướng B về `blurb`).
 
-Khi nhóm chốt, ghi lựa chọn và ngày vào đây, rồi đánh dấu AC4 của #350.
+## Quyết định (2026-12-02)
+
+Chọn **lựa chọn 2**. NFR-15 đổi thành: lúc người dùng dùng thật, LLM được gọi ở trích CV (FR-12), trích tin dán (FR-26) và một lần gọi ở Cố vấn khi người dùng tải CV. Lần gọi này vừa trích kỹ năng vừa viết lời dẫn và tóm tắt, chạy bằng `claude-haiku-5-5` qua cổng extract. Trần chi phí 5–10 USD/tháng giữ nguyên.
+
+- `config/extract.toml`: `model = "claude-haiku-5-5"`, `extract_config_version = "2026-12-02.2"`.
+- Ước tính: khoảng 0,0023 USD mỗi CV, khoảng 2,3 USD cho 1.000 CV/tháng.
+- Việc còn lại (chưa làm): đo `usage` thật trên 20–50 CV, xem chất lượng lời dẫn trên vài CV mẫu, và đặt spend limit ở Anthropic Console để chặn chi phí tháng.

@@ -2,7 +2,7 @@
 
 **Feature Branch**: `fix/pdf-header-tolerance`
 **Created**: 2026-12-02
-**Status**: AC1, AC2, AC3, AC5 xong (chờ review). AC4 chờ nhóm duyệt `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`.
+**Status**: Xong (chờ review). AC4 đạt bằng quyết định đổi NFR-15 chốt 2026-12-02 (`docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`): dùng `claude-haiku-5-5`.
 **Input**: GitHub issue [#350](https://github.com/Dyuedu/HaiDoIT/issues/350) — Route the CV advisor's model calls through the single extract gate.
 
 ## Bối cảnh
@@ -41,7 +41,9 @@ Người dùng chọn giữ LLM viết lời dẫn (AC4 nhánh hai): xem `docs/d
 
 ### Kịch bản 3 - Lời dẫn (AC4)
 
-Chưa đạt. Hành vi giữ nguyên (model viết `blurb`, `advisor_summary`). Văn bản đề xuất đổi NFR-15 kèm ước tính chi phí tháng: `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`, chờ nhóm duyệt.
+Model viết `blurb` và `advisor_summary` (giữ Hướng B). Quyết định đổi NFR-15 kèm ước tính chi phí tháng đã chốt ngày 2026-12-02: `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`.
+
+1. **Given** config thật, **Then** `model = claude-haiku-5-5`, đúng model trong quyết định.
 
 ### Kịch bản 4 - Test chặn gọi provider ngoài gate (AC5)
 
