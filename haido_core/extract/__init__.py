@@ -13,18 +13,36 @@ from haido_core.extract.advisor import (
     load_advisor_config,
 )
 from haido_core.extract.cv_parser import UnreadableCvError, extract_document_chars
+from haido_core.extract.gate import (
+    ADVISOR_PROMPT_VERSION,
+    ALLOWED_PROVIDER,
+    DEFAULT_CLAUDE_MODEL,
+    DisallowedProviderError,
+    ExtractGateConfig,
+    GateResponse,
+    call_claude_through_gate,
+    load_gate_config,
+)
 
 __all__ = [
+    "ADVISOR_PROMPT_VERSION",
+    "ALLOWED_PROVIDER",
+    "DEFAULT_CLAUDE_MODEL",
     "AdvisorGenerationError",
     "AdvisorInput",
     "AdvisorLlmConfig",
+    "DisallowedProviderError",
+    "ExtractGateConfig",
+    "GateResponse",
     "MarketSkillContext",
     "RawAdvisorPlan",
     "RawStage",
     "RawStageNode",
     "UnreadableCvError",
     "build_fallback_plan",
+    "call_claude_through_gate",
     "extract_document_chars",
     "generate_advisor_roadmap",
     "load_advisor_config",
+    "load_gate_config",
 ]

@@ -10,17 +10,25 @@ import json
 import logging
 import os
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote_plus
 
-import httpx
-
 from haido_core.domain.mapping import VocabularyMapper
 from haido_core.domain.posting_text import fold, skill_counts
+from haido_core.extract.gate import (
+    ADVISOR_PROMPT_VERSION,
+    ALLOWED_PROVIDER,
+    DEFAULT_ANTHROPIC_BASE_URL,
+    DEFAULT_CLAUDE_MODEL,
+    ExtractGateConfig,
+    LlmCaller,
+    call_claude_through_gate,
+    load_gate_config,
+)
 from haido_core.vocab.skills import (
     MAX_PROFILE_SKILLS,
     SeedSkill,
@@ -32,12 +40,6 @@ logger = logging.getLogger("haido_core.extract.advisor")
 
 AdvisorMode = Literal["auto", "llm", "offline"]
 GenerationMode = Literal["llm", "market_fallback"]
-
-_DEFAULT_MODELS: dict[str, str] = {
-    "anthropic": "claude-sonnet-4-20250514",
-    "openai": "gpt-4o-mini",
-    "gemini": "gemini-2.5-flash",
-}
 _HTTPS_RE = re.compile(r"^https://\S+$")
 # Dùng mã thoát Unicode để tránh chuỗi mẫu nằm trực tiếp trong mã nguồn khi cổng FR-25/31/47 quét file .py.
 _BANNED_PHRASES: tuple[str, ...] = (
@@ -103,51 +105,34 @@ class RawAdvisorPlan:
     advisor_summary: str
     stages: list[RawStage]
     generation_mode: GenerationMode
+    model_id: str | None = None
+    prompt_version: str = ADVISOR_PROMPT_VERSION
 
 
 @dataclass(frozen=True, slots=True)
 class AdvisorLlmConfig:
     mode: AdvisorMode = "auto"
-    provider: str | None = None
+    provider: str | None = ALLOWED_PROVIDER
     api_key: str | None = None
-    model: str | None = None
+    model: str | None = DEFAULT_CLAUDE_MODEL
     base_url: str | None = None
+    prompt_version: str = ADVISOR_PROMPT_VERSION
     timeout_seconds: float = 14.0
 
 
-LlmCaller = Callable[[str, str], str]
-
-
 def load_advisor_config() -> AdvisorLlmConfig:
-    """Đọc cấu hình LLM từ biến môi trường."""
+    """Đọc cấu hình LLM từ cổng extract duy nhất (`AD-9`, #350)."""
     raw_mode = os.environ.get("HAIDO_ADVISOR_MODE", "auto").strip().lower()
     mode: AdvisorMode = raw_mode if raw_mode in ("auto", "llm", "offline") else "auto"
-    explicit_provider = os.environ.get("HAIDO_LLM_PROVIDER", "").strip().lower() or None
-    explicit_key = os.environ.get("HAIDO_LLM_API_KEY", "").strip() or None
-    base_url = os.environ.get("HAIDO_LLM_BASE_URL", "").strip() or None
-    model = os.environ.get("HAIDO_LLM_MODEL", "").strip() or None
-
-    provider = explicit_provider
-    api_key = explicit_key
-    if not api_key:
-        if (provider in (None, "anthropic")) and os.environ.get("ANTHROPIC_API_KEY", "").strip():
-            provider = "anthropic"
-            api_key = os.environ["ANTHROPIC_API_KEY"].strip()
-        elif (provider in (None, "openai")) and os.environ.get("OPENAI_API_KEY", "").strip():
-            provider = "openai"
-            api_key = os.environ["OPENAI_API_KEY"].strip()
-        elif (provider in (None, "gemini")) and os.environ.get("GEMINI_API_KEY", "").strip():
-            provider = "gemini"
-            api_key = os.environ["GEMINI_API_KEY"].strip()
-    elif provider is None:
-        provider = "openai" if base_url else "anthropic"
-
+    gate = load_gate_config()
     return AdvisorLlmConfig(
         mode=mode,
-        provider=provider,
-        api_key=api_key,
-        model=model,
-        base_url=base_url,
+        provider=gate.provider,
+        api_key=gate.api_key,
+        model=gate.model,
+        base_url=gate.base_url,
+        prompt_version=gate.prompt_version,
+        timeout_seconds=gate.timeout_seconds,
     )
 
 
@@ -265,73 +250,6 @@ def _build_prompt(inp: AdvisorInput) -> tuple[str, str]:
     return system_prompt, user_prompt
 
 
-def _call_llm_http(system_prompt: str, user_prompt: str, cfg: AdvisorLlmConfig) -> str:
-    if not cfg.api_key or not cfg.provider:
-        raise AdvisorGenerationError("Chưa cấu hình API key cho LLM.")
-    model = cfg.model or _DEFAULT_MODELS.get(cfg.provider, _DEFAULT_MODELS["anthropic"])
-    with httpx.Client(timeout=cfg.timeout_seconds) as client:
-        if cfg.provider == "anthropic":
-            resp = client.post(
-                (cfg.base_url or "https://api.anthropic.com").rstrip("/") + "/v1/messages",
-                headers={
-                    "x-api-key": cfg.api_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json",
-                },
-                json={
-                    "model": model,
-                    "max_tokens": 4096,
-                    "system": system_prompt,
-                    "messages": [{"role": "user", "content": user_prompt}],
-                },
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            blocks = payload.get("content", [])
-            return "\n".join(str(b.get("text", "")) for b in blocks if b.get("type") == "text")
-
-        if cfg.provider == "gemini":
-            base = (cfg.base_url or "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
-            resp = client.post(
-                f"{base}/models/{model}:generateContent",
-                params={"key": cfg.api_key},
-                headers={"content-type": "application/json"},
-                json={
-                    "systemInstruction": {"parts": [{"text": system_prompt}]},
-                    "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
-                },
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            candidates = payload.get("candidates", [])
-            parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
-            return "\n".join(str(p.get("text", "")) for p in parts)
-
-        # OpenAI / OpenAI-compatible
-        base = (cfg.base_url or "https://api.openai.com/v1").rstrip("/")
-        resp = client.post(
-            f"{base}/chat/completions",
-            headers={
-                "authorization": f"Bearer {cfg.api_key}",
-                "content-type": "application/json",
-            },
-            json={
-                "model": model,
-                "temperature": 0.2,
-                "response_format": {"type": "json_object"},
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-            },
-        )
-        resp.raise_for_status()
-        payload = resp.json()
-        choices = payload.get("choices", [])
-        return str(choices[0]["message"]["content"]) if choices else ""
-
-
 def _parse_json_reply(raw_reply: str) -> dict[str, Any]:
     text = raw_reply.strip()
     if text.startswith("```"):
@@ -358,6 +276,8 @@ def _normalize_plan(
     raw_stages: Sequence[dict[str, Any]],
     inp: AdvisorInput,
     mode: GenerationMode,
+    model_id: str | None = None,
+    prompt_version: str = ADVISOR_PROMPT_VERSION,
 ) -> RawAdvisorPlan:
     vocab_map = {s.code: s for s in inp.vocab}
     market_map = {s.code: s for s in inp.market_skills}
@@ -451,6 +371,8 @@ def _normalize_plan(
         advisor_summary=summary,
         stages=normalized_stages,
         generation_mode=mode,
+        model_id=model_id,
+        prompt_version=prompt_version,
     )
 
 
@@ -585,10 +507,22 @@ def generate_advisor_roadmap(
         return build_fallback_plan(inp)
 
     system_prompt, user_prompt = _build_prompt(inp)
-    caller = llm_caller or (lambda sys_p, usr_p: _call_llm_http(sys_p, usr_p, cfg))
+    gate_cfg = ExtractGateConfig(
+        provider=cfg.provider or ALLOWED_PROVIDER,
+        model=cfg.model or DEFAULT_CLAUDE_MODEL,
+        prompt_version=cfg.prompt_version,
+        api_key=cfg.api_key,
+        base_url=(cfg.base_url or DEFAULT_ANTHROPIC_BASE_URL).rstrip("/"),
+        timeout_seconds=cfg.timeout_seconds,
+    )
     try:
-        raw_reply = caller(system_prompt, user_prompt)
-        parsed = _parse_json_reply(raw_reply)
+        gate_resp = call_claude_through_gate(
+            system_prompt,
+            user_prompt,
+            gate_cfg,
+            llm_caller=llm_caller,
+        )
+        parsed = _parse_json_reply(gate_resp.text)
         raw_cv = parsed.get("cv_skills")
         raw_summary = parsed.get("advisor_summary")
         raw_stages = parsed.get("stages")
@@ -600,6 +534,8 @@ def generate_advisor_roadmap(
             raw_stages=raw_stages,
             inp=inp,
             mode="llm",
+            model_id=gate_resp.model,
+            prompt_version=gate_resp.prompt_version,
         )
     except Exception as exc:
         if cfg.mode == "llm" and llm_caller is None:
