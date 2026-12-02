@@ -18,7 +18,7 @@ import {
 } from "./city-shares-view";
 import { cityLabel, levelLabel, roleLabel } from "./labels";
 import type { MarketOverviewEnvelope, OverviewRole, OverviewShare } from "./market-overview";
-import { skillProfileHref } from "./newcomer-roles-view";
+import { learningPathHref } from "./skill-profile-view";
 
 /** Mã giả của biểu đồ vai trò khi chưa chọn cấp nào. */
 export const ALL_LEVELS_KEY = "all";
@@ -266,7 +266,7 @@ function barRow(
   return {
     key: role.role,
     label: roleLabel(role.role),
-    href: skillProfileHref(role.role),
+    href: learningPathHref(role.role, "entry"),
     countText: formatCount(count),
     shareText: stat.value === null ? NOT_ENOUGH_DATA : `${formatPercent(stat.value)} ${suffix}`,
     length,

@@ -129,23 +129,42 @@ export function CvAdvisorForm({
         <span className="text-caption text-text-muted">PDF hoặc DOCX · Tối đa 5 MB · Không lưu tệp CV</span>
       </div>
 
+      {!role && (
+        <p className="m-0 text-caption text-text-muted">
+          Chọn <strong className="text-text">Vai trò</strong> mục tiêu ở trên để mở khóa tạo lộ trình từ CV.
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={fileId} className="font-mono text-kicker uppercase text-text-muted">
+          <span className="text-ui font-medium text-text-secondary">
             Tệp CV (PDF hoặc DOCX, tối đa 5 MB)
-          </label>
-          <input
-            id={fileId}
-            type="file"
-            accept={CV_ACCEPT_ATTR}
-            onChange={handleFileChange}
-            className="min-h-target w-full cursor-pointer rounded-lg border border-border-chip bg-inset px-3 py-2 text-body-md text-text file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-border-chip file:bg-panel file:px-3 file:py-1.5 file:text-ui file:text-text-secondary hover:border-selected"
-          />
-          {file && (
-            <p className="m-0 text-caption text-text-secondary">
-              Đã chọn: <span className="font-mono text-text">{file.name}</span>
-            </p>
-          )}
+          </span>
+          <div className="flex min-h-target flex-wrap items-center gap-3 rounded-lg border border-border-chip bg-inset px-3 py-2">
+            <label
+              htmlFor={fileId}
+              className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border border-border-chip bg-panel px-3 py-1.5 text-ui font-medium text-text transition-colors hover:border-selected"
+            >
+              Chọn tệp CV
+            </label>
+            <input
+              id={fileId}
+              type="file"
+              accept={CV_ACCEPT_ATTR}
+              onChange={handleFileChange}
+              aria-label="Tệp CV (PDF hoặc DOCX, tối đa 5 MB)"
+              className="sr-only"
+            />
+            <span className="text-body-md text-text-secondary">
+              {file ? (
+                <>
+                  Đã chọn: <span className="font-mono text-text">{file.name}</span>
+                </>
+              ) : (
+                "Chưa chọn tệp nào"
+              )}
+            </span>
+          </div>
         </div>
 
         <label
@@ -171,8 +190,8 @@ export function CvAdvisorForm({
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"
-            disabled={submitting}
-            className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-selected bg-notice px-4 text-ui font-medium text-text transition-colors hover:bg-inset disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={submitting || !role}
+            className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-4 text-ui font-medium text-primary-ink transition-opacity hover:opacity-90 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Đang tạo lộ trình…" : "Tạo lộ trình từ CV"}
           </button>
@@ -229,7 +248,7 @@ export function CvAdvisorForm({
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="flex flex-col gap-1.5">
-              <span className="font-mono text-kicker uppercase text-text-muted">Kỹ năng thấy trong CV</span>
+              <span className="text-ui font-medium text-text-secondary">Kỹ năng thấy trong CV</span>
               {advisorData.cv_skills.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
                   {advisorData.cv_skills.map((code) => (
@@ -247,7 +266,7 @@ export function CvAdvisorForm({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="font-mono text-kicker uppercase text-amber-soft">Cốt lõi JD cần bổ sung</span>
+              <span className="text-ui font-medium text-amber-soft">Cốt lõi JD cần bổ sung</span>
               {remainingCore.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
                   {remainingCore.map((code) => (
@@ -265,7 +284,7 @@ export function CvAdvisorForm({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="font-mono text-kicker uppercase text-text-muted">Thường gặp JD cần bổ sung</span>
+              <span className="text-ui font-medium text-text-secondary">Thường gặp JD cần bổ sung</span>
               {remainingCommon.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
                   {remainingCommon.map((code) => (

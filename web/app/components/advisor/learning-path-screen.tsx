@@ -347,28 +347,32 @@ export function LearningPathScreen({
         )}
       </div>
 
-      <CvAdvisorForm
-        role={role}
-        level={level}
-        haveSkills={skills}
-        skillName={(code) => nameOf(code) ?? code}
-        advisorData={advisorEnvelope?.data ?? null}
-        ownedSkills={owned}
-        onSuccess={handleAdvisorSuccess}
-        onResetAdvisor={activeAdvisor ? () => setAdvisorLoaded(null) : undefined}
-      />
+      <div className={activeAdvisor ? "order-2" : "order-4"}>
+        <CvAdvisorForm
+          role={role}
+          level={level}
+          haveSkills={skills}
+          skillName={(code) => nameOf(code) ?? code}
+          advisorData={advisorEnvelope?.data ?? null}
+          ownedSkills={owned}
+          onSuccess={handleAdvisorSuccess}
+          onResetAdvisor={activeAdvisor ? () => setAdvisorLoaded(null) : undefined}
+        />
+      </div>
 
-      {role && (
-        <p
-          ref={statusRef}
-          role="status"
-          tabIndex={-1}
-          className={result === null ? "m-0 text-body-md text-text-muted" : "sr-only"}
-        >
-          {result === null ? LOADING : ""}
-        </p>
-      )}
-      {content}
+      <div className="order-3 flex flex-col gap-6">
+        {role && (
+          <p
+            ref={statusRef}
+            role="status"
+            tabIndex={-1}
+            className={result === null ? "m-0 text-body-md text-text-muted" : "sr-only"}
+          >
+            {result === null ? LOADING : ""}
+          </p>
+        )}
+        {content}
+      </div>
     </div>
   );
 }

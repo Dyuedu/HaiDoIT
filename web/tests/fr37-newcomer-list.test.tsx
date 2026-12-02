@@ -163,7 +163,7 @@ describe("fr37 #147 — danh sách vai trò còn tuyển người mới", () => 
     routeNewcomer(() => jsonResponse(200, fixture));
     const rows = items(await openList());
     const link = within(rows[0]).getByRole("link");
-    expect(link.getAttribute("href")).toBe("/ho-so-ky-nang?role=ai_ml&level=entry");
+    expect(link.getAttribute("href")).toBe("/co-van?role=ai_ml&level=entry");
     expect(link.textContent).toMatch(/^AI\/ML/);
   });
 

@@ -47,16 +47,18 @@
 
 .plate {
   position: absolute;
-  left: -170px;
-  top: -120px;
-  width: 800px;
-  height: 800px;
+  left: -120px;
+  top: -70px;
+  width: 700px;
+  height: 700px;
   transform: translateZ(-44px);
-  background-image:
-    linear-gradient(var(--color-map-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-map-grid) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(circle at 50% 50%, #000 25%, transparent 66%);
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    transparent 0 69px,
+    var(--color-map-grid) 69px 70px
+  );
+  mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 68%);
   pointer-events: none;
 }
 

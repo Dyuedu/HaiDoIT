@@ -146,6 +146,8 @@
 @layer base {
   :root {
     color-scheme: dark;
+    scrollbar-color: var(--color-border-chip) var(--color-canvas);
+    scrollbar-width: thin;
   }
 
   :root[data-theme="light"] {
@@ -211,7 +213,22 @@
     background-color: var(--color-canvas);
     color: var(--color-text);
     font-family: var(--font-sans);
+    caret-color: var(--color-primary);
     transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-primary-ink);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  table,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {

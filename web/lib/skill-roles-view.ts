@@ -16,7 +16,7 @@ import {
   snapshotCaption,
 } from "./city-shares-view";
 import { levelLabel, roleLabel } from "./labels";
-import { skillProfileHref } from "./newcomer-roles-view";
+import { learningPathHref } from "./skill-profile-view";
 import { type SkillLabel, type SkillRolesEnvelope, rowN } from "./skill-roles";
 
 /** "Học máy (Machine Learning)" khi hai tên khác nhau, nếu không thì một tên. */
@@ -82,7 +82,7 @@ export function buildSkillRolesView(envelope: SkillRolesEnvelope): SkillRolesVie
     return {
       role: row.role,
       label,
-      href: skillProfileHref(row.role, data.level),
+      href: learningPathHref(row.role, data.level),
       shareShown,
       shareText: shareShown ? formatPercent(row.share.value as number) : notEnoughText(n, minSample),
       dot: shareShown ? (row.share.value as number) : null,

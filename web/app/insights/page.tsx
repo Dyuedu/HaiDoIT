@@ -13,8 +13,30 @@ export default function InsightsPage() {
   const headingId = "nguoi-moi";
   return (
     <section className="py-2">
-      <h1 className="m-0 text-title text-text">Insights</h1>
-      <section aria-labelledby="toan-canh" className="mt-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 className="m-0 text-title text-text">Insights</h1>
+        <nav aria-label="Chuyển nhanh mục Insights" className="flex flex-wrap items-center gap-2">
+          <a
+            href="#toan-canh"
+            className="inline-flex min-h-target items-center rounded-md border border-border-chip bg-panel px-3 text-caption text-text-secondary transition-colors hover:border-selected hover:text-text"
+          >
+            Toàn cảnh
+          </a>
+          <a
+            href={`#${headingId}`}
+            className="inline-flex min-h-target items-center rounded-md border border-border-chip bg-panel px-3 text-caption text-text-secondary transition-colors hover:border-selected hover:text-text"
+          >
+            Cửa vào cho người mới
+          </a>
+          <a
+            href="#ky-nang-cua-ban"
+            className="inline-flex min-h-target items-center rounded-md border border-border-chip bg-panel px-3 text-caption text-text-secondary transition-colors hover:border-selected hover:text-text"
+          >
+            Kỹ năng theo vai trò
+          </a>
+        </nav>
+      </div>
+      <section aria-labelledby="toan-canh" className="mt-6 scroll-mt-6">
         <h2 id="toan-canh" className="m-0 text-section text-text">
           Thị trường việc làm IT hôm nay
         </h2>

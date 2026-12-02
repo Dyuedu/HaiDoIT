@@ -53,7 +53,7 @@ describe("#330 — người mới thành biểu đồ thanh", () => {
     open();
     const section = screen.getByRole("region", { name: "Cửa vào cho người mới" });
     const list = await within(section).findByRole("list", { name: NEWCOMER });
-    expect(within(list).getAllByRole("link")[0].getAttribute("href")).toContain("/ho-so-ky-nang?role=");
+    expect(within(list).getAllByRole("link")[0].getAttribute("href")).toContain("/co-van?role=");
     const table = within(section).getByRole("table", { name: "Tỷ lệ tin cho người mới theo vai trò" });
     expect(within(table).getAllByRole("row")).toHaveLength(newcomer.data.rows.length + 1);
   });
