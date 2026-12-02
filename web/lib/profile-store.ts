@@ -8,7 +8,7 @@
  * - Khi không còn màn nào nghe (rời trang), bản giữ bị bỏ: mở lại trang thì đọc lại từ bộ nhớ.
  */
 
-import { EMPTY_PROFILE, MAX_PROFILE_SKILLS, type Profile, readProfile, writeProfile } from "./haido-keys";
+import { EMPTY_PROFILE, MAX_PROFILE_SKILLS, type Profile, clearHaidoData, readProfile, writeProfile } from "./haido-keys";
 
 let cached: Profile | null = null;
 const listeners = new Set<() => void>();
@@ -36,4 +36,11 @@ export function saveProfile(next: Profile): boolean {
   const stored = writeProfile(cached);
   for (const listener of listeners) listener();
   return stored;
+}
+
+/** Xóa toàn bộ dữ liệu trang đã lưu trên trình duyệt (#209) và đặt lại trạng thái. */
+export function clearAllProfileData(): void {
+  clearHaidoData();
+  cached = { v: EMPTY_PROFILE.v, role: null, level: null, skills: [] };
+  for (const listener of listeners) listener();
 }

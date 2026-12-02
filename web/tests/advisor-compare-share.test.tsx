@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import AdvisoryPage from "@/app/co-van/page";
+import { readProfile } from "@/lib/haido-keys";
 import { saveProfile } from "@/lib/profile-store";
 
 import { jsonResponse } from "./helpers/fetch";
@@ -77,5 +78,65 @@ describe("US-C2 #122 (#220-#224) — So sánh 2 hướng đi theo kỹ năng đ�
 
     await user.click(screen.getByRole("button", { name: /Chuyển sang hướng Kỹ sư dữ liệu/i }));
     await waitFor(() => expect(window.location.search).toContain("role=data_engineer"));
+  });
+});
+
+describe("US-C3 #123 (#225-#229) & #209 — Chia sẻ link lộ trình & xóa dữ liệu trình duyệt", () => {
+  it("sao chép link lộ trình chỉ chứa role, level và skills (#225)", async () => {
+    const user = userEvent.setup();
+    saveProfile({ v: 1, role: "backend", level: "entry", skills: ["sql", "git"] });
+    routeCompareApis();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(await AdvisoryPage({ searchParams: Promise.resolve({ role: "backend", level: "entry" }) }));
+    await screen.findByRole("list", { name: "Các chặng của lộ trình học" });
+
+    await user.click(screen.getByRole("button", { name: "Sao chép link lộ trình" }));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copiedUrl = String(writeText.mock.calls[0][0]);
+    expect(copiedUrl).toContain("/co-van?role=backend&level=entry&skills=sql%2Cgit");
+    expect(screen.getByRole("button", { name: "Đã sao chép link" })).toBeTruthy();
+  });
+
+  it("mở link chia sẻ có mã lạ sẽ bỏ qua mã lạ và hỏi trước khi ghi đè kỹ năng đã lưu (#226-#228)", async () => {
+    const user = userEvent.setup();
+    saveProfile({ v: 1, role: "backend", level: "entry", skills: ["java"] });
+    routeCompareApis();
+
+    render(
+      await AdvisoryPage({
+        searchParams: Promise.resolve({ role: "backend", level: "entry", skills: "sql,unknown_xyz" }),
+      }),
+    );
+    await screen.findByRole("list", { name: "Các chặng của lộ trình học" });
+
+    expect(screen.getByText(/không có trong từ vựng hiện tại nên đã được bỏ qua/i)).toBeTruthy();
+    const banner = screen.getByRole("region", { name: "Xác nhận lộ trình được chia sẻ" });
+    expect(banner).toBeTruthy();
+    // Chưa đồng ý thì chưa ghi đè hồ sơ đã lưu
+    expect(readProfile().skills).toEqual(["java"]);
+
+    await user.click(screen.getByRole("button", { name: "Dùng kỹ năng từ link" }));
+    expect(readProfile().skills).toEqual(["sql"]);
+  });
+
+  it("xóa toàn bộ dữ liệu đã lưu trên trình duyệt (#209)", async () => {
+    const user = userEvent.setup();
+    saveProfile({ v: 1, role: "backend", level: "entry", skills: ["sql", "git"] });
+    routeCompareApis();
+
+    render(await AdvisoryPage({ searchParams: Promise.resolve({ role: "backend", level: "entry" }) }));
+    await screen.findByRole("list", { name: "Các chặng của lộ trình học" });
+
+    await user.click(screen.getByRole("button", { name: "Xóa dữ liệu đã lưu" }));
+    await user.click(screen.getByRole("button", { name: "Xác nhận xóa" }));
+
+    expect(window.localStorage.length).toBe(0);
+    expect(readProfile().skills).toEqual([]);
+    expect(screen.getByText(/Đã xóa toàn bộ dữ liệu đã lưu trên trình duyệt/i)).toBeTruthy();
   });
 });
