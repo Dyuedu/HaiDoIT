@@ -73,3 +73,9 @@ RED và GREEN: `specs/217-man-lo-trinh/tdd.md` đợt 4.
 Lý do: sửa file mà issue này từng đụng (trong số `stat_market.py`, `check_gates.py`, `envelope-meta.md`, `compose.prod.yml`, test lộ trình): chỉ phần lộ trình học. Hành vi và AC của issue này không đổi.
 
 RED và GREEN: `specs/216-lo-trinh-that/tdd.md`.
+
+## Đợt #200 (2026-12-02)
+
+Lý do: sửa `web/lib/profile-store.ts`: thêm `getGapSnapshot`/`saveGapDecisions` cùng cơ chế nghe với hồ sơ; `clearAllProfileData` đặt lại cả câu trả lời. Hành vi lưu tick của #206 không đổi.
+
+RED và GREEN: `specs/119-cv-thieu-ky-nang/tdd.md`.

@@ -107,6 +107,18 @@ async def _advisor_failed(_: Request, exc: AdvisorGenerationError) -> JSONRespon
     return error_response(502, "advisor_unavailable", str(exc))
 
 
+class RateLimitedError(Exception):
+    """Vượt giới hạn số lượt gọi theo IP cho endpoint POST công khai (#350)."""
+
+    def __init__(self, message: str = "Bạn đã gửi quá nhiều yêu cầu trong ít phút. Vui lòng thử lại sau.") -> None:
+        self.message = message
+        super().__init__(message)
+
+
+async def _rate_limited(_: Request, exc: RateLimitedError) -> JSONResponse:
+    return error_response(429, "rate_limited", exc.message, headers={"Retry-After": "60"})
+
+
 async def _invalid_query(_: Request, exc: RequestValidationError) -> JSONResponse:
     return error_response(422, "invalid_query", invalid_query_message(exc.errors()))
 
@@ -141,6 +153,7 @@ def install_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(MissingConsentError, _missing_consent)
     app.add_exception_handler(UnreadableCvError, _unreadable_cv)
     app.add_exception_handler(AdvisorGenerationError, _advisor_failed)
+    app.add_exception_handler(RateLimitedError, _rate_limited)
     app.add_exception_handler(RequestValidationError, _invalid_query)
     app.add_exception_handler(StarletteHTTPException, _http_error)
     app.add_exception_handler(ResponseValidationError, _invalid_response)

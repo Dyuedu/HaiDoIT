@@ -123,6 +123,9 @@ export async function POST(
   };
   const contentType = request.headers.get("content-type");
   if (contentType) headers["content-type"] = contentType;
+  // Trần lượt theo IP của API (#350) cần IP người gửi; API chỉ tin header này khi nó đến từ proxy tin cậy.
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) headers["x-forwarded-for"] = forwardedFor;
 
   const rawBody = new Uint8Array(await request.arrayBuffer());
   return forwardRequest(resolved.targetUrl, {

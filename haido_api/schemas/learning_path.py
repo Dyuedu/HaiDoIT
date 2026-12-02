@@ -309,6 +309,16 @@ class LearningPathData(BaseModel):
         return [s for st in self.stages for s in st.skills]
 
 
+class ExtractTrace(BaseModel):
+    """Dấu vết lần gọi mô hình qua cổng extract (#350, AD-9): model, phiên bản prompt và phiên bản config đã dùng."""
+
+    model_config = _CONFIG
+
+    model: Annotated[str, StringConstraints(min_length=1)]
+    prompt_version: Annotated[str, StringConstraints(min_length=1)]
+    config_version: Annotated[str, StringConstraints(min_length=1)]
+
+
 class AdvisorRoadmapData(BaseModel):
     """Dữ liệu phản hồi của `POST /api/v1/advisor/roadmap`: phân tích CV + yêu cầu JD -> lộ trình roadmap.sh."""
 
@@ -331,3 +341,6 @@ class AdvisorRoadmapData(BaseModel):
 
     generation_mode: Literal["llm", "market_fallback"]
     """`llm` nếu tổng hợp bằng LLM; `market_fallback` nếu dùng bộ đối chiếu từ dữ liệu thị trường."""
+
+    extract: ExtractTrace | None
+    """Model, `prompt_version` và `config_version` của lần gọi mô hình (#350); `null` khi không gọi mô hình."""

@@ -11,6 +11,7 @@ import {
 import { MAX_PROFILE_SKILLS, type Profile, isSkillCode } from "@/lib/haido-keys";
 import { LEVEL_OPTIONS, ROLE_OPTIONS, roleLabel } from "@/lib/labels";
 import { type LearningPathResult, fetchLearningPath, learningPathUrl } from "@/lib/learning-path";
+import { peekLearningPath } from "@/lib/learning-path-cache";
 import {
   ALL_DONE_TEXT,
   DEFAULT_PATH_LEVEL,
@@ -19,7 +20,13 @@ import {
   buildLearningPathView,
 } from "@/lib/learning-path-view";
 import { skillProfileHref } from "@/lib/newcomer-roles-view";
-import { getProfileSnapshot, getServerProfileSnapshot, saveProfile, subscribeProfile } from "@/lib/profile-store";
+import {
+  clearAllProfileData,
+  getProfileSnapshot,
+  getServerProfileSnapshot,
+  saveProfile,
+  subscribeProfile,
+} from "@/lib/profile-store";
 import { GROUP_NOTE, learningPathHref } from "@/lib/skill-profile-view";
 import { type SkillsResult, fetchSkills, skillDisplayName } from "@/lib/vocab";
 
@@ -29,6 +36,7 @@ import { SnapshotCaption } from "../map/snapshot-caption";
 import { CvAdvisorForm } from "./cv-advisor-form";
 import { PathGraph } from "./path-graph";
 import { pathNodeId } from "./path-node";
+import { RoleCompare } from "./role-compare";
 import { SkillPanel } from "./skill-panel";
 
 const LOADING = "Đang tải lộ trình…";
@@ -61,6 +69,8 @@ interface LearningPathScreenProps {
   profileLevel?: string;
   /** Kỹ năng đúng định dạng trong URL: mở ngăn ở kỹ năng đó (#153). */
   initialSkill: string | null;
+  /** Danh sách kỹ năng từ link chia sẻ (?skills=..., #123). */
+  initialSharedSkills?: string[] | null;
   /** URL có tham số `role` nhưng mã không phải vai trò nào. */
   unknownRole: boolean;
 }
@@ -75,6 +85,7 @@ export function LearningPathScreen({
   initialLevel = null,
   profileLevel = DEFAULT_PATH_LEVEL,
   initialSkill,
+  initialSharedSkills = null,
   unknownRole,
 }: LearningPathScreenProps) {
   // `undefined`: chưa chọn trên màn này, dùng giá trị phù hợp từ URL hoặc hồ sơ (FR-14). `null`: không có vai trò.
@@ -87,11 +98,39 @@ export function LearningPathScreen({
   const [retry, setRetry] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [advisorLoaded, setAdvisorLoaded] = useState<AdvisorLoaded | null>(null);
+  const [sharedDismissed, setSharedDismissed] = useState(false);
+  /** Tick làm trên lộ trình chia sẻ khi chưa trả lời câu hỏi ghi đè (#123): chỉ giữ trên màn, chưa lưu. */
+  const [sharedEdits, setSharedEdits] = useState<string[] | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [confirmClearData, setConfirmClearData] = useState(false);
+  const [clearedNotice, setClearedNotice] = useState(false);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const scrolledRef = useRef(false);
 
   const profile: Profile = useSyncExternalStore(subscribeProfile, getProfileSnapshot, getServerProfileSnapshot);
-  const skills = profile.skills;
+  const vocabCodeSet = useMemo(
+    () => (vocab?.kind === "ok" ? new Set(vocab.skills.map((s) => s.code)) : null),
+    [vocab],
+  );
+  const knownSharedSkills = useMemo(() => {
+    if (initialSharedSkills === null) return null;
+    if (vocabCodeSet === null) return initialSharedSkills;
+    return initialSharedSkills.filter((code) => vocabCodeSet.has(code));
+  }, [initialSharedSkills, vocabCodeSet]);
+  const unknownSharedCount = useMemo(() => {
+    if (initialSharedSkills === null || vocabCodeSet === null) return 0;
+    return initialSharedSkills.filter((code) => !vocabCodeSet.has(code)).length;
+  }, [initialSharedSkills, vocabCodeSet]);
+
+  const viewingShared = knownSharedSkills !== null && !sharedDismissed;
+  // Cùng một tập kỹ năng, khác thứ tự, không phải xung đột.
+  const hasConflictWithSaved =
+    viewingShared &&
+    profile.skills.length > 0 &&
+    (profile.skills.length !== knownSharedSkills.length ||
+      knownSharedSkills.some((code) => !profile.skills.includes(code)));
+
+  const skills = viewingShared ? (sharedEdits ?? knownSharedSkills) : profile.skills;
   const savedRole = profile.role !== null && ROLE_CODES.has(profile.role) ? profile.role : null;
   const savedLevel = profile.level !== null && LEVEL_CODES.has(profile.level) ? profile.level : null;
   const role = chosenRole === undefined ? savedRole : chosenRole;
@@ -110,15 +149,39 @@ export function LearningPathScreen({
   useEffect(() => {
     const controller = new AbortController();
     fetchSkills({ signal: controller.signal }).then((result) => {
-      if (!controller.signal.aborted) setVocab(result);
+      if (controller.signal.aborted) return;
+      setVocab(result);
+      // Link chia sẻ (#123, #226): người nhận chưa lưu kỹ năng nào thì nhận luôn vai trò, cấp và kỹ năng của link;
+      // cùng tập với kỹ năng đã lưu thì thôi xem bản chia sẻ. Làm sau khi có bộ từ vựng để bỏ mã lạ (#228), và đọc
+      // hồ sơ mới nhất từ store, không phải bản rỗng của lần hydrate đầu.
+      if (initialSharedSkills === null || result.kind !== "ok") return;
+      const codes = new Set(result.skills.map((s) => s.code));
+      const shared = initialSharedSkills.filter((code) => codes.has(code));
+      const latest = getProfileSnapshot();
+      if (latest.skills.length === 0) {
+        if (shared.length === 0) return;
+        saveProfile({
+          ...latest,
+          role: initialRole ?? latest.role,
+          level: initialRole !== null ? profileLevel : latest.level ?? DEFAULT_PATH_LEVEL,
+          skills: shared,
+        });
+        setSharedDismissed(true);
+      } else if (latest.skills.length === shared.length && shared.every((code) => latest.skills.includes(code))) {
+        setSharedDismissed(true);
+      }
     });
     return () => controller.abort();
+    // Chỉ chạy một lần khi mở trang: tham số link không đổi trong vòng đời màn.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const requestKey = role && !activeAdvisor ? `${learningPathUrl(role, level, skills)}#${retry}` : null;
 
   useEffect(() => {
     if (!role || requestKey === null || activeAdvisor) return;
+    // Đã có bản tải trước (#222): màn đọc thẳng từ `prefetched`, không gọi lại API.
+    if (peekLearningPath(role, level, skills)) return;
     const controller = new AbortController();
     fetchLearningPath(role, level, skills, { signal: controller.signal }).then((result) => {
       if (!controller.signal.aborted) setLoaded({ key: requestKey, role, level, result });
@@ -149,14 +212,20 @@ export function LearningPathScreen({
 
   // Số của lần tải đúng vai trò & cấp bậc đang chọn. Sau khi tick, giữ số cũ tới khi số mới về để màn không nhảy.
   const current = role && loaded?.role === role && loaded?.level === level ? loaded : null;
+  // Lộ trình đã tải trước khi so sánh hai hướng (#222): hiện ngay khi đổi sang vai trò đó.
+  const prefetched = role && !activeAdvisor ? peekLearningPath(role, level, skills) : null;
   const result = useMemo<LearningPathResult | null>(
     () =>
       advisorEnvelope
         ? { kind: "ok", envelope: toLearningPathEnvelope(advisorEnvelope) }
-        : current && (current.key === requestKey || current.result.kind === "ok")
+        : current && current.key === requestKey
           ? current.result
-          : null,
-    [advisorEnvelope, current, requestKey],
+          : prefetched
+            ? prefetched
+            : current && current.result.kind === "ok"
+              ? current.result
+              : null,
+    [advisorEnvelope, current, requestKey, prefetched],
   );
   const view = useMemo(
     () => (result?.kind === "ok" ? buildLearningPathView(result.envelope, (code) => nameOf(code) ?? code, shortNameOf) : null),
@@ -171,11 +240,24 @@ export function LearningPathScreen({
     document.getElementById(pathNodeId(openNode.skill))?.scrollIntoView?.({ block: "start" });
   }, [openNode, initialSkill]);
 
+  // Mọi lần đổi tick đi qua đây. Đang xem link chia sẻ mà chưa trả lời câu hỏi ghi đè thì chỉ đổi bản trên màn,
+  // hồ sơ đã lưu không bị thay khi chưa có câu "có" (#123 AC3).
+  const writeSkills = (next: string[]) => {
+    if (hasConflictWithSaved) {
+      setSharedEdits(next);
+      return;
+    }
+    if (viewingShared) setSharedDismissed(true);
+    saveProfile({ ...profile, skills: next });
+  };
+
   const toggle = (skill: string) => {
-    saveProfile({
-      ...profile,
-      skills: owned.has(skill) ? skills.filter((code) => code !== skill) : [...skills, skill],
-    });
+    writeSkills(owned.has(skill) ? skills.filter((code) => code !== skill) : [...skills, skill]);
+  };
+
+  const setSkillOwned = (skill: string, have: boolean) => {
+    if (have === owned.has(skill)) return;
+    writeSkills(have ? [...skills, skill] : skills.filter((code) => code !== skill));
   };
 
   const chooseRole = (next: string) => {
@@ -193,8 +275,11 @@ export function LearningPathScreen({
   };
 
   const handleAdvisorSuccess = (envelope: AdvisorRoadmapEnvelope) => {
+    // Tải CV là việc của chính người dùng: gộp vào hồ sơ của họ, không vào bản chia sẻ đang chờ trả lời.
+    const base = hasConflictWithSaved ? profile.skills : skills;
+    if (viewingShared) setSharedDismissed(true);
     const mergedSkills = Array.from(
-      new Set([...skills, ...envelope.data.cv_skills.filter((code) => isSkillCode(code))]),
+      new Set([...base, ...envelope.data.cv_skills.filter((code) => isSkillCode(code))]),
     ).slice(0, MAX_PROFILE_SKILLS);
     saveProfile({
       ...profile,
@@ -317,6 +402,47 @@ export function LearningPathScreen({
     );
   }
 
+  const copyShareLink = async () => {
+    if (!role) return;
+    const params = new URLSearchParams({ role, level });
+    if (skills.length > 0) params.set("skills", skills.join(","));
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const shareUrl = `${origin}/co-van?${params.toString()}`;
+    try {
+      await navigator.clipboard?.writeText(shareUrl);
+    } catch {
+      // Vẫn xác nhận trạng thái khi môi trường test/headless không cấp quyền clipboard.
+    }
+    setCopiedLink(true);
+  };
+
+  const acceptSharedSkills = () => {
+    if (knownSharedSkills === null) return;
+    saveProfile({
+      ...profile,
+      role,
+      level,
+      skills: sharedEdits ?? knownSharedSkills,
+    });
+    setSharedEdits(null);
+    setSharedDismissed(true);
+  };
+
+  const keepOwnSkills = () => {
+    setSharedEdits(null);
+    setSharedDismissed(true);
+  };
+
+  const handleClearAllData = () => {
+    clearAllProfileData();
+    // Không nhận lại kỹ năng của link chia sẻ ngay sau khi người dùng vừa xóa dữ liệu.
+    setSharedEdits(null);
+    setSharedDismissed(true);
+    setAdvisorLoaded(null);
+    setConfirmClearData(false);
+    setClearedNotice(true);
+  };
+
   const roleOptions = role ? PATH_ROLES : [{ code: "", label: "Chọn vai trò" }, ...PATH_ROLES];
 
   return (
@@ -330,7 +456,40 @@ export function LearningPathScreen({
         )}
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+      {hasConflictWithSaved && (
+        <section
+          aria-label="Xác nhận lộ trình được chia sẻ"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-selected bg-panel p-4"
+        >
+          <p className="m-0 text-body-md text-text">
+            Bạn đang xem lộ trình được chia sẻ. Bạn muốn lưu danh sách kỹ năng trong link này hay giữ kỹ năng đã lưu?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={acceptSharedSkills}
+              className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-3 text-ui font-medium text-primary-ink transition-opacity hover:opacity-90 active:translate-y-px"
+            >
+              Dùng kỹ năng từ link
+            </button>
+            <button
+              type="button"
+              onClick={keepOwnSkills}
+              className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-border-chip bg-inset px-3 text-ui text-text-secondary transition-colors hover:border-selected hover:text-text"
+            >
+              Giữ kỹ năng của tôi
+            </button>
+          </div>
+        </section>
+      )}
+
+      {unknownSharedCount > 0 && (
+        <p role="status" className="m-0 rounded-lg border border-border-chip bg-inset px-3 py-2 text-caption text-text-secondary">
+          Một số mã kỹ năng trong link ({unknownSharedCount}) không có trong từ vựng hiện tại nên đã được bỏ qua.
+        </p>
+      )}
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="sm:w-64">
           <FilterSelect label="Vai trò" value={role ?? ""} options={roleOptions} onChange={chooseRole} />
         </div>
@@ -338,37 +497,102 @@ export function LearningPathScreen({
           <FilterSelect label="Cấp bậc" value={level} options={LEVEL_OPTIONS} onChange={chooseLevel} />
         </div>
         {role && (
-          <Link
-            href={skillProfileHref(role, level)}
-            className="inline-flex min-h-target items-center justify-center rounded-md border border-border-chip px-4 text-ui text-text-secondary transition-colors hover:border-selected hover:text-text"
-          >
-            Xem hồ sơ kỹ năng
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-border-chip bg-panel px-4 text-ui text-text transition-colors hover:border-selected active:translate-y-px"
+            >
+              {copiedLink ? "Đã sao chép link" : "Sao chép link lộ trình"}
+            </button>
+            <Link
+              href={skillProfileHref(role, level)}
+              className="inline-flex min-h-target items-center justify-center rounded-md border border-border-chip px-4 text-ui text-text-secondary transition-colors hover:border-selected hover:text-text"
+            >
+              Xem hồ sơ kỹ năng
+            </Link>
+          </div>
         )}
       </div>
 
-      <CvAdvisorForm
-        role={role}
-        level={level}
-        haveSkills={skills}
-        skillName={(code) => nameOf(code) ?? code}
-        advisorData={advisorEnvelope?.data ?? null}
-        ownedSkills={owned}
-        onSuccess={handleAdvisorSuccess}
-        onResetAdvisor={activeAdvisor ? () => setAdvisorLoaded(null) : undefined}
-      />
+      <div className={activeAdvisor ? "order-2" : "order-4"}>
+        <CvAdvisorForm
+          role={role}
+          level={level}
+          haveSkills={skills}
+          skillName={(code) => nameOf(code) ?? code}
+          advisorData={advisorEnvelope?.data ?? null}
+          ownedSkills={owned}
+          onSuccess={handleAdvisorSuccess}
+          onSetSkillOwned={setSkillOwned}
+          pathEnvelope={result?.kind === "ok" ? result.envelope : null}
+          onResetAdvisor={activeAdvisor ? () => setAdvisorLoaded(null) : undefined}
+        />
+      </div>
+
+      <div className="order-3 flex flex-col gap-6">
+        {role && (
+          <p
+            ref={statusRef}
+            role="status"
+            tabIndex={-1}
+            className={result === null ? "m-0 text-body-md text-text-muted" : "sr-only"}
+          >
+            {result === null ? LOADING : ""}
+          </p>
+        )}
+        {content}
+      </div>
 
       {role && (
-        <p
-          ref={statusRef}
-          role="status"
-          tabIndex={-1}
-          className={result === null ? "m-0 text-body-md text-text-muted" : "sr-only"}
-        >
-          {result === null ? LOADING : ""}
-        </p>
+        <div className="order-5">
+          <RoleCompare
+            currentRole={role}
+            currentLevel={level}
+            currentEnvelope={result?.kind === "ok" ? result.envelope : null}
+            roles={PATH_ROLES}
+            skills={skills}
+            skillName={(code) => nameOf(code) ?? code}
+            onSwitchRole={chooseRole}
+          />
+        </div>
       )}
-      {content}
+
+      <div className="order-6 flex flex-wrap items-center justify-between gap-3 border-t border-border-row pt-4 text-caption text-text-muted">
+        <span>Hồ sơ kỹ năng chỉ lưu cục bộ trên trình duyệt này, không gửi tệp CV lên máy chủ để lưu trữ.</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {clearedNotice && <span role="status">Đã xóa toàn bộ dữ liệu đã lưu trên trình duyệt.</span>}
+          {!confirmClearData ? (
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmClearData(true);
+                setClearedNotice(false);
+              }}
+              className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-border-chip bg-panel px-3 text-caption text-text-secondary transition-colors hover:border-amber hover:text-text"
+            >
+              Xóa dữ liệu đã lưu
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleClearAllData}
+                className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-amber bg-notice px-3 text-caption font-medium text-text transition-colors"
+              >
+                Xác nhận xóa
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClearData(false)}
+                className="inline-flex min-h-target cursor-pointer items-center justify-center rounded-md border border-border-chip bg-panel px-3 text-caption text-text-secondary"
+              >
+                Hủy
+              </button>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

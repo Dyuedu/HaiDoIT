@@ -17,11 +17,11 @@ export function AppHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="flex min-h-nav flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-header px-page">
-      <div className="flex flex-wrap items-center gap-6">
+    <header className="border-b border-border bg-header px-page">
+      <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-x-6 md:flex-nowrap">
         <Link
           href="/"
-          className="flex items-center gap-1 text-logo text-text transition-opacity hover:opacity-90"
+          className="flex min-h-target items-center gap-1 text-logo text-text transition-opacity hover:opacity-90"
         >
           <Image src="/brand/logo-mark.svg" alt="" width={28} height={28} priority className="mr-1" />
           <span>HẢI ĐỒ</span>
@@ -29,15 +29,22 @@ export function AppHeader() {
           <span>IT</span>
         </Link>
 
-        <nav aria-label="Điều hướng chính" className="flex items-center gap-1 overflow-x-auto">
+        <div className="py-1 md:order-3">
+          <ThemeToggle />
+        </div>
+
+        <nav
+          aria-label="Điều hướng chính"
+          className="order-3 flex w-full items-center gap-1 overflow-x-auto border-t border-border/50 md:order-2 md:w-auto md:flex-1 md:border-t-0"
+        >
           {NAV_ITEMS.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href || (item.href === "/co-van" && pathname === "/ho-so-ky-nang");
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex h-nav items-center border-b-2 px-3 text-ui transition-colors hover:text-text ${
+                className={`flex h-11 shrink-0 items-center border-b-2 px-3 text-ui transition-colors hover:text-text md:h-nav ${
                   isActive ? "border-selected text-text" : "border-transparent text-text-muted"
                 }`}
               >
@@ -46,9 +53,6 @@ export function AppHeader() {
             );
           })}
         </nav>
-      </div>
-      <div className="py-1">
-        <ThemeToggle />
       </div>
     </header>
   );

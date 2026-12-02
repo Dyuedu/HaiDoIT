@@ -1212,6 +1212,17 @@
             ],
             "title": "Generation Mode",
             "description": "`llm` nếu tổng hợp bằng LLM; `market_fallback` nếu dùng bộ đối chiếu từ dữ liệu thị trường."
+          },
+          "extract": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtractTrace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Model, `prompt_version` và `config_version` của lần gọi mô hình (#350); `null` khi không gọi mô hình."
           }
         },
         "additionalProperties": false,
@@ -1222,7 +1233,8 @@
           "missing_core_skills",
           "missing_common_skills",
           "advisor_summary",
-          "generation_mode"
+          "generation_mode",
+          "extract"
         ],
         "title": "AdvisorRoadmapData",
         "description": "Dữ liệu phản hồi của `POST /api/v1/advisor/roadmap`: phân tích CV + yêu cầu JD -> lộ trình roadmap.sh."
@@ -1614,6 +1626,34 @@
         ],
         "title": "ErrorEnvelope",
         "description": "Thân của mọi response lỗi. Không bao giờ đi cùng `data`."
+      },
+      "ExtractTrace": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Model"
+          },
+          "prompt_version": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Prompt Version"
+          },
+          "config_version": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Config Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "prompt_version",
+          "config_version"
+        ],
+        "title": "ExtractTrace",
+        "description": "Dấu vết lần gọi mô hình qua cổng extract (#350, AD-9): model, phiên bản prompt và phiên bản config đã dùng."
       },
       "FeeFirstFact": {
         "properties": {

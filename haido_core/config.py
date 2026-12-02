@@ -116,7 +116,13 @@ CV_SIGNATURES: dict[str, bytes] = {
     "application/pdf": b"%PDF-",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": b"PK\x03\x04",
 }
-"""Kiểu MIME CV được hỗ trợ và chữ ký (byte đầu file) của từng kiểu. `cv_types` chỉ được chọn trong bảng này."""
+"""Kiểu MIME CV được hỗ trợ và chữ ký byte của từng kiểu.
+
+Lưu ý: đối với PDF, chữ ký ``%PDF-`` được tìm trong **1024 byte đầu** của file
+(không yêu cầu đứng ngay byte 0) theo PDF spec ISO 32000 §7.5.2 — nhiều công cụ
+thực tế (Canva, Word export, Adobe) thêm BOM UTF-8 hoặc comment trước tiêu đề.
+``cv_types`` chỉ được chọn trong bảng này.
+"""
 
 CV_TYPE_NAMES: dict[str, str] = {
     "application/pdf": "PDF",

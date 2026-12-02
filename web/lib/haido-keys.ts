@@ -21,6 +21,8 @@ export const HAIDO_KEYS = {
   eval: "haido:eval",
   /** Chế độ giao diện `"dark"` hoặc `"light"`. */
   theme: "haido:theme",
+  /** Câu trả lời cho từng kỹ năng CV còn thiếu (#200): mã kỹ năng sang `know`, `learn` hoặc `skip`. Không chứa gì của CV. */
+  cvGaps: "haido:cv-gaps",
 } as const;
 
 export type HaidoKey = (typeof HAIDO_KEYS)[keyof typeof HAIDO_KEYS];
@@ -152,6 +154,43 @@ export function writeTheme(theme: ThemeMode): boolean {
     // Bỏ qua nếu trình duyệt chặn cookie.
   }
   return setItem(HAIDO_KEYS.theme, theme);
+}
+
+export type GapDecision = "know" | "learn" | "skip";
+export const GAPS_VERSION = 1;
+const GAP_DECISIONS: ReadonlySet<string> = new Set(["know", "learn", "skip"]);
+
+/** Chuẩn hóa câu trả lời: chỉ mã kỹ năng đúng định dạng và ba giá trị hợp lệ, giữ thứ tự, cắt ở trần. */
+function sanitizeGaps(value: unknown): Record<string, GapDecision> {
+  const out: Record<string, GapDecision> = {};
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return out;
+  const raw = value as Record<string, unknown>;
+  if (raw.v !== GAPS_VERSION || typeof raw.decisions !== "object" || raw.decisions === null) return out;
+  let count = 0;
+  for (const [skill, decision] of Object.entries(raw.decisions as Record<string, unknown>)) {
+    if (!isSkillCode(skill) || typeof decision !== "string" || !GAP_DECISIONS.has(decision)) continue;
+    out[skill] = decision as GapDecision;
+    count += 1;
+    if (count === MAX_PROFILE_SKILLS) break;
+  }
+  return out;
+}
+
+/** Câu trả lời đã lưu cho kỹ năng CV còn thiếu (#200). Không có hoặc hỏng thì rỗng. */
+export function readGapDecisions(): Record<string, GapDecision> {
+  const raw = getItem(HAIDO_KEYS.cvGaps);
+  if (raw === null) return {};
+  try {
+    return sanitizeGaps(JSON.parse(raw));
+  } catch {
+    return {};
+  }
+}
+
+/** Lưu câu trả lời đã chuẩn hóa. Trả `false` khi trình duyệt không cho lưu. */
+export function writeGapDecisions(decisions: Record<string, GapDecision>): boolean {
+  const clean = sanitizeGaps({ v: GAPS_VERSION, decisions });
+  return setItem(HAIDO_KEYS.cvGaps, JSON.stringify({ v: GAPS_VERSION, decisions: clean }));
 }
 
 /** Xóa mọi khóa có tiền tố `haido:`, kể cả khóa không còn trong danh sách. Giữ khóa của trang khác. */

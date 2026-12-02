@@ -12,7 +12,7 @@ interface ViewSwitchProps {
   can3d: boolean;
 }
 
-const ITEM = "min-h-target rounded-segment px-3 font-mono text-mono-sm font-semibold transition-colors";
+const ITEM = "min-h-target min-w-target rounded-segment px-3 font-mono text-mono-sm font-semibold transition-colors";
 const ON = "bg-selected/[0.16] text-text shadow-[inset_0_0_0_1px_var(--color-selected)]";
 const OFF = "text-text-quiet hover:text-text";
 

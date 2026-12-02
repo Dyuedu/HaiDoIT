@@ -22,3 +22,7 @@ chrome_topcv_profile/
 
 # .env that bi cam, nhung file mau thi phai co trong repo
 !.env.example
+
+# Agent skills & lockfile
+.agents/skills/
+skills-lock.json

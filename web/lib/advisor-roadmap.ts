@@ -20,6 +20,8 @@ export interface AdvisorRoadmapData {
   missing_common_skills: string[];
   advisor_summary: string;
   generation_mode: AdvisorGenerationMode;
+  /** Model, phiên bản prompt và phiên bản config của lần gọi mô hình (#350); `null` khi không gọi mô hình. */
+  extract?: { model: string; prompt_version: string; config_version: string } | null;
 }
 
 export interface AdvisorRoadmapEnvelope {

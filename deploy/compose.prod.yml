@@ -27,6 +27,9 @@ services:
       HAIDO_POSTING_READER: model
       # Cache response theo snapshot (#343): mỗi request vẫn hỏi bảng snapshots, nên snapshot mới lên ngay.
       HAIDO_RESPONSE_CACHE: "on"
+      # Trần lượt theo IP của POST /api/v1/advisor/roadmap (#350). API chỉ nhận kết nối từ container web (cùng mạng
+      # default) và từ máy chủ qua 127.0.0.1, nên tin X-Forwarded-For do proxy web chuyển tiếp từ các dải mạng riêng.
+      HAIDO_TRUSTED_PROXIES: "172.16.0.0/12,10.0.0.0/8,192.168.0.0/16,127.0.0.1/32"
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

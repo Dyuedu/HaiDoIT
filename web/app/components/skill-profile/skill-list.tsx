@@ -24,14 +24,16 @@ export function SkillList({ lines, owned, onToggle }: SkillListProps) {
             key={line.skill}
             className="grid gap-2 rounded-xl border border-border bg-panel px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
           >
-            <div className="flex min-w-0 items-center gap-3">
-              <input
-                type="checkbox"
-                checked={have}
-                onChange={() => onToggle(line.skill)}
-                aria-label={`Đã có ${line.name}`}
-                className="size-6 shrink-0 cursor-pointer accent-selected"
-              />
+            <div className="flex min-w-0 items-center gap-2">
+              <label className="flex min-h-target min-w-target shrink-0 cursor-pointer items-center justify-center">
+                <input
+                  type="checkbox"
+                  checked={have}
+                  onChange={() => onToggle(line.skill)}
+                  aria-label={`Đã có ${line.name}`}
+                  className="size-6 shrink-0 cursor-pointer accent-selected"
+                />
+              </label>
               {have ? (
                 <span className="flex min-h-target min-w-0 flex-wrap items-center gap-x-2">
                   <span className="break-words text-body-md font-semibold text-text">{line.name}</span>
@@ -43,7 +45,7 @@ export function SkillList({ lines, owned, onToggle }: SkillListProps) {
                   className="flex min-h-target min-w-0 flex-wrap items-center gap-x-2 rounded-md text-text hover:text-selected"
                 >
                   <span className="break-words text-body-md font-semibold">{line.name}</span>
-                  <span className="text-caption text-text-muted">Xem lộ trình học</span>
+                  <span className="text-caption text-selected underline underline-offset-4">Xem lộ trình học</span>
                 </Link>
               )}
             </div>

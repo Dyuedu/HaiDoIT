@@ -73,7 +73,7 @@ export function ThemeToggle() {
       onClick={() => saveTheme(next)}
       aria-label={label}
       title={label}
-      className="inline-flex min-h-target shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border-chip bg-inset px-3 text-ui text-text-secondary transition-colors hover:border-selected hover:text-text"
+      className="inline-flex min-h-target min-w-target shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border-chip bg-inset px-3 text-ui text-text-secondary transition-colors hover:border-selected hover:text-text"
     >
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}
       <span className="hidden sm:inline">{theme === "dark" ? "Sáng" : "Tối"}</span>
