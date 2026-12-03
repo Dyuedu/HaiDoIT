@@ -1,0 +1,260 @@
+{
+  "data": {
+    "city": "unknown",
+    "level": "entry",
+    "years": "any",
+    "role": null,
+    "total_cell_id": "unknown.all.entry",
+    "roles": [
+      {
+        "role": "ai_ml",
+        "cell_id": "unknown.ai_ml.entry",
+        "share": {
+          "value": 0.31896551724137934,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "unknown.ai_ml.entry"
+        }
+      },
+      {
+        "role": "it_infra",
+        "cell_id": "unknown.it_infra.entry",
+        "share": {
+          "value": 0.1896551724137931,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "unknown.it_infra.entry"
+        }
+      },
+      {
+        "role": "ba_po_pm",
+        "cell_id": "unknown.ba_po_pm.entry",
+        "share": {
+          "value": 0.11206896551724138,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "unknown.ba_po_pm.entry"
+        }
+      },
+      {
+        "role": "backend",
+        "cell_id": "unknown.backend.entry",
+        "share": {
+          "value": 0.02586206896551724,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "unknown.backend.entry"
+        }
+      },
+      {
+        "role": "fullstack",
+        "cell_id": "unknown.fullstack.entry",
+        "share": {
+          "value": 0.017241379310344827,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "unknown.fullstack.entry"
+        }
+      },
+      {
+        "role": "security",
+        "cell_id": "unknown.security.entry",
+        "share": {
+          "value": 0.017241379310344827,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "unknown.security.entry"
+        }
+      },
+      {
+        "role": "data_scientist",
+        "cell_id": "unknown.data_scientist.entry",
+        "share": {
+          "value": 0.008620689655172414,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "unknown.data_scientist.entry"
+        }
+      }
+    ],
+    "entry_share": {
+      "share": {
+        "value": 0.5603864734299517,
+        "kind": "level_share",
+        "display": "shown",
+        "cell_id": "unknown.all"
+      },
+      "entry_cell_id": "unknown.all.entry",
+      "all_cell_id": "unknown.all"
+    },
+    "work_model": {
+      "status": "measured",
+      "cell_id": "unknown.all.entry",
+      "remote": {
+        "value": null,
+        "kind": "work_model_share",
+        "display": "null_data",
+        "cell_id": "unknown.all.entry"
+      },
+      "hybrid": {
+        "value": null,
+        "kind": "work_model_share",
+        "display": "null_data",
+        "cell_id": "unknown.all.entry"
+      },
+      "onsite": {
+        "value": null,
+        "kind": "work_model_share",
+        "display": "null_data",
+        "cell_id": "unknown.all.entry"
+      },
+      "unstated": {
+        "value": 0.8275862068965517,
+        "kind": "composition_share",
+        "display": "shown",
+        "cell_id": "unknown.all.entry"
+      },
+      "note": "unstated_not_onsite",
+      "mostly_unstated": true
+    }
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "unknown.all.entry": {
+        "n": 116,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 16,
+          "fresher": 28,
+          "junior": 72
+        },
+        "n_by_measure": {
+          "work_model_stated": 20
+        },
+        "insufficient_by_measure": {
+          "work_model_stated": true
+        }
+      },
+      "unknown.ai_ml.entry": {
+        "n": 37,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 4,
+          "fresher": 9,
+          "junior": 24
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "unknown.it_infra.entry": {
+        "n": 22,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 1,
+          "junior": 11,
+          "fresher": 10
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "unknown.ba_po_pm.entry": {
+        "n": 13,
+        "fallback_label": null,
+        "seniority_mix": {
+          "junior": 9,
+          "fresher": 4
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "unknown.backend.entry": {
+        "n": 3,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 1,
+          "junior": 2
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "unknown.fullstack.entry": {
+        "n": 2,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 1,
+          "junior": 1
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "unknown.security.entry": {
+        "n": 2,
+        "fallback_label": null,
+        "seniority_mix": {
+          "junior": 1,
+          "fresher": 1
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "unknown.data_scientist.entry": {
+        "n": 1,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 1
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "unknown.all": {
+        "n": 207,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 16,
+          "fresher": 28,
+          "junior": 72,
+          "mid": 60,
+          "senior": 31
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      }
+    }
+  }
+}

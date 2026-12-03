@@ -1,0 +1,137 @@
+{
+  "data": {
+    "city": "hai_phong",
+    "level": "entry",
+    "years": "any",
+    "role": null,
+    "total_cell_id": "hai_phong.all.entry",
+    "roles": [
+      {
+        "role": "backend",
+        "cell_id": "hai_phong.backend.entry",
+        "share": {
+          "value": 0.5833333333333334,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "hai_phong.backend.entry"
+        }
+      },
+      {
+        "role": "frontend",
+        "cell_id": "hai_phong.frontend.entry",
+        "share": {
+          "value": 0.4166666666666667,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "hai_phong.frontend.entry"
+        }
+      }
+    ],
+    "entry_share": {
+      "share": {
+        "value": 0.4,
+        "kind": "level_share",
+        "display": "shown",
+        "cell_id": "hai_phong.all"
+      },
+      "entry_cell_id": "hai_phong.all.entry",
+      "all_cell_id": "hai_phong.all"
+    },
+    "work_model": {
+      "status": "not_measured",
+      "cell_id": "hai_phong.all.entry",
+      "remote": null,
+      "hybrid": null,
+      "onsite": null,
+      "unstated": null,
+      "note": null,
+      "mostly_unstated": null
+    }
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "hai_phong.all.entry": {
+        "n": 60,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 5,
+          "fresher": 20,
+          "junior": 35
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "hai_phong.backend.entry": {
+        "n": 35,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 3,
+          "fresher": 12,
+          "junior": 20
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "hai_phong.frontend.entry": {
+        "n": 25,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 2,
+          "fresher": 8,
+          "junior": 15
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "hai_phong.all": {
+        "n": 150,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 5,
+          "fresher": 20,
+          "junior": 35,
+          "mid": 60,
+          "senior": 30
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      }
+    }
+  }
+}

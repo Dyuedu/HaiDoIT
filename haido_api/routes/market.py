@@ -3,6 +3,7 @@
 Mỗi phép chọn nguồn riêng qua biến môi trường, mặc định `fake`:
 
 - `HAIDO_MARKET_SOURCE_CITY_SHARES` cho `GET /api/v1/city-shares` (bản thật `stat`: #93, đọc `stat_*`);
+- `HAIDO_MARKET_SOURCE_CITY_DETAIL` cho `GET /api/v1/city-detail` (bản thật `stat`: #181, đọc `stat_cells`);
 - `HAIDO_MARKET_SOURCE_SKILL_RATES` cho `GET /api/v1/skill-rates` (bản thật: #27);
 - `HAIDO_MARKET_SOURCE_NEWCOMER_ROLES` cho `GET /api/v1/newcomer-roles` (bản thật: #145, #146);
 - `HAIDO_MARKET_SOURCE_LEARNING_PATH` cho `GET /api/v1/learning-path` (bản thật: #216);
@@ -29,6 +30,7 @@ from haido_api.rate_limit import check_advisor_rate_limit
 from haido_api.schemas.error import ErrorEnvelope
 from haido_api.schemas.learning_path import AdvisorRoadmapData, LearningPathData
 from haido_api.schemas.market import (
+    CityDetailData,
     CitySharesData,
     MarketOverviewData,
     NewcomerRolesData,
@@ -69,8 +71,17 @@ YEARS_CODES: tuple[str, ...] = (ANY_YEARS, *(str(n) for n in load_rules().years_
 """Mốc số năm lọc được: `any` cộng `years_options` của `config/rules.toml` (#280). Đọc một lần lúc import."""
 YearsCode = Literal[YEARS_CODES]
 
+CITY_CODES: tuple[str, ...] = tuple(load_rules().city_codes.values())
+"""Mã thành phố của `city-detail` (#180): các mã của `[labels.city]` trong `config/rules.toml`, kể cả `remote`, `abroad`, `unknown`."""
+CityCode = Literal[CITY_CODES]
+
+ROLE_CODES: tuple[str, ...] = tuple(load_rules().roles)
+"""Mã vai trò của `city-detail` (#180): `roles` của `config/rules.toml`."""
+RoleCode = Literal[ROLE_CODES]
+
 SOURCE_ENV: dict[str, str] = {
     "city_shares": "HAIDO_MARKET_SOURCE_CITY_SHARES",
+    "city_detail": "HAIDO_MARKET_SOURCE_CITY_DETAIL",
     "skill_rates": "HAIDO_MARKET_SOURCE_SKILL_RATES",
     "newcomer_roles": "HAIDO_MARKET_SOURCE_NEWCOMER_ROLES",
     "learning_path": "HAIDO_MARKET_SOURCE_LEARNING_PATH",
@@ -282,6 +293,40 @@ def get_city_shares(
     `data.years_unstated` là số tin của vai trò ở cấp đó không ghi số năm (#280).
     """
     return source.city_shares(role=role, level=level, years=years)
+
+
+@router.get(
+    "/city-detail",
+    response_model=Envelope[CityDetailData],
+    summary="Chi tiết một thành phố",
+)
+def get_city_detail(
+    city: Annotated[CityCode, Query(description="Mã thành phố, như `data.rows[].city` của `city-shares`.")],
+    source: Annotated[MarketReadModel, Depends(_source_for("city_detail"))],
+    level: Annotated[
+        LevelCode,
+        Query(
+            description=(
+                "Cấp bậc lọc, như `city-shares`; mặc định `entry` (nhóm mới vào nghề, DEC-8). Cùng snapshot với "
+                "`city-shares` ở cùng cấp và số năm."
+            )
+        ),
+    ] = DEFAULT_PATH_LEVEL,
+    years: Annotated[YearsCode, Query(description="Mốc số năm kinh nghiệm, như `city-shares`; mặc định `any`.")] = ANY_YEARS,
+    role: Annotated[
+        RoleCode | None,
+        Query(description="Vai trò cho phần kiểu làm việc (`work_model`); bỏ trống là mọi vai trò. Không đổi `data.roles`."),
+    ] = None,
+) -> Envelope[CityDetailData]:
+    """Cơ cấu vai trò, tỷ lệ tin entry-level và kiểu làm việc của một thành phố (FR-34, story #116).
+
+    `data.roles`: mỗi vai trò có tin ở thành phố này ở bộ lọc một dòng (vai trò 0 tin bị bỏ), theo thứ tự máy chủ quyết: `n`
+    giảm dần rồi mã. Dưới ngưỡng mẫu vẫn có giá trị, kèm `display = low_sample_shown` (mờ như trên bản đồ). `data.entry_share`
+    tính trên ô mọi cấp bất kể `level`. `data.work_model`: tin không ghi kiểu làm việc là `unstated`, không phải `onsite`;
+    dưới ngưỡng mẫu theo số tin có ghi (`meta.cells[work_model.cell_id].n_by_measure.work_model_stated`) thì
+    `remote`, `hybrid`, `onsite` là `null_data`. Mã sai: 422 `invalid_query`; thành phố không có tin ở bộ lọc: 404 `unknown_cell`.
+    """
+    return source.city_detail(city=city, level=level, years=years, role=role)
 
 
 @router.get(

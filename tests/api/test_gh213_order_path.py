@@ -145,7 +145,7 @@ def test_gh213_ac1_api_thu_tu_trong_chang_bang_order_path_theo_theta(pg_engine: 
         stat = StatMarket(engine_factory=lambda: pg_engine, rules=WITH_TEST, paths=REVIEWED)
         fake = FakeMarket()
         app = create_app(
-            {"city_shares": fake, "skill_rates": stat, "newcomer_roles": fake, "learning_path": stat, "skill_roles": fake, "posting_check": fake}
+            {"city_shares": fake, "skill_rates": stat, "newcomer_roles": fake, "learning_path": stat, "skill_roles": fake, "posting_check": fake, "city_detail": fake}
         )
         resp = TestClient(app, raise_server_exceptions=False).get("/api/v1/learning-path", params={"role": "backend", "level": "entry"})
         assert resp.status_code == 200, resp.text

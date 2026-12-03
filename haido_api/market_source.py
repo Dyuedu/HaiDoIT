@@ -11,6 +11,7 @@ from typing import Protocol
 
 from haido_api.schemas.learning_path import LearningPathData
 from haido_api.schemas.market import (
+    CityDetailData,
     CitySharesData,
     MarketOverviewData,
     NewcomerRolesData,
@@ -68,6 +69,19 @@ class MarketReadModel(Protocol):
 
         Raises:
             UnknownCell: không có ô cho `role` ở `level` và `years`.
+        """
+        ...
+
+    def city_detail(
+        self, *, city: str, level: str, years: str, role: str | None
+    ) -> Envelope[CityDetailData]:
+        """Chi tiết một thành phố (FR-34, #180): cơ cấu vai trò, tỷ lệ entry-level và kiểu làm việc.
+
+        Cùng snapshot với `city_shares` cho cùng `level` và `years`. `city`, `level`, `years`, `role` đã được route kiểm theo
+        `config/rules.toml`. Vai trò 0 tin ở thành phố bị bỏ khỏi `data.roles`; `role` chỉ chọn ô của `work_model`.
+
+        Raises:
+            UnknownCell: thành phố không có tin nào ở bộ lọc, `role` không có tin nào ở thành phố, hoặc chưa có snapshot nào đọc được.
         """
         ...
 

@@ -1,0 +1,204 @@
+{
+  "data": {
+    "city": "ha_noi",
+    "level": "entry",
+    "years": "any",
+    "role": null,
+    "total_cell_id": "ha_noi.all.entry",
+    "roles": [
+      {
+        "role": "backend",
+        "cell_id": "ha_noi.backend.entry",
+        "share": {
+          "value": 0.4745762711864407,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "ha_noi.backend.entry"
+        }
+      },
+      {
+        "role": "frontend",
+        "cell_id": "ha_noi.frontend.entry",
+        "share": {
+          "value": 0.3050847457627119,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "ha_noi.frontend.entry"
+        }
+      },
+      {
+        "role": "ai_ml",
+        "cell_id": "ha_noi.ai_ml.entry",
+        "share": {
+          "value": 0.15254237288135594,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "ha_noi.ai_ml.entry"
+        }
+      },
+      {
+        "role": "qa",
+        "cell_id": "ha_noi.qa.entry",
+        "share": {
+          "value": 0.06779661016949153,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "ha_noi.qa.entry"
+        }
+      }
+    ],
+    "entry_share": {
+      "share": {
+        "value": 0.5673076923076923,
+        "kind": "level_share",
+        "display": "shown",
+        "cell_id": "ha_noi.all"
+      },
+      "entry_cell_id": "ha_noi.all.entry",
+      "all_cell_id": "ha_noi.all"
+    },
+    "work_model": {
+      "status": "measured",
+      "cell_id": "ha_noi.all.entry",
+      "remote": {
+        "value": 0.13559322033898305,
+        "kind": "work_model_share",
+        "display": "shown",
+        "cell_id": "ha_noi.all.entry"
+      },
+      "hybrid": {
+        "value": 0.2711864406779661,
+        "kind": "work_model_share",
+        "display": "shown",
+        "cell_id": "ha_noi.all.entry"
+      },
+      "onsite": {
+        "value": 0.3728813559322034,
+        "kind": "work_model_share",
+        "display": "shown",
+        "cell_id": "ha_noi.all.entry"
+      },
+      "unstated": {
+        "value": 0.22033898305084745,
+        "kind": "composition_share",
+        "display": "shown",
+        "cell_id": "ha_noi.all.entry"
+      },
+      "note": "unstated_not_onsite",
+      "mostly_unstated": false
+    }
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "ha_noi.all.entry": {
+        "n": 295,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 25,
+          "fresher": 70,
+          "junior": 200
+        },
+        "n_by_measure": {
+          "work_model_stated": 230
+        },
+        "insufficient_by_measure": {
+          "work_model_stated": false
+        }
+      },
+      "ha_noi.backend.entry": {
+        "n": 140,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 12,
+          "fresher": 33,
+          "junior": 95
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ha_noi.frontend.entry": {
+        "n": 90,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 8,
+          "fresher": 22,
+          "junior": 60
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ha_noi.ai_ml.entry": {
+        "n": 45,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 3,
+          "fresher": 10,
+          "junior": 32
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ha_noi.qa.entry": {
+        "n": 20,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 2,
+          "fresher": 5,
+          "junior": 13
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ha_noi.all": {
+        "n": 520,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 30,
+          "fresher": 90,
+          "junior": 175,
+          "mid": 120,
+          "senior": 80,
+          "lead": 25
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      }
+    }
+  }
+}

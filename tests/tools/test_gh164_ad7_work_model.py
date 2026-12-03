@@ -12,6 +12,7 @@ ALLOWED = {
     "haido_core/db/snapshot_store.py",
     "haido_core/db/tables.py",
     "haido_core/db/migrations/versions/0011_haido_work_model.py",
+    "haido_api/city_detail_read.py",  # #181: một hàm đọc bốn cột đã ghi, không đếm tin
 }
 
 
@@ -32,3 +33,22 @@ def test_gh164_ad7_api_khong_dem_tren_work_model_cua_tin() -> None:
         if re.search(r"job_posting_facts[^\n]*work_model|work_model[^\n]*job_posting_facts", text):
             offenders.append(path.relative_to(ROOT).as_posix())
     assert offenders == []
+
+
+AGGREGATE = re.compile(r"\b(sum|count)\s*\(|group\s+by", re.IGNORECASE)
+
+
+def test_gh164_ad7_api_khong_cong_dem_hay_group_by_canh_bon_cot_kieu_lam_viec() -> None:
+    offenders = []
+    for path in (ROOT / "haido_api").rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        for m in COLUMN.finditer(text):
+            if AGGREGATE.search(text[max(0, m.start() - 160) : m.end() + 160]):
+                offenders.append(path.relative_to(ROOT).as_posix())
+                break
+    assert offenders == []
+
+
+def test_gh164_ad7_chi_mot_ham_doc_bon_cot_o_api() -> None:
+    names = [p.relative_to(ROOT).as_posix() for p in (ROOT / "haido_api").rglob("*.py") if COLUMN.search(p.read_text(encoding="utf-8"))]
+    assert names == ["haido_api/city_detail_read.py"]

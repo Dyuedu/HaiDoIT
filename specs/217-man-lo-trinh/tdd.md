@@ -103,3 +103,7 @@ RED và GREEN: `specs/122-so-sanh-hai-huong/tdd.md`, `specs/123-chia-se-lo-trinh
 Lý do: sửa `learning-path-screen.tsx` (nút "Sao chép link lộ trình" báo đã chép sai). Màn lộ trình và AC của #217 không đổi.
 
 RED và GREEN: `specs/123-chia-se-lo-trinh/tdd.md`.
+
+## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
+
+Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `deploy/compose.demo.yml`, `docs/api/envelope-meta.md`, `docs/api/openapi.json`, `haido_api/fake_market.py`, `tests/api/test_fr22_learning_path_draft.py`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.

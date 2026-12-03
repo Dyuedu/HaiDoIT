@@ -5703,5 +5703,800 @@
       "5": 2470
     },
     "years_unstated": 1006
+  },
+  "city_detail": {
+    "_note": "Chi tiết thành phố (#180, #181): số đếm thô của ô stat_cells theo (thành phố, cấp lọc[.y<N>]); mỗi ô có n, seniority_mix và work_model = [remote, hybrid, onsite, unstated] (cộng bằng n) hoặc null là chưa đo (snapshot trước migration 0011). Bản giả dựng response bằng haido_api/city_detail.build_city_detail, cùng hàm với bản thật; display do suppression_for tính. Thành phố hợp lệ mà không có mục ở đây (ví dụ quang_ninh) là unknown_cell. ha_noi.entry: vai trò đủ mẫu và dưới 30 (qa), kiểu làm việc đo đủ mẫu; da_nang.entry: kiểu làm việc ghi dưới 30 tin; hai_phong.entry: chưa đo. ho_chi_minh, remote, abroad, unknown (entry): để bản đồ bấm được mọi mã (remote và abroad chỉ có ở bản giả, snapshot giả của city-shares ghi n = 0 cho hai nơi này).",
+    "ha_noi": {
+      "entry": [
+        {
+          "seniority": "all",
+          "role": "all",
+          "n": 520,
+          "seniority_mix": {
+            "intern": 30,
+            "fresher": 90,
+            "junior": 175,
+            "mid": 120,
+            "senior": 80,
+            "lead": 25
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "all",
+          "n": 295,
+          "seniority_mix": {
+            "intern": 25,
+            "fresher": 70,
+            "junior": 200
+          },
+          "work_model": [
+            40,
+            80,
+            110,
+            65
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "backend",
+          "n": 140,
+          "seniority_mix": {
+            "intern": 12,
+            "fresher": 33,
+            "junior": 95
+          },
+          "work_model": [
+            20,
+            45,
+            55,
+            20
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "frontend",
+          "n": 90,
+          "seniority_mix": {
+            "intern": 8,
+            "fresher": 22,
+            "junior": 60
+          },
+          "work_model": [
+            12,
+            20,
+            38,
+            20
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "ai_ml",
+          "n": 45,
+          "seniority_mix": {
+            "intern": 3,
+            "fresher": 10,
+            "junior": 32
+          },
+          "work_model": [
+            5,
+            12,
+            18,
+            10
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "qa",
+          "n": 20,
+          "seniority_mix": {
+            "intern": 2,
+            "fresher": 5,
+            "junior": 13
+          },
+          "work_model": [
+            1,
+            3,
+            8,
+            8
+          ]
+        }
+      ],
+      "all": [
+        {
+          "seniority": "all",
+          "role": "all",
+          "n": 520,
+          "seniority_mix": {
+            "intern": 30,
+            "fresher": 90,
+            "junior": 175,
+            "mid": 120,
+            "senior": 80,
+            "lead": 25
+          },
+          "work_model": [
+            70,
+            150,
+            190,
+            110
+          ]
+        },
+        {
+          "seniority": "all",
+          "role": "backend",
+          "n": 240,
+          "seniority_mix": {
+            "intern": 12,
+            "fresher": 33,
+            "junior": 95,
+            "mid": 60,
+            "senior": 40
+          },
+          "work_model": [
+            30,
+            80,
+            90,
+            40
+          ]
+        },
+        {
+          "seniority": "all",
+          "role": "frontend",
+          "n": 140,
+          "seniority_mix": {
+            "intern": 8,
+            "fresher": 22,
+            "junior": 60,
+            "mid": 35,
+            "senior": 15
+          },
+          "work_model": [
+            20,
+            40,
+            50,
+            30
+          ]
+        },
+        {
+          "seniority": "all",
+          "role": "ai_ml",
+          "n": 100,
+          "seniority_mix": {
+            "intern": 3,
+            "fresher": 10,
+            "junior": 30,
+            "mid": 25,
+            "senior": 22,
+            "lead": 10
+          },
+          "work_model": [
+            15,
+            20,
+            40,
+            25
+          ]
+        },
+        {
+          "seniority": "all",
+          "role": "qa",
+          "n": 40,
+          "seniority_mix": {
+            "intern": 2,
+            "fresher": 5,
+            "junior": 15,
+            "mid": 12,
+            "senior": 6
+          },
+          "work_model": [
+            5,
+            10,
+            15,
+            10
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "all",
+          "n": 295,
+          "seniority_mix": {
+            "intern": 25,
+            "fresher": 70,
+            "junior": 200
+          },
+          "work_model": null
+        }
+      ],
+      "entry.y1": [
+        {
+          "seniority": "all",
+          "role": "all",
+          "n": 200,
+          "seniority_mix": {
+            "intern": 25,
+            "fresher": 60,
+            "junior": 90,
+            "mid": 25
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "all",
+          "n": 100,
+          "seniority_mix": {
+            "intern": 15,
+            "fresher": 30,
+            "junior": 55
+          },
+          "work_model": [
+            10,
+            25,
+            40,
+            25
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "backend",
+          "n": 60,
+          "seniority_mix": {
+            "intern": 8,
+            "fresher": 18,
+            "junior": 34
+          },
+          "work_model": [
+            6,
+            15,
+            24,
+            15
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "frontend",
+          "n": 40,
+          "seniority_mix": {
+            "intern": 7,
+            "fresher": 12,
+            "junior": 21
+          },
+          "work_model": [
+            4,
+            10,
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    "da_nang": {
+      "entry": [
+        {
+          "seniority": "all",
+          "role": "all",
+          "n": 200,
+          "seniority_mix": {
+            "intern": 10,
+            "fresher": 30,
+            "junior": 40,
+            "mid": 70,
+            "senior": 50
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "all",
+          "n": 80,
+          "seniority_mix": {
+            "intern": 10,
+            "fresher": 30,
+            "junior": 40
+          },
+          "work_model": [
+            3,
+            5,
+            10,
+            62
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "backend",
+          "n": 50,
+          "seniority_mix": {
+            "intern": 6,
+            "fresher": 18,
+            "junior": 26
+          },
+          "work_model": [
+            2,
+            3,
+            5,
+            40
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "qa",
+          "n": 30,
+          "seniority_mix": {
+            "intern": 4,
+            "fresher": 12,
+            "junior": 14
+          },
+          "work_model": [
+            1,
+            2,
+            5,
+            22
+          ]
+        }
+      ]
+    },
+    "hai_phong": {
+      "entry": [
+        {
+          "seniority": "all",
+          "role": "all",
+          "n": 150,
+          "seniority_mix": {
+            "intern": 5,
+            "fresher": 20,
+            "junior": 35,
+            "mid": 60,
+            "senior": 30
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "all",
+          "n": 60,
+          "seniority_mix": {
+            "intern": 5,
+            "fresher": 20,
+            "junior": 35
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "backend",
+          "n": 35,
+          "seniority_mix": {
+            "intern": 3,
+            "fresher": 12,
+            "junior": 20
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "frontend",
+          "n": 25,
+          "seniority_mix": {
+            "intern": 2,
+            "fresher": 8,
+            "junior": 15
+          },
+          "work_model": null
+        }
+      ]
+    },
+    "ho_chi_minh": {
+      "entry": [
+        {
+          "seniority": "all",
+          "role": "all",
+          "n": 1712,
+          "seniority_mix": {
+            "intern": 136,
+            "fresher": 239,
+            "junior": 599,
+            "mid": 496,
+            "senior": 242
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "all",
+          "n": 974,
+          "seniority_mix": {
+            "intern": 136,
+            "fresher": 239,
+            "junior": 599
+          },
+          "work_model": [
+            146,
+            263,
+            341,
+            224
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "ai_ml",
+          "n": 188,
+          "seniority_mix": {
+            "intern": 29,
+            "fresher": 47,
+            "junior": 112
+          },
+          "work_model": [
+            28,
+            51,
+            66,
+            43
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "it_infra",
+          "n": 39,
+          "seniority_mix": {
+            "intern": 8,
+            "junior": 22,
+            "fresher": 9
+          },
+          "work_model": [
+            6,
+            11,
+            14,
+            8
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "ba_po_pm",
+          "n": 38,
+          "seniority_mix": {
+            "intern": 6,
+            "junior": 25,
+            "fresher": 7
+          },
+          "work_model": [
+            6,
+            10,
+            13,
+            9
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "backend",
+          "n": 24,
+          "seniority_mix": {
+            "intern": 6,
+            "fresher": 3,
+            "junior": 15
+          },
+          "work_model": [
+            4,
+            6,
+            8,
+            6
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "fullstack",
+          "n": 8,
+          "seniority_mix": {
+            "intern": 2,
+            "junior": 4,
+            "fresher": 2
+          },
+          "work_model": [
+            1,
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "security",
+          "n": 8,
+          "seniority_mix": {
+            "intern": 1,
+            "junior": 5,
+            "fresher": 2
+          },
+          "work_model": [
+            1,
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "game",
+          "n": 6,
+          "seniority_mix": {
+            "intern": 3,
+            "junior": 2,
+            "fresher": 1
+          },
+          "work_model": [
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "ui_ux",
+          "n": 5,
+          "seniority_mix": {
+            "intern": 1,
+            "junior": 3,
+            "fresher": 1
+          },
+          "work_model": [
+            1,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "data_scientist",
+          "n": 1,
+          "seniority_mix": {
+            "intern": 1
+          },
+          "work_model": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "unknown": {
+      "entry": [
+        {
+          "seniority": "all",
+          "role": "all",
+          "n": 207,
+          "seniority_mix": {
+            "intern": 16,
+            "fresher": 28,
+            "junior": 72,
+            "mid": 60,
+            "senior": 31
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "all",
+          "n": 116,
+          "seniority_mix": {
+            "intern": 16,
+            "fresher": 28,
+            "junior": 72
+          },
+          "work_model": [
+            4,
+            6,
+            10,
+            96
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "ai_ml",
+          "n": 37,
+          "seniority_mix": {
+            "intern": 4,
+            "fresher": 9,
+            "junior": 24
+          },
+          "work_model": [
+            6,
+            10,
+            13,
+            8
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "it_infra",
+          "n": 22,
+          "seniority_mix": {
+            "intern": 1,
+            "junior": 11,
+            "fresher": 10
+          },
+          "work_model": [
+            3,
+            6,
+            8,
+            5
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "ba_po_pm",
+          "n": 13,
+          "seniority_mix": {
+            "junior": 9,
+            "fresher": 4
+          },
+          "work_model": [
+            2,
+            4,
+            5,
+            2
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "backend",
+          "n": 3,
+          "seniority_mix": {
+            "intern": 1,
+            "junior": 2
+          },
+          "work_model": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "fullstack",
+          "n": 2,
+          "seniority_mix": {
+            "intern": 1,
+            "junior": 1
+          },
+          "work_model": [
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "security",
+          "n": 2,
+          "seniority_mix": {
+            "junior": 1,
+            "fresher": 1
+          },
+          "work_model": [
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "data_scientist",
+          "n": 1,
+          "seniority_mix": {
+            "intern": 1
+          },
+          "work_model": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "remote": {
+      "entry": [
+        {
+          "seniority": "all",
+          "role": "all",
+          "n": 60,
+          "seniority_mix": {
+            "intern": 2,
+            "fresher": 6,
+            "junior": 12,
+            "mid": 25,
+            "senior": 15
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "all",
+          "n": 20,
+          "seniority_mix": {
+            "intern": 2,
+            "fresher": 6,
+            "junior": 12
+          },
+          "work_model": [
+            3,
+            5,
+            7,
+            5
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "backend",
+          "n": 12,
+          "seniority_mix": {
+            "junior": 12
+          },
+          "work_model": [
+            2,
+            3,
+            4,
+            3
+          ]
+        },
+        {
+          "seniority": "entry",
+          "role": "frontend",
+          "n": 8,
+          "seniority_mix": {
+            "junior": 8
+          },
+          "work_model": [
+            1,
+            2,
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    "abroad": {
+      "entry": [
+        {
+          "seniority": "all",
+          "role": "all",
+          "n": 40,
+          "seniority_mix": {
+            "intern": 1,
+            "fresher": 3,
+            "junior": 8,
+            "mid": 16,
+            "senior": 12
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "all",
+          "n": 12,
+          "seniority_mix": {
+            "intern": 1,
+            "fresher": 3,
+            "junior": 8
+          },
+          "work_model": null
+        },
+        {
+          "seniority": "entry",
+          "role": "backend",
+          "n": 12,
+          "seniority_mix": {
+            "junior": 12
+          },
+          "work_model": null
+        }
+      ]
+    }
   }
 }

@@ -25,6 +25,10 @@ class MeasureKind(StrEnum):
     LEVEL_SHARE = "level_share"
     """Tỷ lệ tin của một nhóm cấp bậc trong số tin của vai trò, ví dụ tỷ lệ tin entry-level (#144)."""
 
+    WORK_MODEL_SHARE = "work_model_share"
+    """Tỷ trọng một kiểu làm việc (remote, hybrid, onsite) trong số tin của ô (#180). Cỡ mẫu là số tin có ghi kiểu làm
+    việc (`n_by_measure["work_model_stated"]`), không phải `n` của ô; dưới ngưỡng là `null_data`, như FR-30."""
+
 
 class DisplayState(StrEnum):
     """Trạng thái hiển thị của một con số, do `suppression_for` quyết."""

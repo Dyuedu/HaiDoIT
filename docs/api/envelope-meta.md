@@ -36,7 +36,7 @@ kỹ năng). Giao diện dựng trên dữ liệu giả hôm nay chạy được
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
 | `value` | số thực hoặc `null` | Chưa làm tròn. Tỷ lệ, tỷ trọng là 0–1; giao diện tự làm tròn khi hiển thị, đúng một lần |
-| `kind` | `composition_share` · `skill_rate` · `percentile` · `level_share` | Loại thước đo |
+| `kind` | `composition_share` · `skill_rate` · `percentile` · `level_share` · `work_model_share` | Loại thước đo |
 | `display` | `shown` · `low_sample_shown` · `null_data` | Cách hiển thị, xem bảng dưới |
 | `cell_id` | chuỗi | Mã ô, opaque. Chỉ dùng để tra `meta.cells` |
 
@@ -65,7 +65,7 @@ kỹ năng). Giao diện dựng trên dữ liệu giả hôm nay chạy được
 | `n` | Số tin của ô |
 | `fallback_label` | Câu giải thích khi số lấy từ ô rộng hơn ô người dùng chọn; `null` nếu không quay về |
 | `seniority_mix` | Số tin theo cấp bậc chi tiết, ví dụ `{"intern": 13, "fresher": 7, "junior": 32}` |
-| `n_by_measure` | Số tin có giá trị của từng thước đo: `skill_count`, `experience_years`, `salary`. `skill_count` (số tin đã quét kỹ năng, `n_scanned` của #101) là cỡ mẫu của mọi `Stat` `kind = skill_rate`: `display` của chúng khớp `suppression_for` trên `skill_count`, thiếu khóa thì trên `n`. Loại khác xét `n` |
+| `n_by_measure` | Số tin có giá trị của từng thước đo: `skill_count`, `experience_years`, `salary`, `work_model_stated` (#180). `skill_count` (số tin đã quét kỹ năng, `n_scanned` của #101) là cỡ mẫu của mọi `Stat` `kind = skill_rate`: `display` của chúng khớp `suppression_for` trên `skill_count`, thiếu khóa thì trên `n`. `work_model_stated` (số tin có ghi kiểu làm việc, `remote + hybrid + onsite`, nhỏ hơn hoặc bằng `n`) là cỡ mẫu của mọi `Stat` `kind = work_model_share`: `display` của chúng khớp `suppression_for` trên `work_model_stated`; khi `work_model.status = measured`, ô `work_model.cell_id` bắt buộc có khóa này (Envelope và web đều kiểm). Loại khác (`composition_share`, `level_share`, `percentile`) xét `n` |
 | `insufficient_by_measure` | `true` khi thước đo đó dưới ngưỡng. Phân vị lương xét `n_by_measure.salary`, không xét `n` |
 
 Mã vai trò, cấp bậc, thành phố, nhóm kỹ năng hiện là chuỗi tạm (`ai_ml`, `entry`, `ha_noi`, `core`…);
@@ -133,6 +133,57 @@ luôn gửi `years` (mặc định `any`). Nguồn giả chỉ có `any` cho m�
   số năm `N`, mã ô có thêm đuôi `.y<N>` (ví dụ `vn.ai_ml.entry.y1`, `ha_noi.ai_ml.y2`).
 - Thành phố dưới ngưỡng vẫn có `value`, kèm `low_sample_shown`: vẽ cột mờ, không ẩn cột. Ngưỡng xét theo `n` của ô
   thành phố ở cấp và mốc số năm đã chọn, không theo `n` của mọi cấp.
+
+## `GET /api/v1/city-detail?city=<mã>&level=<mã>&years=<mã>&role=<mã>`
+
+Chi tiết một thành phố cho màn "Thành phố" (story #116; hình do #180 chốt, số thật do #181). Cùng snapshot với `city-shares`: chọn
+bằng đúng phép chọn của `city-shares` cho cùng `level` và `years` (snapshot mới nhất `published`/`partial` có hàng của cấp đó và có
+nguồn). `level` mặc định `entry` (DEC-8), `years` mặc định `any`, `role` bỏ trống là mọi vai trò. Mã thành phố, vai trò, cấp, số năm
+ngoài `config/rules.toml`: 422 `invalid_query`.
+
+```json
+{
+  "data": {
+    "city": "ha_noi", "level": "entry", "years": "any", "role": null, "total_cell_id": "ha_noi.all.entry",
+    "roles": [
+      { "role": "backend", "cell_id": "ha_noi.backend.entry",
+        "share": { "value": 0.4746, "kind": "composition_share", "display": "shown", "cell_id": "ha_noi.backend.entry" } },
+      { "role": "qa", "cell_id": "ha_noi.qa.entry",
+        "share": { "value": 0.0678, "kind": "composition_share", "display": "low_sample_shown", "cell_id": "ha_noi.qa.entry" } }
+    ],
+    "entry_share": {
+      "share": { "value": 0.5673, "kind": "level_share", "display": "shown", "cell_id": "ha_noi.all" },
+      "entry_cell_id": "ha_noi.all.entry", "all_cell_id": "ha_noi.all" },
+    "work_model": {
+      "status": "measured", "cell_id": "ha_noi.all.entry", "note": null,
+      "remote": { "value": 0.1356, "kind": "work_model_share", "display": "shown", "cell_id": "ha_noi.all.entry" },
+      "hybrid": { "…": "work_model_share" }, "onsite": { "…": "work_model_share" },
+      "unstated": { "value": 0.2203, "kind": "composition_share", "display": "shown", "cell_id": "ha_noi.all.entry" } }
+  },
+  "meta": { "…": "cells[ha_noi.all.entry].n_by_measure = { \"work_model_stated\": 230 }" }
+}
+```
+
+- `roles[]`: mỗi vai trò của `config/rules.toml` có tin ở thành phố này ở bộ lọc một dòng; **vai trò 0 tin bị bỏ**. Thứ tự do máy chủ
+  quyết: `n` giảm dần rồi mã vai trò (schema kiểm). `share` = `n` của ô vai trò chia `n` của `total_cell_id`; dưới `min_sample` vẫn có
+  giá trị, kèm `display = low_sample_shown` (mờ như trên bản đồ, FR-33, NFR-8). `role` chỉ chọn ô của `work_model`, không đổi `roles[]`.
+  Mở hồ sơ kỹ năng của dòng (#111) bằng `role` và `data.level`.
+- `entry_share` (`level_share`): `n` của ô thành phố × mọi vai trò × nhóm `entry` chia `n` của ô thành phố × mọi vai trò × mọi cấp, cùng mốc
+  số năm, **bất kể `level` đang lọc**. `null_data` khi `n` mọi cấp dưới ngưỡng, hoặc khi snapshot thiếu ô mọi cấp hoặc ô entry của thành phố (không phải lỗi; ô thiếu ghi ở `meta.cells`
+  với `n = 0`, và khi thiếu ô entry thì `share.cell_id` là `entry_cell_id`). Hai mã ô ở `entry_cell_id` và `all_cell_id`. Ô entry nhiều hơn ô mọi cấp là dữ liệu hỏng (500).
+- `work_model`: ô thành phố × `role` (hoặc mọi vai trò) × cấp × số năm. `status = not_measured` khi bốn cột kiểu làm việc (#164) của ô là
+  NULL (snapshot trước migration 0011): bốn tỷ trọng `null`. `measured`: `remote`, `hybrid`, `onsite` (`work_model_share`) và `unstated`
+  (`composition_share`) mỗi tỷ trọng là số tin chia `n` của ô, cộng bằng 1. Tin không nêu kiểu làm việc là `unstated`, không bao giờ là `onsite`.
+  Số tin có ghi (`remote + hybrid + onsite`) là `meta.cells[cell_id].n_by_measure.work_model_stated` (không phải số đứng riêng trong `data`,
+  AD-17): dưới `min_sample` thì `remote`, `hybrid`, `onsite` là `null_data` và màn ghi "chưa đủ dữ liệu (X/30 tin có ghi kiểu làm việc)" với
+  X là số đó; `unstated` luôn có giá trị. `note = unstated_not_onsite` luôn có khi `measured` (`null` khi `not_measured`): lưu ý cố định "nhiều tin không ghi kiểu làm việc;
+  'không ghi' không có nghĩa là làm tại văn phòng", màn đổi mã thành câu. `mostly_unstated` là `true` khi `unstated * 2 > n` (đúng một nửa là `false`),
+  `null` khi `not_measured`: màn có thể nhấn mạnh lưu ý. Bốn cột NULL một phần ở ô đang đọc là dữ liệu hỏng (500); ở ô vai trò khác thì không ảnh hưởng.
+- `meta`: như `city-shares`, kèm mọi ô mà `data` dùng.
+- Lỗi: thành phố hợp lệ không có tin ở bộ lọc, hoặc `role` không có tin ở thành phố: 404 `unknown_cell` kèm `snapshot_date`; chưa có snapshot
+  nào đọc được: 404 `unknown_cell` với `snapshot_date = null`.
+- Bản giả (`city_detail` trong fixture): `ha_noi` entry (vai trò đủ mẫu và `qa` dưới 30, kiểu làm việc đo đủ mẫu; cũng `all` và `entry.y1`),
+  `da_nang` entry (kiểu làm việc ghi dưới 30 tin: `null_data`, có `note`), `hai_phong` entry (`not_measured`), `quang_ninh` (404).
 
 ## `GET /api/v1/skill-rates?role=<mã>&level=<mã>&have=<mã,mã,...>`
 
@@ -537,6 +588,7 @@ Fixture: `haido_api/fixtures/fake_market.json`, snapshot `2026-11-03`, ngưỡng
 | `posting-check?role=backend&level=unknown&skills=java` | Cấp `unknown` (tin không ghi cấp) quay về `vn.backend` (mọi cấp), có `fallback_label`: tin có phí đọc ở bước một qua được bước hai |
 | `posting-check?role=data_engineer&level=entry&skills=python,sql,airflow` | Không ô nào đủ 30: `match.status = not_enough_data`, không nhóm, mọi `rate` là `null_data` |
 | `posting-reads` | Chữ dưới 200 ký tự: `too_short`; không có dấu IT: `not_it` (có dấu tin tuyển dụng) hoặc `not_posting`; có `đặt cọc`: tin có phí; có `devops`: tin DevOps nhánh Cloud đã có tin thu thập khớp; còn lại: tin Backend Junior |
+| `city-detail?city=ha_noi` | Mặc định `entry`: 4 vai trò (`qa` n = 20 `low_sample_shown`), tỷ lệ entry 295/520, kiểu làm việc đo đủ mẫu. `da_nang`: kiểu làm việc dưới 30 tin có ghi; `hai_phong`: `not_measured`; `quang_ninh`: 404 |
 | `newcomer-roles` | 17 vai trò: 12 đủ mẫu; `devops` đủ mẫu, 0 tin entry-level; `embedded`, `data_scientist`, `data_engineer` dưới 30; `other` không có tin |
 | `market-overview` | Cùng ô `vn.<role>` với `newcomer-roles`; Hà Nội/TP.HCM của tám vai trò chưa có ô thành phố và các mốc số năm lấy từ mục `market_overview` của fixture |
 
@@ -552,6 +604,7 @@ Mỗi phép chọn nguồn riêng qua biến môi trường, mặc định `fake
 | Biến | Route | Bản thật |
 |---|---|---|
 | `HAIDO_MARKET_SOURCE_CITY_SHARES` | `/api/v1/city-shares` | `stat` (#93); `deploy/compose.prod.yml` đặt `stat`, `compose.local.yml` giữ `fake` |
+| `HAIDO_MARKET_SOURCE_CITY_DETAIL` | `/api/v1/city-detail` | `stat` (#181): `stat_cells` của thành phố ở snapshot mà `city-shares` chọn cho cùng cấp và số năm; `deploy/compose.prod.yml`, `compose.demo.yml` và `compose.loadtest.yml` đặt `stat` |
 | `HAIDO_MARKET_SOURCE_SKILL_RATES` | `/api/v1/skill-rates` | `stat` (#151): `stat_skill_rates` của snapshot đọc được mới nhất, quay về qua phép 2 (#106); `deploy/compose.prod.yml` đặt `stat` |
 | `HAIDO_MARKET_SOURCE_NEWCOMER_ROLES` | `/api/v1/newcomer-roles`, `/api/v1/market-overview` (#327) | `stat` (#145, #146): ô `vn.<role>.entry` và `vn.<role>` của snapshot đã công bố mới nhất có hàng cấp `entry`; `deploy/compose.prod.yml` đặt `stat`, `compose.local.yml` giữ `fake` |
 | `HAIDO_MARKET_SOURCE_LEARNING_PATH` | `/api/v1/learning-path` | `stat` (#216): vai trò có `review` trong `haido_api/content/learning_path.json` (giảng viên đã rà soát, #96) trả lộ trình với tỷ lệ của `skill-rates`; vai trò khác 200 `not_ready`; chưa có snapshot thì 404. `deploy/compose.prod.yml` đặt `stat` (#309). App demo (`haido_api.demo`) hiện cả lộ trình chưa rà soát, kèm lưu ý `draft_path` |

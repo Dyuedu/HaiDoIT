@@ -41,3 +41,6 @@ Sau khi nối phép 8: 10 passed.
 
 Một reviewer (Sonnet): không có gì chặn; 166 test liên quan xanh. Một điểm sửa câu chữ: test API của AC1 chứng minh θ đổi nhóm và thứ tự bằng `order_path`, không chứng minh θ đổi thứ tự trong chủ đề (trên dữ liệu thật nhóm đơn điệu theo tỷ lệ nên không xảy ra). Đã ghi rõ trong `spec.md` (kịch bản 2 của US1 và mục Giới hạn). Không đổi code hay test, nên không có RED mới.
 
+## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
+
+Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `tests/api/test_gh213_order_path.py`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.
