@@ -59,6 +59,7 @@ job_posting_facts = sa.Table(
     sa.Column("skills", JSONB()),
     sa.Column("classify_version", sa.Text()),
     sa.Column("city", sa.Text()),  # #285: nơi làm việc của bộ phân loại
+    sa.Column("work_model", sa.Text()),  # #164: remote | hybrid | onsite | unstated; NULL ở dữ kiện cũ
     sa.Column("vocab_version", sa.Text()),  # #101: phiên bản từ vựng đã quét `skills`; NULL ở dữ kiện cũ
 )
 
@@ -97,6 +98,12 @@ stat_cells = sa.Table(
     sa.Column("seniority_mix", JSONB(), nullable=False),
     sa.Column("years_unstated", sa.Integer(), nullable=False),
     sa.Column("config_version", sa.Text(), nullable=False),
+    # #164: số cụm theo kiểu làm việc. NULL cả bốn là chưa đo (ô ghi trước 0011 hoặc bởi người ghi cũ); không NULL thì
+    # cộng bằng n (CHECK stat_cells_work_model_sum, migration 0011). Tỷ trọng = số đó / n; ô n = 0 không có tỷ trọng.
+    sa.Column("remote_n", sa.Integer()),
+    sa.Column("hybrid_n", sa.Integer()),
+    sa.Column("onsite_n", sa.Integer()),
+    sa.Column("unstated_n", sa.Integer()),
 )
 
 stat_city_shares = sa.Table(

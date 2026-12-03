@@ -128,6 +128,8 @@ def test_ad2_khong_nhan_van_ban_day_du_va_khong_import_framework() -> None:
         "skills",
         "years_min",
         "address_text",  # #285: dòng địa chỉ của JD, chỉ trong bộ nhớ
+        "full_text",  # #164: cả mô tả JD (kể cả quyền lợi) để đọc kiểu làm việc, chỉ trong bộ nhớ
+        "source_work_model",  # #164: chữ kiểu làm việc ở trường riêng của nguồn
     }
     registry_md = REGISTRY_MD.read_text(encoding="utf-8")
     assert "được nhận văn bản JD đầy đủ" in registry_md

@@ -28,7 +28,7 @@ from haido_core.domain.population import (
     CountedPosting,
     window_start,
 )
-from haido_core.domain.registry import CellKey, PopulationRequest
+from haido_core.domain.registry import WORK_MODELS, CellKey, PopulationRequest
 
 UNKNOWN_CITY = "unknown"
 """Mã thành phố của tin không xác định được thành phố; nhận phần dư khi vai trò không có tin."""
@@ -56,6 +56,12 @@ class CellRow:
     """Mã số năm của ô: `any` hoặc `str(N)` của một mốc (#280)."""
     years_unstated: int = 0
     """Số cụm của (vai trò, cấp lọc, phạm vi) không ghi số năm; cùng giá trị ở mọi mã số năm."""
+    remote_n: int | None = None
+    hybrid_n: int | None = None
+    onsite_n: int | None = None
+    unstated_n: int | None = None
+    """Số cụm của ô theo kiểu làm việc của tin đại diện (#164); `aggregate_city_shares` luôn ghi đủ bốn số cộng bằng `n`
+    (tin không ghi là `unstated`). `None` cả bốn là chưa đo; kho lưu NULL."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,6 +112,9 @@ def aggregate_city_shares(
     unknown_city = sorted({p.city for p in postings} - set(cities))
     if unknown_city:
         raise ValueError(f"Mã thành phố ngoài danh sách: {', '.join(unknown_city)}.")
+    unknown_work = sorted({p.work_model for p in postings} - set(WORK_MODELS))
+    if unknown_work:
+        raise ValueError(f"Mã kiểu làm việc ngoài danh sách: {', '.join(unknown_work)}.")
     unknown_level = sorted({p.seniority for p in postings} - set(levels))
     if unknown_level:
         raise ValueError(f"Mã cấp bậc ngoài danh sách: {', '.join(unknown_level)}.")
@@ -160,15 +169,17 @@ def _count_subset(
 ) -> CityShareAggregate:
     """Ô và tỷ trọng của một tập tin (đã lọc theo số năm), gắn mã số năm `years`. Đầu vào đã được kiểm."""
     population = ClusterPopulation(postings)
+    # #164: mỗi kiểu làm việc đếm bằng chính phép đếm trên phần của nó; các phần chia đôi tập cụm nên cộng bằng n.
+    by_work = {wm: ClusterPopulation([p for p in postings if p.work_model == wm]) for wm in WORK_MODELS}
     day = snapshot_id.isoformat()
     scopes = (*cities, NATIONWIDE)
     cells: list[CellRow] = []
     shares: list[ShareRow] = []
     for role in (ALL, *roles):
 
-        def ask(scope: str, level: str | None = None, role: str = role) -> int:
+        def ask(scope: str, level: str | None = None, role: str = role, pop: ClusterPopulation = population) -> int:
             key = CellKey(day, role, None, level, scope)
-            count = population.population(PopulationRequest(cell=key, window_days=window_days))
+            count = pop.population(PopulationRequest(cell=key, window_days=window_days))
             assert isinstance(count, int)
             return count
 
@@ -176,6 +187,11 @@ def _count_subset(
         if sum(n_all[c] for c in cities) != n_all[NATIONWIDE]:
             raise ValueError(f"Các thành phố của vai trò {role} không cộng lại bằng toàn quốc.")
         n_by_level = {scope: {level: ask(scope, level) for level in levels} for scope in scopes}
+        wm_all = {wm: {scope: ask(scope, pop=pop) for scope in scopes} for wm, pop in by_work.items()}
+        wm_by_level = {
+            wm: {scope: {level: ask(scope, level, pop=pop) for level in levels} for scope in scopes}
+            for wm, pop in by_work.items()
+        }
         for filter_level in (ALL_LEVELS, *level_options):
             members = levels if filter_level == ALL_LEVELS else groups.get(filter_level, (filter_level,))
             n_by_scope = {
@@ -183,9 +199,26 @@ def _count_subset(
                 for scope in scopes
             }
             kept = [c for c in cities if always is None or c in always or n_by_scope[c] > 0]
+            wm_by_scope = {
+                wm: {
+                    scope: wm_all[wm][scope]
+                    if filter_level == ALL_LEVELS
+                    else sum(wm_by_level[wm][scope][m] for m in members)
+                    for scope in scopes
+                }
+                for wm in WORK_MODELS
+            }
             for scope in (*kept, NATIONWIDE):
                 mix = {level: n_by_level[scope][level] for level in members if n_by_level[scope][level] > 0}
-                cells.append(CellRow(role, scope, n_by_scope[scope], mix, filter_level, years))
+                w = {wm: wm_by_scope[wm][scope] for wm in WORK_MODELS}
+                if sum(w.values()) != n_by_scope[scope]:
+                    raise ValueError(f"Kiểu làm việc của ô ({role}, {filter_level}, {scope}) không cộng lại bằng n.")
+                cells.append(
+                    CellRow(
+                        role, scope, n_by_scope[scope], mix, filter_level, years,
+                        remote_n=w["remote"], hybrid_n=w["hybrid"], onsite_n=w["onsite"], unstated_n=w["unstated"],
+                    )
+                )
             total = n_by_scope[NATIONWIDE]
             for city in kept:
                 if total:

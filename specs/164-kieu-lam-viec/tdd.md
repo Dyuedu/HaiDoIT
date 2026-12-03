@@ -1,0 +1,150 @@
+# TDD: Kiểu làm việc của tin và tỷ trọng theo ô (#164)
+
+## Lệnh test
+
+```bash
+export HAIDO_TEST_DATABASE_URL=postgresql+psycopg://<user>:<mật khẩu>@127.0.0.1:5433/haido_test
+uv run pytest tests/domain/test_gh164_work_model.py tests/domain/test_gh164_aggregate_work_model.py \
+  tests/steps/test_gh164_work_model_steps.py tests/db/test_gh164_work_model_columns.py \
+  tests/tools/test_gh164_ad7_work_model.py -q
+```
+
+## Danh sách hành vi
+
+1. Trường có cấu trúc của nguồn (ITviec) thắng chữ trong JD; chữ lạ ở trường đó thì đọc chữ.
+2. Từng loại cụm: hybrid, remote, onsite; vừa remote vừa onsite là hybrid; không tín hiệu là `unstated`, không phải onsite.
+3. Dương tính giả: remote control, remote desktop, remote team, hybrid app, hybrid cloud, "remotely", dòng "hỗ trợ làm việc từ xa khi cần".
+4. `ingest` lưu `work_model`; đổi `classify_version` thì phân loại lại các tin trong cửa sổ.
+5. `aggregate`: mọi ô có bốn số cộng bằng `n` (thành phố, toàn quốc, vai trò, cấp lọc, mốc số năm); NULL là `unstated`.
+6. Migration 0011: cột, CHECK, hạ cấp; head duy nhất là 0011.
+7. AD-7: bốn số chỉ xuất hiện ở bước aggregate, kho, bảng, migration.
+
+## RED (2026-12-01)
+
+Chạy thật, code chưa đổi (thiết kế đầu: bốn cột mặc định 0 kèm CHECK tổng bằng n).
+
+- `tests/domain/test_gh164_work_model.py` → **39 failed** (`PostingFacts` chưa có `full_text`, `source_work_model`).
+- `tests/domain/test_gh164_aggregate_work_model.py` → **lỗi collection** (`CountedPosting` chưa nhận `work_model`).
+- `tests/steps/test_gh164_work_model_steps.py` → **3 failed** (chưa có cột `work_model`).
+- `tests/db/test_gh164_work_model_columns.py` → **5 failed** (chưa có migration 0011).
+- `tests/tools/test_gh164_ad7_work_model.py` → 2 passed ngay (chưa có chỗ nào nhắc bốn số); kiểm bằng đột biến bên dưới.
+- Sáu test "head duy nhất" cũ đổi sang 0011 → **6 failed**.
+
+## GREEN (2026-12-01)
+
+Sau khi viết code: bộ test mới và các test db sửa đều xanh. Thiết kế đầu (CHECK tổng bằng n, mặc định 0) làm **11 test cũ đỏ** vì chúng ghi thẳng `stat_cells` với n > 0 (đợt 2 bên dưới).
+
+## Đợt 2 (2026-12-01): đổi `unstated_n` thành cột sinh
+
+Lý do: CHECK tổng bằng n với mặc định 0 từ chối mọi chỗ ghi `stat_cells` chưa biết kiểu làm việc (11 test db và api cũ đỏ). Đổi: `unstated_n` là cột sinh `n - remote_n - hybrid_n - onsite_n`, CHECK `unstated_n >= 0`. Test cột viết lại (bốn số cộng bằng n vì unstated là phần còn lại; ba số cộng quá n bị CHECK chặn; không ghi trực tiếp được `unstated_n`).
+
+- GREEN: 5 file mới → **58 passed**.
+- Toàn bộ lần chạy 1: 2295 passed, **8 failed**. Nguyên nhân: tăng `config_version` của `rules.toml` làm 7 test khớp fixture web đỏ (bỏ lần tăng đó, giữ web nguyên) và `test_ad2_registry` liệt kê đúng trường của `PostingFacts` (thêm hai trường mới vào test).
+- Sau sửa: `tests/api/test_ad17_web_fixtures.py`, `tests/domain/test_ad2_registry.py`, `tests/core/test_ad10_rules_config.py` → **182 passed**.
+
+## Đột biến (mỗi lần chạy 5 file mới, rồi khôi phục nguyên văn)
+
+| Đột biến | Kết quả |
+|---|---|
+| Bỏ ưu tiên trường ITviec (`if mapped is not None` → `if False`) | 7 failed |
+| Không tín hiệu thành onsite (`unstated` → `onsite` ở bộ phân loại) | 17 failed |
+| NULL thành onsite ở `aggregate` | 1 failed |
+| Bất biến tổng (`unstated_n=0` ở `CellRow`) | 4 failed |
+| Bỏ luật hybrid (remote và onsite) | 4 failed |
+| AD-7: thêm `remote_n` vào `haido_api/_probe.py` | 1 failed |
+
+## Đợt review (2026-12-01)
+
+Lý do: review của người dùng, bảy mục. Đợt này chỉ thêm, không xóa các đợt trên (đợt 2 ở trên nói `unstated_n` là cột sinh: thiết kế đó nay được thay bằng bốn cột NULL được).
+
+### Hành vi
+
+1. Phiên bản: `config_version` của `rules.toml` tăng cùng `classify_version` (AD-10, #283 FR-005); fixture web sinh lại.
+2. "Chưa đo" khác "không nêu": bốn số NULL được; cả bốn NULL là chưa đo; một phần NULL, tổng sai, số âm bị CHECK từ chối; hàng cũ giữ NULL sau nâng cấp; `aggregate` ghi đủ bốn số cộng bằng `n`.
+3. `aggregate` không tính lại kiểu làm việc: dữ kiện `classify_version` cũ mà `work_model = remote` vẫn đếm remote; NULL đếm `unstated`.
+4. Luật chữ đòi ngữ cảnh làm việc (hybrid, onsite, remote, N ngày hai thứ tự, mask theo biên chữ, hedge nhiều chữ theo câu, xuyên một dòng, bảng ITviec thêm "on-site", "onsite", "remote - vietnam", "work from office"); mỗi ví dụ của review có test dương và âm.
+5. Bằng chứng còn thiếu: nhóm cấp `entry` trong bước `aggregate`; chỉ `jobs.work_model` đổi thì có dòng dữ kiện mới; cụm bất đồng thì đại diện thắng.
+
+### RED (chạy thật, code chưa đổi)
+
+```bash
+uv run pytest tests/domain/test_gh164_work_model.py tests/core/test_ad10_rules_config.py \
+  tests/steps/test_gh164_work_model_steps.py tests/db/test_gh164_work_model_columns.py tests/db/test_dat20_stat_tables.py -q
+```
+
+- `tests/domain/test_gh164_work_model.py` (viết lại, 105 case) → **41 failed**: chữ trơn ("Hybrid lakehouse", "On-site deployment", "Remote Inc."...) bị đếm, "Hybrid work", "2 days WFH", "work from home 2 days a week", "Remote + office"... chưa khớp, hedge theo dòng thay vì theo câu.
+- `tests/db/test_gh164_work_model_columns.py` + `test_dat20_stat_tables.py` → **13 failed** (cột `unstated_n` còn là cột sinh, NOT NULL, mặc định 0; chưa có CHECK một phần NULL).
+- `tests/steps/test_gh164_work_model_steps.py` → **1 failed**: `test_gh164_aggregate_khong_tinh_lai_kieu_lam_viec_khi_classify_version_cu` (remote bị mất ở nhánh tính lại).
+- `tests/core/test_ad10_rules_config.py` → **1 failed** (phiên bản `2026-11-27.2` chưa tăng). Bảy fixture web được sinh lại ngay sau khi tăng phiên bản, nên chưa quan sát lượt đỏ của `test_ad17_web_fixtures.py`.
+- Đã xanh ngay khi viết (mục 5: nhóm cấp, chỉ đổi `jobs.work_model`, cụm bất đồng, bốn số không NULL): chứng minh bằng đột biến bên dưới.
+
+### GREEN
+
+- `tests/domain/test_gh164_work_model.py` → **105 passed**.
+- Bốn file db/steps/domain của #164 và `tests/db` → **108 passed**; ba file đột biến (domain, steps, db) → **126 passed**.
+- Toàn bộ `uv run pytest -q` → **2380 passed**. `uv run ruff check .` sạch. `check_gates` (AD-1 AD-17 AD-25 AD-2 AD-7 FR-25/31/47 AD-11 FR-22 FR-24) → 10 pass. `alembic heads` → `0011_haido_work_model`. Vitest (web) → 522 passed (38 file).
+
+### Đột biến (mỗi lần chạy các test #164 liên quan, rồi khôi phục nguyên văn)
+
+| Đột biến | Kết quả |
+|---|---|
+| Mục 2: CHECK bỏ các điều kiện `IS NOT NULL` (một phần NULL lọt qua) | 3 failed |
+| Mục 3: `_stored_or_fresh` trả nhãn tính lại khi `classify_version` khác | 1 failed |
+| Mục 4a: hedge tìm trên cả đoạn thay vì trong câu | 1 failed |
+| Mục 4b: bỏ lookahead `work onsite in <nước>` | 1 failed |
+| Mục 4c: thêm mẫu `remote` trơn | 3 failed |
+| Mục 4d: N ngày từ 1 đến 5 | 3 failed |
+| Mục 5: `work_model` không nằm trong `FactVersion.version()` | 7 failed |
+| Mục 5: bỏ nhóm cấp `entry` ở `aggregate_city_shares` | 5 failed |
+| Mục 5: lấy tin cuối cụm thay vì tin đại diện | 1 failed |
+
+### Đo trên 1.942 JD thật (`scraper/data/raw/2026-11-05/*.jsonl`, ngày 05/11/2026)
+
+Phân bố: unstated 1.933, onsite 4, remote 3, hybrid 2 (chín tin có kiểu; luật đầu cho 35 lượt khớp, khoảng một nửa sai). Soát từng lượt khớp, trích tối đa 60 ký tự (đã bỏ dấu, không có dữ liệu cá nhân):
+
+| Kiểu | Đoạn | Đúng? |
+|---|---|---|
+| hybrid | `che do lam viec hybrid danh rieng cho cbnv` | đúng |
+| hybrid | `hybrid working policy, premium priv` | đúng |
+| onsite | `hinh thuc lam viec: tai van phong con` | đúng |
+| onsite | `employment type: full-time, on-site your role` | đúng |
+| onsite | `work arrangement: full-time, onsite • experience` | đúng |
+| onsite | `able to work full-time, on-site from monday to f` | đúng |
+| remote | `wfh till further notice` | đúng nhưng tạm thời (ranh giới) |
+| remote | tiêu đề `(...home-based/remote job)` | đúng |
+| remote | tiêu đề `(...home-based/remote job)` (tin thứ hai) | đúng |
+
+Độ chính xác 9/9 (một lượt ranh giới). Recall thấp có chủ ý: không đuổi recall.
+
+## Đợt rà lại (2026-12-01)
+
+Lý do: rà lại bản `classify` của #164 thấy bốn lỗi nhỏ (ReDoS ở mẫu `\s*[:\-]?\s*`, tìm câu bậc hai, che cụm chỉ khớp một dấu cách và chạy trên `text` thay vì `flat`, thiếu "…" ở ranh giới câu) và một chỗ ghi sai phiên bản trong `data-model.md`. Không đợt cũ nào bị xóa; không AC nào đổi.
+
+Lệnh: `uv run pytest -q tests/domain/test_gh164_work_model.py` (thêm 24 test mới: 15 ReDoS, 1 thời gian tìm câu, 4 che cụm qua `wm`, 3 che cụm không `fold`, 1 dấu "…" — 129 pass sau khi sửa).
+
+### RED (chạy thật, code chưa đổi)
+
+- ReDoS: 15 test (5 từ khóa x 3 loại khoảng trắng, đầu vào 49.001 ký tự) treo quá 120 giây nên phải dừng tiến trình; đo riêng "che do" + 20.000 dấu cách mất 7,67 giây và "hinh thuc" + 20.000 dấu cách mất 8,0 giây (phiên bản `\s*[:\-]?\s*`).
+- 1.800 dòng "wfh ... khi cần": 1 failed, 2,36 giây (ngưỡng 0,5 giây).
+- Che cụm qua `wm`: 3 failed (`office/remote\ncontrol`, `office/hybrid\ncloud`, `office/remote \n control`); `office/remote  control` đã xanh vì `fold` gộp dấu cách, nên thêm 3 test không `fold`.
+- Dấu "…": 1 failed (ra `unstated`, đáng lẽ `remote`).
+- Tổng khi chạy bỏ nhóm ReDoS: 5 failed, 106 passed; sau khi thêm 3 test không `fold`, đột biến `any_space=False` làm 2 test của nhóm che cụm đỏ.
+
+### GREEN
+
+- Mẫu trong `config/classify.toml` (hybrid, remote, onsite) dùng lượng từ chiếm hữu `\s*+`, `\s++`.
+- `_sentence_breaks` tính một lần mỗi văn bản, `_sentence_around` dùng `bisect_left`; chỉ tính khi có lượt khớp remote.
+- Che cụm chạy trên `flat`, giữ nguyên độ dài, dấu cách giữa các chữ của cụm là `\s+`.
+- `_SENTENCE_END` thêm "…".
+- Thời gian sau khi sửa: "che do" + 20.000 dấu cách 0,012 giây (trước 7,67); "hinh thuc" 0,013 giây (trước 8,0); 1.800 dòng 0,018 giây (trước 2,36). 15 test ReDoS mỗi test dưới 0,05 giây.
+- `tests/domain/test_gh164_work_model.py`: 129 passed.
+- Toàn bộ: `uv run pytest -q` 2404 passed (một lần chạy riêng, không chạy song song); `ruff check .` sạch; 10 gate pass.
+
+### Đột biến (mỗi lần chạy các test mới, rồi khôi phục nguyên văn, so byte với bản lưu)
+
+| Mục | Đột biến | Kết quả |
+|---|---|---|
+| 1 ReDoS | hai mẫu `che do`... trở lại `\s*[:\-]?\s*` | đỏ (1 failed, 8,6 giây rồi dừng ở `-x`) |
+| 2 Tìm câu | tính lại `_sentence_breaks` ở mỗi lượt khớp | đỏ (1 failed, 0,7 giây) |
+| 3 Che cụm | `any_space=False` | đỏ (2 failed) |
+| 4 Dấu "…" | bỏ "…" khỏi `_SENTENCE_END` | đỏ (1 failed) |

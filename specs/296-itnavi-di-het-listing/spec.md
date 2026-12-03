@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-15
 
-**Status**: Code xong, test xanh. Đêm 16/11 đủ; đêm 17/11 trang rỗng tạm thời làm lượt chưa đủ, đã thêm tải lại (User Story 5). Còn chờ ba đêm liền trên VPS (AC cuối).
+**Status**: Code xong, test xanh. Đêm 16/11 đủ; đêm 17/11 trang rỗng tạm thời làm lượt chưa đủ, đã thêm tải lại (User Story 5). Còn chờ ba đêm liền trên VPS (AC cuối). Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#296](https://github.com/Dyuedu/HaiDoIT/issues/296) — Keep walking the ITnavi listing past a page with no new id.
 

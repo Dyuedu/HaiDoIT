@@ -39,7 +39,7 @@ Mọi hàng của S ghi trong một transaction. Chạy lại cho S đang `open`
 `published` hoặc `partial` thì từ chối và không ghi gì.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from sqlalchemy import Engine
@@ -54,7 +54,7 @@ from haido_core.domain.classify import (
 )
 from haido_core.domain.cluster import ClusterMember, collapse_clusters
 from haido_core.domain.population import CountedPosting, window_start
-from haido_core.domain.registry import Classification, PostingFacts
+from haido_core.domain.registry import UNSTATED_WORK, Classification, PostingFacts
 from haido_core.domain.skill_rates import aggregate_skill_rates
 from haido_core.steps.common import SnapshotClosedError, StepError, parse_snapshot_id
 from haido_core.vocab.skills import load_seed_skills, seed_version
@@ -83,10 +83,18 @@ def _code(table: dict[str, str], kind: str, name: str, label: str) -> str:
 def _stored_or_fresh(
     fact: snapshot_store.FactVersion, fresh: Classification, cfg: ClassifyConfig
 ) -> Classification:
-    """Nhãn đã lưu ở ingest nếu cùng phiên bản luật; không thì nhãn vừa phân loại từ trường đóng. Thành phố luôn mới."""
+    """Nhãn đã lưu ở ingest nếu cùng phiên bản luật; không thì nhãn vừa phân loại từ trường đóng. Thành phố luôn mới.
+
+    Kiểu làm việc (#164) luôn là `work_model` đã lưu, bất kể phiên bản; NULL là `unstated`. Kho không có văn bản JD
+    nên bước này không bao giờ tính lại kiểu làm việc (tính lại từ chức danh và địa điểm sẽ làm mất kết quả đã đọc từ JD).
+    """
+    work_model = fact.work_model or UNSTATED_WORK
     if fact.classify_version != cfg.version or fact.role is None or fact.seniority is None:
-        return fresh
-    return Classification(role=fact.role, branch=fact.branch, seniority=fact.seniority, city=fact.city or fresh.city)
+        return replace(fresh, work_model=work_model)
+    return Classification(
+        role=fact.role, branch=fact.branch, seniority=fact.seniority, city=fact.city or fresh.city,
+        work_model=work_model,
+    )
 
 
 def aggregate_snapshot(
@@ -179,6 +187,7 @@ def aggregate_snapshot(
                     city=_code(rules.city_codes, "thành phố", "city", result.city),
                     seniority=_code(rules.level_codes, "cấp bậc", "level", result.seniority),
                     years_min=years_min,
+                    work_model=result.work_model,
                     skills=frozenset().union(*member_skills) if member_skills else None,
                 )
             )

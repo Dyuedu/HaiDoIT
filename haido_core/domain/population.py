@@ -16,7 +16,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from haido_core.domain.registry import CellKey, OneOrMany, PopulationRequest, as_batch
+from haido_core.domain.registry import (
+    UNSTATED_WORK,
+    CellKey,
+    OneOrMany,
+    PopulationRequest,
+    as_batch,
+)
 
 ALL = "all"
 """Vai trò "mọi vai trò", cũng là nhánh và cấp bậc "không lọc"."""
@@ -40,6 +46,9 @@ class CountedPosting:
     skills: frozenset[str] | None = None
     """Mã kỹ năng tin nhắc ít nhất một lần (#101). `None` là chưa quét (dữ kiện cũ); `frozenset()` là đã quét mà không
     thấy mã nào. Phép đếm không đọc trường này; `skill_rates` đọc."""
+    work_model: str = UNSTATED_WORK
+    """Kiểu làm việc của tin đại diện (#164): remote, hybrid, onsite, unstated. Tin không ghi là unstated, không phải onsite.
+    `aggregate` đếm riêng từng kiểu bằng chính phép đếm này."""
 
 
 def window_start(day: date, window_days: int) -> date:

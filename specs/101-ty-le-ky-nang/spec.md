@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: Implemented, chờ merge. FR-9 (nhóm theo θ hiện hành lúc đọc) được #102 thay bằng θ đóng băng theo snapshot, xem dòng "Nhóm (phép 4)". Đã sửa 2026-11-16 theo quyết định của người dùng (hợp kỹ năng của cụm, mẫu số chỉ cụm đã quét, quét lại khi từ vựng đổi) và review.
+**Status**: Implemented, chờ merge. FR-9 (nhóm theo θ hiện hành lúc đọc) được #102 thay bằng θ đóng băng theo snapshot, xem dòng "Nhóm (phép 4)". Đã sửa 2026-11-16 theo quyết định của người dùng (hợp kỹ năng của cụm, mẫu số chỉ cụm đã quét, quét lại khi từ vựng đổi) và review. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#101](https://github.com/Dyuedu/HaiDoIT/issues/101) — [DAT.29] Skill rates per cell, and skill groups by θ. Phục vụ #111, #113, #117, #118, #119, #121. Đọc sau này bởi #103, #151, #168 (API), #106 (chọn ô), #102 (đóng băng θ).
 

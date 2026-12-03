@@ -9,7 +9,7 @@ Mỗi phép có một chữ ký trong `registry.py`. Chữ ký gọi được ch
 | 3 | dân số của ô (cửa sổ 60 ngày, đếm theo cụm) | `population` | `(requests: OneOrMany[PopulationRequest]) -> OneOrMany[int]` | `haido_core/domain/population.py` |
 | 4 | nhóm kỹ năng theo θ | `group_skills` | `(requests: OneOrMany[SkillGroupRequest]) -> OneOrMany[tuple[SkillGroup, ...]]` | `haido_core/domain/skill_groups.py` |
 | 5 | phân vị, mốc, khoảng tin cậy | `percentiles` | `(requests: OneOrMany[PercentileRequest]) -> OneOrMany[PercentileResult]` | `haido_core/domain/percentiles.py` |
-| 6 | phân loại vai trò / nhánh / cấp bậc / thành phố | `classify` | `(postings: OneOrMany[PostingFacts]) -> OneOrMany[Classification]` | `haido_core/domain/classify.py` |
+| 6 | phân loại vai trò / nhánh / cấp bậc / thành phố / kiểu làm việc | `classify` | `(postings: OneOrMany[PostingFacts]) -> OneOrMany[Classification]` | `haido_core/domain/classify.py` |
 | 7 | so khớp tin (trong nguồn và chéo nguồn) | `match_postings` | `(pairs: OneOrMany[PostingPair]) -> OneOrMany[MatchDecision]` | `haido_core/domain/matching.py` |
 | 8 | xếp thứ tự lộ trình, quy tắc 4 tầng | `order_path` | `(requests: OneOrMany[PathRequest]) -> OneOrMany[tuple[str, ...]]` | `haido_core/domain/path_order.py` |
 
