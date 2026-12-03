@@ -45,3 +45,9 @@ cd web && npx vitest run tests/fr33-ban-do-3d-hinh.test.ts tests/fr33-ban-do-3d.
 Lý do: #324 viết lại chữ hiển thị bằng tiếng Việt dễ hiểu (bỏ nhãn `n = `, "snapshot", "entry-level"; câu thiếu mẫu "Mới có X tin, cần ít nhất 30"; khung nguồn "Đang xem", "Cập nhật", tên nguồn). File của issue này bị đụng: `web/app/components/map/map-3d.tsx`. Số, thứ tự và ẩn số theo ngưỡng không đổi. Hành vi và AC của issue này không đổi.
 
 - RED và GREEN: `specs/324-cau-chu-de-hieu/tdd.md` (RED 42 failed / 299 passed; GREEN 357 passed, chạy `npx vitest run` từ PowerShell).
+
+## Đợt #222 (2026-12-02)
+
+Lý do: sửa `web/tests/setup.ts`: thêm `clearLearningPathCache()` sau mỗi test. Phần giả lập CSS 3D của issue này không đổi.
+
+RED và GREEN: `specs/122-so-sanh-hai-huong/tdd.md`.

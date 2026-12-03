@@ -25,6 +25,7 @@ from fastapi.exceptions import RequestValidationError
 from haido_api.advisor_service import build_advisor_roadmap
 from haido_api.fake_market import FakeMarket
 from haido_api.market_source import MarketReadModel, UnknownSkill
+from haido_api.rate_limit import check_advisor_rate_limit
 from haido_api.schemas.error import ErrorEnvelope
 from haido_api.schemas.learning_path import AdvisorRoadmapData, LearningPathData
 from haido_api.schemas.market import (
@@ -541,4 +542,5 @@ async def post_advisor_roadmap(
     source: Annotated[MarketReadModel, Depends(_source_for("skill_rates"))],
 ) -> Envelope[AdvisorRoadmapData]:
     """Nhận file CV (PDF/DOCX trong bộ nhớ, không lưu), `role`, `level`, `consent` và sinh lộ trình học từ yêu cầu JD thật."""
+    check_advisor_rate_limit(request)
     return await build_advisor_roadmap(request, skill_rates_source=source)

@@ -1,0 +1,44 @@
+# TDD: #119 (#200–#202)
+
+**Lệnh test**:
+
+```
+cd web && npx vitest run tests/cv-gap-triage.test.tsx tests/cv-plan-export.test.ts tests/advisor-compare-share.test.tsx tests/advisor-cv-roadmap.test.tsx
+```
+
+## Danh sách hành vi
+
+1. Mọi kỹ năng thiếu có ba lựa chọn, chưa chọn sẵn.
+2. Câu trả lời còn sau khi mở lại; đổi được.
+3. Danh sách bổ sung CV còn ở lần mở sau; tải được kèm lộ trình.
+4. Không giữ văn bản hay tên tệp CV.
+5. Xóa dữ liệu xóa cả câu trả lời.
+6. Tệp tải về đúng định dạng.
+
+## Đợt trước (commit `bb066b0`, 2026-12-02)
+
+Commit không ghi RED/GREEN.
+
+## RED — Đợt 1 (2026-12-02)
+
+`cv-gap-triage.test.tsx`: **5 fail / 5**. Lý do: chỉ 8 nhóm thay vì 10 (`slice(0, 8)`); không có nút "Đã biết, CV chưa ghi" (4 test). `cv-plan-export.test.ts`: không nạp được (`@/lib/cv-plan-export` chưa có).
+
+## GREEN — Đợt 1 (2026-12-02)
+
+- Lệnh trên: tất cả pass. Ba test cũ đổi theo câu chữ mới có chủ đích: nhãn nút ở `advisor-cv-roadmap.test.tsx`, danh sách khóa ở `ad23-haido-keys.test.ts`.
+- Lần đầu `eslint` báo `react-hooks/set-state-in-effect` khi đọc câu trả lời trong effect: chuyển sang store `useSyncExternalStore`.
+- Lần đầu cổng AD-23 đỏ vì test gọi `localStorage.getItem`: đổi sang đọc thuộc tính của `Storage`.
+- `cd web && npx vitest run`: **472 passed (39 file)**. `npx tsc --noEmit` và `npx eslint .`: sạch. Cổng: 10/10.
+
+## Đợt #355 (2026-12-02)
+
+Lý do: sửa `web/app/components/advisor/cv-advisor-form.tsx`: câu đồng ý nêu Anthropic (Mỹ) và các loại thông tin bị xóa. Phần trả lời kỹ năng thiếu và danh sách bổ sung CV không đổi; test #119 vẫn tìm ô đồng ý bằng "Tôi đồng ý gửi nội dung CV".
+
+RED và GREEN: `specs/355-xoa-dinh-danh-cv/tdd.md`.
+
+## Đợt sửa nút sao chép (2026-12-02)
+
+Lý do: người dùng báo "Sao chép link lộ trình" không hoạt động. Code gọi `navigator.clipboard?.writeText` rồi luôn báo đã chép, kể cả khi trình duyệt không có Clipboard API (http, IP LAN, trình duyệt nhúng Zalo/Facebook) hoặc từ chối ghi; lỗi bị nuốt. Thêm `web/lib/clipboard.ts` (`copyText`): thử Clipboard API, hỏng thì chép qua textarea ẩn và `execCommand("copy")`, cả hai hỏng thì trả `false`; màn hình khi đó hiện ô chữ chỉ đọc để tự chép, không báo "đã chép". Áp dụng cho nút "Sao chép danh sách" của khung bổ sung CV (#201). AC của #201 không đổi.
+
+- RED: `cd web && npx vitest run tests/copy-text.test.ts tests/advisor-compare-share.test.tsx`: **6 fail** (4 test `copyText` với stub luôn trả `true`; link chia sẻ vẫn báo "Đã sao chép link" khi không chép được; nút không trở về "Sao chép" sau khi đổi cấp). `npx vitest run tests/cv-gap-triage.test.tsx -t "không chép được"`: **1 fail** (vẫn báo "Đã sao chép").
+- GREEN: `cd web && npx vitest run`: **554 passed (43 file)**; `tsc`, `eslint` sạch.

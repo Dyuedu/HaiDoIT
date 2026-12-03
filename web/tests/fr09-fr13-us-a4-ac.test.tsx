@@ -83,7 +83,7 @@ describe("US-A4 #113 — vai trò nào dùng kỹ năng mình đã có", () => {
     const area = await openSection("?skill=python");
     const list = await within(area).findByRole("list", { name: LIST });
     expect(within(rowOf(list, "AI/ML")).getByRole("link").getAttribute("href")).toBe(
-      "/ho-so-ky-nang?role=ai_ml&level=entry",
+      "/co-van?role=ai_ml&level=entry",
     );
   });
 

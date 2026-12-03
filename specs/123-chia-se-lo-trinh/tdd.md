@@ -1,0 +1,38 @@
+# TDD: #123 (#225–#229)
+
+**Lệnh test**:
+
+```
+cd web && npx vitest run tests/advisor-compare-share.test.tsx
+```
+
+## Danh sách hành vi
+
+1. Tick khi chưa trả lời không ghi đè; "Giữ" giữ nguyên.
+2. "Dùng link" lưu cả tick trên bản chia sẻ.
+3. Hồ sơ trống: nhận link, không hỏi.
+4. Cùng tập khác thứ tự: không hỏi.
+
+## Đợt trước (commit `f57a560`, 2026-12-02)
+
+Commit không ghi RED/GREEN.
+
+## RED — Đợt 1 (2026-12-02)
+
+4 test mới đều fail:
+- `expected ['sql', 'java'] to deeply equal ['git']`: tick khi chưa trả lời đã ghi đè hồ sơ (lỗi trái AC3).
+- `expected ['sql'] to deeply equal ['sql', 'java']`: tick trên bản chia sẻ bị mất khi đồng ý.
+- `expected [] to deeply equal ['sql', 'git']`: hồ sơ trống không nhận link.
+- Banner vẫn hiện khi chỉ khác thứ tự.
+
+## GREEN — Đợt 1 (2026-12-02)
+
+- Lệnh trên: pass. Lần đầu `eslint` báo `react-hooks/set-state-in-effect` ở effect nhận link: chuyển vào callback tải bộ từ vựng.
+- `cd web && npx vitest run`: **472 passed**; `tsc`, `eslint` sạch.
+
+## Đợt sửa nút sao chép (2026-12-02)
+
+Lý do: người dùng báo "Sao chép link lộ trình" không hoạt động. Code gọi `navigator.clipboard?.writeText` rồi luôn báo đã chép, kể cả khi trình duyệt không có Clipboard API (http, IP LAN, trình duyệt nhúng Zalo/Facebook) hoặc từ chối ghi; lỗi bị nuốt. Thêm `web/lib/clipboard.ts` (`copyText`): thử Clipboard API, hỏng thì chép qua textarea ẩn và `execCommand("copy")`, cả hai hỏng thì trả `false`; màn hình khi đó hiện ô chữ chỉ đọc để tự chép, không báo "đã chép". Trạng thái "Đã sao chép link" gắn với đúng link đã chép: đổi vai trò, cấp hay kỹ năng thì nút trở về "Sao chép link lộ trình". AC1 của #225 không đổi.
+
+- RED: `cd web && npx vitest run tests/copy-text.test.ts tests/advisor-compare-share.test.tsx`: **6 fail** (4 test `copyText` với stub luôn trả `true`; link chia sẻ vẫn báo "Đã sao chép link" khi không chép được; nút không trở về "Sao chép" sau khi đổi cấp). `npx vitest run tests/cv-gap-triage.test.tsx -t "không chép được"`: **1 fail** (vẫn báo "Đã sao chép").
+- GREEN: `cd web && npx vitest run`: **554 passed (43 file)**; `tsc`, `eslint` sạch.

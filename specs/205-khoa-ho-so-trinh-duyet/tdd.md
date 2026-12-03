@@ -175,3 +175,9 @@ RED và GREEN: `specs/216-lo-trinh-that/tdd.md`.
 fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời gọi `create_app` của test).
 
 **RED/GREEN**: RED (chạy thật): trả 13 file test cũ dựng create_app với năm nguồn về bản ở HEAD rồi chạy với code mới thì 109 failed, 54 lỗi, 32 passed (thiếu nguồn posting_check). GREEN: sau khi thêm nguồn và sửa các file, uv run pytest -q toàn bộ được 2029 passed (không còn test nào đỏ của issue này). Chi tiết ở specs/230-hinh-soi-tin/tdd.md.
+
+## Đợt #200 (2026-12-02)
+
+Lý do: sửa `web/lib/haido-keys.ts` và `web/tests/ad23-haido-keys.test.ts`: thêm khóa `haido:cv-gaps` (câu trả lời cho kỹ năng CV còn thiếu, không chứa gì của CV) vào danh sách khóa đóng, cùng `readGapDecisions`/`writeGapDecisions`. Test danh sách khóa đổi từ bốn thành năm khóa. "Xóa hồ sơ" xóa theo tiền tố nên đúng với khóa mới. Các scenario khác của #205 không đổi.
+
+RED và GREEN: `specs/119-cv-thieu-ky-nang/tdd.md`.

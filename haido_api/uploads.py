@@ -238,7 +238,14 @@ class _Reader:
     def _check_signature(self) -> None:
         self.signature_checked = True
         signature = CV_SIGNATURES.get(self.content_type)
-        if signature is None or not self.buffer.startswith(signature):
+        if signature is None:
+            raise self.reject.wrong_content()
+        # PDF spec ISO 32000 §7.5.2: tiêu đề %PDF- được phép xuất hiện
+        # trong 1024 byte đầu (không nhất thiết tại byte 0).
+        # Nhiều công cụ thực tế (Canva, Word export, Adobe) thêm BOM UTF-8
+        # hoặc comment trước tiêu đề — ta tìm chữ ký trong cửa sổ 1024 byte.
+        window = self.buffer[:1024]
+        if signature not in window:
             raise self.reject.wrong_content()
 
 

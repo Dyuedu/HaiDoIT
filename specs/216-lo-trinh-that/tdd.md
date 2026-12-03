@@ -38,3 +38,9 @@ fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời
 ## Đợt sửa 2026-12-01 (#213, thứ tự lộ trình qua phép 8)
 
 **Vì sao sửa**: #213 bỏ `order_key` và cho `build_stages`, validator `LearningPathData` và `advisor_service` gọi phép 8 `order_path`. Hành vi của issue này không đổi (thứ tự trong chặng vẫn theo FR-22, không AC nào đúng khác đi, hình response giữ nguyên). RED/GREEN: không có test cũ nào đỏ; test mới ở `specs/213-thu-tu-lo-trinh/tdd.md`.
+
+## Đợt #350 (2026-12-02)
+
+Lý do: sửa `deploy/compose.prod.yml`: chỉ thêm `HAIDO_TRUSTED_PROXIES` cho trần lượt theo IP. Hành vi và AC của issue này không đổi.
+
+RED và GREEN: `specs/350-cong-extract-duy-nhat/tdd.md`.

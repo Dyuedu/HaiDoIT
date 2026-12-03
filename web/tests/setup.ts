@@ -1,9 +1,13 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
+import { clearLearningPathCache } from "@/lib/learning-path-cache";
+
 // Không bật `globals` nên Testing Library không tự dọn DOM sau mỗi test.
 afterEach(() => {
   cleanup();
+  // Bản lộ trình tải trước (#222) nằm trong RAM của module: không để lọt sang test sau.
+  clearLearningPathCache();
 });
 
 // jsdom trả `true` cho `CSS.supports("transform-style", "preserve-3d")` nhưng không tính layout 3D. Coi như không dựng được

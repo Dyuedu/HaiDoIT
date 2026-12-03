@@ -72,6 +72,7 @@ export function MarketOverviewScreen() {
 
 function Overview({ view }: { view: OverviewView }) {
   const [level, setLevel] = useState<string | null>(null);
+  const [showAllTakeaways, setShowAllTakeaways] = useState(false);
   const bars = view.roleBars[level ?? ALL_LEVELS_KEY] ?? view.roleBars[ALL_LEVELS_KEY];
   const roleTitle = level ? `Tin cấp ${levelLabel(level)} theo vai trò` : "Số tin theo vai trò";
 
@@ -88,14 +89,26 @@ function Overview({ view }: { view: OverviewView }) {
       </ul>
 
       {view.takeaways.length > 0 && (
-        <ul data-testid="takeaways" className="m-0 flex max-w-[78ch] list-none flex-col gap-2 p-0">
-          {view.takeaways.map((line) => (
-            <li key={line} className="grid grid-cols-[14px_minmax(0,1fr)] gap-2 text-body-md text-text-secondary">
-              <span aria-hidden="true" className="mt-2 h-2 w-2 rounded-sm bg-primary" />
-              {line}
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col items-start gap-2">
+          <ul data-testid="takeaways" className="m-0 flex max-w-[78ch] list-none flex-col gap-2 p-0">
+            {(showAllTakeaways ? view.takeaways : view.takeaways.slice(0, 3)).map((line) => (
+              <li key={line} className="grid grid-cols-[14px_minmax(0,1fr)] gap-2 text-body-md text-text-secondary">
+                <span aria-hidden="true" className="mt-2 h-2 w-2 rounded-sm bg-primary" />
+                {line}
+              </li>
+            ))}
+          </ul>
+          {view.takeaways.length > 3 && (
+            <button
+              type="button"
+              aria-expanded={showAllTakeaways}
+              onClick={() => setShowAllTakeaways((v) => !v)}
+              className="inline-flex min-h-target cursor-pointer items-center text-caption text-selected underline underline-offset-4 hover:text-text"
+            >
+              {showAllTakeaways ? "Thu gọn nhận định" : `Xem thêm ${view.takeaways.length - 3} nhận định`}
+            </button>
+          )}
+        </div>
       )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

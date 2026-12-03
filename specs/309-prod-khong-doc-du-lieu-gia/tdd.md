@@ -73,3 +73,9 @@ RED và GREEN: `specs/216-lo-trinh-that/tdd.md`.
 fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời gọi `create_app` của test).
 
 **RED/GREEN**: RED (chạy thật): trả 13 file test cũ dựng create_app với năm nguồn về bản ở HEAD rồi chạy với code mới thì 109 failed, 54 lỗi, 32 passed (thiếu nguồn posting_check). GREEN: sau khi thêm nguồn và sửa các file, uv run pytest -q toàn bộ được 2029 passed (không còn test nào đỏ của issue này). Chi tiết ở specs/230-hinh-soi-tin/tdd.md.
+
+## Đợt #350 (2026-12-02)
+
+Lý do: sửa `deploy/compose.prod.yml`: chỉ thêm `HAIDO_TRUSTED_PROXIES`. Mọi khóa `SOURCE_ENV` vẫn ở đó; AC của #309 không đổi.
+
+RED và GREEN: `specs/350-cong-extract-duy-nhat/tdd.md`.

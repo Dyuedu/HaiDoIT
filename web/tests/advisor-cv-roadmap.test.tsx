@@ -125,6 +125,17 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
     expect(readProfile().level).toBe("mid");
   });
 
+  it("câu đồng ý nói rõ nơi nhận ở nước ngoài và việc xóa định danh trước khi gửi (#355)", async () => {
+    routeAdvisorApis();
+    await open({ role: "backend", level: "junior" });
+    const consentBox = await screen.findByRole("checkbox", { name: /Tôi đồng ý gửi nội dung CV/i });
+    const label = consentBox.closest("label")?.textContent ?? "";
+    expect(label).toMatch(/Anthropic/);
+    expect(label).toMatch(/Mỹ/);
+    expect(label).toMatch(/xóa họ tên, email, số điện thoại, địa chỉ, ngày sinh, số giấy tờ và đường link/);
+    expect(label).not.toMatch(/khi bật khóa API/);
+  });
+
   it("chặn gửi CV khi chưa đánh dấu đồng ý; khi đồng ý sẽ gửi POST, hiện tiến trình, đồng bộ cv_skills và vẽ PathGraph", async () => {
     const user = userEvent.setup();
     writeProfile({ v: 1, role: "backend", level: "junior", skills: ["git"] });
@@ -166,7 +177,7 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
     expect(summarySection.textContent).toContain("CV đã thể hiện SQL và Git.");
     expect(summarySection.textContent).toContain("Phân tích bằng AI + dữ liệu JD");
     expect(within(summarySection).getByText("SQL")).toBeTruthy();
-    expect(within(summarySection).getByText("Java")).toBeTruthy();
+    expect(within(summarySection).getAllByText("Java").length).toBeGreaterThanOrEqual(1);
 
     expect(readProfile().skills).toEqual(["git", "sql"]);
 
@@ -178,6 +189,12 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
     expect(api.postCalls).toHaveLength(postCountBefore);
     expect(api.getCalls).toHaveLength(getCountBefore);
     expect(screen.getByTestId("path-count").textContent).toContain("3/");
+
+    // #119 (#200-#202): Xác nhận kỹ năng thiếu là "Đã biết, bổ sung CV" -> thêm vào danh sách bổ sung CV & lưu hồ sơ
+    const javaGroup = screen.getByRole("group", { name: "Trạng thái Java" });
+    await user.click(within(javaGroup).getByRole("button", { name: "Đã biết, CV chưa ghi" }));
+    expect(readProfile().skills).toContain("java");
+    expect(screen.getByRole("heading", { name: /Nên bổ sung ngay vào CV/i })).toBeTruthy();
   });
 
   it("chặn tệp sai định dạng hoặc vượt quá 5 MB ngay tại trình duyệt và hiện lỗi từ server khi CV là bản scan", async () => {

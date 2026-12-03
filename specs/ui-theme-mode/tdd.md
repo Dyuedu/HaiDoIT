@@ -12,3 +12,10 @@
   - `npx tsc --noEmit` → thoát `0`.
   - `npm run lint` (`eslint .`) → `0 errors, 0 warnings`.
   - `npm run build` (`next build`) → thoát `0`, các trang tĩnh `○ /`, `○ /insights`, `○ /soi-tin` vẫn giữ static generation (lượt đầu sau khi dọn `.next` báo `SecurityFatalError` của Next 16.4.4, chạy lại thoát `0`).
+
+## Đợt khôi phục mục Soi tin (2026-12-02)
+
+Lý do: commit `938ad1e` bỏ mục "Soi tin" khỏi `NAV_ITEMS` trong `web/app/components/app-header.tsx`, làm bước "Verify web runtime and proxy" của CI (nav 4 link, `/soi-tin` có `aria-current`) đỏ trên PR #354. Thêm lại mục; nút đổi giao diện và bố cục header không đổi.
+
+- RED: `cd web && npx vitest run tests/app-header-nav.test.tsx`: **2 fail**. `expected [ '/', '/insights', '/co-van' ] to deeply equal [ '/', '/insights', '/co-van', …(1) ]`; `expected [] to deeply equal [ '/soi-tin' ]`.
+- GREEN: lệnh trên **2 passed**; `npx vitest run`: **547 passed (42 file)**; `tsc`, `eslint` sạch.

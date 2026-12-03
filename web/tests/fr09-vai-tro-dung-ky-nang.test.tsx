@@ -89,7 +89,7 @@ describe("fr09 #169 — vai trò nào dùng một kỹ năng", () => {
     routeInsights();
     openWithSkill("python");
     const row = rowOf(await screen.findByRole("list", { name: LIST }), "AI/ML");
-    expect(within(row).getByRole("link").getAttribute("href")).toBe("/ho-so-ky-nang?role=ai_ml&level=entry");
+    expect(within(row).getByRole("link").getAttribute("href")).toBe("/co-van?role=ai_ml&level=entry");
   });
 
   it("fr09: khung Nguồn và lưu ý có ngày, nguồn, lưu ý và bộ lọc mới vào nghề", async () => {

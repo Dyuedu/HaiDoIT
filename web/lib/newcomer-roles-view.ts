@@ -74,7 +74,7 @@ export function buildNewcomerView(envelope: NewcomerRolesEnvelope): NewcomerView
     return {
       role: row.role,
       label: roleLabel(row.role),
-      href: skillProfileHref(row.role),
+      href: `/co-van?${new URLSearchParams({ role: row.role, level: NEWCOMER_LEVEL }).toString()}`,
       entryText: n > 0 ? `${formatCount(entry)} trên ${formatCount(n)} tin dành cho người mới` : null,
       shareText: shareShown ? formatPercent(row.share.value as number) : notEnoughText(n, minSample),
       shareShown,

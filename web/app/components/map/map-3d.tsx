@@ -226,7 +226,9 @@ export function Map3D({ view }: { view: CitySharesView }) {
                     onPointerDown={(event) => event.stopPropagation()}
                     className={`${css.card} ${column.faded ? css.small : ""}`}
                     style={{
-                      transform: `translateZ(${h + 12}px) rotateZ(${deg(-rz)}) rotateX(${deg(-rx)}) translate(-50%, -100%)`,
+                      transform: `translateZ(${h + 12}px) rotateZ(${deg(-rz)}) rotateX(${deg(-rx)}) ${
+                        column.city === "da_nang" ? "translate(75%, -100%)" : "translate(-50%, -100%)"
+                      }`,
                     }}
                   >
                     <span className="text-[12px] font-semibold">{column.label}</span>

@@ -33,3 +33,20 @@
 ## Đợt sửa 2026-12-01 (#213, thứ tự lộ trình qua phép 8)
 
 **Vì sao sửa**: #213 bỏ `order_key` và cho `build_stages`, validator `LearningPathData` và `advisor_service` gọi phép 8 `order_path`. Hành vi của issue này không đổi (thứ tự trong chặng vẫn theo FR-22, không AC nào đúng khác đi, hình response giữ nguyên). RED/GREEN: không có test cũ nào đỏ; test mới ở `specs/213-thu-tu-lo-trinh/tdd.md`.
+
+## Đợt 2 — 2026-12-02: nghiệm thu #350, #119, #122, #123
+
+Lý do: sửa `haido_core/extract/advisor.py`, `haido_api/schemas/learning_path.py`, `haido_api/advisor_service.py`, `web/app/api/[...path]/route.ts`, `web/lib/advisor-roadmap.ts`, `cv-advisor-form.tsx`, `learning-path-screen.tsx`.
+
+Hành vi đổi:
+- Model, prompt, effort, trần token lấy từ `config/extract.toml` (model cũ `claude-sonnet-4-20250514` đã ngừng; gate bỏ `temperature`). Kết quả `POST /api/v1/advisor/roadmap` thêm `extract` (`null` khi không gọi model). Route có trần lượt theo IP sau proxy tin cậy.
+- Phần trả lời kỹ năng thiếu: mọi kỹ năng, không chọn sẵn, nhãn "Đã biết, CV chưa ghi" / "Chưa biết" / "Không liên quan", lưu ở `haido:cv-gaps`; khung bổ sung CV tải được kèm lộ trình.
+- Hướng B (LLM viết `blurb`, `advisor_summary`) giữ nguyên theo lựa chọn của người dùng ngày 2026-12-02; đề xuất đổi NFR-15 chờ nhóm duyệt: `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`.
+
+RED và GREEN: `specs/350-cong-extract-duy-nhat/tdd.md`, `specs/119-cv-thieu-ky-nang/tdd.md`, `specs/122-so-sanh-hai-huong/tdd.md`, `specs/123-chia-se-lo-trinh/tdd.md`.
+
+## Đợt #355 (2026-12-02)
+
+Lý do: sửa `advisor.py`, `cv-advisor-form.tsx`, `web/tests/advisor-cv-roadmap.test.tsx`: xóa định danh khỏi văn bản CV trước khi gửi model; câu đồng ý mới. Hành vi User Story 1–3 không đổi, trừ việc model nhận bản đã xóa định danh.
+
+RED và GREEN: `specs/355-xoa-dinh-danh-cv/tdd.md`.
