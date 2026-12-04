@@ -51,3 +51,9 @@ Lý do: #324 viết lại chữ hiển thị bằng tiếng Việt dễ hiểu (
 Lý do: sửa `web/tests/setup.ts`: thêm `clearLearningPathCache()` sau mỗi test. Phần giả lập CSS 3D của issue này không đổi.
 
 RED và GREEN: `specs/122-so-sanh-hai-huong/tdd.md`.
+
+## Đợt #359 (2026-12-04)
+
+Lý do: #359 nâng `next` và `eslint-config-next` từ 16.4.4 lên 16.5.0 trong `web/package.json` và `web/package-lock.json` (file chung với issue này). Các gói của lối 3D không đổi. Hành vi và AC của issue này không đổi.
+
+RED và GREEN: `specs/359-nang-cap-next/tdd.md` (GREEN: vitest 570 passed, build 16.5.0 exit 0).

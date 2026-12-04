@@ -55,3 +55,9 @@ Lý do: lối 3D WebGL không giống prototype màn 01 (DESIGN.md: perspective 
 Lý do: #324 viết lại chữ hiển thị bằng tiếng Việt dễ hiểu (bỏ nhãn `n = `, "snapshot", "entry-level"; câu thiếu mẫu "Mới có X tin, cần ít nhất 30"; khung nguồn "Đang xem", "Cập nhật", tên nguồn). File của issue này bị đụng: `web/app/components/map/map-3d.tsx`. Số, thứ tự và ẩn số theo ngưỡng không đổi. Câu trong scenario của `spec.md` đã sửa theo câu mới; ý của AC giữ nguyên (người dùng đồng ý 2026-11-19).
 
 - RED và GREEN: `specs/324-cau-chu-de-hieu/tdd.md` (RED 42 failed / 299 passed; GREEN 357 passed, chạy `npx vitest run` từ PowerShell).
+
+## Đợt #359 (2026-12-04)
+
+Lý do: #359 nâng `next` và `eslint-config-next` từ 16.4.4 lên 16.5.0 trong `web/package.json` và `web/package-lock.json` (file chung với issue này). Các gói của lối 3D không đổi. Hành vi và AC của issue này không đổi.
+
+RED và GREEN: `specs/359-nang-cap-next/tdd.md` (GREEN: vitest 570 passed, build 16.5.0 exit 0).
