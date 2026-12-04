@@ -94,7 +94,7 @@ jobs:
       - uses: actions/checkout@v7
       # setup-uv không có tag rút gọn từ v8 trở đi (chỉ có v4..v7), nên ghim tag đầy đủ.
       # Dependabot (.github/dependabot.yml) mở PR khi có bản mới.
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
       - name: Install dependencies
@@ -141,7 +141,7 @@ jobs:
       HAIDO_DATABASE_URL: postgresql+psycopg://postgres:ci@localhost:5432/haido_ci
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.3.3   # xem chú thích ở job python
+      - uses: astral-sh/setup-uv@v10.4.0   # xem chú thích ở job python
         with:
           enable-cache: true
       - run: uv sync --locked --all-extras --dev
