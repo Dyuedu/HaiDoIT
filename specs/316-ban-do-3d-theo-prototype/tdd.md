@@ -51,3 +51,9 @@ Lý do: #324 viết lại chữ hiển thị bằng tiếng Việt dễ hiểu (
 Lý do: sửa `web/tests/setup.ts`: thêm `clearLearningPathCache()` sau mỗi test. Phần giả lập CSS 3D của issue này không đổi.
 
 RED và GREEN: `specs/122-so-sanh-hai-huong/tdd.md`.
+
+## Đợt 2026-12-04 (#182): nút mở chi tiết thành phố
+
+Lý do: #182 sửa web/app/components/map/map-screen.tsx, map-3d.tsx để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của lối 3D theo prototype và panel bên phải không đổi; không AC nào của issue này đổi.
+
+- GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).
