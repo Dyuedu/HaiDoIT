@@ -16,7 +16,9 @@ import {
 } from "@/lib/labels";
 import { getServerWideSnapshot, getWideSnapshot, subscribeWide } from "@/lib/viewport";
 
+import { CityDetailPanel } from "./city-detail-panel";
 import { FilterSelect } from "./filter-select";
+import type { OpenDetail } from "./detail-button";
 import { LoadError } from "./load-error";
 import { Map3D } from "./map-3d";
 import { MapSummary } from "./map-summary";
@@ -66,13 +68,32 @@ export function MapScreen() {
   const mode: ViewMode = wanted === "3d" && !can3d ? "2d" : wanted;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
+  // Nơi đang xem chi tiết (#182). Mở từ nút của lối nào cũng vào đây; `openerRef` là nút đã mở, `focusOnOpen` cho panel biết
+  // phải chuyển focus vào tiêu đề (chỉ khi người dùng vừa bấm mở, không phải khi panel dựng lại sau đổi bộ lọc).
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const [focusOnOpen, setFocusOnOpen] = useState(false);
+  const openDetail: OpenDetail = (city, trigger) => {
+    openerRef.current = trigger;
+    setFocusOnOpen(true);
+    setSelectedCity(city);
+  };
+  const closeDetail = () => {
+    setSelectedCity(null);
+    const opener = openerRef.current;
+    // Nút đã mở có thể đã biến mất (đang tải lại sau đổi bộ lọc): đưa focus về vùng trạng thái, không để rơi về <body>.
+    (opener?.isConnected ? opener : statusRef.current)?.focus();
+  };
 
   useEffect(() => {
     const controller = new AbortController();
     const options = { level: request.level, years: request.years, signal: controller.signal };
     fetchCityShares(request.role, options).then((result) => {
       // Đã có lượt gọi mới: bỏ response về muộn.
-      if (!controller.signal.aborted) setLoaded({ requestId: request.id, result });
+      if (controller.signal.aborted) return;
+      setLoaded({ requestId: request.id, result });
+      // Bản đồ lỗi hoặc không đọc được: không giữ nơi đã chọn một cách vô hình (#182).
+      if (result.kind !== "ok") setSelectedCity(null);
     });
     return () => controller.abort();
   }, [request]);
@@ -104,17 +125,43 @@ export function MapScreen() {
     );
   } else if (current?.kind === "unreadable") {
     content = <LoadError message={UNREADABLE} onRetry={retry} />;
-  } else if (current?.kind === "ok") {
-    const view = buildCitySharesView(current.envelope);
+  } else if (current?.kind === "ok" || selectedCity !== null) {
+    // Panel chi tiết ở lại khi bản đồ tải lại sau đổi bộ lọc: cùng vị trí trong cây nên không dựng lại, không hai pha tải (#182).
+    const view = current?.kind === "ok" ? buildCitySharesView(current.envelope) : null;
     content = (
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-5">
-          {mode === "3d" ? <Map3D view={view} /> : mode === "2d" ? <ShareBars view={view} /> : <ShareTable view={view} />}
-          {view.unstatedNote && <p className="m-0 text-caption text-text-secondary">{view.unstatedNote}</p>}
+          {view &&
+            (mode === "3d" ? (
+              <Map3D view={view} onOpenDetail={openDetail} />
+            ) : mode === "2d" ? (
+              <ShareBars view={view} onOpenDetail={openDetail} />
+            ) : (
+              <ShareTable view={view} onOpenDetail={openDetail} />
+            ))}
+          {view?.unstatedNote && <p className="m-0 text-caption text-text-secondary">{view.unstatedNote}</p>}
         </div>
         <aside className="flex min-w-0 flex-col gap-4">
-          <MapSummary view={view} />
-          <SnapshotCaption caption={view.caption} />
+          {selectedCity === null ? (
+            view && (
+              <>
+                <MapSummary view={view} />
+                <SnapshotCaption caption={view.caption} />
+              </>
+            )
+          ) : (
+            <CityDetailPanel
+              key={selectedCity}
+              city={selectedCity}
+              role={request.role}
+              level={request.level}
+              years={request.years}
+              onClose={closeDetail}
+              focusOnOpen={focusOnOpen}
+              onFocused={() => setFocusOnOpen(false)}
+              mapCaption={view?.caption ?? null}
+            />
+          )}
         </aside>
       </div>
     );

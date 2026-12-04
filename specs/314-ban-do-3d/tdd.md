@@ -55,3 +55,9 @@ Lý do: lối 3D WebGL không giống prototype màn 01 (DESIGN.md: perspective 
 Lý do: #324 viết lại chữ hiển thị bằng tiếng Việt dễ hiểu (bỏ nhãn `n = `, "snapshot", "entry-level"; câu thiếu mẫu "Mới có X tin, cần ít nhất 30"; khung nguồn "Đang xem", "Cập nhật", tên nguồn). File của issue này bị đụng: `web/app/components/map/map-3d.tsx`. Số, thứ tự và ẩn số theo ngưỡng không đổi. Câu trong scenario của `spec.md` đã sửa theo câu mới; ý của AC giữ nguyên (người dùng đồng ý 2026-11-19).
 
 - RED và GREEN: `specs/324-cau-chu-de-hieu/tdd.md` (RED 42 failed / 299 passed; GREEN 357 passed, chạy `npx vitest run` từ PowerShell).
+
+## Đợt 2026-12-04 (#182): nút mở chi tiết thành phố
+
+Lý do: #182 sửa web/app/components/map/map-screen.tsx, map-3d.tsx để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của lối 3D, cột, thẻ nhãn, cơ chế chọn cột không đổi; không AC nào của issue này đổi.
+
+- GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).

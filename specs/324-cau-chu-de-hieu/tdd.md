@@ -53,3 +53,9 @@ Lý do: #330 thêm thanh vào danh sách người mới, lollipop vào danh sác
 Lý do: màn lộ trình (#217) dựng URL không có kỹ năng. File bị đụng: `web/lib/skill-profile-view.ts` (chỉ `learningPathHref` và chú thích). Hành vi, AC và câu chữ của issue này không đổi.
 
 RED và GREEN: `specs/217-man-lo-trinh/tdd.md` (`npx vitest run` → 432 passed).
+
+## Đợt 2026-12-04 (#182): nút mở chi tiết thành phố
+
+Lý do: #182 sửa web/app/components/map/map-3d.tsx, web/lib/city-shares-view.ts để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của câu chữ trên bản đồ; nhãn mẫu nhỏ tách thành `lowSampleNoteText`, chữ giữ nguyên không đổi; không AC nào của issue này đổi.
+
+- GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).
