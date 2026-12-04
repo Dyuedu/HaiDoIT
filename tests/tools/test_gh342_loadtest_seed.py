@@ -16,7 +16,7 @@ from haido_api.main import create_app
 from haido_api.routes.market import SOURCE_ENV, load_sources
 from tools.loadtest_seed import check_target, seed
 
-PARAMS = json.loads((Path(__file__).resolve().parents[2] / "loadtest" / "k6" / "params.json").read_text(encoding="utf-8"))
+PARAMS = json.loads((Path(__file__).resolve().parents[2] / "tools" / "loadtest" / "k6" / "params.json").read_text(encoding="utf-8"))
 DAY = date(2026, 11, 10)
 
 

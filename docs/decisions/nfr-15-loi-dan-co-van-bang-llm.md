@@ -6,7 +6,7 @@
 
 ## Bối cảnh
 
-NFR-15 (`_bmad-output/planning-artifacts/epics.md`): trần chi phí vận hành sau bảo vệ dưới 5–10 USD/tháng; lúc người dùng dùng thật, LLM chỉ được gọi ở trích CV (FR-12) và trích tin dán (FR-26); lời dẫn Cố vấn viết sẵn.
+NFR-15 ([`epics.md`](https://github.com/Dyuedu/HaiDoIT/tree/archive/bmad/_bmad-output/planning-artifacts/epics.md), tag `archive/bmad`): trần chi phí vận hành sau bảo vệ dưới 5–10 USD/tháng; lúc người dùng dùng thật, LLM chỉ được gọi ở trích CV (FR-12) và trích tin dán (FR-26); lời dẫn Cố vấn viết sẵn.
 
 Từ 27/11 (Hướng B), `POST /api/v1/advisor/roadmap` gửi CV qua cổng extract và để model viết luôn cấu trúc chặng, `blurb` từng kỹ năng và `advisor_summary`. Hành vi này trái NFR-15. #350 AC4 cho hai đường: lời dẫn là text soạn sẵn, hoặc nhóm ghi quyết định đổi NFR-15 kèm ước tính chi phí tháng. Ngày 2026-12-02 người dùng chọn giữ LLM viết lời dẫn, nên văn bản này là phần "ghi quyết định" cho nhóm duyệt.
 

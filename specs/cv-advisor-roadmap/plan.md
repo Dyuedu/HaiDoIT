@@ -51,3 +51,7 @@ tests/
 web/tests/
 └── advisor-cv-roadmap.test.tsx   # mới (TDD)
 ```
+
+## Sửa sau (2026-12-04, #369)
+
+`pyproject.toml` bỏ `_bmad-output` khỏi ruff exclude; `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Xem `specs/369-gon-goc-repo/`.

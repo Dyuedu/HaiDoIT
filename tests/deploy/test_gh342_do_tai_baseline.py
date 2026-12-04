@@ -19,7 +19,7 @@ from haido_core.vocab.skills import load_seed_skills
 
 ROOT = Path(__file__).resolve().parents[2]
 DEPLOY = ROOT / "deploy"
-K6 = ROOT / "loadtest" / "k6"
+K6 = ROOT / "tools" / "loadtest" / "k6"
 
 
 def _services(name: str) -> dict:

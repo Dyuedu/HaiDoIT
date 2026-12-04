@@ -25,3 +25,9 @@ Lý do: commit `938ad1e` bỏ mục "Soi tin" khỏi `NAV_ITEMS` trong `web/app/
 Lý do: #182 sửa web/app/components/map/map-3d.tsx để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của màu theo chủ đề sáng tối của lối 3D không đổi; không AC nào của issue này đổi.
 
 - GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+Lý do: `web/app/globals.css` chỉ đổi chú thích: token lấy từ `docs/design/DESIGN.md`. Không đổi hành vi hay AC của issue này.
+
+- GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.

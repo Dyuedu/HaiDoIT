@@ -89,6 +89,16 @@ resolve_db_url() {
   esac
 }
 
+# Data lake (#362): bật lake và chạy lake-init khi VPS đã có lake.env. Chưa có thì bỏ qua,
+# deploy API và web vẫn chạy. Lỗi của lake không làm hỏng deploy: lượt đêm vẫn chạy nhịp một.
+start_lake() {
+  if [ ! -f lake.env ]; then
+    echo "chưa có lake.env, bỏ qua data lake (xem lake.env.example)"
+    return 0
+  fi
+  docker compose -f compose.scraper.yml up -d lake     && docker compose -f compose.scraper.yml run --rm -T lake-init < /dev/null     || echo "LAKE HỎNG: deploy vẫn xong, bronze đêm nay sẽ báo lỗi"
+}
+
 main() {
   : "${VPS_PATH:?}" "${SHA:?}" "${ACTOR:?}"
   cd "$VPS_PATH"
@@ -113,6 +123,7 @@ main() {
   docker network inspect haido-edge >/dev/null 2>&1 || docker network create haido-edge
   docker compose -f compose.prod.yml up -d --remove-orphans
   docker compose -f compose.prod.yml ps
+  start_lake
 
   local i
   for i in $(seq 1 20); do

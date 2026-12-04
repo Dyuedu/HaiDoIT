@@ -278,3 +278,9 @@ Hành vi của issue này không đổi và các AC vẫn đúng. Các file chun
 Lý do: #182 sửa web/app/components/map/map-screen.tsx, share-bars.tsx, share-table.tsx, city-shares-view.ts để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của bộ lọc số năm và cách gọi `city-shares` không đổi; không AC nào của issue này đổi.
 
 - GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+Lý do: `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Không đổi hành vi hay AC của issue này.
+
+- GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.

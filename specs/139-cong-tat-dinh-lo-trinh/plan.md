@@ -43,3 +43,11 @@ Không đổi: `haido_core/domain/registry.py`, `haido_core/domain/REGISTRY.md` 
 ## Issue cũ đã đụng tới file
 
 `git log --format='%h %s' -- tools/gates/check_gates.py tools/gates/deferred.json .github/workflows/ci.yml tests/tools/test_fr22_tat_dinh.py` ra các issue #1, #2, #6, #46 (`098498a`, đã sửa `ci.yml`), #140, #162, #259, #263; không issue nào trong số đó có thư mục `specs/`. Các `specs/*/plan.md` và `tasks.md` nhắc `check_gates.py` (#206, #163, #280, #283, #293) chỉ nói việc chạy cổng, không liệt kê nó là file sửa, nên không cần đợt mới. Tên các issue không có spec (#1, #2, #6, #46, #140, #162, #259, #263) ghi ở mô tả commit.
+
+## Sửa sau (2026-12-04, #362, #363)
+
+`ci.yml`: job scraper cài thêm `duckdb`. Cổng tất định không đổi. Xem `specs/362-minio-lake/`, `specs/363-bronze-parquet/`.
+
+## Sửa sau (2026-12-04, #369)
+
+`tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Xem `specs/369-gon-goc-repo/`.

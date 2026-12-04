@@ -50,3 +50,9 @@ RED và GREEN: `specs/350-cong-extract-duy-nhat/tdd.md`, `specs/119-cv-thieu-ky-
 Lý do: sửa `advisor.py`, `cv-advisor-form.tsx`, `web/tests/advisor-cv-roadmap.test.tsx`: xóa định danh khỏi văn bản CV trước khi gửi model; câu đồng ý mới. Hành vi User Story 1–3 không đổi, trừ việc model nhận bản đã xóa định danh.
 
 RED và GREEN: `specs/355-xoa-dinh-danh-cv/tdd.md`.
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+Lý do: `pyproject.toml` bỏ `_bmad-output` khỏi ruff exclude; `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Không đổi hành vi hay AC của issue này.
+
+- GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.

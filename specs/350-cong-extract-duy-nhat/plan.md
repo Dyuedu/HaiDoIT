@@ -31,3 +31,7 @@ tests/api/test_gh350_cong_extract.py     # Mới
 ```
 
 Spec cũ có file bị đụng: `cv-advisor-roadmap` (`advisor.py`, `schemas/learning_path.py`, `route.ts`, `advisor-roadmap.ts`), #343/#216/#309 (`compose.prod.yml`: chỉ thêm biến). `routes/market.py`: chỉ chuyển đoạn code do chính #350 thêm, không đổi route nào khác.
+
+## Sửa sau (2026-12-04, #369)
+
+`docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md` trỏ `epics.md` sang tag `archive/bmad`. Xem `specs/369-gon-goc-repo/`.

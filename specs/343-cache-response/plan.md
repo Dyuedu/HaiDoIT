@@ -53,3 +53,7 @@ Spec cũ cập nhật vì file của chúng bị đụng (ghi một đợt trong
 Không có vi phạm.
 
 **Cập nhật 2026-11-27 (#230)**: các file sau của issue này được #230 sửa thêm, hành vi không đổi: `deploy/compose.loadtest.yml`, `deploy/compose.prod.yml`, `haido_api/fake_market.py`, `haido_api/main.py`, `haido_api/market_source.py`, `haido_api/stat_market.py`. Xem `specs/230-hinh-soi-tin/plan.md`.
+
+## Sửa sau (2026-12-04, #369)
+
+`deploy/compose.loadtest.yml` chỉ đổi dòng chú thích sang `tools/loadtest/README.md`; báo cáo đo tải dời sang `docs/reports/`, lệnh trong báo cáo dùng `tools/loadtest/k6`. Xem `specs/369-gon-goc-repo/`.

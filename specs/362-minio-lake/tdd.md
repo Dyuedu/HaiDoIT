@@ -1,0 +1,37 @@
+# TDD: MinIO chạy riêng trên VPS
+
+Theo `docs/templates/test-driven-tdd/test-driven-development.md`.
+
+Lệnh:
+
+```text
+uv run pytest -q tests/deploy/test_gh362_lake.py
+```
+
+## Các hành vi
+
+1. `lake` ghim tag và digest; `lake`, `lake-init` không có `ports:`; `lake` có healthcheck và giới hạn bộ nhớ; dữ liệu ở volume có tên.
+2. Chỉ `lake` và `lake-init` đọc `lake.env`.
+3. Policy chỉ cho `haido-lake`, không có `s3:DeleteObject`, không có `*`.
+4. `lake-init.sh` idempotent: không `rm`, không `--force`; tạo bucket bằng `--ignore-existing`.
+5. `vps-deploy.sh` bỏ qua lake khi thiếu `lake.env`; workflow chép `lake-init.sh`, `lake-policy.json`.
+
+## RED (2026-12-04)
+
+- `uv run pytest -q tests/deploy/test_gh362_lake.py` → 8 failed, 1 passed. `KeyError: 'lake'` (chưa có service), `FileNotFoundError` cho `lake-policy.json`, `lake-init.sh`, `lake.env.example`, workflow chưa chép file lake, `start_lake: command not found`. Test pass là `test_gh362_chi_lake_doc_lake_env`: lúc chưa có `lake` thì không service nào đọc `lake.env`, nên đúng một cách rỗng; sau khi thêm service nó mới thật sự kiểm.
+
+## GREEN (2026-12-04)
+
+- `uv run pytest -q tests/deploy/test_gh362_lake.py` → 9 passed.
+- `uv run pytest -q` → 1933 passed, 369 skipped. `uv run ruff check` hai file test mới → sạch.
+
+## Kiểm thật bằng Docker trên máy local (2026-12-04)
+
+Project compose tạm `haidolaketest`, bản sao `compose.scraper.yml`, `lake-init.sh`, `lake-policy.json`, `lake.env` sinh ngẫu nhiên.
+
+- `up -d lake` → `healthy`; `ps` chỉ hiện `9000/tcp`, không có cổng nào map ra host.
+- `run --rm lake-init` hai lần: cả hai lần tạo bucket, policy, gắn policy cho user, thoát 0. Lần đầu bản script nuốt lỗi của `policy attach`; vì attach chạy lại không lỗi nên đã bỏ phần nuốt lỗi.
+- Bằng key pipeline: xóa một part → `Access Denied`; tạo bucket khác → `Access Denied`.
+- `docker restart` container `lake` → part vẫn còn.
+- RAM của `lake` ngay sau khi khởi động: 307.8 MiB / 512 MiB.
+- Chưa làm: đo RAM và đĩa trên VPS (T007), làm khi deploy.

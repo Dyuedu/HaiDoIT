@@ -85,15 +85,14 @@ def gate_ad1_huong_phu_thuoc():
         ("haido_core/domain", r"^\s*(from\s+haido_core\.(db|steps)\b|from\s+haido_core\s+import\s+.*\b(db|steps)\b|import\s+haido_core\.(db|steps)\b|from\s+\.{2,}\s*import\s+.*\b(db|steps)\b|from\s+\.{2,}(db|steps)\b)",
          "domain imports outer core (db/steps)"),
         ("haido_core/steps", r"^\s*(from|import)\s+dagster\b", "steps imports Dagster"),
-        ("haido_core", r"^\s*(from|import)\s+(haido_api|haido_pipeline)\b", "core imports api or pipeline"),
-        ("haido_pipeline", r"^\s*(from|import)\s+haido_api\b", "pipeline imports api"),
-        ("haido_api", r"^\s*(from|import)\s+(dagster|haido_pipeline)\b", "api imports pipeline"),
+        ("haido_core", r"^\s*(from|import)\s+haido_api\b", "core imports api"),
+        ("haido_api", r"^\s*(from|import)\s+dagster\b", "api imports an orchestrator"),
     ]
     web_dir = ROOT / "web"
     web_present = web_dir.is_dir()
     present = [d for d, _, _ in checks if (ROOT / d).is_dir()]
     if not present and not web_present:
-        return SKIP, "haido_core/, haido_api/, haido_pipeline/, and web/ not present yet", []
+        return SKIP, "haido_core/, haido_api/, and web/ not present yet", []
     hits = []
     for d, pat, why in checks:
         for h in scan(py_files(d), pat, re.M):
@@ -175,7 +174,6 @@ _AD2_SKIP_DIRS = frozenset({
     "tools",
     ".claude",
     "_bmad",
-    "_bmad-output",
     ".git",
     "node_modules",
     "__pycache__",
