@@ -27,6 +27,13 @@ lại từ bảng tin, không đọc bảng của scraper (AD-5, cổng AD-7). C
   `config/theta.toml` (#102): θ của phiên bản đã ghi trong snapshot, không phải θ hiện hành. Dòng chỉ gồm `core` và `common`, tỷ lệ giảm dần rồi mã. Không tập nào đủ
   ngưỡng thì dòng là kỹ năng có `n_with > 0` của ô cuối, theo mã, mọi tỷ lệ `null_data` và `group = null`. Chỉ đọc bảng
   `stat_*` theo khóa; không cộng lại từ bảng tin (AD-7).
+- Chi tiết thành phố (#181): cùng snapshot với `city_shares` cho cùng cấp và số năm, vì chọn bằng đúng `_latest_readable(conn, level, years)`.
+  Một truy vấn đọc các ô `stat_cells` của thành phố (phạm vi là mã thành phố) ở mốc số năm đã chọn, cấp `level`, `all` và
+  `entry`; `haido_api.city_detail.build_city_detail` dựng response, cùng hàm với bản giả. Tỷ lệ entry-level luôn tính trên ô mọi cấp
+  và ô `entry` của mọi vai trò, bất kể cấp lọc. Bốn cột kiểu làm việc (#164) đều NULL là `work_model.status = not_measured`;
+  `haido_api.city_detail_read` là nơi duy nhất đọc bốn cột, `build_city_detail` kiểm NULL một phần chỉ ở ô `work_model` đang đọc.
+  Thành phố không có ô hoặc `n = 0` ở bộ lọc là `UnknownCell` kèm ngày snapshot; chưa có snapshot nào đọc được thì không có ngày.
+  Chỉ đọc `stat_cells` (và `snapshots`, `stat_sources`) theo khóa, không cộng lại từ bảng tin (AD-7).
 - Màn người mới (#145, #146): snapshot đọc được mới nhất có hàng cấp `entry`. Số tin entry-level của một vai trò là
   `n` của ô `vn` ở nhóm cấp `entry` (Intern + Fresher + Junior, do `aggregate` ghi); n của vai trò là ô `vn` ở `all`.
   Mọi vai trò của `config/rules.toml` có một dòng; vai trò không có hàng ở snapshot đó là 0 tin. Tỷ lệ là `level_share`,
@@ -54,10 +61,13 @@ from typing import Any
 import sqlalchemy as sa
 from sqlalchemy import Connection, Engine
 
+from haido_api.city_detail import build_city_detail
+from haido_api.city_detail_read import read_city_cells
 from haido_api.market_overview import OverviewCounts, build_market_overview
 from haido_api.market_source import CheckUnavailable, UnknownCell, UnknownSkill
 from haido_api.schemas.learning_path import LearningPathData
 from haido_api.schemas.market import (
+    CityDetailData,
     CityShareRow,
     CitySharesData,
     MarketOverviewData,
@@ -246,6 +256,36 @@ class StatMarket:
             rows=rows,
         )
         return Envelope[CitySharesData](data=data, meta=meta)
+
+    def city_detail(
+        self, *, city: str, level: str = ENTRY, years: str = ANY, role: str | None = None
+    ) -> Envelope[CityDetailData]:
+        with self._db().connect() as conn:
+            latest = _latest_readable(conn, level, years)
+            if latest is None:
+                raise UnknownCell(
+                    "Chưa có snapshot nào đã công bố được tính cho cấp bậc và bộ lọc số năm này.", snapshot_date=None
+                )
+            day: date = latest.snapshot_id
+            thresholds = self._thresholds(latest)
+            cells = read_city_cells(conn, day, city, level, years)
+            sources = _sources(conn, day)
+        data, metas = build_city_detail(
+            city=city, level=level, years=years, role=role, roles=self._rules.roles, cells=cells,
+            min_sample=self._rules.min_sample, snapshot_date=day,
+        )
+        meta = Meta(
+            snapshot_date=day,
+            snapshot_status=SnapshotStatus(latest.status),
+            sources=sources,
+            sources_failed=list(latest.sources_failed),
+            thresholds=thresholds,
+            coverage_notes=[
+                CoverageNote(code=n.code, text=n.text.replace("{n}", str(len(sources)))) for n in self._rules.coverage_notes
+            ],
+            cells=metas,
+        )
+        return Envelope[CityDetailData](data=data, meta=meta)
 
     def skill_rates(
         self, *, role: str, level: str, have: Collection[str] = ()

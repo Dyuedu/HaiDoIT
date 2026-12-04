@@ -56,6 +56,28 @@ def test_ad17_fixture_web_khop_response_city_shares(role: str, level: str) -> No
     assert resp.json() == fixture
 
 
+CITY_DETAIL_CASES = [
+    ("ha_noi", "entry", None, "city-detail-ha_noi.entry.json"),  # vai trò đủ và dưới 30, kiểu làm việc đo đủ mẫu
+    ("ha_noi", "entry", "backend", "city-detail-ha_noi.entry.backend.json"),  # lọc vai trò
+    ("da_nang", "entry", None, "city-detail-da_nang.entry.json"),  # kiểu làm việc dưới 30 tin có ghi
+    ("hai_phong", "entry", None, "city-detail-hai_phong.entry.json"),  # chưa đo kiểu làm việc
+    ("ho_chi_minh", "entry", None, "city-detail-ho_chi_minh.entry.json"),  # bản đồ bấm được (#180)
+    ("remote", "entry", None, "city-detail-remote.entry.json"),
+    ("abroad", "entry", None, "city-detail-abroad.entry.json"),
+    ("unknown", "entry", None, "city-detail-unknown.entry.json"),
+]
+
+
+@pytest.mark.parametrize(("city", "level", "role", "name"), CITY_DETAIL_CASES)
+def test_ad17_fixture_web_khop_response_city_detail(city: str, level: str, role: str | None, name: str) -> None:
+    """#180: `city-detail-<thành phố>.<cấp>[.<vai trò>].json` là response của `?city=&level=[&role=]`."""
+    params = {"city": city, "level": level} | ({"role": role} if role else {})
+    resp = TestClient(app).get("/api/v1/city-detail", params=params)
+    assert resp.status_code == 200, resp.text
+    fixture = json.loads((WEB_FIXTURES / name).read_text(encoding="utf-8"))
+    assert resp.json() == fixture
+
+
 def test_ad17_fixture_web_khop_response_newcomer_roles() -> None:
     resp = TestClient(app).get("/api/v1/newcomer-roles")
     assert resp.status_code == 200, resp.text

@@ -33,6 +33,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from haido_api.city_detail import CityCell, build_city_detail
 from haido_api.learning_path import (
     apply_have,
     build_stages,
@@ -48,6 +49,7 @@ from haido_api.schemas.learning_path import (
 )
 from haido_api.schemas.market import (
     SKILL_ROLES_LEVEL_GROUP,
+    CityDetailData,
     CityShareRow,
     CitySharesData,
     MarketOverviewData,
@@ -107,6 +109,10 @@ class FakeMarket:
         self._skill_rates: dict[str, dict[str, dict[str, Any]]] = raw["skill_rates"]
         self._newcomer_roles: dict[str, Any] = raw["newcomer_roles"]
         self._skill_roles: dict[str, dict[str, Any]] = raw["skill_roles"]
+        # Chi tiết thành phố (#180): city_detail[thành phố][cấp[.y<N>]] là số đếm thô của các ô; thành phố khác là `unknown_cell`.
+        self._city_detail: dict[str, dict[str, list[dict[str, Any]]]] = {
+            k: v for k, v in raw["city_detail"].items() if not k.startswith("_")
+        }
         # Toàn cảnh (#327): số đếm bổ sung mà `cells` chưa có (Hà Nội/TP.HCM của vài vai trò, mốc số năm).
         self._overview: dict[str, Any] = raw["market_overview"]
         # Lộ trình học (#212): đồ thị, lời dẫn, tài nguyên. Tỷ lệ lấy từ `skill_rates` ở trên, không chép số.
@@ -181,6 +187,28 @@ class FakeMarket:
         if data.years_unstated_cell_id is not None:
             cell_ids.append(data.years_unstated_cell_id)
         return Envelope[CitySharesData](data=data, meta=self._meta(cell_ids, {}))
+
+    def city_detail(
+        self, *, city: str, level: str, years: str, role: str | None
+    ) -> Envelope[CityDetailData]:
+        key = level if years == "any" else f"{level}.y{years}"
+        listed = self._city_detail.get(city, {}).get(key)
+        if listed is None:
+            raise UnknownCell(
+                "Không có ô thống kê nào cho thành phố, cấp bậc và số năm đã chọn.", snapshot_date=self._snapshot_date
+            )
+        cells = {
+            (c["seniority"], c["role"]): CityCell(
+                n=c["n"], seniority_mix=c["seniority_mix"], work=None if c["work_model"] is None else tuple(c["work_model"])
+            )
+            for c in listed
+        }
+        data, metas = build_city_detail(
+            city=city, level=level, years=years, role=role, roles=self._roles, cells=cells,
+            min_sample=self._thresholds.min_sample, snapshot_date=self._snapshot_date,
+        )
+        meta = self._meta([], {}).model_copy(update={"cells": metas})
+        return Envelope[CityDetailData](data=data, meta=meta)
 
     def skill_rates(
         self, *, role: str, level: str, have: Collection[str] = ()

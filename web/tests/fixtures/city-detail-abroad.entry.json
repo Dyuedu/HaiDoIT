@@ -1,0 +1,114 @@
+{
+  "data": {
+    "city": "abroad",
+    "level": "entry",
+    "years": "any",
+    "role": null,
+    "total_cell_id": "abroad.all.entry",
+    "roles": [
+      {
+        "role": "backend",
+        "cell_id": "abroad.backend.entry",
+        "share": {
+          "value": 1.0,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "abroad.backend.entry"
+        }
+      }
+    ],
+    "entry_share": {
+      "share": {
+        "value": 0.3,
+        "kind": "level_share",
+        "display": "shown",
+        "cell_id": "abroad.all"
+      },
+      "entry_cell_id": "abroad.all.entry",
+      "all_cell_id": "abroad.all"
+    },
+    "work_model": {
+      "status": "not_measured",
+      "cell_id": "abroad.all.entry",
+      "remote": null,
+      "hybrid": null,
+      "onsite": null,
+      "unstated": null,
+      "note": null,
+      "mostly_unstated": null
+    }
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "abroad.all.entry": {
+        "n": 12,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 1,
+          "fresher": 3,
+          "junior": 8
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "abroad.backend.entry": {
+        "n": 12,
+        "fallback_label": null,
+        "seniority_mix": {
+          "junior": 12
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "abroad.all": {
+        "n": 40,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 1,
+          "fresher": 3,
+          "junior": 8,
+          "mid": 16,
+          "senior": 12
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      }
+    }
+  }
+}

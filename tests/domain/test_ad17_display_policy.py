@@ -11,6 +11,7 @@ DUOI_NGUONG = {
     MeasureKind.SKILL_RATE: DisplayState.NULL_DATA,
     MeasureKind.PERCENTILE: DisplayState.NULL_DATA,
     MeasureKind.LEVEL_SHARE: DisplayState.NULL_DATA,
+    MeasureKind.WORK_MODEL_SHARE: DisplayState.NULL_DATA,  # #180
 }
 
 

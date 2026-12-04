@@ -148,3 +148,11 @@ Lệnh: `uv run pytest -q tests/domain/test_gh164_work_model.py` (thêm 24 test 
 | 2 Tìm câu | tính lại `_sentence_breaks` ở mỗi lượt khớp | đỏ (1 failed, 0,7 giây) |
 | 3 Che cụm | `any_space=False` | đỏ (2 failed) |
 | 4 Dấu "…" | bỏ "…" khỏi `_SENTENCE_END` | đỏ (1 failed) |
+
+## Đợt 2026-12-03 (#180, #181): sửa test chung
+
+Hành vi không đổi, AC vẫn đúng. Sửa `tests/tools/test_gh164_ad7_work_model.py` (thêm `haido_api/stat_market.py` vào nơi được đọc bốn cột; API chỉ đọc, không đếm).
+
+## Đợt 2026-12-03 (#180, #181): thu hẹp cổng AD-7
+
+Hành vi không đổi, AC vẫn đúng. `tests/tools/test_gh164_ad7_work_model.py` không còn cho cả `haido_api/stat_market.py` nhắc bốn cột: chỉ `haido_api/city_detail_read.py` (một hàm đọc cột đã ghi). Thêm hai test: không file nào của `haido_api` có `sum(`, `count(` hoặc `group by` cạnh `remote_n`, `hybrid_n`, `onsite_n`, `unstated_n`; chỉ đúng một file của `haido_api` nhắc bốn cột. RED: 2 failed trước khi có module đọc (`stat_market.py` còn nhắc cột; module chưa có). GREEN: 2 passed cùng mutant `sum(remote_n)` và `onsite_n` thêm vào `stat_market.py` đều đỏ (3 và 2 failed), đã khôi phục.

@@ -67,7 +67,7 @@ def _reset_limiter() -> Iterator[None]:
 def _app() -> Any:
     fake = FakeMarket()
     return create_app(
-        {"city_shares": fake, "skill_rates": fake, "newcomer_roles": fake, "learning_path": fake, "skill_roles": fake, "posting_check": fake}
+        {"city_shares": fake, "skill_rates": fake, "newcomer_roles": fake, "learning_path": fake, "skill_roles": fake, "posting_check": fake, "city_detail": fake}
     )
 
 

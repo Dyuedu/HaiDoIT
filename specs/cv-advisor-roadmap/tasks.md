@@ -21,3 +21,5 @@
 ## Phase 5: Specs Sync & Full Verification
 - [x] T009 Cập nhật `specs/217-man-lo-trinh/`, và hoàn tất `specs/cv-advisor-roadmap/tdd.md`
 - [x] T010 Chạy đủ Python `pytest`, `ruff check .`, 10 cổng `tools/gates/check_gates.py`, và Web `vitest`, `tsc`, `eslint`, `next build`
+
+> Ghi chú (2026-12-03, #180, #181): `tests/api/test_advisor_roadmap.py` được sửa `create_app` thêm nguồn `city_detail`; hành vi của lộ trình tư vấn không đổi và các task trên vẫn đúng.

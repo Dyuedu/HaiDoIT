@@ -1,0 +1,87 @@
+# Feature Specification: Chi tiết thành phố, số thật
+
+**Feature Branch**: `gh-180-chi-tiet-thanh-pho` (chung nhánh với #180)
+
+**Created**: 2026-12-03
+
+**Status**: Implemented, chờ review và merge.
+
+**Input**: GitHub issue [#181](https://github.com/Dyuedu/HaiDoIT/issues/181) — Return one city's role mix and work-model share. Phục vụ story #116. Hình response, bản giả và kiểm `Envelope` do #180 định (xem `specs/180-chi-tiet-thanh-pho/spec.md`); cột kiểu làm việc của `stat_cells` do #164 ghi.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Số thật cùng snapshot với bản đồ (Priority: P1)
+
+`GET /api/v1/city-detail` với `HAIDO_MARKET_SOURCE_CITY_DETAIL=stat` đọc `stat_cells` của thành phố ở snapshot mà `city-shares` chọn cho cùng cấp và số năm.
+
+**Why this priority**: AC 1 của #181.
+
+**Independent Test**: `tests/api/test_fr34_city_detail_stat.py` (Postgres thật), `tests/api/test_ad17_meta_nguon_stat.py`.
+
+**Acceptance Scenarios**:
+
+1. **Given** hai snapshot, snapshot mới hơn không có hàng của cấp `entry`, **When** gọi `city-detail?level=entry` và `city-shares?level=entry`, **Then** cả hai ra cùng `snapshot_date` (snapshot cũ); với `level=all` cả hai ra snapshot mới. (AC 1)
+2. **Given** snapshot `open` hoặc thiếu `stat_sources`, **Then** bị bỏ như ở `city-shares`. (AC 1)
+3. **Given** snapshot đọc được, **Then** `data` đúng hình của #180, `meta.sources`, `sources_failed`, `thresholds.theta_version`, `coverage_notes`, `cells[...].n`, `seniority_mix` lấy từ `stat_*`. (AC 1)
+
+---
+
+### User Story 2 - Vai trò dưới 30 tin đánh dấu mẫu nhỏ (Priority: P1)
+
+**Why this priority**: AC 2 của #181.
+
+**Independent Test**: `tests/api/test_fr34_city_detail_stat.py`.
+
+**Acceptance Scenarios**:
+
+1. **Given** vai trò có `n` của ô thành phố × vai trò dưới 30, **Then** `share.display = low_sample_shown`, vẫn có `value` = `n` ô chia `n` ô thành phố; vai trò từ 30 trở lên là `shown`. (AC 2)
+2. **Given** các vai trò, **Then** `n` giảm dần rồi mã vai trò, hòa theo mã; vai trò 0 tin bị bỏ. (AC 2)
+
+---
+
+### User Story 3 - Tỷ lệ người mới và kiểu làm việc từ cột đã ghi (Priority: P1)
+
+**Independent Test**: `tests/api/test_fr34_city_detail_stat.py`.
+
+**Acceptance Scenarios**:
+
+1. **Given** bộ lọc `entry`, **Then** `entry_share` lấy `n` ô `entry` và `n` ô mọi cấp (cùng mốc số năm, mọi vai trò); `null_data` khi `n` mọi cấp dưới 30.
+2. **Given** bốn cột `remote_n`, `hybrid_n`, `onsite_n`, `unstated_n` có giá trị, **Then** `work_model.status = measured`, mỗi tỷ trọng là cột chia `n`, cộng bằng 1; `work_model_stated` ở `meta`.
+3. **Given** số tin có ghi dưới 30, **Then** ba kiểu `null_data`, `unstated` hiện; `note = unstated_not_onsite` luôn có và `mostly_unstated` là `true` khi hơn nửa không ghi.
+4. **Given** bốn cột NULL, **Then** `not_measured`. **Given** NULL một phần ở ô `work_model` đang đọc, **Then** 500 (dữ liệu hỏng); NULL một phần ở ô vai trò khác không làm hỏng trang.
+5. **Given** `role=<mã>`, **Then** `work_model` đọc ô thành phố × vai trò đó.
+
+---
+
+### User Story 4 - Lỗi và AD-7 (Priority: P2)
+
+**Acceptance Scenarios**:
+
+1. **Given** chưa có snapshot đọc được, **Then** 404 `unknown_cell`, `snapshot_date = null`.
+2. **Given** thành phố hợp lệ không có ô hoặc `n = 0` ở bộ lọc, hoặc `role` 0 tin ở thành phố, **Then** 404 `unknown_cell` kèm ngày snapshot. Mã sai: 422.
+3. **Given** mọi lần gọi, **Then** SQL chỉ đọc `stat_*` và `snapshots` theo khóa; không `job_*`, `count(`, `sum(`, `avg(`, `group by` (AD-7).
+4. **Given** `deploy/compose.prod.yml`, **Then** `HAIDO_MARKET_SOURCE_CITY_DETAIL = stat`.
+
+### Edge Cases
+
+- Thiếu ô mọi cấp hoặc ô `entry` của thành phố (snapshot chưa đủ ô): `entry_share` là `null_data`, không phải lỗi 500.
+- Ô `entry` nhiều tin hơn ô mọi cấp, hoặc bốn số kiểu làm việc của ô đang đọc không cộng bằng `n`: 500.
+- Thành phố `unknown`, `remote`, `abroad` là mã hợp lệ.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: `StatMarket.city_detail` chọn snapshot bằng `_latest_readable(conn, level, years)` và đọc một truy vấn `stat_cells` theo `(snapshot_id, scope = thành phố, branch = all, years, seniority ∈ {level, all, entry})`.
+- **FR-002**: Dựng response bằng `haido_api.city_detail.build_city_detail` (chung với bản giả); `display` do `suppression_for` quyết.
+- **FR-003**: Production, demo và loadtest đặt `stat`.
+- **FR-004**: `haido_api/city_detail_read.read_city_cells` là nơi duy nhất của `haido_api` đọc bốn cột kiểu làm việc; kiểm NULL một phần chỉ ở ô `work_model` đang đọc (trong `build_city_detail`).
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: `uv run pytest -q` xanh (Postgres thật); cổng AD-7 và AD-17 xanh.
+
+## Assumptions
+
+- Phần chung (hình, kind `work_model_share`, mã ô, web, tài liệu) nằm ở `specs/180-chi-tiet-thanh-pho/`.
+- Snapshot trước migration 0011 không có số kiểu làm việc: `not_measured`, không đoán.

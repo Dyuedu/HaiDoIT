@@ -6,13 +6,20 @@ Mã vai trò, cấp bậc, thành phố, nhóm kỹ năng là chuỗi snake_case
 
 import math
 from collections import Counter
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from haido_api.schemas.skills import SkillCode
 from haido_core.domain.display_policy import DisplayState, MeasureKind
-from haido_core.domain.envelope import CellId, Meta, Ordinal, Stat, sample_n
+from haido_core.domain.envelope import (
+    WORK_MODEL_STATED,
+    CellId,
+    Meta,
+    Ordinal,
+    Stat,
+    sample_n,
+)
 
 _CONFIG = ConfigDict(extra="forbid", use_attribute_docstrings=True, revalidate_instances="always")
 
@@ -435,3 +442,189 @@ class MarketOverviewData(BaseModel):
         if not set(self.roles_by_entry_share) <= role_set:
             raise ValueError("roles_by_entry_share có vai trò lạ.")
         return self
+
+
+WORK_MODEL_UNSTATED_NOTE = "unstated_not_onsite"
+"""Mã lưu ý cố định của `work_model.note`: nhiều tin không ghi kiểu làm việc; "không ghi" không có nghĩa là làm tại văn phòng.
+Luôn có khi `status = measured`. Màn đổi mã này thành câu (#182)."""
+
+WORK_MODEL_STATUSES = ("measured", "not_measured")
+
+
+class CityDetailRoleRow(BaseModel):
+    """Tỷ trọng của một vai trò trong số tin của thành phố ở cấp bậc và mốc số năm đã chọn (FR-33, #180)."""
+
+    model_config = _CONFIG
+
+    role: str
+    """Mã vai trò. Mở hồ sơ kỹ năng của vai trò (#111) bằng mã này và `data.level`."""
+
+    cell_id: CellId
+    """Ô thành phố × vai trò × cấp × số năm: `<thành phố>.<vai trò>[.<cấp>][.y<N>]`. Cỡ mẫu ở `meta.cells[cell_id].n`."""
+
+    share: Stat
+    """`kind = composition_share`, bằng `n` của ô này chia `n` của `data.total_cell_id`. Dưới ngưỡng mẫu vẫn có giá trị, kèm
+    `low_sample_shown` (mờ như trên bản đồ, NFR-8)."""
+
+    @model_validator(mode="after")
+    def _khop_o(self) -> Self:
+        if self.share.kind is not MeasureKind.COMPOSITION_SHARE:
+            raise ValueError(f"share phải là composition_share, nhận {self.share.kind}.")
+        if self.share.cell_id != self.cell_id:
+            raise ValueError(f"share.cell_id phải là {self.cell_id!r}, nhận {self.share.cell_id!r}.")
+        return self
+
+
+class CityEntryShare(BaseModel):
+    """Tỷ lệ tin entry-level của thành phố, tính trên ô mọi cấp bất kể bộ lọc cấp (#180)."""
+
+    model_config = _CONFIG
+
+    share: Stat
+    """`kind = level_share`, `cell_id = all_cell_id` (mẫu số). Dưới ngưỡng mẫu của ô mọi cấp là `null_data`. Snapshot thiếu ô
+    mọi cấp hoặc ô entry của thành phố cũng là `null_data`, không phải lỗi: khi thiếu ô entry thì `cell_id = entry_cell_id`
+    (meta ghi ô đó với `n = 0`, nên `null_data` khớp ngưỡng mẫu)."""
+
+    entry_cell_id: CellId
+    """Ô thành phố × mọi vai trò × nhóm `entry` (tử số)."""
+
+    all_cell_id: CellId
+    """Ô thành phố × mọi vai trò × mọi cấp (mẫu số), cùng mốc số năm với bộ lọc."""
+
+    @model_validator(mode="after")
+    def _khop_o(self) -> Self:
+        if self.share.kind is not MeasureKind.LEVEL_SHARE:
+            raise ValueError(f"share phải là level_share, nhận {self.share.kind}.")
+        missing_entry = self.share.cell_id == self.entry_cell_id and self.share.display is DisplayState.NULL_DATA
+        if self.share.cell_id != self.all_cell_id and not missing_entry:
+            raise ValueError(f"share.cell_id phải là all_cell_id {self.all_cell_id!r}, nhận {self.share.cell_id!r}.")
+        return self
+
+
+class CityWorkModel(BaseModel):
+    """Kiểu làm việc của thành phố, cho `data.role` (hoặc mọi vai trò) ở cấp bậc và mốc số năm đã chọn (#164, #180).
+
+    Tin không ghi kiểu làm việc là `unstated`, không bao giờ tính vào `onsite`. Số tin có ghi (`remote + hybrid + onsite`) là
+    `meta.cells[cell_id].n_by_measure.work_model_stated`: dưới ngưỡng mẫu thì `remote`, `hybrid`, `onsite` là `null_data` và màn ghi
+    "chưa đủ dữ liệu (X/30 tin có ghi kiểu làm việc)", X là số đó. `unstated` luôn có giá trị.
+    """
+
+    model_config = _CONFIG
+
+    status: Literal["measured", "not_measured"]
+    """`not_measured`: snapshot chưa đo kiểu làm việc (ô ghi trước migration 0011), bốn tỷ trọng đều `null`."""
+
+    cell_id: CellId
+    """Ô mà bốn tỷ trọng đọc: thành phố × `role` (hoặc mọi vai trò) × cấp × số năm."""
+
+    remote: Stat | None
+    hybrid: Stat | None
+    onsite: Stat | None
+    """`kind = work_model_share`, số tin của kiểu đó chia `n` của ô. `null_data` khi số tin có ghi dưới ngưỡng mẫu."""
+
+    unstated: Stat | None
+    """`kind = composition_share`, số tin không ghi kiểu làm việc chia `n` của ô; luôn có giá trị khi `measured`."""
+
+    note: Literal["unstated_not_onsite"] | None
+    """Lưu ý cố định `unstated_not_onsite` khi `measured` (luôn có), `null` khi `not_measured`."""
+
+    mostly_unstated: bool | None
+    """`true` khi hơn nửa số tin của ô không ghi kiểu làm việc (`unstated * 2 > n`; đúng một nửa là `false`): màn nhấn mạnh
+    lưu ý. `null` khi `not_measured`."""
+
+    @model_validator(mode="after")
+    def _nhat_quan(self) -> Self:
+        stats = {"remote": self.remote, "hybrid": self.hybrid, "onsite": self.onsite}
+        if self.status == "not_measured":
+            if (
+                self.unstated is not None
+                or self.note is not None
+                or self.mostly_unstated is not None
+                or any(s is not None for s in stats.values())
+            ):
+                raise ValueError("status = not_measured thì bốn tỷ trọng, note và mostly_unstated phải là null.")
+            return self
+        if self.unstated is None or any(s is None for s in stats.values()):
+            raise ValueError("status = measured thì remote, hybrid, onsite, unstated đều phải có.")
+        for name, stat in (*stats.items(), ("unstated", self.unstated)):
+            assert stat is not None
+            want = MeasureKind.COMPOSITION_SHARE if name == "unstated" else MeasureKind.WORK_MODEL_SHARE
+            if stat.kind is not want:
+                raise ValueError(f"{name} phải là {want}, nhận {stat.kind}.")
+            if stat.cell_id != self.cell_id:
+                raise ValueError(f"{name}.cell_id phải là {self.cell_id!r}, nhận {stat.cell_id!r}.")
+        hidden = [s.value is None for s in stats.values() if s is not None]
+        if any(hidden) and not all(hidden):
+            raise ValueError("remote, hybrid, onsite cùng có giá trị hoặc cùng null_data.")
+        if self.unstated.value is None:
+            raise ValueError("unstated luôn có giá trị.")
+        if self.note != WORK_MODEL_UNSTATED_NOTE:
+            raise ValueError(f"status = measured thì note luôn là {WORK_MODEL_UNSTATED_NOTE!r}.")
+        if self.mostly_unstated is None or self.mostly_unstated != (self.unstated.value > 0.5):
+            raise ValueError("mostly_unstated phải là true đúng khi unstated lớn hơn một nửa.")
+        if not any(hidden):
+            total = math.fsum(s.value for s in (*stats.values(), self.unstated) if s is not None and s.value is not None)
+            if not math.isclose(total, 1.0, abs_tol=1e-9):
+                raise ValueError(f"Bốn tỷ trọng kiểu làm việc phải cộng bằng 1, nhận {total}.")
+        return self
+
+
+class CityDetailData(BaseModel):
+    """`data` của `GET /api/v1/city-detail` (FR-34, #180)."""
+
+    model_config = _CONFIG
+
+    city: str
+    """Mã thành phố đã chọn."""
+
+    level: str
+    """Cấp bậc lọc đã dùng, như `city-shares`; mặc định `entry` (DEC-8)."""
+
+    years: str = "any"
+    """Mốc số năm đã dùng, như `city-shares` (#280)."""
+
+    role: str | None
+    """Vai trò đã chọn cho `work_model`, hoặc `null` là mọi vai trò. Không đổi danh sách `roles`."""
+
+    total_cell_id: CellId
+    """Ô thành phố × mọi vai trò × cấp × số năm, mẫu số của mọi `roles[].share`."""
+
+    roles: Annotated[list[CityDetailRoleRow], Field(min_length=1)]
+    """Mỗi vai trò của `config/rules.toml` có tin ở thành phố này ở bộ lọc một dòng; vai trò 0 tin bị bỏ. Thứ tự do máy
+    chủ quyết: `n` giảm dần rồi mã vai trò. Web không sắp xếp lại."""
+
+    entry_share: CityEntryShare
+    """Tỷ lệ tin entry-level của thành phố."""
+
+    work_model: CityWorkModel
+    """Kiểu làm việc."""
+
+    @model_validator(mode="after")
+    def _nhat_quan(self) -> Self:
+        trung = sorted(role for role, k in Counter(r.role for r in self.roles).items() if k > 1)
+        if trung:
+            raise ValueError(f"Mã vai trò bị trùng: {', '.join(trung)}.")
+        return self
+
+    def check_against_meta(self, meta: Meta) -> list[str]:
+        """Thứ tự dòng và tỷ trọng cần `n` của ô nên chỉ kiểm được cùng `meta` (gọi bởi `Envelope`)."""
+        total = meta.cells.get(self.total_cell_id)
+        sizes = {r.role: meta.cells.get(r.cell_id) for r in self.roles}
+        if total is None or any(c is None for c in sizes.values()):
+            return []  # thiếu ô là lỗi của Envelope, không báo thêm ở đây
+        loi: list[str] = []
+        work = self.work_model
+        if work.status == "measured":
+            wm_cell = meta.cells.get(work.cell_id)
+            if wm_cell is None or WORK_MODEL_STATED not in wm_cell.n_by_measure:
+                loi.append(f"work_model đã đo thì meta.cells[{work.cell_id!r}].n_by_measure phải có {WORK_MODEL_STATED}")
+        ns = [(-(c.n if c else 0), r.role) for r in self.roles for c in [sizes[r.role]]]
+        if ns != sorted(ns):
+            loi.append("Sai thứ tự: dòng vai trò phải theo n giảm dần rồi theo mã vai trò")
+        for r in self.roles:
+            c = sizes[r.role]
+            if c is not None and r.share.value is not None and total.n and not math.isclose(r.share.value, c.n / total.n, abs_tol=1e-9):
+                loi.append(f"roles[{r.role}].share phải bằng n của ô chia n của total_cell_id")
+        if math.fsum((sizes[r.role].n if sizes[r.role] else 0) for r in self.roles) > total.n:
+            loi.append("Tổng n của các vai trò vượt n của total_cell_id")
+        return loi

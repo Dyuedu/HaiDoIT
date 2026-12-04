@@ -181,3 +181,7 @@ fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời
 Lý do: sửa `web/lib/haido-keys.ts` và `web/tests/ad23-haido-keys.test.ts`: thêm khóa `haido:cv-gaps` (câu trả lời cho kỹ năng CV còn thiếu, không chứa gì của CV) vào danh sách khóa đóng, cùng `readGapDecisions`/`writeGapDecisions`. Test danh sách khóa đổi từ bốn thành năm khóa. "Xóa hồ sơ" xóa theo tiền tố nên đúng với khóa mới. Các scenario khác của #205 không đổi.
 
 RED và GREEN: `specs/119-cv-thieu-ky-nang/tdd.md`.
+
+## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
+
+Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `docs/api/envelope-meta.md`, `docs/api/openapi.json`, `haido_api/fake_market.py`, `haido_api/fixtures/fake_market.json`, `haido_api/market_source.py`, `tests/api/test_ad17_routes.py`, `tests/steps/test_dat20_api_end_to_end.py`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.

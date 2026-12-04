@@ -1,0 +1,306 @@
+{
+  "data": {
+    "city": "ho_chi_minh",
+    "level": "entry",
+    "years": "any",
+    "role": null,
+    "total_cell_id": "ho_chi_minh.all.entry",
+    "roles": [
+      {
+        "role": "ai_ml",
+        "cell_id": "ho_chi_minh.ai_ml.entry",
+        "share": {
+          "value": 0.19301848049281314,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "ho_chi_minh.ai_ml.entry"
+        }
+      },
+      {
+        "role": "it_infra",
+        "cell_id": "ho_chi_minh.it_infra.entry",
+        "share": {
+          "value": 0.04004106776180698,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "ho_chi_minh.it_infra.entry"
+        }
+      },
+      {
+        "role": "ba_po_pm",
+        "cell_id": "ho_chi_minh.ba_po_pm.entry",
+        "share": {
+          "value": 0.039014373716632446,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "ho_chi_minh.ba_po_pm.entry"
+        }
+      },
+      {
+        "role": "backend",
+        "cell_id": "ho_chi_minh.backend.entry",
+        "share": {
+          "value": 0.024640657084188913,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "ho_chi_minh.backend.entry"
+        }
+      },
+      {
+        "role": "fullstack",
+        "cell_id": "ho_chi_minh.fullstack.entry",
+        "share": {
+          "value": 0.008213552361396304,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "ho_chi_minh.fullstack.entry"
+        }
+      },
+      {
+        "role": "security",
+        "cell_id": "ho_chi_minh.security.entry",
+        "share": {
+          "value": 0.008213552361396304,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "ho_chi_minh.security.entry"
+        }
+      },
+      {
+        "role": "game",
+        "cell_id": "ho_chi_minh.game.entry",
+        "share": {
+          "value": 0.006160164271047228,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "ho_chi_minh.game.entry"
+        }
+      },
+      {
+        "role": "ui_ux",
+        "cell_id": "ho_chi_minh.ui_ux.entry",
+        "share": {
+          "value": 0.00513347022587269,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "ho_chi_minh.ui_ux.entry"
+        }
+      },
+      {
+        "role": "data_scientist",
+        "cell_id": "ho_chi_minh.data_scientist.entry",
+        "share": {
+          "value": 0.001026694045174538,
+          "kind": "composition_share",
+          "display": "low_sample_shown",
+          "cell_id": "ho_chi_minh.data_scientist.entry"
+        }
+      }
+    ],
+    "entry_share": {
+      "share": {
+        "value": 0.5689252336448598,
+        "kind": "level_share",
+        "display": "shown",
+        "cell_id": "ho_chi_minh.all"
+      },
+      "entry_cell_id": "ho_chi_minh.all.entry",
+      "all_cell_id": "ho_chi_minh.all"
+    },
+    "work_model": {
+      "status": "measured",
+      "cell_id": "ho_chi_minh.all.entry",
+      "remote": {
+        "value": 0.14989733059548255,
+        "kind": "work_model_share",
+        "display": "shown",
+        "cell_id": "ho_chi_minh.all.entry"
+      },
+      "hybrid": {
+        "value": 0.27002053388090347,
+        "kind": "work_model_share",
+        "display": "shown",
+        "cell_id": "ho_chi_minh.all.entry"
+      },
+      "onsite": {
+        "value": 0.35010266940451745,
+        "kind": "work_model_share",
+        "display": "shown",
+        "cell_id": "ho_chi_minh.all.entry"
+      },
+      "unstated": {
+        "value": 0.2299794661190965,
+        "kind": "composition_share",
+        "display": "shown",
+        "cell_id": "ho_chi_minh.all.entry"
+      },
+      "note": "unstated_not_onsite",
+      "mostly_unstated": false
+    }
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "ho_chi_minh.all.entry": {
+        "n": 974,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 136,
+          "fresher": 239,
+          "junior": 599
+        },
+        "n_by_measure": {
+          "work_model_stated": 750
+        },
+        "insufficient_by_measure": {
+          "work_model_stated": false
+        }
+      },
+      "ho_chi_minh.ai_ml.entry": {
+        "n": 188,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 29,
+          "fresher": 47,
+          "junior": 112
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ho_chi_minh.it_infra.entry": {
+        "n": 39,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 8,
+          "junior": 22,
+          "fresher": 9
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ho_chi_minh.ba_po_pm.entry": {
+        "n": 38,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 6,
+          "junior": 25,
+          "fresher": 7
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ho_chi_minh.backend.entry": {
+        "n": 24,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 6,
+          "fresher": 3,
+          "junior": 15
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ho_chi_minh.fullstack.entry": {
+        "n": 8,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 2,
+          "junior": 4,
+          "fresher": 2
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ho_chi_minh.security.entry": {
+        "n": 8,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 1,
+          "junior": 5,
+          "fresher": 2
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ho_chi_minh.game.entry": {
+        "n": 6,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 3,
+          "junior": 2,
+          "fresher": 1
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ho_chi_minh.ui_ux.entry": {
+        "n": 5,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 1,
+          "junior": 3,
+          "fresher": 1
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ho_chi_minh.data_scientist.entry": {
+        "n": 1,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 1
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "ho_chi_minh.all": {
+        "n": 1712,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 136,
+          "fresher": 239,
+          "junior": 599,
+          "mid": 496,
+          "senior": 242
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      }
+    }
+  }
+}

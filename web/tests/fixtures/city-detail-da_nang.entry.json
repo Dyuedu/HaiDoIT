@@ -1,0 +1,161 @@
+{
+  "data": {
+    "city": "da_nang",
+    "level": "entry",
+    "years": "any",
+    "role": null,
+    "total_cell_id": "da_nang.all.entry",
+    "roles": [
+      {
+        "role": "backend",
+        "cell_id": "da_nang.backend.entry",
+        "share": {
+          "value": 0.625,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "da_nang.backend.entry"
+        }
+      },
+      {
+        "role": "qa",
+        "cell_id": "da_nang.qa.entry",
+        "share": {
+          "value": 0.375,
+          "kind": "composition_share",
+          "display": "shown",
+          "cell_id": "da_nang.qa.entry"
+        }
+      }
+    ],
+    "entry_share": {
+      "share": {
+        "value": 0.4,
+        "kind": "level_share",
+        "display": "shown",
+        "cell_id": "da_nang.all"
+      },
+      "entry_cell_id": "da_nang.all.entry",
+      "all_cell_id": "da_nang.all"
+    },
+    "work_model": {
+      "status": "measured",
+      "cell_id": "da_nang.all.entry",
+      "remote": {
+        "value": null,
+        "kind": "work_model_share",
+        "display": "null_data",
+        "cell_id": "da_nang.all.entry"
+      },
+      "hybrid": {
+        "value": null,
+        "kind": "work_model_share",
+        "display": "null_data",
+        "cell_id": "da_nang.all.entry"
+      },
+      "onsite": {
+        "value": null,
+        "kind": "work_model_share",
+        "display": "null_data",
+        "cell_id": "da_nang.all.entry"
+      },
+      "unstated": {
+        "value": 0.775,
+        "kind": "composition_share",
+        "display": "shown",
+        "cell_id": "da_nang.all.entry"
+      },
+      "note": "unstated_not_onsite",
+      "mostly_unstated": true
+    }
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "da_nang.all.entry": {
+        "n": 80,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 10,
+          "fresher": 30,
+          "junior": 40
+        },
+        "n_by_measure": {
+          "work_model_stated": 18
+        },
+        "insufficient_by_measure": {
+          "work_model_stated": true
+        }
+      },
+      "da_nang.backend.entry": {
+        "n": 50,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 6,
+          "fresher": 18,
+          "junior": 26
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "da_nang.qa.entry": {
+        "n": 30,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 4,
+          "fresher": 12,
+          "junior": 14
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "da_nang.all": {
+        "n": 200,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 10,
+          "fresher": 30,
+          "junior": 40,
+          "mid": 70,
+          "senior": 50
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      }
+    }
+  }
+}

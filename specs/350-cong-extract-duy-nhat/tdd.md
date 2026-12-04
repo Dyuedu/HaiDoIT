@@ -60,3 +60,7 @@ Lý do: người dùng chốt quyết định NFR-15, chọn `claude-haiku-5-5`.
 Lý do: sửa `haido_core/extract/advisor.py`: văn bản CV qua `redact_cv_text` trước khi dựng prompt gửi cổng extract. Cổng, config, trần lượt và các AC của #350 không đổi.
 
 RED và GREEN: `specs/355-xoa-dinh-danh-cv/tdd.md`.
+
+## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
+
+Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `deploy/compose.prod.yml`, `docs/api/openapi.json`, `haido_api/routes/market.py`, `tests/api/test_gh350_cong_extract.py`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.

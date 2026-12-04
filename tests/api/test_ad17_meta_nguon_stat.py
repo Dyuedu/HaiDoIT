@@ -22,6 +22,7 @@ REAL = {
     "/api/v1/newcomer-roles",
     "/api/v1/skill-roles",
     "/api/v1/learning-path",  # #216: `not_ready` khi chưa rà soát vẫn đủ `meta`
+    "/api/v1/city-detail",  # #181: chi tiết một thành phố, đọc stat_cells
     "/api/v1/market-overview",  # #328: đọc cùng nguồn với newcomer-roles
 }
 PENDING = {"/api/v1/posting-check"}  # #230: `stat` ném check_unavailable (503) cho tới #234, không bao giờ số giả
@@ -29,7 +30,7 @@ PENDING = {"/api/v1/posting-check"}  # #230: `stat` ném check_unavailable (503)
 
 def _stat_client(engine: Engine) -> TestClient:
     stat = StatMarket(engine_factory=lambda: engine, rules=RULES)
-    app = create_app({op: stat for op in ("city_shares", "skill_rates", "newcomer_roles", "learning_path", "skill_roles", "posting_check")})
+    app = create_app({op: stat for op in ("city_shares", "skill_rates", "newcomer_roles", "learning_path", "skill_roles", "posting_check", "city_detail")})
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -40,6 +41,8 @@ def _seed(engine: Engine) -> None:
     _cell(engine, "all", "all", 5000, 4000, {"python": 2000, "sql": 900})  # mọi vai trò, mọi cấp: `mentioned` của skill-roles
     _cell(engine, "ai_ml", "all", 100, 0, {}, scope="ha_noi")
     _cell(engine, "ai_ml", "entry", 30, 0, {}, scope="ha_noi")
+    _cell(engine, "all", "all", 100, 0, {}, scope="ha_noi")  # #181: ô thành phố × mọi vai trò
+    _cell(engine, "all", "entry", 30, 0, {}, scope="ha_noi")
     with engine.begin() as conn:
         conn.execute(
             text(
