@@ -31,3 +31,7 @@ Bộ phân loại (phép 6) trả thêm `work_model`; `ingest` lưu vào `job_po
 - Hiệu năng: `aggregate` đếm thêm bốn phần; mỗi phần là tập con nên tổng công việc xấp xỉ gấp đôi phép đếm hiện có.
 - Dương tính giả của cụm chữ: có test; danh sách `work_model_masks` và `remote_hedges` là nơi chỉnh khi thấy lỗi trên dữ liệu thật (đổi thì tăng `classify_version`).
 - Đợt review 2026-12-01: sửa thêm `haido_core/domain/aggregate.py` (`CellRow` bốn số mặc định `None`), `tests/core/test_ad10_rules_config.py` (phiên bản), `tests/db/test_dat20_stat_tables.py` (bốn cột NULL được), `tests/domain/test_gh164_work_model.py` (ngữ cảnh làm việc), `tests/db/test_gh164_work_model_columns.py`, `tests/steps/test_gh164_work_model_steps.py`.
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+`tests/tools/test_gh164_ad7_work_model.py` bỏ `haido_pipeline` khỏi danh sách thư mục quét, vì #369 xoá thư mục đó. Phạm vi kiểm AD-7 không đổi (thư mục đã rỗng). Không đổi hành vi hay AC của issue này.

@@ -26,3 +26,10 @@ uv run pytest -q tests/tools/test_gh369_goc_repo.py
 - `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail. `uv run ruff check .` sạch. Test scraper → 106 passed, 9 skipped.
 - Đã xóa local `chrome_topcv_profile/`, `research_notes/`. Gốc còn đúng mười thư mục.
 - `docs/DOD.md` mục 14 đổi nơi ghi trạng thái từ `sprint-status.yaml` của BMAD (đã xóa) sang dòng `Status` của spec, theo CLAUDE.md.
+
+## Đợt (2026-12-04): rebase lên main sau #164, #180–#183
+
+Lý do: `main` thêm `tests/tools/test_gh164_ad7_work_model.py` còn quét `haido_pipeline`.
+
+- RED: `uv run pytest -q -x` → 1 failed, 2134 passed: `test_gh369_khong_con_haido_pipeline_va_loadtest_o_goc`.
+- GREEN: bỏ `haido_pipeline` khỏi test #164; `uv run pytest -q` → 2136 passed, 412 skipped; `check_gates.py` → 10 pass; `ruff check .` sạch.
