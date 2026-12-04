@@ -1,7 +1,7 @@
 # Môi trường đo tải (#342). Không chạy trên VPS, không bắn tải vào production.
 #   docker compose -f deploy/compose.loadtest.yml up -d --build --wait
 # API cùng Dockerfile và lệnh với prod (uvicorn một worker), mọi nguồn `stat`, giới hạn 2 CPU như VPS.
-# Cách chạy đầy đủ: loadtest/README.md.
+# Cách chạy đầy đủ: tools/loadtest/README.md.
 name: haido-loadtest
 
 services:

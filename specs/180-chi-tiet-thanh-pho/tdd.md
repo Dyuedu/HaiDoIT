@@ -93,3 +93,10 @@ Sửa sau review của cùng nhánh; quyết định thiết kế đã được 
 | 7b | web bỏ kiểm tổng bằng 1 | 1 failed |
 | 7c | web dung sai 1e-2 | sống ở lần đầu (lệch 0,01 đúng bằng dung sai); thêm ca lệch 1e-6 thì 1 failed |
 | 7d | web bỏ kiểm `mostly_unstated` | 1 failed |
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+Lý do: #369 xoá `haido_pipeline/`; test AD-7 của #164 (vào `main` cùng lúc) vẫn liệt kê thư mục đó.
+
+- RED: sau khi rebase lên `main`, `uv run pytest -q -x` → 1 failed: `test_gh369_khong_con_haido_pipeline_va_loadtest_o_goc` chỉ ra `tests/tools/test_gh164_ad7_work_model.py: haido_pipeline`.
+- GREEN: bỏ `haido_pipeline` khỏi danh sách quét; `uv run pytest -q tests/tools/test_gh369_goc_repo.py tests/tools/test_gh164_ad7_work_model.py` → xanh.

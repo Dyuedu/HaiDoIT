@@ -1,0 +1,35 @@
+# TDD: Gọn gốc repo
+
+Theo `docs/templates/test-driven-tdd/test-driven-development.md` (đường dẫn này không đổi).
+
+Lệnh:
+
+```text
+uv run pytest -q tests/tools/test_gh369_goc_repo.py
+```
+
+## Các hành vi
+
+1. Thư mục cấp một được track (bỏ thư mục chấm) đúng mười thư mục.
+2. Ngoài `specs/`, `scraper/data/`, `web/package-lock.json`: `_bmad-output` chỉ xuất hiện trong link tới tag `archive/bmad`; không còn `haido_pipeline`; `loadtest/` luôn có `tools/` đứng trước.
+3. Có `docs/DOD.md`, `docs/design/DESIGN.md`, `docs/design/EXPERIENCE.md`; PR template trỏ tới `docs/DOD.md`.
+
+## RED (2026-12-04)
+
+- `uv run pytest -q tests/tools/test_gh369_goc_repo.py` → 4 failed. Gốc còn thêm `_bmad-output`, `haido_pipeline`, `loadtest`, `prototype`, `reports`, `research`; 11 file trỏ tới `_bmad-output` hay đường dẫn cũ (đầu tiên là `.cursor/rules/sdd-tdd.mdc`); chưa có `docs/DOD.md`.
+
+## GREEN (2026-12-04)
+
+- Tag `archive/bmad` (có chú thích) tại `3272fed`, commit cuối còn `_bmad-output/`.
+- `uv run pytest -q tests/tools/test_gh369_goc_repo.py` → 4 passed.
+- `uv run pytest -q` → 1 error lúc nạp: `test_gh342_loadtest_seed.py` ghép `ROOT / "loadtest" / "k6"`. Test của #369 không bắt được kiểu ghép đường dẫn này. Thêm luật cho `"loadtest" /` → test chạy lại 1 failed, 3 passed (đúng file đó); sửa file → `uv run pytest -q` → 1937 passed, 369 skipped.
+- `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail. `uv run ruff check .` sạch. Test scraper → 106 passed, 9 skipped.
+- Đã xóa local `chrome_topcv_profile/`, `research_notes/`. Gốc còn đúng mười thư mục.
+- `docs/DOD.md` mục 14 đổi nơi ghi trạng thái từ `sprint-status.yaml` của BMAD (đã xóa) sang dòng `Status` của spec, theo CLAUDE.md.
+
+## Đợt (2026-12-04): rebase lên main sau #164, #180–#183
+
+Lý do: `main` thêm `tests/tools/test_gh164_ad7_work_model.py` còn quét `haido_pipeline`.
+
+- RED: `uv run pytest -q -x` → 1 failed, 2134 passed: `test_gh369_khong_con_haido_pipeline_va_loadtest_o_goc`.
+- GREEN: bỏ `haido_pipeline` khỏi test #164; `uv run pytest -q` → 2136 passed, 412 skipped; `check_gates.py` → 10 pass; `ruff check .` sạch.

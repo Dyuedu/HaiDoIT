@@ -63,3 +63,7 @@ tests/deploy/test_daily_warehouse.py
 - `deploy/vps-deploy.sh` và `.github/workflows/deploy.yml` thuộc #262: cập nhật `specs/262-bat-deploy/` cùng commit.
 
 **Cập nhật 2026-11-27 (#230)**: các file sau của issue này được #230 sửa thêm, hành vi không đổi: `deploy/compose.prod.yml`. Xem `specs/230-hinh-soi-tin/plan.md`.
+
+## Sửa sau (2026-12-04, #362, #363)
+
+`daily.sh` có thêm bước bronze sau khi chốt `BEAT_ONE` (không đổi thứ tự ingest → kho); `compose.scraper.yml` có thêm `lake`, `lake-init`; `vps-deploy.sh` gọi `start_lake`; `deploy.yml` chép thêm file của lake. `.warehouse-tag` và image kho không đổi. Xem `specs/362-minio-lake/`, `specs/363-bronze-parquet/`.

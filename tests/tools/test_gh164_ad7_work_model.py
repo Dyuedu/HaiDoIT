@@ -18,7 +18,7 @@ ALLOWED = {
 
 def test_gh164_ad7_khong_tinh_bon_so_ngoai_buoc_aggregate() -> None:
     offenders = []
-    for folder in ("haido_core", "haido_api", "haido_pipeline"):
+    for folder in ("haido_core", "haido_api"):
         for path in (ROOT / folder).rglob("*.py"):
             rel = path.relative_to(ROOT).as_posix()
             if rel not in ALLOWED and COLUMN.search(path.read_text(encoding="utf-8")):

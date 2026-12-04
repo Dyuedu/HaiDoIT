@@ -82,3 +82,7 @@ Test cũ đổi vì từ vựng lớn lên: ghi từng file trong [tdd.md](tdd.m
 - `haido_core/vocab/skills_seed.json`: phần của `ai/ml` là `ai`, `ml`; `scan_skip` thêm 11 từ (47 → 58).
 - `haido_core/vocab/skills.py`: `load_vocabulary` kiểm mỗi phần của mã ghép nằm trong cụm.
 - Test: `tests/tools/test_gh278_skill_gaps.py`, `tests/domain/test_gh278_vocab.py`, `tests/core/test_fr13_skill_seed.py`, `tests/domain/test_gh283_posting_text.py`. Docs: `docs/data/vocabulary.md`, `data-model.md`, `spec.md` (giới hạn đã biết, AC2, AC3).
+
+## Sửa sau (2026-12-04, #369)
+
+`tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Xem `specs/369-gon-goc-repo/`.

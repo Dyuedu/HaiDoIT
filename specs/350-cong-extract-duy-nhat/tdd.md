@@ -64,3 +64,9 @@ RED và GREEN: `specs/355-xoa-dinh-danh-cv/tdd.md`.
 ## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
 
 Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `deploy/compose.prod.yml`, `docs/api/openapi.json`, `haido_api/routes/market.py`, `tests/api/test_gh350_cong_extract.py`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+Lý do: `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md` trỏ `epics.md` sang tag `archive/bmad`. Không đổi hành vi hay AC của issue này.
+
+- GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.

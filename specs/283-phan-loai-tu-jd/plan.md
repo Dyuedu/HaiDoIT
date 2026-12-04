@@ -96,3 +96,7 @@ File của issue này bị sửa: `haido_core/steps/ingest.py` và `haido_core/d
 Đợt 2 (cùng ngày, #101 D3): `haido_core/db/snapshot_store.py` (`FactVersion.vocab_version`, `stale_in_window` nhận thêm phiên bản từ vựng, NULL là khác) và `haido_core/steps/ingest.py` (`PlannedFact.vocab_version`, `_refresh_labels` quét lại cả khi từ vựng đổi). Test: `tests/steps/test_gh283_ingest_classify.py` thêm hai test. Migration 0009 thêm cột `job_posting_facts.vocab_version` (nullable); xem `specs/101-ty-le-ky-nang/data-model.md`.
 
 **Cập nhật 2026-11-27 (#230)**: các file sau của issue này được #230 sửa thêm, hành vi không đổi: `config/rules.toml`, `haido_core/config.py`, `tests/core/test_ad10_rules_config.py`. Xem `specs/230-hinh-soi-tin/plan.md`.
+
+## Sửa sau (2026-12-04, #369)
+
+`tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Xem `specs/369-gon-goc-repo/`.

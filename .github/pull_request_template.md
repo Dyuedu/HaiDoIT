@@ -12,7 +12,7 @@ Closes #
 
 ## Definition of Done
 
-Full list in [`DOD.md`](../_bmad-output/planning-artifacts/DOD.md). Tick the lines that apply to this PR:
+Full list in [`DOD.md`](../docs/DOD.md). Tick the lines that apply to this PR:
 
 - [ ] Displayed numbers carry sample size, snapshot date and source, kept apart from the narrative text
 - [ ] Small samples are suppressed via `display_policy.suppression_for`, not scattered `n < 30` checks

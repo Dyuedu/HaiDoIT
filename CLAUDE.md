@@ -3,7 +3,7 @@
 ## Cách làm việc
 
 - Khi thực hiện một chức năng chưa quen, không làm từ con số 0. Trước tiên, hãy research các repo GitHub public để so sánh ý tưởng và tham khảo cách làm, rồi mới bắt tay vào làm.
-- Yêu cầu của việc cần làm là issue trên GitHub. Thiết kế và nhật ký test của issue nằm trong `specs/` (xem mục SDD và TDD). Không tạo hoặc cập nhật spec trong `_bmad-output/`. Thư mục `_bmad-output/` là lưu trữ tài liệu kế hoạch cũ. Phần máy BMAD (`_bmad/`, skill `bmad-*`) đã gỡ.
+- Yêu cầu của việc cần làm là issue trên GitHub. Thiết kế và nhật ký test của issue nằm trong `specs/` (xem mục SDD và TDD). Tài liệu kế hoạch cũ của BMAD đã rời khỏi cây thư mục (#369), chỉ còn ở tag `archive/bmad`; không tạo spec mới theo kiểu đó. Phần máy BMAD (`_bmad/`, skill `bmad-*`) đã gỡ.
 
 ## SDD và TDD
 
@@ -57,7 +57,7 @@ so that <lợi ích người đó kể được>.
 
 Story không có task con thì bỏ mục `## Tasks`.
 
-**Product backlog.** Mọi issue đang mở mà nhóm vẫn định làm: story chưa xong, task của các story đó, và task ràng buộc. Phạm vi là việc còn lại của sản phẩm, không phải issue đã đóng, không phải file trong `_bmad-output/`, không phải ý tưởng chưa thành issue. Thứ tự nhìn theo chuyện người dùng thấy trước, rồi mới tới task phục vụ chuyện đó.
+**Product backlog.** Mọi issue đang mở mà nhóm vẫn định làm: story chưa xong, task của các story đó, và task ràng buộc. Phạm vi là việc còn lại của sản phẩm, không phải issue đã đóng, không phải tài liệu kế hoạch cũ ở tag `archive/bmad`, không phải ý tưởng chưa thành issue. Thứ tự nhìn theo chuyện người dùng thấy trước, rồi mới tới task phục vụ chuyện đó.
 
 **Sprint backlog.** Những issue nằm trong milestone của một tuần. Phạm vi là story sẽ demo được cuối tuần đó, các task thiếu thì story chưa thành thật, và task ràng buộc đến hạn trong tuần. Không đưa story của tuần sau vào cho đủ chỗ. Không đổi nhãn một task thành story để nó xuất hiện như cam kết với người dùng.
 

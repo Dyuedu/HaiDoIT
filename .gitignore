@@ -11,6 +11,8 @@ web/next-env.d.ts
 # Bí mật
 .env
 .env.*
+# Key root của data lake (#362)
+lake.env
 *.key
 
 # Hệ điều hành / editor

@@ -47,3 +47,7 @@ tests/api/test_*.py, tests/steps/test_*.py        # create_app thêm "city_detai
 ## Complexity Tracking
 
 - Nhiều file thuộc issue cũ: xem mục "Các issue cũ" trong `tdd.md`; mỗi issue có `specs/` được thêm một dòng đợt 2026-12-03.
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+`tests/tools/test_gh164_ad7_work_model.py` bỏ `haido_pipeline` khỏi danh sách thư mục quét, vì #369 xoá thư mục đó. Phạm vi kiểm AD-7 không đổi (thư mục đã rỗng). Không đổi hành vi hay AC của issue này.

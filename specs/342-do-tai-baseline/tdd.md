@@ -80,3 +80,9 @@ fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời
 ## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
 
 Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `deploy/compose.loadtest.yml`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+Lý do: `loadtest/` dời sang `tools/loadtest/`; `test_gh342_do_tai_baseline.py`, `test_gh342_loadtest_seed.py`, `compose.loadtest.yml`, README và `baseline.js` theo đường dẫn mới. `pyproject.toml` bỏ `_bmad-output` khỏi ruff exclude. Cách đo và ngưỡng không đổi. Không đổi hành vi hay AC của issue này.
+
+- RED: sau khi dời, `uv run pytest -q` → 1 error lúc nạp, `FileNotFoundError: ...\loadtest\k6\params.json` trong `test_gh342_loadtest_seed.py`. GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.

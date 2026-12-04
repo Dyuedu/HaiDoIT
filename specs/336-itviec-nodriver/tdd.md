@@ -43,3 +43,9 @@ Sửa: thêm `--playwright` vào parser `main()`, đưa `queue_batch()` và
 ```
 95 passed, 9 skipped in 6.10s
 ```
+
+## Đợt (2026-12-04): data lake của #362, #363
+
+Lý do: `pipeline.py` có action `bronze` (chạy trong `all` sau ingest, hỏng không dừng lượt). Cấu hình nguồn itviec không đổi. Không đổi hành vi hay AC của issue này, nên không có RED mới.
+
+- GREEN: `cd scraper && python -m pytest tests -q` → 106 passed, 9 skipped.

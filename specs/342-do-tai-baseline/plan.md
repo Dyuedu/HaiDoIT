@@ -55,3 +55,7 @@ specs/342-do-tai-baseline/
 Không có vi phạm.
 
 **Cập nhật 2026-11-27 (#230)**: các file sau của issue này được #230 sửa thêm, hành vi không đổi: `deploy/compose.loadtest.yml`. Xem `specs/230-hinh-soi-tin/plan.md`.
+
+## Sửa sau (2026-12-04, #369)
+
+`loadtest/` dời sang `tools/loadtest/`; `test_gh342_do_tai_baseline.py`, `test_gh342_loadtest_seed.py`, `compose.loadtest.yml`, README và `baseline.js` theo đường dẫn mới. `pyproject.toml` bỏ `_bmad-output` khỏi ruff exclude. Cách đo và ngưỡng không đổi. Xem `specs/369-gon-goc-repo/`.
