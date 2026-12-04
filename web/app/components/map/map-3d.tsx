@@ -6,6 +6,7 @@ import type { CitySharesView } from "@/lib/city-shares-view";
 import { buildColumns } from "@/lib/map-3d-view";
 import { ARCHIPELAGOS, OUTLINE, OUTLINE_PATH, STAGE, toStage } from "@/lib/vietnam-geo";
 
+import { DetailButton, type OpenDetail } from "./detail-button";
 import css from "./map-3d.module.css";
 
 /** Góc nhìn mặc định và giới hạn, như prototype màn 01 (#316). */
@@ -60,7 +61,7 @@ const ICON_BUTTON =
  * mỗi cột một thẻ nhãn đứng thẳng. Ba nút xoay trái, xoay phải, đặt lại; kéo ngang để xoay, kéo dọc để nghiêng. Mở màn:
  * 250ms sau sân khấu nghiêng lên và cột mọc. Thẻ là nút DOM nên bàn phím và trình đọc màn hình dùng được.
  */
-export function Map3D({ view }: { view: CitySharesView }) {
+export function Map3D({ view, onOpenDetail }: { view: CitySharesView; onOpenDetail?: OpenDetail }) {
   const columns = buildColumns(view);
   const [rx, setRx] = useState(0);
   const [rz, setRz] = useState(SPIN);
@@ -68,6 +69,7 @@ export function Map3D({ view }: { view: CitySharesView }) {
   const [dragging, setDragging] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const drag = useRef<Drag | null>(null);
+  const selectedColumn = columns.find((column) => column.city === selected);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -251,6 +253,17 @@ export function Map3D({ view }: { view: CitySharesView }) {
           </div>
         </div>
       </div>
+
+      {onOpenDetail && selectedColumn && (
+        <div className="flex">
+          <DetailButton
+            city={selectedColumn.city}
+            label={selectedColumn.label}
+            onOpen={onOpenDetail}
+            text={`Xem chi tiết ${selectedColumn.label}`}
+          />
+        </div>
+      )}
 
       <span className="font-mono text-[11px] text-text-muted">
         Kéo để xoay · kéo dọc để nghiêng · cột mờ = cỡ mẫu nhỏ, trỏ hoặc chạm nhãn để xem tỷ trọng

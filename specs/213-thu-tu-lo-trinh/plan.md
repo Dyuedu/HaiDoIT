@@ -17,3 +17,7 @@
 - `haido_api/advisor_service.py`: `ordered_codes` thay `order_key`.
 - Test: `tests/api/test_gh213_order_path.py` (mới).
 - Không đổi: `haido_core/domain/path_order.py`, `tools/gates/check_gates.py`, `web/`, fixture web.
+
+## Sửa sau (2026-12-04, #369)
+
+`tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Xem `specs/369-gon-goc-repo/`.

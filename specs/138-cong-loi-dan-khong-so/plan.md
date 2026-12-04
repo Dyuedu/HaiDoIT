@@ -38,3 +38,11 @@ Tìm bằng `git log --format='%h %s' -- <file>` cho từng file đổi và bằ
 - `tests/tools/test_fr24_loi_dan_khong_so.py`: chỉ `f217636` (không số issue). `tests/tools/test_ad11_ad21_rieng_tu.py`: `1ffb0b3` (#140) và `f217636`.
 - `haido_core/vocab/prepared_text.py` và `tests/core/test_fr23_prepared_text.py`: chỉ `68fc7a1` (#212). #212 có `specs/212-hinh-lo-trinh-hoc/`, nên cập nhật cùng commit: đợt 5 trong `tdd.md`, `tasks.md` (T026, T027), `spec.md`, `plan.md`, `research.md`.
 - Các issue #1, #2, #6, #46, #140, #162, #259, #263 chưa có thư mục `specs/` (đã kiểm `ls specs`), nên không bắt buộc dựng lại; ghi tên chúng trong mô tả PR. Các `tasks.md` của #163, #206, #280, #283, #293 chỉ nhắc lệnh chạy cổng hoặc `--require`, hành vi của chúng không đổi.
+
+## Sửa sau (2026-12-04, #362, #363)
+
+`ci.yml`: job scraper cài thêm `duckdb`. Cổng lời dẫn không đổi. Xem `specs/362-minio-lake/`, `specs/363-bronze-parquet/`.
+
+## Sửa sau (2026-12-04, #369)
+
+`tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Xem `specs/369-gon-goc-repo/`.

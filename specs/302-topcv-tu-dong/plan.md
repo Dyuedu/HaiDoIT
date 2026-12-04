@@ -58,3 +58,7 @@ scraper/crawlers/topcv.py                    trang rỗng để lại thử sau,
 - `topcv.py`, `pipeline.py`, `Dockerfile.browser`, `topcv-manual.sh`: git log không có số issue.
 
 **Cập nhật 2026-11-27 (#230)**: các file sau của issue này được #230 sửa thêm, hành vi không đổi: `config/rules.toml`, `tests/core/test_ad10_rules_config.py`. Xem `specs/230-hinh-soi-tin/plan.md`.
+
+## Sửa sau (2026-12-04, #362, #363)
+
+`daily.sh` có thêm bước bronze sau nhịp một; `compose.scraper.yml` có thêm `lake`, `lake-init`; `pipeline.py` có action `bronze`. Bước crawl TopCV trong `scraper-browser` không đổi. Xem `specs/362-minio-lake/`, `specs/363-bronze-parquet/`.

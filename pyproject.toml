@@ -41,7 +41,7 @@ markers = [
 target-version = "py313"
 # tools/ có lỗi ruff có sẵn mà #2 không được sửa (check_gates.py); các thư mục còn lại
 # không thuộc haido_* và có job hoặc môi trường riêng.
-extend-exclude = ["scraper", ".claude", "_bmad", "_bmad-output", "tools"]
+extend-exclude = ["scraper", ".claude", "_bmad", "tools"]
 
 [tool.ruff.lint.per-file-ignores]
 "haido_core/db/migrations/*" = ["F401"]

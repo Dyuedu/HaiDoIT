@@ -508,9 +508,11 @@ describe("fr33 — bàn phím", () => {
     const { user } = await openScreen();
     const stops: string[] = [];
 
-    for (let i = 0; i < 12; i += 1) {
+    // #182: mỗi dòng thành phố có thêm nút "Xem chi tiết <nơi>" ngay sau nó; bỏ các nút đó để thứ tự cũ vẫn được kiểm.
+    for (let i = 0; i < 18; i += 1) {
       await user.tab();
       const active = document.activeElement as HTMLElement;
+      if (active.getAttribute("aria-label")?.startsWith("Xem chi tiết ")) continue;
       stops.push(
         active instanceof HTMLSelectElement
           ? `select:${active.labels?.[0]?.textContent}`

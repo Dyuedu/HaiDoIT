@@ -7,3 +7,5 @@ lxml
 tqdm
 anthropic
 psycopg[binary]
+# Bronze Parquet len data lake qua API S3 (#363)
+pyarrow==26.0.1

@@ -272,3 +272,15 @@ Sửa code dùng chung theo #164 (kiểu làm việc: `job_posting_facts.work_mo
 ## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
 
 Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `docs/api/envelope-meta.md`, `docs/api/openapi.json`, `haido_api/fake_market.py`, `haido_api/fixtures/fake_market.json`, `haido_api/market_source.py`, `haido_api/routes/market.py`, `haido_api/schemas/market.py`, `haido_api/stat_market.py`, `tests/api/test_ad17_routes.py`, `tests/api/test_ad17_web_fixtures.py`, `tests/api/test_dat20_stat_market.py`, `tests/api/test_fr33_city_shares_level.py`, `tests/api/test_fr33_city_shares_years.py`, `web/lib/city-shares.ts`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.
+
+## Đợt 2026-12-04 (#182): nút mở chi tiết thành phố
+
+Lý do: #182 sửa web/app/components/map/map-screen.tsx, share-bars.tsx, share-table.tsx, city-shares-view.ts để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của bộ lọc số năm và cách gọi `city-shares` không đổi; không AC nào của issue này đổi.
+
+- GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+Lý do: `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Không đổi hành vi hay AC của issue này.
+
+- GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.

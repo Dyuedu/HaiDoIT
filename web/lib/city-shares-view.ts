@@ -154,6 +154,11 @@ function lowSampleLead(n: number, minSample: number): string {
   return n === 0 ? NO_POSTINGS : `Mới có ${formatCount(n)} tin, chưa đủ ${formatCount(minSample)}`;
 }
 
+/** Nhãn mẫu nhỏ của bản đồ và của chi tiết thành phố (#182): "Mới có 21 tin, chưa đủ 30 để so sánh chắc chắn". */
+export function lowSampleNoteText(n: number, minSample: number): string {
+  return n === 0 ? NO_POSTINGS : `${lowSampleLead(n, minSample)} để so sánh chắc chắn`;
+}
+
 function toShareLine(row: CityShareRow, envelope: CitySharesEnvelope): ShareLine {
   const label = cityLabel(row.city);
   const value = row.share.value;
@@ -161,11 +166,7 @@ function toShareLine(row: CityShareRow, envelope: CitySharesEnvelope): ShareLine
   const n = envelope.meta.cells[row.share.cell_id].n;
   const nText = formatCount(n);
   const lowSample = row.share.display === "low_sample_shown";
-  const lowSampleNote = lowSample
-    ? n === 0
-      ? NO_POSTINGS
-      : `${lowSampleLead(n, envelope.meta.thresholds.min_sample)} để so sánh chắc chắn`
-    : null;
+  const lowSampleNote = lowSample ? lowSampleNoteText(n, envelope.meta.thresholds.min_sample) : null;
   const accessibleName =
     `${label}: ${percent}, ${nText} tin` + (lowSampleNote ? `. ${lowSampleNote}` : "");
   return { city: row.city, label, value, percent, n, nText, lowSample, lowSampleNote, accessibleName };

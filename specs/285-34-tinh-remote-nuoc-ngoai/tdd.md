@@ -189,3 +189,9 @@ Sửa code dùng chung theo #164 (kiểu làm việc: `job_posting_facts.work_mo
 ## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
 
 Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `haido_api/fixtures/fake_market.json`, `tests/api/test_ad17_routes.py`, `tests/api/test_dat20_stat_market.py`, `tests/api/test_fr33_city_shares_level.py`, `tests/api/test_fr33_city_shares_years.py`, `tests/steps/test_dat20_api_end_to_end.py`, `tests/steps/test_gh284_aggregate_vai_tro_moi.py`, `web/lib/city-shares.ts`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.
+
+## Đợt 2026-12-04 (#182): nút mở chi tiết thành phố
+
+Lý do: #182 sửa web/lib/city-shares-view.ts (xuất `lowSampleNoteText`) và `web/tests/fr33-map-screen.test.tsx` để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của các dòng Hải Phòng, Remote, Nước ngoài, Không xác định và các tỉnh khác không đổi; không AC nào của issue này đổi.
+
+- GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).

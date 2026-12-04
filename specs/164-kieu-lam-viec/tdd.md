@@ -156,3 +156,10 @@ Hành vi không đổi, AC vẫn đúng. Sửa `tests/tools/test_gh164_ad7_work_
 ## Đợt 2026-12-03 (#180, #181): thu hẹp cổng AD-7
 
 Hành vi không đổi, AC vẫn đúng. `tests/tools/test_gh164_ad7_work_model.py` không còn cho cả `haido_api/stat_market.py` nhắc bốn cột: chỉ `haido_api/city_detail_read.py` (một hàm đọc cột đã ghi). Thêm hai test: không file nào của `haido_api` có `sum(`, `count(` hoặc `group by` cạnh `remote_n`, `hybrid_n`, `onsite_n`, `unstated_n`; chỉ đúng một file của `haido_api` nhắc bốn cột. RED: 2 failed trước khi có module đọc (`stat_market.py` còn nhắc cột; module chưa có). GREEN: 2 passed cùng mutant `sum(remote_n)` và `onsite_n` thêm vào `stat_market.py` đều đỏ (3 và 2 failed), đã khôi phục.
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+Lý do: #369 xoá `haido_pipeline/`; test AD-7 của #164 (vào `main` cùng lúc) vẫn liệt kê thư mục đó.
+
+- RED: sau khi rebase lên `main`, `uv run pytest -q -x` → 1 failed: `test_gh369_khong_con_haido_pipeline_va_loadtest_o_goc` chỉ ra `tests/tools/test_gh164_ad7_work_model.py: haido_pipeline`.
+- GREEN: bỏ `haido_pipeline` khỏi danh sách quét; `uv run pytest -q tests/tools/test_gh369_goc_repo.py tests/tools/test_gh164_ad7_work_model.py` → xanh.

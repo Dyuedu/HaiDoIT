@@ -9,6 +9,7 @@ Usage:
     python pipeline.py crawl            # crawl only
     python pipeline.py redact           # remove contact details
     python pipeline.py ingest           # write jobs and today's observations
+    python pipeline.py bronze           # keep today's redacted raw in the lake (#363)
     python pipeline.py dedupe           # dedupe only
     python pipeline.py process          # clean + extract
     python pipeline.py crawl --sources zalo,itnavi
@@ -187,7 +188,7 @@ def count_raw() -> dict[str, int]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="HaiDoIT scraper pipeline")
     parser.add_argument("action", nargs="?", default="all",
-                        choices=["all", "crawl", "redact", "ingest", "dedupe", "process"])
+                        choices=["all", "crawl", "redact", "ingest", "bronze", "dedupe", "process"])
     parser.add_argument("--sources", type=str, default="",
                         help="comma-separated list of sources (default: all)")
     parser.add_argument("--skip-details", action="store_true",
@@ -242,6 +243,11 @@ def main() -> None:
 
     if args.action in ("all", "ingest"):
         if not run_script("ingest", "ingest.py"):
+            sys.exit(1)
+
+    # Bronze failing must not stop beat one or beat two: it only loses the lake copy (#363).
+    if args.action in ("all", "bronze"):
+        if not run_script("bronze", "bronze.py") and args.action == "bronze":
             sys.exit(1)
 
     if args.action in ("all", "dedupe"):

@@ -170,3 +170,15 @@ fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời
 ## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
 
 Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `deploy/compose.prod.yml`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.
+
+## Đợt (2026-12-04): data lake của #362, #363
+
+Lý do: `deploy/vps-deploy.sh` có thêm `start_lake` (gọi sau `compose.prod.yml ps`, thiếu `lake.env` thì bỏ qua, lỗi không làm hỏng deploy); `deploy.yml` chép thêm `lake-init.sh`, `lake-policy.json`, `lake.env.example`. Không đổi hành vi hay AC của issue này, nên không có RED mới.
+
+- GREEN: `uv run pytest -q tests/deploy` → 129 passed.
+
+## Đợt (2026-12-04): gọn gốc repo của #369
+
+Lý do: `pyproject.toml` bỏ `_bmad-output` khỏi ruff exclude; `.dockerignore` bỏ dòng `_bmad-output/`; `deploy.yml` bỏ `haido_pipeline/**` khỏi bộ lọc đường dẫn. Không đổi hành vi hay AC của issue này.
+
+- GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.

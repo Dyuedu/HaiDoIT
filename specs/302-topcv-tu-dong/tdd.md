@@ -135,3 +135,9 @@ fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời
 ## Đợt 2026-12-01 (#164)
 
 Sửa code dùng chung theo #164 (kiểu làm việc: `job_posting_facts.work_model`, bốn số `remote_n`, `hybrid_n`, `onsite_n`, `unstated_n` của `stat_cells`, migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005). Hành vi của issue này không đổi, không AC nào đổi. Test "head duy nhất" và test cột của các file liên quan được cập nhật sang 0011 và cột mới. RED/GREEN của đợt này ở `specs/164-kieu-lam-viec/tdd.md`; toàn bộ test cũ của issue này vẫn xanh trong lần chạy toàn bộ cuối đợt.
+
+## Đợt (2026-12-04): data lake của #362, #363
+
+Lý do: `daily.sh` có thêm bước bronze sau nhịp một; `compose.scraper.yml` có thêm `lake`, `lake-init`; `pipeline.py` có action `bronze`. Bước crawl TopCV trong `scraper-browser` không đổi. Không đổi hành vi hay AC của issue này, nên không có RED mới.
+
+- GREEN: `uv run pytest -q tests/deploy; cd scraper && python -m pytest tests -q` → 129 passed; 106 passed, 9 skipped.

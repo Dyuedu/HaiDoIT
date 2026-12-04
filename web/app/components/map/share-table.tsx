@@ -1,5 +1,7 @@
 import type { CitySharesView } from "@/lib/city-shares-view";
 
+import { DetailButton, type OpenDetail } from "./detail-button";
+
 const HEAD = "px-3 py-2 font-mono text-kicker font-semibold tracking-[0.06em] text-text-muted";
 const CELL = "px-3 py-2";
 
@@ -7,7 +9,7 @@ const CELL = "px-3 py-2";
  * Lối Bảng: bản chữ của biểu đồ, cùng bộ số. Dòng không `shown` ghi "chưa đủ dữ liệu" nhưng vẫn
  * ghi `n`. Dòng tổng ghi cố định 100% và `n` của ô toàn quốc, không cộng các dòng.
  */
-export function ShareTable({ view }: { view: CitySharesView }) {
+export function ShareTable({ view, onOpenDetail }: { view: CitySharesView; onOpenDetail?: OpenDetail }) {
   const { rows, total, roundingNote } = view.table;
   return (
     <div className="rounded-xl border border-border bg-panel p-panel">
@@ -36,7 +38,13 @@ export function ShareTable({ view }: { view: CitySharesView }) {
             {rows.map((row) => (
               <tr key={row.city} className="border-b border-border-row">
                 <th scope="row" className={`${CELL} text-left font-medium`}>
-                  {row.label}
+                  {/* Nút nằm trong ô tiêu đề dòng: bảng giữ bốn cột, tên dòng vẫn là nơi. */}
+                  <span className="flex flex-wrap items-center justify-between gap-2">
+                    <span>{row.label}</span>
+                    {onOpenDetail && (
+                      <DetailButton city={row.city} label={row.label} onOpen={onOpenDetail} text="Xem chi tiết" compact />
+                    )}
+                  </span>
                 </th>
                 <td
                   className={`${CELL} text-right ${

@@ -136,3 +136,9 @@ Lý do: #314 sửa `web/app/components/map/map-screen.tsx` (lối 3D mặc đị
 Lý do: #316 sửa `web/app/components/map/map-screen.tsx`: bố cục hai cột (panel "Tin <vai trò> nằm ở đâu" và "Nguồn và lưu ý" bên phải), lối 3D dựng bằng CSS 3D. Bộ lọc và cách gọi `city-shares` không đổi. Không AC nào của issue này đổi.
 
 - GREEN: `npx vitest run` → 27 files, 347 passed.
+
+## Đợt 2026-12-04 (#182): nút mở chi tiết thành phố
+
+Lý do: #182 sửa web/app/components/map/map-screen.tsx và `web/tests/fr33-map-screen.test.tsx` (test "Tab đi qua ...") để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của ba ô lọc dạng dropdown; thứ tự Tab ô lọc, cụm lối xem, rồi từng dòng thành phố vẫn đúng, chỉ có thêm nút "Xem chi tiết <nơi>" sau mỗi dòng nên test bỏ các nút đó khi so không đổi; không AC nào của issue này đổi.
+
+- GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).

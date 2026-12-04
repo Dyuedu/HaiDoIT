@@ -1,0 +1,40 @@
+# TDD: Bronze Parquet
+
+Theo `docs/templates/test-driven-tdd/test-driven-development.md`. Test dùng `pyarrow.fs.LocalFileSystem` trên `tmp_path`, không cần MinIO. Môi trường test của scraper: Python 3.13 với `requirements-vps.txt`, `pytest`, `pyarrow`, `duckdb`.
+
+Lệnh:
+
+```text
+cd scraper && python -m pytest tests/test_bronze.py -q
+uv run pytest -q tests/deploy/test_gh363_bronze_daily.py
+```
+
+## Các hành vi
+
+1. Lượt đầu ghi mọi dòng redacted vào `part-0` của snapshot; `line_no` liên tục; `payload` đúng nguyên dòng.
+2. Watermark: lượt sau chỉ ghi dòng mới; chạy lại không có dòng mới thì không ghi; dòng mới trong cùng ngày thành `part-1`.
+3. File redacted ngắn hơn watermark thì không ghi và báo `truncated`; nguồn khác vẫn chạy; thoát 1.
+4. Listings: ghi seen file; không ghi lại khi không đổi; ghi part mới khi đổi.
+5. Không đọc `data/raw`.
+6. DuckDB đếm đúng theo `source`, `snapshot_id` từ hive partition.
+7. Filesystem S3 dựng từ `HAIDO_LAKE_*`; thiếu endpoint thì báo lỗi rõ.
+8. `daily.sh` chạy bronze sau ingest; bronze hỏng không đổi `BEAT_ONE`.
+
+## RED (2026-12-04)
+
+- `cd scraper && python -m pytest tests/test_bronze.py -q` → 1 error lúc nạp: `ModuleNotFoundError: No module named 'bronze'`.
+- `uv run pytest -q tests/deploy/test_gh363_bronze_daily.py` → 3 failed: `daily.sh` chưa có `run pipeline.py bronze`, `requirements-vps.txt` chưa có `pyarrow`, CI chưa cài `duckdb`.
+
+## GREEN (2026-12-04)
+
+- `python -m pytest tests/test_bronze.py -q` → 11 passed. Cả suite scraper → 106 passed, 9 skipped (Python 3.13, pyarrow 26.0.1, duckdb 1.x).
+- `uv run pytest -q tests/deploy` → 129 passed. `uv run pytest -q` → 1933 passed, 369 skipped.
+
+## Kiểm thật với MinIO của #362 (2026-12-04)
+
+Image scraper build từ `scraper/Dockerfile`, chạy trong mạng compose tạm, bằng key pipeline, trên bản sao `scraper/data/raw` và `scraper/data/seen`.
+
+- `pipeline.py redact` rồi `bronze` cho snapshot `2026-11-20` → 8 nguồn `written` (topcv 3007 dòng, zalo 116, momo 40, careerlink 22, bốn nguồn còn lại mỗi nguồn 5), listings itviec 1; thoát 0. Cả bucket 5.8 MiB, 9 object.
+- Chạy lại → mọi dòng `up_to_date`, không ghi gì, thoát 0.
+- DuckDB qua S3 (`CREATE SECRET ... ENDPOINT 'lake:9000', URL_STYLE 'path'`) đếm theo `source`, `snapshot_id` khớp số dòng ở trên; `payload->>'$.salary'` của topcv đọc được.
+- Ghi nhận: `create_dir` của pyarrow trên S3 để lại object rỗng làm dấu thư mục (`0B /`). Không ảnh hưởng tới đọc hay watermark, vì watermark chỉ đếm `part-*.parquet`.

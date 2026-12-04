@@ -66,3 +66,11 @@ tests/deploy/test_gh262_don_tag_cu.py
 Không có vi phạm cần biện minh. Token kéo image dùng `GITHUB_TOKEN` của job khi không có PAT riêng, vì workflow đã khai `packages: write`. Không thêm secret thứ sáu chỉ để lặp lại quyền đó.
 
 **Cập nhật 2026-11-27 (#230)**: các file sau của issue này được #230 sửa thêm, hành vi không đổi: `deploy/compose.prod.yml`. Xem `specs/230-hinh-soi-tin/plan.md`.
+
+## Sửa sau (2026-12-04, #362, #363)
+
+`deploy/vps-deploy.sh` có thêm `start_lake` (gọi sau `compose.prod.yml ps`, thiếu `lake.env` thì bỏ qua, lỗi không làm hỏng deploy); `deploy.yml` chép thêm `lake-init.sh`, `lake-policy.json`, `lake.env.example`. Xem `specs/362-minio-lake/`, `specs/363-bronze-parquet/`.
+
+## Sửa sau (2026-12-04, #369)
+
+`pyproject.toml` bỏ `_bmad-output` khỏi ruff exclude; `.dockerignore` bỏ dòng `_bmad-output/`; `deploy.yml` bỏ `haido_pipeline/**` khỏi bộ lọc đường dẫn. Xem `specs/369-gon-goc-repo/`.

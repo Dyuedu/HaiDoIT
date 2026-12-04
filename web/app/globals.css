@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Token của DESIGN.md (_bmad-output/planning-artifacts/ux-designs/ux-HaiDoIT-2026-11-03),
+ * Token của docs/design/DESIGN.md (bản gốc ux-HaiDoIT-2026-11-03, tag archive/bmad),
  * khai một lần ở đây. `static`: luôn sinh biến CSS trên :root, kể cả token chưa có class nào
  * dùng, để CSS module và `style` đọc được bằng var(--…).
  */
