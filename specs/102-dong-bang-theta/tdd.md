@@ -153,3 +153,7 @@ Hành vi của issue này không đổi và các AC vẫn đúng. Các file chun
 ## Đợt 2026-12-03 (#180, #181): sửa test chung
 
 Hành vi không đổi, AC vẫn đúng. Sửa `tests/domain/test_ad17_display_policy.py` (thêm kind `work_model_share`).
+
+## Đợt #234 (2026-12-05)
+
+Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).

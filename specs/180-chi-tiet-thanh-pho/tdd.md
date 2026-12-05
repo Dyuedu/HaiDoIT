@@ -100,3 +100,7 @@ Lý do: #369 xoá `haido_pipeline/`; test AD-7 của #164 (vào `main` cùng lú
 
 - RED: sau khi rebase lên `main`, `uv run pytest -q -x` → 1 failed: `test_gh369_khong_con_haido_pipeline_va_loadtest_o_goc` chỉ ra `tests/tools/test_gh164_ad7_work_model.py: haido_pipeline`.
 - GREEN: bỏ `haido_pipeline` khỏi danh sách quét; `uv run pytest -q tests/tools/test_gh369_goc_repo.py tests/tools/test_gh164_ad7_work_model.py` → xanh.
+
+## Đợt #234 (2026-12-05)
+
+Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).

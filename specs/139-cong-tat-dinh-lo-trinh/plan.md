@@ -31,10 +31,10 @@ Cài thân hàm phép 8 trong `haido_core/domain/path_order.py` (class `PathOrde
 ```text
 haido_core/domain/path_order.py            (mới: PathOrderer, PathOrderError; kiểm kiểu đầu vào)
 tools/gates/check_gates.py                 (gate_fr22_tat_dinh, đồ thị mẫu, probe tiến trình con ép UTF-8; `_deferral` tách khỏi `check_deferred`; `main()` in lời nhắc khi PASS và thay ký tự không mã hóa được; import os, subprocess)
-tools/gates/deferred.json                  (mục FR-22: hạn 2026-12-13, ghi chú AC2)
+tools/gates/deferred.json                  (mục FR-22: hạn 2026-12-13, ghi chú AC2; #234: chỉ còn tín hiệu và câu Insights)
 .github/workflows/ci.yml                   (--require thêm FR-22)
 tests/domain/test_fr22_order_path.py       (mới)
-tests/tools/test_fr22_tat_dinh.py          (sửa: test dummy cũ, test từng phép kiểm của cổng, in lời nhắc, UTF-8, fixture hạn 2099)
+tests/tools/test_fr22_tat_dinh.py          (#234: thêm test cổng mức khớp; sửa: test dummy cũ, test từng phép kiểm của cổng, in lời nhắc, UTF-8, fixture hạn 2099)
 specs/139-cong-tat-dinh-lo-trinh/*
 ```
 

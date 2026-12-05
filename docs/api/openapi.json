@@ -628,7 +628,7 @@
           "market"
         ],
         "summary": "Soi một tin dán: mức khớp kỹ năng, so thị trường, dấu hiệu cần kiểm",
-        "description": "Bước hai của tin dán: chỉ mã và số, không bao giờ có chữ của tin (AD-22, AD-11).\n\n`data.match` có số: từng kỹ năng của tin kèm nhóm, tỷ lệ trong ô và cờ `have`; mức khớp theo trọng số thị trường (FR-28); đếm\ntheo nhóm; kỹ năng nên đặt đầu CV. Ô dưới ngưỡng quay về ô rộng hơn như `skill-rates` (`data.cell_id`, nhãn ở\n`meta.cells[data.cell_id].fallback_label`); cấp `unknown` (tin không ghi cấp) và cấp không có ô quay về ô mọi cấp của vai trò.\n`data.market` (#125, FR-30) và `data.warnings` (#126, FR-31) có `status = not_ready` và rỗng cho tới khi #240–#246 xong; hình\nkhi `ready` đã chốt đầy đủ trong schema (phân vị kèm khoảng tin cậy, lương đã quy đổi, bảy dấu hiệu D1 đến D7). Tham số lạ,\nnhánh không thuộc vai trò hoặc mã kỹ năng ngoài bộ từ vựng: 422. Chưa có số thật: 503 `check_unavailable`.",
+        "description": "Bước hai của tin dán: chỉ mã và số, không bao giờ có chữ của tin (AD-22, AD-11).\n\n`data.match` có số: từng kỹ năng của tin kèm nhóm, tỷ lệ trong ô và cờ `have`; mức khớp theo trọng số thị trường (FR-28); đếm\ntheo nhóm; kỹ năng nên đặt đầu CV. Ô dưới ngưỡng quay về ô rộng hơn như `skill-rates` (`data.cell_id`, nhãn ở\n`meta.cells[data.cell_id].fallback_label`); cấp `unknown` (tin không ghi cấp) và cấp không có ô quay về ô mọi cấp của vai trò.\n`data.market` (#125, FR-30) và `data.warnings` (#126, FR-31) có `status = not_ready` và rỗng cho tới khi #240–#246 xong; hình\nkhi `ready` đã chốt đầy đủ trong schema (phân vị kèm khoảng tin cậy, lương đã quy đổi, bảy dấu hiệu D1 đến D7). Tham số lạ,\nnhánh không thuộc vai trò hoặc mã kỹ năng ngoài bộ từ vựng: 422. Nguồn chưa sẵn sàng: 503 `check_unavailable` (nguồn `stat` từ #234 không ném).",
         "operationId": "get_posting_check_api_v1_posting_check_get",
         "parameters": [
           {
@@ -1024,7 +1024,7 @@
             }
           },
           "503": {
-            "description": "Chưa có số thật để soi tin (`check_unavailable`, tới #234): lỗi tạm thời, thử lại được, khác 404 `unknown_cell` (vai trò và cấp không có ô). Production trả mã này cho tới khi nối số thật, không bao giờ số giả.",
+            "description": "Nguồn chưa sẵn sàng để soi tin (`check_unavailable`): lỗi tạm thời, thử lại được, khác 404 `unknown_cell` (vai trò và cấp không có ô). Nguồn `stat` đã có số thật từ #234 và không ném mã này; không bao giờ số giả.",
             "content": {
               "application/json": {
                 "schema": {

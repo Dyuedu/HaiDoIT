@@ -62,3 +62,7 @@ Mutant (mỗi lần chạy file trên, rồi khôi phục, `cmp` khớp bản sa
 1. Bỏ điều kiện giữ panel khi bản đồ đang tải (`|| selectedCity !== null`) → 2 failed, 21 passed (killed). Bỏ `setSelectedCity(null)` khi bản đồ lỗi → 1 failed (killed).
 2. Bỏ điều kiện bỏ qua ô nhập/ô chọn của Esc → 1 failed, 22 passed (killed).
 3. Thanh trong panel quay lại `opacity-40` thay `styles.fill` → 1 failed, 22 passed (killed).
+
+## Đợt #234 (2026-12-05)
+
+Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).

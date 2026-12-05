@@ -91,3 +91,7 @@ Hành vi của issue này không đổi và các AC vẫn đúng. Các file chun
 Lý do: `deploy/compose.loadtest.yml` chỉ đổi dòng chú thích sang `tools/loadtest/README.md`; báo cáo đo tải dời sang `docs/reports/`, lệnh trong báo cáo dùng `tools/loadtest/k6`. Không đổi hành vi hay AC của issue này.
 
 - GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.
+
+## Đợt #234 (2026-12-05)
+
+Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).

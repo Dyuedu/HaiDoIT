@@ -24,8 +24,8 @@ REAL = {
     "/api/v1/learning-path",  # #216: `not_ready` khi chưa rà soát vẫn đủ `meta`
     "/api/v1/city-detail",  # #181: chi tiết một thành phố, đọc stat_cells
     "/api/v1/market-overview",  # #328: đọc cùng nguồn với newcomer-roles
+    "/api/v1/posting-check",  # #234: `skill_rates` của cùng ô qua build_match
 }
-PENDING = {"/api/v1/posting-check"}  # #230: `stat` ném check_unavailable (503) cho tới #234, không bao giờ số giả
 
 
 def _stat_client(engine: Engine) -> TestClient:
@@ -38,6 +38,7 @@ def _seed(engine: Engine) -> None:
     _snapshot(engine)
     _cell(engine, "ai_ml", "entry", 80, 60, {"python": 40, "sql": 10})
     _cell(engine, "ai_ml", "all", 300, 250, {"python": 200, "sql": 60})
+    _cell(engine, "backend", "junior", 80, 60, {"java": 36, "sql": 12})  # #234: posting-check
     _cell(engine, "all", "all", 5000, 4000, {"python": 2000, "sql": 900})  # mọi vai trò, mọi cấp: `mentioned` của skill-roles
     _cell(engine, "ai_ml", "all", 100, 0, {}, scope="ha_noi")
     _cell(engine, "ai_ml", "entry", 30, 0, {}, scope="ha_noi")
@@ -62,21 +63,17 @@ def test_ad17_103_moi_route_co_so_nguon_stat_tra_data_va_meta(pg_engine: Engine)
         body = resp.json()
         assert set(body) == {"data", "meta"}, path
         assert body["meta"]["snapshot_date"] == S and body["meta"]["cells"], path
-    for path in sorted(PENDING):  # có snapshot rồi mà chưa có bản thật: 503 "chưa sẵn sàng", không số giả, không giả làm "không có số"
-        resp = client.get(path, params=SAMPLE_QUERY[path])
-        assert resp.status_code == 503 and resp.json()["error"]["code"] == "check_unavailable", (path, resp.text)
 
 
 def test_ad17_103_moi_route_deu_co_so_that() -> None:
-    assert set(SAMPLE_QUERY) == REAL | PENDING
+    assert set(SAMPLE_QUERY) == REAL
 
 
 def test_ad17_103_chua_co_snapshot_thi_moi_route_tra_loi_chuan_khong_co_data(pg_engine: Engine) -> None:
     client = _stat_client(pg_engine)
     for path in sorted(SAMPLE_QUERY):
         resp = client.get(path, params=SAMPLE_QUERY[path])
-        status, code = (503, "check_unavailable") if path in PENDING else (404, "unknown_cell")  # #230: chưa nối số thật, thử lại sau
-        assert resp.status_code == status, (path, resp.text)
+        assert resp.status_code == 404, (path, resp.text)
         body = resp.json()
         assert set(body) == {"error"}, path
-        assert body["error"]["code"] == code, path
+        assert body["error"]["code"] == "unknown_cell", path

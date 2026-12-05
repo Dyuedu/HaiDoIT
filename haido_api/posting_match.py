@@ -3,10 +3,10 @@
 `build_match` nhận tỷ lệ kỹ năng của ô đã dùng (`SkillRatesData`, đã quay về nếu cần) cùng mã kỹ năng của tin và của hồ sơ, và
 trả mục `match` của `posting-check`. Bản giả và bản thật (#234) dùng chung hàm này, nên số và nhóm không lệch giữa hai nguồn.
 
-Quy ước về nhóm (FR-29, bản giả, #234 theo cùng hoặc ghi lại khác biệt):
+Quy ước về nhóm (FR-29, bản giả; bản thật #234 theo cùng quy ước vì dùng chung hàm này, không có khác biệt):
 
 - kỹ năng có dòng trong ô: nhóm của dòng (`company_specific` của θ gọi là `specific`);
-- kỹ năng của tin mà ô không có dòng: tỷ lệ 0 và nhóm `specific` ("hiếm ở ô");
+- kỹ năng của tin mà ô không có dòng hiện: nhóm `specific` ("hiếm ở ô"), tỷ lệ thật của ô nếu nguồn đưa `raw_rates` (bản thật), không thì 0;
 - ô không có dòng nào hiện số (dưới ngưỡng mẫu, kể cả sau khi quay về): `not_enough_data`, không nhóm, tỷ lệ `null_data`.
 """
 
@@ -37,6 +37,7 @@ def build_match(
     have: Collection[str],
     weights: Mapping[str, int],
     config_version: str,
+    raw_rates: Mapping[str, float] | None = None,
 ) -> PostingMatch:
     """Mục `match` của `posting-check`.
 
@@ -46,6 +47,8 @@ def build_match(
         have: mã kỹ năng của hồ sơ; rỗng là không có hồ sơ.
         weights: trọng số `core`, `common`, `specific` từ `config/rules.toml` (AD-10).
         config_version: phiên bản cấu hình đã cho `weights`.
+        raw_rates: tỷ lệ mọi kỹ năng của cùng ô, kể cả kỹ năng dưới θ_common mà `rates.rows` bỏ (bản thật, review #234).
+            Kỹ năng của tin không có dòng trong `rates.rows` lấy tỷ lệ ở đây; không có thì 0.
     """
     codes = list(dict.fromkeys(posting_skills))
     profile = set(have)
@@ -65,7 +68,8 @@ def build_match(
             )
             group: GroupCode | None = None
         elif row is None:
-            rate = Stat(value=0.0, kind=MeasureKind.SKILL_RATE, display=DisplayState.SHOWN, cell_id=rates.cell_id)
+            value = (raw_rates or {}).get(code, 0.0)
+            rate = Stat(value=value, kind=MeasureKind.SKILL_RATE, display=DisplayState.SHOWN, cell_id=rates.cell_id)
             group = "specific"
         else:
             rate = row.rate

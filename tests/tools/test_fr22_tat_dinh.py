@@ -168,13 +168,13 @@ def test_fr22_gate_fails_when_the_signals_deferral_is_missing(tmp_path: Path, mo
 
 
 # Test dưới đây dùng repo thật và sổ hoãn thật. Nó CỐ Ý đỏ sau 2026-12-13 (hạn AC2 của #139):
-# khi đó phải làm AC2 (mức khớp, tín hiệu, câu Insights), mở rộng cổng rồi bỏ mục FR-22.
+# khi đó phải làm AC2 (tín hiệu, câu Insights), mở rộng cổng rồi bỏ mục FR-22.
 def test_fr22_real_repo_passes_with_the_signals_deferral_in_the_detail():
     status, detail, hits = check_gates.gate_fr22_tat_dinh()
     assert status == check_gates.PASS, hits
     assert ISSUE_139 in detail
     assert "2026-12-13" in detail
-    assert "still deferred: match level, signals, insight sentences" in detail
+    assert "still deferred: signals, insight sentences" in detail
     assert "code not present yet" not in detail
 
 
@@ -212,7 +212,7 @@ def test_fr22_main_prints_the_signals_deferral_reminder_for_a_pass(
     out = capsys.readouterr().out
     assert "FR-22" in out
     assert "PASS" in out
-    assert "still deferred: match level, signals, insight sentences" in out
+    assert "still deferred: signals, insight sentences" in out
     assert FUTURE in out
     assert ISSUE_139 in out
 
@@ -396,3 +396,81 @@ def test_fr22_gate_compares_two_different_hash_seeds(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(check_gates, "_fr22_probe", spy)
     check_gates.gate_fr22_tat_dinh()
     assert len(set(seeds)) == 2
+
+
+# ---------------------------------------------------------------- mức khớp của tin dán (#139 AC2, #234)
+
+
+def test_fr22_gate_runs_the_match_level_check_on_the_real_repo():
+    status, detail, hits = check_gates.gate_fr22_tat_dinh()
+    assert status == check_gates.PASS, hits
+    assert "match level (build_match twice and reordered)" in detail
+    assert "match level, signals" not in detail  # mức khớp không còn nằm trong phần hoãn
+
+
+def test_fr22_match_probe_gives_the_same_match_for_reordered_input_and_hash_seeds():
+    results = []
+    for seed in ("0", "1"):
+        result, problem = check_gates._fr22_match_probe(seed)
+        assert result is not None, problem
+        assert result["again"] == result["base"]
+        assert len(result["shuffled"]) == check_gates.FR22_SHUFFLES + 2
+        assert all(other == result["base"] for other in result["shuffled"])
+        results.append(result)
+    assert results[0] == results[1]
+    assert results[0]["base"]["cv_first"] and results[0]["base"]["level"]
+
+
+def _gate_with_fake_match_probe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake):
+    monkeypatch.setattr(check_gates, "ROOT", tmp_path)
+    _copy_domain(tmp_path, _real_source())
+    (tmp_path / "haido_api").mkdir()
+    (tmp_path / "haido_api" / "posting_match.py").write_text("", encoding="utf-8")
+    _ledger(tmp_path, **{"FR-22": _signals()})
+    monkeypatch.setattr(check_gates, "_fr22_match_probe", fake)
+    return check_gates.gate_fr22_tat_dinh()
+
+
+def _good_match() -> dict:
+    base = {"status": "ready", "cv_first": ["java"], "groups": [{"group": "core"}], "level": {"percent": 50}}
+    return {"base": base, "again": base, "shuffled": [base, base]}
+
+
+def test_fr22_gate_passes_when_the_match_probe_is_stable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    status, _detail, hits = _gate_with_fake_match_probe(tmp_path, monkeypatch, lambda _seed: (_good_match(), ""))
+    assert status == check_gates.PASS, hits
+
+
+def test_fr22_gate_fails_when_a_reordered_posting_changes_the_match(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    bad = _good_match()
+    bad["shuffled"] = [bad["base"], {**bad["base"], "cv_first": ["git", "java"]}]
+    status, _detail, hits = _gate_with_fake_match_probe(tmp_path, monkeypatch, lambda _seed: (bad, ""))
+    assert status == check_gates.FAIL
+    assert _wanted(hits, "reordered postings or profiles gave a different match"), hits
+
+
+def test_fr22_gate_fails_when_build_match_differs_between_two_runs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    bad = _good_match()
+    bad["again"] = {**bad["base"], "level": {"percent": 51}}
+    status, _detail, hits = _gate_with_fake_match_probe(tmp_path, monkeypatch, lambda _seed: (bad, ""))
+    assert status == check_gates.FAIL
+    assert _wanted(hits, "different match on the same input"), hits
+
+
+def test_fr22_gate_fails_when_the_match_differs_between_hash_seeds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def probe(seed: str):
+        good = _good_match()
+        if seed == "1":
+            good["base"] = good["again"] = {**good["base"], "cv_first": ["java", "git"]}
+            good["shuffled"] = [good["base"]]
+        return good, ""
+
+    status, _detail, hits = _gate_with_fake_match_probe(tmp_path, monkeypatch, probe)
+    assert status == check_gates.FAIL
+    assert _wanted(hits, "match differs between PYTHONHASHSEED=0 and PYTHONHASHSEED=1"), hits
+
+
+def test_fr22_gate_reports_a_crashing_match_probe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    status, _detail, hits = _gate_with_fake_match_probe(tmp_path, monkeypatch, lambda seed: (None, "PYTHONHASHSEED=%s: build_match crashed: x" % seed))
+    assert status == check_gates.FAIL
+    assert _wanted(hits, "build_match crashed"), hits

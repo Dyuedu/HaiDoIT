@@ -2,6 +2,6 @@
   "FR-22": {
     "issue": "https://github.com/Dyuedu/HaiDoIT/issues/139",
     "due": "2026-12-13",
-    "note": "The learning-order check already runs in this gate. Match level, signals, and Insight sentences are still to be covered by the same check."
+    "note": "The learning-order check and the match-level check (build_match, #234) already run in this gate. Signals and Insight sentences are still to be covered by the same check."
   }
 }

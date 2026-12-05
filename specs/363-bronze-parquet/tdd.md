@@ -38,3 +38,7 @@ Image scraper build từ `scraper/Dockerfile`, chạy trong mạng compose tạm
 - Chạy lại → mọi dòng `up_to_date`, không ghi gì, thoát 0.
 - DuckDB qua S3 (`CREATE SECRET ... ENDPOINT 'lake:9000', URL_STYLE 'path'`) đếm theo `source`, `snapshot_id` khớp số dòng ở trên; `payload->>'$.salary'` của topcv đọc được.
 - Ghi nhận: `create_dir` của pyarrow trên S3 để lại object rỗng làm dấu thư mục (`0B /`). Không ảnh hưởng tới đọc hay watermark, vì watermark chỉ đếm `part-*.parquet`.
+
+## Đợt #234 (2026-12-05)
+
+Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).

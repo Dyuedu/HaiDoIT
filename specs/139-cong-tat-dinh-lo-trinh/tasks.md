@@ -31,5 +31,6 @@
 
 ## Ngoài phạm vi
 
-- [ ] AC2: mở rộng cổng cho mức khớp, tín hiệu, câu Insights, hạn 2026-12-13
+- [x] AC2 phần mức khớp: cổng chạy `build_match` hai lần và với đầu vào xếp lại (#234, 2026-12-05)
+- [ ] AC2 phần tín hiệu, câu Insights, hạn 2026-12-13
 - [ ] Nối đồ thị #96 và θ #102, đưa vào API: #213, #216
