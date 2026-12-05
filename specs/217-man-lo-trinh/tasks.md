@@ -44,3 +44,5 @@
 - [x] T021 Thêm `web/lib/advisor-roadmap.ts`, `cv-advisor-form.tsx`, `POST` proxy và `web/tests/advisor-cv-roadmap.test.tsx`
 
 - [x] T-230 Cập nhật 2026-11-27 theo #230: thêm nguồn `posting_check` (và các mục cộng thêm) vào các file của issue này; kiểm bằng `tdd.md` mục "Đợt sửa 2026-11-27"
+
+- [x] T-371 Đợt #371 (2026-12-05): xóa `draft_path.py`, `demo.py` dùng `load_sources()`

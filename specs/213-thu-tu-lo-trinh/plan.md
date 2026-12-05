@@ -21,3 +21,7 @@
 ## Sửa sau (2026-12-04, #369)
 
 `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Xem `specs/369-gon-goc-repo/`.
+
+## Đợt #371 (2026-12-05)
+
+`tests/api/test_gh213_order_path.py` dùng `load_paths()` thay `REVIEWED` (không còn dấu rà soát). `haido_api/stat_market.py`, `haido_api/stat_path.py` đổi theo `specs/371-noi-dung-lo-trinh/`.

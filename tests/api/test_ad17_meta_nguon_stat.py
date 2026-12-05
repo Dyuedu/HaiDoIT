@@ -10,6 +10,7 @@ from sqlalchemy import Engine, text
 
 from haido_api.main import create_app
 from haido_api.stat_market import StatMarket
+from haido_api.stat_path import load_paths
 from haido_core.config import load_rules
 from tests.api.test_ad17_routes import SAMPLE_QUERY
 from tests.api.test_fr19_skill_rates_stat import _cell, _snapshot
@@ -21,10 +22,11 @@ REAL = {
     "/api/v1/skill-rates",
     "/api/v1/newcomer-roles",
     "/api/v1/skill-roles",
-    "/api/v1/learning-path",  # #216: `not_ready` khi chưa rà soát vẫn đủ `meta`
+    "/api/v1/learning-path",  # #216: `not_ready` khi vai trò chưa có trong file nội dung vẫn đủ `meta`
     "/api/v1/city-detail",  # #181: chi tiết một thành phố, đọc stat_cells
     "/api/v1/market-overview",  # #328: đọc cùng nguồn với newcomer-roles
 }
+NOT_READY_ROLE = next(role for role in sorted(RULES.roles) if role not in load_paths())  # vai trò chưa có nội dung lộ trình
 PENDING = {"/api/v1/posting-check"}  # #230: `stat` ném check_unavailable (503) cho tới #234, không bao giờ số giả
 
 
@@ -37,6 +39,12 @@ def _stat_client(engine: Engine) -> TestClient:
 def _seed(engine: Engine) -> None:
     _snapshot(engine)
     _cell(engine, "ai_ml", "entry", 80, 60, {"python": 40, "sql": 10})
+    if NOT_READY_ROLE != "ai_ml":  # vai trò mẫu `not_ready` phải có ô đủ số để route trả 200
+        _cell(engine, NOT_READY_ROLE, "entry", 80, 60, {"python": 40, "sql": 10})
+        _cell(engine, NOT_READY_ROLE, "all", 300, 250, {"python": 200, "sql": 60})  # ô entry không được nhiều tin hơn ô mọi cấp
+    for role, content in load_paths().items():  # vai trò có nội dung: đủ số cho mọi nút
+        _cell(engine, role, "entry", 80, 60, dict.fromkeys(content.nodes, 30))
+        _cell(engine, role, "all", 300, 250, dict.fromkeys(content.nodes, 100))
     _cell(engine, "ai_ml", "all", 300, 250, {"python": 200, "sql": 60})
     _cell(engine, "all", "all", 5000, 4000, {"python": 2000, "sql": 900})  # mọi vai trò, mọi cấp: `mentioned` của skill-roles
     _cell(engine, "ai_ml", "all", 100, 0, {}, scope="ha_noi")
@@ -57,7 +65,8 @@ def test_ad17_103_moi_route_co_so_nguon_stat_tra_data_va_meta(pg_engine: Engine)
     _seed(pg_engine)
     client = _stat_client(pg_engine)
     for path in sorted(REAL):
-        resp = client.get(path, params=SAMPLE_QUERY[path])
+        params = SAMPLE_QUERY[path] | ({"role": NOT_READY_ROLE} if path == "/api/v1/learning-path" else {})  # vai trò có nội dung là `ready`: cần ô đủ số (#371)
+        resp = client.get(path, params=params)
         assert resp.status_code == 200, (path, resp.text)
         body = resp.json()
         assert set(body) == {"data", "meta"}, path
@@ -65,6 +74,15 @@ def test_ad17_103_moi_route_co_so_nguon_stat_tra_data_va_meta(pg_engine: Engine)
     for path in sorted(PENDING):  # có snapshot rồi mà chưa có bản thật: 503 "chưa sẵn sàng", không số giả, không giả làm "không có số"
         resp = client.get(path, params=SAMPLE_QUERY[path])
         assert resp.status_code == 503 and resp.json()["error"]["code"] == "check_unavailable", (path, resp.text)
+
+
+def test_ad17_371_lo_trinh_ready_cung_co_data_va_meta(pg_engine: Engine) -> None:
+    _seed(pg_engine)
+    client = _stat_client(pg_engine)
+    for role in load_paths():
+        body = client.get("/api/v1/learning-path", params={"role": role, "level": "entry"}).json()
+        assert body["data"]["status"] == "ready", role
+        assert body["meta"]["snapshot_date"] == S and f"vn.{role}.entry" in body["meta"]["cells"], role
 
 
 def test_ad17_103_moi_route_deu_co_so_that() -> None:

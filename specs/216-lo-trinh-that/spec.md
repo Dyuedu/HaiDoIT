@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-25
 
-**Status**: Một phần. AC 2 xong. AC 1: phần API xong và có test với lộ trình được đánh dấu đã rà soát, nhưng chưa vai trò nào có biên bản rà soát (#96) và thứ tự của #213 chưa có. Không đóng issue.
+**Status**: Một phần. Từ 2026-12-05 (#371, DEC-14 (người dùng quyết định 2026-12-05, #371)) bỏ cổng giảng viên rà soát: vai trò có trong `learning_path.json` là `ready`, nội dung tự kiểm lúc nạp; các scenario về `review` và `draft_path` ở dưới không còn đúng. (Cũ:) AC 2 xong. AC 1: phần API xong và có test với lộ trình được đánh dấu đã rà soát, nhưng chưa vai trò nào có biên bản rà soát (#96) và thứ tự của #213 chưa có. Không đóng issue.
 
 **Input**: GitHub issue [#216](https://github.com/Dyuedu/HaiDoIT/issues/216) — Return an ordered path with each skill's share. Phục vụ story #121.
 
@@ -39,10 +39,11 @@
 - Vai trò chưa rà soát và không có tin nào ở snapshot: vẫn `not_ready`, ô entry `n = 0`.
 - Đã rà soát nhưng không nút nào có số ở ô: 404 kèm ngày.
 - Không tập nào đủ mẫu: mọi tỷ lệ `null_data` (#212).
+- Giới hạn đã biết (#371): khi ô đủ số nhưng một tổ tiên kéo vào qua `requires` không có hàng `stat_skill_rates` ở ô đó, cả lộ trình trả 404 `unknown_cell` (`ready()` trả `None`). Chưa xảy ra: probe trên dữ liệu prod 2026-12-05 cho thấy mọi cấp của backend và data_engineer đều `ready`. Không đổi hành vi.
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: `StatMarket.learning_path` chỉ hiện lộ trình có `review`.
+- **FR-001** [bị thay thế bởi DEC-14 (#371): vai trò có trong `learning_path.json` là `ready`, không còn `review`]: `StatMarket.learning_path` chỉ hiện lộ trình có `review`.
 - **FR-002**: Tỷ lệ lấy từ chính `StatMarket.skill_rates`, không có đường tính riêng (ràng buộc từ #151).
 - **FR-003**: Nội dung ở `haido_api/content/learning_path.json`, cổng FR-24 quét.
 
@@ -54,4 +55,8 @@
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: `uv run pytest -q` xanh với Postgres thật; 10 cổng xanh.
-- **SC-002**: Trên snapshot thật, `main:app` trả `not_ready` cho Backend; app demo trả lộ trình kèm lưu ý.
+- **SC-002** [bị thay thế bởi DEC-14 (#371): `main:app` trả `ready` cho vai trò có nội dung, không còn app demo riêng với lưu ý]: Trên snapshot thật, `main:app` trả `not_ready` cho Backend; app demo trả lộ trình kèm lưu ý.
+
+## Đợt #371 (2026-12-05): bỏ cổng rà soát
+
+Theo DEC-14 (người dùng quyết định 2026-12-05, #371): bỏ `review`, `Review`, `DRAFT_NOTE`, `draft_path.py` (`DraftPathMarket`). Vai trò có trong file nội dung là `ready`; vai trò không có vẫn `not_ready` (AC 2 đúng). AC 1 vẫn đúng và không còn điều kiện biên bản. Nội dung tự kiểm lúc nạp (khóa vai trò đúng `skills`, `topics`; mã trong từ vựng; lời dẫn không rỗng; tài liệu có `title` và `url` https; kỹ năng của chủ đề có nút). Chi tiết: `specs/371-noi-dung-lo-trinh/`.

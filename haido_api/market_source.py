@@ -122,7 +122,7 @@ class MarketReadModel(Protocol):
         """Lộ trình học đã xếp của `role` ở `level`, kèm tỷ lệ của từng kỹ năng (#212).
 
         `have` là các mã kỹ năng người dùng đã có (đúng định dạng, không trùng, tối đa 200); nguồn tự đánh cờ và
-        đếm (AD-22) bằng `haido_api.learning_path.apply_have`. Vai trò chưa có lộ trình đã rà soát trả
+        đếm (AD-22) bằng `haido_api.learning_path.apply_have`. Vai trò chưa có lộ trình trong file nội dung trả
         `status = not_ready`, không phải lỗi.
 
         Raises:

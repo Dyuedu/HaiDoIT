@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Đã làm xong, chờ merge.
+**Status**: Đã làm xong, chờ merge. 2026-12-05 (#371, DEC-14 (người dùng quyết định 2026-12-05, #371)): "đồ thị đã rà soát (#96)" nay là đồ thị trong `learning_path.json`, được rà soát trong PR và kiểm lúc nạp; hành vi `order_path` không đổi.
 
 **Input**: GitHub issue [#213](https://github.com/Dyuedu/HaiDoIT/issues/213) - Order the path from the reviewed graph and theta. Task (`type:chore`) phục vụ #121.
 

@@ -31,3 +31,7 @@ Issue chưa có `specs/` mà file bị đụng: #2, #93, #140, #162, #259, #263 
 ## Sửa sau (2026-12-04, #369)
 
 `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Xem `specs/369-gon-goc-repo/`.
+
+## Đợt #371 (2026-12-05)
+
+`haido_api/stat_path.py` (bỏ `Review`, `DRAFT_NOTE`; thêm kiểm tra lúc nạp), `haido_api/stat_market.py`, `haido_api/demo.py`, `haido_api/content/learning_path.json`, `tools/gates/check_gates.py` đổi; `haido_api/draft_path.py` đã xóa. Test: `tests/api/test_fr22_learning_path_stat.py`, `tests/api/test_fr22_learning_path_draft.py`.

@@ -1,6 +1,6 @@
 # Từ vựng kỹ năng
 
-Từ vựng ánh xạ chuỗi kỹ năng (thẻ của site, lượt nhắc trong JD) sang mã kỹ năng. Nó là dữ liệu có phiên bản, không phải code: `haido_core/vocab/skills_seed.json` (bản mồi, #205, #283, #278) và `haido_core/vocab/skills_excluded.json` (danh sách loại trừ, #278). Bộ từ vựng v1 có giảng viên duyệt (#96) sẽ thay bản mồi; mã giữ định dạng `snake_case`.
+Từ vựng ánh xạ chuỗi kỹ năng (thẻ của site, lượt nhắc trong JD) sang mã kỹ năng. Nó là dữ liệu có phiên bản, không phải code: `haido_core/vocab/skills_seed.json` (bản mồi, #205, #283, #278) và `haido_core/vocab/skills_excluded.json` (danh sách loại trừ, #278). Bản mồi vẫn là bộ từ vựng, không chờ giảng viên duyệt (DEC-14, #371); mã giữ định dạng `snake_case`.
 
 ## Từ vựng lớn lên thế nào
 

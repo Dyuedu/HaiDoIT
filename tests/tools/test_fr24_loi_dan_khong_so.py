@@ -387,9 +387,21 @@ def test_fr24_real_path_content_is_scanned_too(tmp_path: Path, monkeypatch: pyte
     _fixture(tmp_path, monkeypatch, "Sạch")
     content = tmp_path / "haido_api" / "content"
     content.mkdir(parents=True)
-    role = {"review": None, "topics": [{"title": "Top 5", "skills": ["java"]}], "skills": []}
+    role = {"topics": [{"title": "Top 5", "skills": ["java"]}], "skills": []}
     (content / "learning_path.json").write_text(json.dumps({"roles": {"backend": role}}), encoding="utf-8")
     status, detail, hits = check_gates.gate_fr24_loi_dan_khong_so()
     assert status == check_gates.FAIL and len(hits) == 1
     assert hits[0].startswith("learning_path.json: backend.topics[0].title")
     assert "haido_api/content/learning_path.json" in detail
+
+
+def test_fr24_role_level_review_key_fails_naming_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """DEC-14 (#371): khóa `review` ở cấp vai trò không còn hợp lệ, cổng báo lỗi và nêu tên khóa."""
+    _fixture(tmp_path, monkeypatch, "Sạch")
+    content = tmp_path / "haido_api" / "content"
+    content.mkdir(parents=True)
+    role = {"review": None, "topics": [{"title": "Nền tảng", "choose_one": False, "skills": ["java"]}], "skills": []}
+    (content / "learning_path.json").write_text(json.dumps({"roles": {"backend": role}}), encoding="utf-8")
+    status, detail, hits = check_gates.gate_fr24_loi_dan_khong_so()
+    assert status == check_gates.FAIL
+    assert "review" in " ".join([detail, *map(str, hits)])

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-25
 
-**Status**: Implemented, chờ merge. 2026-11-25: thêm app demo chạy bằng snapshot thật (`haido_api.demo`, một phần của #216; #216 chưa xong). 2026-11-25 đợt 4: người dùng thấy màn chưa giống roadmap.sh, chọn làm lại theo chủ đề, giữ nền tối.
+**Status**: Implemented, chờ merge. 2026-12-05 (#371, DEC-14 (người dùng quyết định 2026-12-05, #371)): `haido_api/draft_path.py` đã xóa, `haido_api.demo` dùng `load_sources()` như prod, không còn lưu ý `draft_path`; FR-006 (demo) và FR-007 đọc theo đó. 2026-11-25: thêm app demo chạy bằng snapshot thật (`haido_api.demo`, một phần của #216; #216 chưa xong). 2026-11-25 đợt 4: người dùng thấy màn chưa giống roadmap.sh, chọn làm lại theo chủ đề, giữ nền tối.
 
 **Input**: GitHub issue [#217](https://github.com/Dyuedu/HaiDoIT/issues/217) — Show the learning path as stages. Phục vụ story #121 (US-C1). Đọc hình response của #212 (dữ liệu giả; bản thật ở #216). Người dùng chọn giao diện kiểu roadmap.sh (25/11/2026): lấy cách trình bày, không lấy nội dung.
 
@@ -71,7 +71,7 @@ Kiểu roadmap.sh: bấm một nút mở ngăn chi tiết. Phần màn của AC 
 - **FR-007**: Nội dung nháp (`haido_api/content/learning_path.json` (chuyển chỗ ở #216)) do nhóm tự soạn, không chép từ roadmap.sh; phủ mọi kỹ năng core và common của Backend (entry) và Data Engineer (mọi cấp) ở snapshot 2026-11-25; snapshot sau có thể thêm kỹ năng chưa có trong nháp.
 - **FR-005**: Nút, liên kết và ô tick cao tối thiểu 44px.
 
-- **FR-006** (demo): `haido_api.demo:app` đọc mọi phép từ snapshot thật; lộ trình lấy tỷ lệ, nhóm và ô của `skill-rates` thật, ghép với đồ thị chưa rà soát, kèm lưu ý "bản nháp". Chỉ `deploy/compose.demo.yml` chạy app này; `main:app`, prod và compose.local không đổi (#96, #309).
+- **FR-006** (demo) [bị thay thế bởi DEC-14 (#371): không còn đồ thị chưa rà soát, không còn lưu ý "bản nháp", demo dùng `StatMarket` như prod]: `haido_api.demo:app` đọc mọi phép từ snapshot thật; lộ trình lấy tỷ lệ, nhóm và ô của `skill-rates` thật, ghép với đồ thị chưa rà soát, kèm lưu ý "bản nháp". Chỉ `deploy/compose.demo.yml` chạy app này; `main:app`, prod và compose.local không đổi (#96, #309).
 
 ## Success Criteria *(mandatory)*
 
@@ -91,3 +91,7 @@ Người dùng chọn **Hướng B**: mở khóa chọn `Cấp bậc` (`level`) 
 - `web/app/co-van/page.tsx` đọc `initialLevel` từ URL (`entry` chỉ là mặc định `DEFAULT_PATH_LEVEL` trong `web/lib/learning-path-view.ts`, bỏ khóa cứng `level = entry` của #134).
 - `web/app/components/advisor/learning-path-screen.tsx` thêm `<FilterSelect label="Cấp bậc" />` và nhúng `CvAdvisorForm` (`web/app/components/advisor/cv-advisor-form.tsx`) gọi `POST /api/v1/advisor/roadmap`.
 - Đánh dấu `have` trên `PathGraph` khi đang xem lộ trình sinh từ CV cập nhật trực tiếp trạng thái lộ trình & hồ sơ trình duyệt mà không phải upload lại CV. Chi tiết: [specs/cv-advisor-roadmap/spec.md](../cv-advisor-roadmap/spec.md).
+
+## Đợt #371 (2026-12-05): demo dùng nguồn thật
+
+Theo DEC-14 (người dùng quyết định 2026-12-05, #371): app demo không còn lộ trình "bản nháp". `haido_api.demo:app = create_app(load_sources())`; lộ trình ở demo giống prod. Màn không đổi.
