@@ -5,7 +5,7 @@ của link chia sẻ và của AD-22. `web/lib/haido-keys.ts` giữ cùng mẫu 
 
 Danh sách mồi nằm ở `skills_seed.json`, lấy từ các tag kỹ năng hay gặp nhất của bộ tin nền.
 Thẻ hay gặp mà cố ý không gán mã nằm ở `skills_excluded.json`, kèm lý do (#278).
-Bộ từ vựng v1 (#96) sẽ thay các file đó; mã giữ nguyên định dạng.
+Các file đó là bộ từ vựng (DEC-14, #371: không chờ giảng viên duyệt); mã giữ nguyên định dạng.
 """
 
 import json

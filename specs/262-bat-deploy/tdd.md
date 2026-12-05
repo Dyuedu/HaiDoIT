@@ -182,3 +182,7 @@ Lý do: `deploy/vps-deploy.sh` có thêm `start_lake` (gọi sau `compose.prod.y
 Lý do: `pyproject.toml` bỏ `_bmad-output` khỏi ruff exclude; `.dockerignore` bỏ dòng `_bmad-output/`; `deploy.yml` bỏ `haido_pipeline/**` khỏi bộ lọc đường dẫn. Không đổi hành vi hay AC của issue này.
 
 - GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.
+
+## Đợt #371 (2026-12-05)
+
+Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.

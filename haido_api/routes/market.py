@@ -421,7 +421,7 @@ def get_learning_path(
     """Lộ trình học đã xếp theo chặng, mỗi kỹ năng có tỷ lệ xuất hiện (FR-22).
 
     Chặng là thuộc tính của kỹ năng: `have` không đổi thứ tự, chỉ đổi cờ `have` và `have_on_path`, `current_stage`,
-    `have_ignored`. Vai trò chưa có lộ trình đã rà soát trả 200 với `status = not_ready`. Số tin entry-level của vai
+    `have_ignored`. Vai trò chưa có lộ trình trong file nội dung trả 200 với `status = not_ready`. Số tin entry-level của vai
     trò là `meta.cells[data.entry_cell_id].n`, có cả khi `data.cell_id` đã quay về ô rộng hơn.
     """
     return source.learning_path(role=role, level=level, have=parse_have(have))

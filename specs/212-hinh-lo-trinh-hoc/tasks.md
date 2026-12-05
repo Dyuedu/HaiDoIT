@@ -67,3 +67,5 @@ Test trước, chạy đỏ, ghi `tdd.md` đợt 2.
 - [x] Schema, `topic_stages`, `build_stages`, bản giả, fixture web, openapi
 
 - [x] T-230 Cập nhật 2026-11-27 theo #230: thêm nguồn `posting_check` (và các mục cộng thêm) vào các file của issue này; kiểm bằng `tdd.md` mục "Đợt sửa 2026-11-27"
+
+- [x] T-371 Đợt #371 (2026-12-05): bỏ chữ "đã rà soát" ở docstring và tài liệu

@@ -36,10 +36,10 @@ SkillCode = Annotated[str, Field(max_length=40)]
 
 class PathStatus(StrEnum):
     READY = "ready"
-    """Vai trò có lộ trình đã rà soát."""
+    """Vai trò có lộ trình trong file nội dung."""
 
     NOT_READY = "not_ready"
-    """Chưa có lộ trình đã rà soát: không có chặng; web gợi ý hồ sơ kỹ năng (`skill-rates`)."""
+    """Chưa có lộ trình trong file nội dung: không có chặng; web gợi ý hồ sơ kỹ năng (`skill-rates`)."""
 
 
 class PathResource(BaseModel):

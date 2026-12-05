@@ -107,3 +107,9 @@ RED và GREEN: `specs/123-chia-se-lo-trinh/tdd.md`.
 ## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
 
 Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `deploy/compose.demo.yml`, `docs/api/envelope-meta.md`, `docs/api/openapi.json`, `haido_api/fake_market.py`, `tests/api/test_fr22_learning_path_draft.py`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.
+
+## Đợt #371 (2026-12-05)
+
+Lý do: DEC-14 (người dùng quyết định 2026-12-05) bỏ bước giảng viên rà soát. Xóa `draft_path.py`; `haido_api.demo` dùng `load_sources()`. Test `test_gh216_app_demo_dung_ban_nhap_cho_lo_trinh` đổi tên thành `test_gh371_app_demo_dung_stat_market_cho_lo_trinh`; màn không đổi.
+
+RED: 29 failed, 240 passed. GREEN: 269 passed trong cùng lệnh; xem `specs/371-noi-dung-lo-trinh/tdd.md`.

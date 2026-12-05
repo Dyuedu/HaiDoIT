@@ -51,3 +51,9 @@ Hành vi của issue này không đổi và các AC vẫn đúng. Các file chun
 Lý do: `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Không đổi hành vi hay AC của issue này.
 
 - GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.
+
+## Đợt #371 (2026-12-05)
+
+Lý do: DEC-14 (người dùng quyết định 2026-12-05) bỏ bước giảng viên rà soát. `tests/api/test_gh213_order_path.py` dùng `load_paths()` thay `REVIEWED`. Hành vi `order_path` không đổi.
+
+RED: 29 failed, 240 passed. GREEN: 269 passed trong cùng lệnh; xem `specs/371-noi-dung-lo-trinh/tdd.md`.

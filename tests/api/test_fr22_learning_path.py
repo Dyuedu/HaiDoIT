@@ -348,11 +348,17 @@ def test_fr22_vai_tro_chua_co_lo_trinh_la_not_ready(client: TestClient) -> None:
     assert body["meta"]["coverage_notes"]
 
 
+def _fake_roles() -> set[str]:
+    """Vai trò của dữ liệu giả (`fake_learning_path.json`), không phải nội dung thật của prod."""
+    raw = json.loads((FIXTURES / "fake_learning_path.json").read_text(encoding="utf-8"))
+    return set(raw["roles"])
+
+
 def test_fr22_moi_vai_tro_cua_config_nhan_moi_cap_cua_config(client: TestClient) -> None:
     """Quét vai trò x cấp của `config/rules.toml` (17 vai trò sau #284): vai trò chưa có lộ trình luôn `not_ready`."""
     rules = load_rules()
     assert len(rules.roles) == 17
-    ready = {"backend", "data_engineer"}
+    ready = _fake_roles()
     for role in rules.roles:
         if role in ready:
             continue
@@ -485,7 +491,7 @@ def test_fr22_cung_yeu_cau_hai_lan_cho_cung_body(client: TestClient) -> None:
 
 
 def test_fr22_vai_tro_cua_du_lieu_gia_khop_config(client: TestClient) -> None:
-    ready = {"backend", "data_engineer"}
+    ready = _fake_roles()
     for role in load_rules().roles:
         status = _get(client, role=role, level="entry")["data"]["status"]
         assert status == ("ready" if role in ready else "not_ready"), role
@@ -506,7 +512,7 @@ def test_fr22_ma_ky_nang_gia_deu_thuoc_danh_sach_moi_va_snake_case(
         (FIXTURES / "fake_learning_path.json").read_text(encoding="utf-8")
     )
     codes |= {s["skill"] for role in raw_path["roles"].values() for s in role["skills"]}
-    for role in ("backend", "data_engineer"):
+    for role in _fake_roles():
         codes |= set(_codes(_get(client, role=role, level="entry")))
     assert codes
     assert all(is_skill_code(c) for c in codes), sorted(

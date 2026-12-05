@@ -38,3 +38,7 @@ Image scraper build từ `scraper/Dockerfile`, chạy trong mạng compose tạm
 - Chạy lại → mọi dòng `up_to_date`, không ghi gì, thoát 0.
 - DuckDB qua S3 (`CREATE SECRET ... ENDPOINT 'lake:9000', URL_STYLE 'path'`) đếm theo `source`, `snapshot_id` khớp số dòng ở trên; `payload->>'$.salary'` của topcv đọc được.
 - Ghi nhận: `create_dir` của pyarrow trên S3 để lại object rỗng làm dấu thư mục (`0B /`). Không ảnh hưởng tới đọc hay watermark, vì watermark chỉ đếm `part-*.parquet`.
+
+## Đợt #371 (2026-12-05)
+
+Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
