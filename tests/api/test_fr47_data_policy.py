@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from haido_api.main import create_app
-from scraper.crawlers.polite import USER_AGENT
+from haido_core.data_policy import crawler_user_agent
 
 
 def test_fr47_policy_shares_contact_with_crawler() -> None:
@@ -11,4 +11,4 @@ def test_fr47_policy_shares_contact_with_crawler() -> None:
     assert data["team"]
     assert data["updated_on"]
     assert set(data["sources"]) >= {"itnavi", "momo"}
-    assert data["contact_email"] in USER_AGENT
+    assert data["contact_email"] in crawler_user_agent()

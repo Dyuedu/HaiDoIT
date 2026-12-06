@@ -1,16 +1,14 @@
 """Metadata công khai từ cùng tệp cấu hình với crawler và danh sách nguồn của kho."""
 
-import json
 from datetime import date
-from pathlib import Path
 
 from fastapi import APIRouter
 from pydantic import BaseModel
 
 from haido_core.config import load_rules
+from haido_core.data_policy import load_data_policy
 
 router = APIRouter()
-_POLICY_FILE = Path(__file__).resolve().parents[2] / "scraper" / "data_policy.json"
 
 
 class PublicDataPolicy(BaseModel):
@@ -22,6 +20,6 @@ class PublicDataPolicy(BaseModel):
 
 @router.get("/api/v1/data-policy", response_model=PublicDataPolicy)
 def read_data_policy() -> PublicDataPolicy:
-    config = json.loads(_POLICY_FILE.read_text(encoding="utf-8"))
+    config = load_data_policy()
     rules = load_rules()
     return PublicDataPolicy(**config, sources=rules.auto_sources)

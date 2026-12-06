@@ -18,6 +18,7 @@ RUN pip install --no-cache-dir -r requirements-vps.txt
 COPY scraper/ .
 COPY haido_core/__init__.py ./haido_core/__init__.py
 COPY haido_core/crawl ./haido_core/crawl
+COPY haido_core/data_policy.py ./haido_core/data_policy.py
 COPY haido_core/extract_budget.py ./haido_core/extract_budget.py
 COPY haido_core/vocab/skills_seed.json ./haido_core/vocab/skills_seed.json
 COPY config/extract_budget.json ./config/extract_budget.json

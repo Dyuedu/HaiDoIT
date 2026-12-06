@@ -6,20 +6,15 @@
 - Stops (BlockedError) on 403/429 or a captcha page instead of working around it.
 """
 
-import json
 import time
 import urllib.robotparser
-from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
 
-_ROOT = Path(__file__).resolve().parents[2]
-_POLICY_FILE = _ROOT / "scraper" / "data_policy.json"
-if not _POLICY_FILE.exists():
-    _POLICY_FILE = _ROOT / "data_policy.json"
-_CONTACT_EMAIL = json.loads(_POLICY_FILE.read_text(encoding="utf-8"))["contact_email"]
-USER_AGENT = f"HaiDoIT-research-bot/0.1 (non-commercial student research; contact: {_CONTACT_EMAIL})"
+from haido_core.data_policy import crawler_user_agent
+
+USER_AGENT = crawler_user_agent()
 CAPTCHA_MARKERS = ("hcaptcha", "g-recaptcha", "cf-challenge")
 
 
