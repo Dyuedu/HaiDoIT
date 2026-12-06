@@ -35,3 +35,7 @@ Lý do: `web/app/globals.css` chỉ đổi chú thích: token lấy từ `docs/d
 ## Đợt #371 (2026-12-05)
 
 Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
+## Đợt #237 (2026-12-06)
+
+Lý do: #237 sửa `web/app/soi-tin/page.tsx` (bỏ nhãn "Đang phát triển", hiện màn Soi tin; vẫn dùng token của hai theme). Hành vi và AC của issue này không đổi. RED/GREEN: `specs/237-man-soi-tin/tdd.md`.
