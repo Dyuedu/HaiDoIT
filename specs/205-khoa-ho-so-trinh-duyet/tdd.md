@@ -185,3 +185,7 @@ RED và GREEN: `specs/119-cv-thieu-ky-nang/tdd.md`.
 ## Đợt 2026-12-03 (#180, #181): thêm nguồn `city_detail`
 
 Hành vi của issue này không đổi và các AC vẫn đúng. Các file chung bị sửa thêm cho route `city-detail` (xem `specs/180-chi-tiet-thanh-pho/`): `docs/api/envelope-meta.md`, `docs/api/openapi.json`, `haido_api/fake_market.py`, `haido_api/fixtures/fake_market.json`, `haido_api/market_source.py`, `tests/api/test_ad17_routes.py`, `tests/steps/test_dat20_api_end_to_end.py`. Kiểm lại bằng `uv run pytest -q` sau đợt review 2026-12-03: 2532 passed (chạy toàn bộ, kết quả ở `specs/180-chi-tiet-thanh-pho/tdd.md`), `ruff check .` sạch.
+
+## Đợt #371 (2026-12-05)
+
+Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.

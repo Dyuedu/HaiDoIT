@@ -1,8 +1,8 @@
 """Nội dung lộ trình học và phép ghép nó với tỷ lệ thật (#216).
 
-`content/learning_path.json` giữ chủ đề, đồ thị, lời dẫn và tài liệu của từng vai trò, kèm dấu rà soát `review`. `null` là
-chưa có giảng viên rà soát (#96): `StatMarket` trả `not_ready`. Dấu sai hình hay thiếu là lỗi lúc nạp, không bao giờ thành
-"đã rà soát".
+`content/learning_path.json` giữ chủ đề, đồ thị, lời dẫn và tài liệu của từng vai trò. Không có bước giảng viên rà soát
+(DEC-14, #371): vai trò có trong file là hiện ngay. Nội dung được rà soát trong PR và được kiểm tự động lúc nạp; sai là
+`ValueError` nêu vai trò và mã kỹ năng, không bao giờ nạp nửa vời.
 
 Nút trên lộ trình là kỹ năng `core` và `common` của ô cộng mọi tổ tiên của chúng trên đồ thị. Tổ tiên hiếm ghi
 `company_specific` và là kỹ năng nền tảng (FR-20); kỹ năng hiếm không ai cần thì bỏ. Chặng là chủ đề của nút; chủ đề không
@@ -12,81 +12,126 @@ còn nút nào thì bỏ.
 import json
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from haido_api.learning_path import (
+    PathGraphError,
     Topic,
     apply_have,
     build_stages,
     topic_stages,
-    topics_of,
 )
 from haido_api.schemas.learning_path import LearningPathData, PathStatus
 from haido_api.schemas.market import SkillRatesData
 from haido_core.domain.display_policy import DisplayState, MeasureKind
-from haido_core.domain.envelope import CoverageNote, Stat
+from haido_core.domain.envelope import Stat
+from haido_core.vocab.skills import find_seed_skill
 
 PATH_FILE = Path(__file__).parent / "content" / "learning_path.json"
-DRAFT_NOTE = CoverageNote(
-    code="draft_path", text="Thứ tự học trên lộ trình này là bản nháp, chưa được giảng viên rà soát."
-)
-"""Lưu ý kèm mọi lộ trình chưa rà soát được hiện (chỉ app demo)."""
 
 _COMPANY_SPECIFIC = "company_specific"
-_REVIEW_KEYS = {"reviewed_on", "record"}
-
-
-@dataclass(frozen=True)
-class Review:
-    """Giảng viên đã rà soát: ngày và đường dẫn biên bản trong repo (#96)."""
-
-    reviewed_on: date
-    record: str
+_ROLE_KEYS = {"skills", "topics"}
 
 
 @dataclass(frozen=True)
 class RolePath:
-    """Nội dung lộ trình của một vai trò. `review` là `None` khi chưa rà soát."""
+    """Nội dung lộ trình của một vai trò."""
 
     topics: list[Topic]
     nodes: dict[str, dict[str, Any]]
-    review: Review | None
 
 
 def load_paths(file: Path = PATH_FILE) -> dict[str, RolePath]:
     """Nội dung mọi vai trò.
 
     Raises:
-        ValueError: thiếu hoặc sai dấu `review`, hoặc đồ thị trái chủ đề (`PathGraphError`).
+        ValueError: file không phải JSON hay sai hình dạng, khóa lạ hay còn sót `review`, mã kỹ năng ngoài từ vựng hoặc
+            trùng, lời dẫn hay tài liệu sai, `requires` trỏ tới mã không có nút, kỹ năng của chủ đề không có nút hay nằm
+            ở hai chủ đề, hoặc đồ thị trái chủ đề (`PathGraphError`). Thông báo luôn nêu vai trò, và mã kỹ năng khi có.
     """
-    raw = json.loads(file.read_text(encoding="utf-8"))
-    out: dict[str, RolePath] = {}
-    for role, entry in raw["roles"].items():
-        nodes = {node["skill"]: node for node in entry["skills"]}
-        topics = topics_of(entry)
-        topic_stages(topics, {code: node["requires"] for code, node in nodes.items()})
-        out[role] = RolePath(topics, nodes, _review(role, entry))
-    return out
-
-
-def _review(role: str, entry: Mapping[str, Any]) -> Review | None:
-    if "review" not in entry:
-        raise ValueError(f"Lộ trình {role}: thiếu 'review' (null là chưa rà soát).")
-    value = entry["review"]
-    if value is None:
-        return None
-    if not isinstance(value, dict) or set(value) != _REVIEW_KEYS:
-        raise ValueError(f"Lộ trình {role}: 'review' phải là null hoặc có đúng {sorted(_REVIEW_KEYS)}.")
-    record = value["record"]
-    if not isinstance(record, str) or not record.strip():
-        raise ValueError(f"Lộ trình {role}: 'review.record' phải là đường dẫn biên bản.")
     try:
-        reviewed_on = date.fromisoformat(value["reviewed_on"])
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"Lộ trình {role}: 'review.reviewed_on' phải là ngày YYYY-MM-DD.") from exc
-    return Review(reviewed_on, record)
+        raw = json.loads(file.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:  # là ValueError nhưng nói rõ file nào
+        raise ValueError(f"Lộ trình {file.name}: không phải JSON hợp lệ ({exc}).") from exc
+    if not isinstance(raw, dict) or not isinstance(raw.get("roles"), dict):
+        raise ValueError("Lộ trình: file phải là object có khóa 'roles' là object.")  # noqa: TRY004 - ValueError là hợp đồng của load_paths
+    return {role: _load_role(role, entry) for role, entry in raw["roles"].items()}
+
+
+def _load_role(role: str, entry: object) -> RolePath:
+    if not isinstance(entry, dict) or set(entry) != _ROLE_KEYS:
+        raise ValueError(f"Lộ trình {role}: phải là object có đúng các khóa {sorted(_ROLE_KEYS)} (không còn 'review', DEC-14).")
+    if not isinstance(entry["skills"], list) or not isinstance(entry["topics"], list):
+        raise ValueError(f"Lộ trình {role}: 'skills' và 'topics' phải là list.")  # noqa: TRY004 - ValueError là hợp đồng của load_paths
+    nodes = _check_nodes(role, entry["skills"])
+    topics = _check_topics(role, entry["topics"], nodes)
+    requires = {code: node["requires"] for code, node in nodes.items()}
+    for code, needs in requires.items():
+        for need in needs:
+            if need not in nodes:
+                raise ValueError(f"Lộ trình {role}, kỹ năng {code}: 'requires' có {need} nhưng {need} không có nút của vai trò.")
+    try:
+        topic_stages(topics, requires)
+    except PathGraphError as exc:
+        raise PathGraphError(f"Lộ trình {role}: {exc}") from exc
+    return RolePath(topics, nodes)
+
+
+def _check_nodes(role: str, skills: list[Any]) -> dict[str, dict[str, Any]]:
+    nodes: dict[str, dict[str, Any]] = {}
+    for position, node in enumerate(skills):
+        if not isinstance(node, dict) or not isinstance(node.get("skill"), str):
+            raise ValueError(f"Lộ trình {role}, nút thứ {position}: phải là object có 'skill' là chuỗi.")  # noqa: TRY004 - ValueError là hợp đồng của load_paths
+        code = node["skill"]
+        where = f"Lộ trình {role}, kỹ năng {code}"
+        if code in nodes:
+            raise ValueError(f"{where}: có hai nút cùng mã.")
+        if find_seed_skill(code) is None:
+            raise ValueError(f"{where}: mã không có trong từ vựng.")
+        requires = node.get("requires")
+        if not isinstance(requires, list) or not all(isinstance(need, str) for need in requires):
+            raise ValueError(f"{where}: 'requires' phải là list chuỗi.")
+        if not isinstance(node.get("foundation"), bool):
+            raise ValueError(f"{where}: 'foundation' phải là bool.")  # noqa: TRY004 - ValueError là hợp đồng của load_paths
+        blurb = node.get("blurb")
+        if not isinstance(blurb, str) or not blurb.strip():
+            raise ValueError(f"{where}: 'blurb' phải là chuỗi không rỗng.")
+        resource = node.get("resource")
+        title = resource.get("title") if isinstance(resource, dict) else None
+        url = resource.get("url") if isinstance(resource, dict) else None
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(f"{where}: 'resource.title' phải là chuỗi không rỗng.")
+        if not isinstance(url, str) or not _is_https_url(url):
+            raise ValueError(f"{where}: 'resource.url' phải là URL https:// có tên miền.")
+        nodes[code] = node
+    return nodes
+
+
+def _is_https_url(url: str) -> bool:
+    parts = urlparse(url)
+    return parts.scheme == "https" and bool(parts.netloc.strip())
+
+
+def _check_topics(role: str, raw_topics: list[Any], nodes: Mapping[str, Any]) -> list[Topic]:
+    topics: list[Topic] = []
+    for position, topic in enumerate(raw_topics):
+        where = f"Lộ trình {role}, chủ đề thứ {position}"
+        if not isinstance(topic, dict):
+            raise ValueError(f"{where}: phải là object.")  # noqa: TRY004 - ValueError là hợp đồng của load_paths
+        title, choose_one, codes = topic.get("title"), topic.get("choose_one"), topic.get("skills")
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(f"{where}: 'title' phải là chuỗi không rỗng.")
+        if not isinstance(choose_one, bool):
+            raise ValueError(f"{where} '{title}': 'choose_one' phải là bool.")  # noqa: TRY004 - ValueError là hợp đồng của load_paths
+        if not isinstance(codes, list) or not all(isinstance(code, str) for code in codes):
+            raise ValueError(f"{where} '{title}': 'skills' phải là list chuỗi.")
+        for code in codes:
+            if code not in nodes:
+                raise ValueError(f"Lộ trình {role}: chủ đề '{title}' có kỹ năng {code} nhưng không có nút.")
+        topics.append(Topic(title, choose_one, tuple(codes)))
+    return topics
 
 
 def not_ready(*, role: str, level: str, have: Collection[str], entry_cell_id: str) -> LearningPathData:

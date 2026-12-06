@@ -62,3 +62,7 @@ Mutant (mỗi lần chạy file trên, rồi khôi phục, `cmp` khớp bản sa
 1. Bỏ điều kiện giữ panel khi bản đồ đang tải (`|| selectedCity !== null`) → 2 failed, 21 passed (killed). Bỏ `setSelectedCity(null)` khi bản đồ lỗi → 1 failed (killed).
 2. Bỏ điều kiện bỏ qua ô nhập/ô chọn của Esc → 1 failed, 22 passed (killed).
 3. Thanh trong panel quay lại `opacity-40` thay `styles.fill` → 1 failed, 22 passed (killed).
+
+## Đợt #371 (2026-12-05)
+
+Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.

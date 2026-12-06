@@ -7,3 +7,5 @@
 - [x] T005 `haido_api/advisor_service.py`: dùng `ordered_codes`.
 - [x] T006 Ghi GREEN, chạy mutant, chạy toàn bộ test, ruff, cổng.
 - [x] T007 Thêm một dòng đợt sửa vào `tdd.md` của các spec cũ cùng file.
+
+- [x] T-371 Đợt #371 (2026-12-05): `test_gh213_order_path.py` bỏ `REVIEWED`

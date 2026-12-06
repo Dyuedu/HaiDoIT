@@ -149,7 +149,7 @@ def build_stages(
 ) -> list[PathStage]:
     """Các chặng đã xếp của những nút trong `nodes` (mã -> nút của file lộ trình), mọi `have` là `False`.
 
-    Nút `foundation` và nút riêng công ty ghi `foundation_for` (FR-20). Dùng chung cho bản giả và bản nháp.
+    Nút `foundation` và nút riêng công ty ghi `foundation_for` (FR-20). Dùng chung cho bản giả và bản thật.
     """
     requires = {code: node["requires"] for code, node in nodes.items()}
     stages = topic_stages(topics, requires)

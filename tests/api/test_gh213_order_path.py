@@ -1,4 +1,4 @@
-"""#213 (FR-22, AD-2) — thứ tự kỹ năng của lộ trình chỉ do phép 8 (`order_path`) quyết, từ đồ thị đã rà soát và θ đóng băng.
+"""#213 (FR-22, AD-2) — thứ tự kỹ năng của lộ trình chỉ do phép 8 (`order_path`) quyết, từ đồ thị trong file nội dung và θ đóng băng.
 
 Chặng là chủ đề (1-based); nhóm lấy từ snapshot (đã so với θ của snapshot, #102); tỷ lệ là giá trị Stat (ẩn là 0);
 cạnh là `requires`. `build_stages` không có khóa xếp riêng.
@@ -27,7 +27,7 @@ from haido_core.domain.envelope import Stat
 from haido_core.domain.path_order import PathOrderer, PathOrderError
 from haido_core.domain.registry import GraphEdge, PathRequest, PathSkill, SkillBand
 from tests.api.test_fr19_skill_rates_stat import _cell, _snapshot
-from tests.api.test_fr22_learning_path_stat import ALL_BACKEND, REVIEWED
+from tests.api.test_fr22_learning_path_stat import ALL_BACKEND, CONTENT
 from tests.api.test_gh102_stat_market_theta import CURRENT_TEST, WITH_TEST, _set_version
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -142,7 +142,7 @@ def test_gh213_ac1_api_thu_tu_trong_chang_bang_order_path_theo_theta(pg_engine: 
     seen = {}
     for version in ("theta-1", "theta-test"):
         _set_version(pg_engine, version)
-        stat = StatMarket(engine_factory=lambda: pg_engine, rules=WITH_TEST, paths=REVIEWED)
+        stat = StatMarket(engine_factory=lambda: pg_engine, rules=WITH_TEST, paths=CONTENT)
         fake = FakeMarket()
         app = create_app(
             {"city_shares": fake, "skill_rates": stat, "newcomer_roles": fake, "learning_path": stat, "skill_roles": fake, "posting_check": fake, "city_detail": fake}
@@ -155,7 +155,7 @@ def test_gh213_ac1_api_thu_tu_trong_chang_bang_order_path_theo_theta(pg_engine: 
         topics = [Topic(st["title"], st["choose_one"], tuple(s["skill"] for s in st["skills"])) for st in stages]
         expected = _op8(
             topics,
-            {s["skill"]: REVIEWED["backend"].nodes[s["skill"]]["requires"] for s in flat},
+            {s["skill"]: CONTENT["backend"].nodes[s["skill"]]["requires"] for s in flat},
             {s["skill"]: s["group"] for s in flat},
             {s["skill"]: s["rate"]["value"] for s in flat},
         )

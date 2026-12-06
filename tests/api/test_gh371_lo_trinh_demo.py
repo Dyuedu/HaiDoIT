@@ -1,6 +1,6 @@
-"""FR-20, FR-22, AD-7, AD-17 — lộ trình nháp ghép tỷ lệ thật của snapshot với đồ thị chưa rà soát (#217, #216).
+"""FR-20, FR-22, AD-7, AD-17 — lộ trình ghép tỷ lệ thật của snapshot với đồ thị trong `haido_api/content/learning_path.json`.
 
-`DraftPathMarket` chỉ để demo trên máy: hiện cả lộ trình chưa rà soát của `haido_api/content/learning_path.json`.
+Không còn lớp riêng cho demo và không còn bước giảng viên rà soát (DEC-14, #371): app demo dùng `StatMarket` như prod.
 """
 
 import json
@@ -11,13 +11,12 @@ import yaml
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
-from haido_api.draft_path import DraftPathMarket
 from haido_api.fake_market import FakeMarket
 from haido_api.learning_path import Topic, topic_stages
 from haido_api.main import create_app
-from haido_api.routes.market import IMPLEMENTATIONS, SOURCE_ENV, load_sources
+from haido_api.routes.market import SOURCE_ENV, load_sources
 from haido_api.stat_market import StatMarket
-from haido_api.stat_path import DRAFT_NOTE, PATH_FILE
+from haido_api.stat_path import PATH_FILE
 from haido_core.config import load_rules
 from haido_core.vocab.prepared_text import prepared_text_problems
 from haido_core.vocab.skills import load_seed_skills
@@ -36,9 +35,9 @@ ALL_BACKEND = dict.fromkeys(GRAPH["backend"], 30)
 
 def _client(engine: Engine) -> TestClient:
     fake = FakeMarket()
-    draft = DraftPathMarket(engine_factory=lambda: engine, rules=RULES)
+    stat = StatMarket(engine_factory=lambda: engine, rules=RULES)
     app = create_app(
-        {"city_shares": fake, "skill_rates": draft, "newcomer_roles": fake, "learning_path": draft, "skill_roles": fake, "posting_check": fake, "city_detail": fake}
+        {"city_shares": fake, "skill_rates": stat, "newcomer_roles": fake, "learning_path": stat, "skill_roles": fake, "posting_check": fake, "city_detail": fake}
     )
     return TestClient(app, raise_server_exceptions=False)
 
@@ -120,17 +119,17 @@ def test_fr22_vai_tro_chua_co_do_thi_la_not_ready_kem_so_tin_entry(pg_engine: En
     body = _get(pg_engine, role="frontend")
     assert body["data"]["status"] == "not_ready" and body["data"]["stages"] == []
     assert body["meta"]["cells"]["vn.frontend.entry"]["n"] == 16
-    assert DRAFT_NOTE.code not in {n["code"] for n in body["meta"]["coverage_notes"]}  # không có lộ trình để gọi là nháp
+    assert "draft_path" not in {n["code"] for n in body["meta"]["coverage_notes"]}
 
 
-def test_fr22_luu_y_noi_ro_ban_nhap(pg_engine: Engine) -> None:
+def test_gh371_vai_tro_co_trong_file_la_ready_khong_kem_luu_y_dau_nhap(pg_engine: Engine) -> None:
     _snapshot(pg_engine)
     _cell(pg_engine, "backend", "entry", 80, 60, ALL_BACKEND)
     body = _get(pg_engine)
-    notes = {n["code"]: n["text"] for n in body["meta"]["coverage_notes"]}
-    assert "chưa được giảng viên rà soát" in notes[DRAFT_NOTE.code]
+    assert body["data"]["status"] == "ready"
+    assert "draft_path" not in {n["code"] for n in body["meta"]["coverage_notes"]}
     rates = _client(pg_engine).get("/api/v1/skill-rates", params={"role": "backend", "level": "entry"}).json()
-    assert DRAFT_NOTE.code not in {n["code"] for n in rates["meta"]["coverage_notes"]}
+    assert body["meta"]["coverage_notes"] == rates["meta"]["coverage_notes"]
 
 
 def test_fr22_chua_co_snapshot_thi_404(pg_engine: Engine) -> None:
@@ -138,7 +137,7 @@ def test_fr22_chua_co_snapshot_thi_404(pg_engine: Engine) -> None:
     assert resp.status_code == 404 and resp.json()["error"]["code"] == "unknown_cell"
 
 
-def test_gh309_ban_nhap_chi_chay_bang_compose_demo() -> None:
+def test_gh309_demo_chi_chay_bang_compose_demo() -> None:
     def api(name: str) -> dict:
         return yaml.safe_load((ROOT_DEPLOY / name).read_text(encoding="utf-8"))["services"]["api"]
 
@@ -147,22 +146,21 @@ def test_gh309_ban_nhap_chi_chay_bang_compose_demo() -> None:
     assert {demo["environment"][var] for var in SOURCE_ENV.values()} == {"stat"}
     assert "command" not in api("compose.prod.yml") and "command" not in api("compose.local.yml")
     assert "haido_api.main:app" in (ROOT_DEPLOY / "api.Dockerfile").read_text(encoding="utf-8")
-    assert DraftPathMarket not in IMPLEMENTATIONS.values()
     assert type(load_sources({SOURCE_ENV["learning_path"]: "stat"})["learning_path"]) is StatMarket
 
 
-def test_gh216_app_demo_dung_ban_nhap_cho_lo_trinh(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_gh371_app_demo_dung_stat_market_cho_lo_trinh(monkeypatch: pytest.MonkeyPatch) -> None:
     for var in SOURCE_ENV.values():
         monkeypatch.setenv(var, "stat")
     from haido_api import demo
 
     sources = demo.app.state.market_sources
-    assert type(sources["learning_path"]) is DraftPathMarket
+    assert type(sources["learning_path"]) is StatMarket
     assert set(sources) == set(SOURCE_ENV)
 
 
 @pytest.mark.parametrize("role", sorted(GRAPH))
-def test_fr22_do_thi_nhap_hop_le(role: str) -> None:
+def test_fr22_do_thi_hop_le(role: str) -> None:
     raw = json.loads(PATH_FILE.read_text(encoding="utf-8"))["roles"][role]
     topics = [Topic(t["title"], t["choose_one"], tuple(t["skills"])) for t in raw["topics"]]
     stages = topic_stages(topics, GRAPH[role])
@@ -171,7 +169,7 @@ def test_fr22_do_thi_nhap_hop_le(role: str) -> None:
     assert set(GRAPH[role]) <= {s.code for s in load_seed_skills()}
 
 
-def test_fr23_loi_dan_nhap_dung_quy_tac() -> None:
+def test_fr23_loi_dan_dung_quy_tac() -> None:
     raw = json.loads(PATH_FILE.read_text(encoding="utf-8"))
     for role, entry in raw["roles"].items():
         for topic in entry["topics"]:

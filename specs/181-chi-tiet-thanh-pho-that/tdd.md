@@ -38,3 +38,7 @@ Chi tiết RED, GREEN và mutation ở `specs/180-chi-tiet-thanh-pho/tdd.md` (m�
 - Hành vi: `read_city_cells` chuyển sang `haido_api/city_detail_read.py` và không còn kiểm NULL; `build_city_detail` kiểm NULL một phần chỉ ở ô `work_model` đang đọc (500), ô vai trò khác không làm hỏng trang; thiếu ô mọi cấp hoặc ô `entry` thì `entry_share` là `null_data` (kể cả `level=all` không có ô entry); ô entry nhiều hơn ô mọi cấp vẫn 500; `note` luôn có và `mostly_unstated`.
 - Test thêm: snapshot thiếu `stat_sources` bị bỏ; snapshot mới có ô entry nhưng không có `stat_city_shares` thì lấy snapshot cũ như `city-shares`; `display` của dòng qa bằng `city-shares`; ô tổng đo, ô vai trò NULL cả bốn, `role=` đặt là `not_measured`.
 - RED: 7 test của file này đỏ trước khi sửa code (note luôn có ×3 test cũ đổi kỳ vọng, NULL một phần ×2, ô thiếu ×2). GREEN: 63 passed cùng hai file khác. Mutant 3, 4 và 4b của #180 do file này bắt.
+
+## Đợt #371 (2026-12-05)
+
+Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.

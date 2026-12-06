@@ -35,3 +35,7 @@ Project compose tạm `haidolaketest`, bản sao `compose.scraper.yml`, `lake-in
 - `docker restart` container `lake` → part vẫn còn.
 - RAM của `lake` ngay sau khi khởi động: 307.8 MiB / 512 MiB.
 - Chưa làm: đo RAM và đĩa trên VPS (T007), làm khi deploy.
+
+## Đợt #371 (2026-12-05)
+
+Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
