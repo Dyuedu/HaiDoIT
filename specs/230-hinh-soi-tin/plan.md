@@ -119,3 +119,5 @@ Các issue đã có `specs/` mà #230 chạm vào file đã được ghi một m
 |---|---|---|
 | `posting_check` mang tham số sự kiện (`years_min`, `salary_*`, `contacts`, `fees`...) mà #230 chưa đọc | Chốt cách mã hóa một lần để ba màn dựng cùng nhau (mục đích của #230) | Để #240 và #244 tự thêm tham số làm đổi hợp đồng giữa chừng |
 | Thêm ô `vn.backend.junior` vào fixture dùng chung | Ví dụ FR-28 cần một ô đủ mẫu của cấp `junior` (cấp mà bước một trả); không có thì màn phải gọi `entry` | Dùng `entry` làm cấp của tin: không đúng mã mà bước một trả |
+
+- Đợt #232 (2026-12-06): `haido_api/posting_read.py` (`ModelPostingReader`), `haido_api/rate_limit.py`, `haido_api/routes/posting.py`, `haido_core/extract/gate.py`, `config/extract.toml`, `deploy/compose.prod.yml`, `tests/conftest.py`; xem `specs/232-doc-tin-mo-hinh/plan.md`.

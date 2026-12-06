@@ -13,3 +13,5 @@
 - [x] T006 [KB3] `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`
 - [x] T007 [KB3] Chốt quyết định NFR-15: Haiku 5.5 (2026-12-02); `config/extract.toml` đổi model, `extract_config_version = "2026-12-02.2"`
 - [x] T008 Ghi đợt mới vào `tdd.md` của `cv-advisor-roadmap`, #343, #216, #309
+
+- [x] Đợt #232 (2026-12-06): cổng nhận schema đầu ra và bảng cấu hình con; xem `specs/232-doc-tin-mo-hinh/tasks.md`.

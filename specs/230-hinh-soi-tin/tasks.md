@@ -62,3 +62,5 @@ Test đứng trước code; kết quả RED và GREEN ở `tdd.md` mục "Đợt
 ### Phase R3: Sau merge
 
 - [ ] T118 Comment hợp đồng vòng review lên #230 cho người làm #231–#247 (#231: trần cỡ đã có, còn trần tốc độ và câu chữ)
+
+- [x] Đợt #232 (2026-12-06): nguồn `model` thật và trần lượt, ghi ở `specs/232-doc-tin-mo-hinh/tasks.md`; hình và AC của #230 không đổi.

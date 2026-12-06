@@ -78,3 +78,7 @@ Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trìn
 ## Đợt #234 (2026-12-05)
 
 Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).
+
+## Đợt #232 (2026-12-06)
+
+Lý do: #232 dùng cổng này cho tin dán. Sửa `haido_core/extract/gate.py` (tham số `output_schema` gửi `output_config.format`; `load_gate_config(section=)`; thời gian chờ kết nối tối đa 3 giây), `config/extract.toml` (bảng `[posting_read]`; `extract_config_version` tăng sang `2026-12-06.1`) và `haido_api/rate_limit.py` (thêm `POSTING_LIMITER` và `check_posting_rate_limit`; `check_advisor_rate_limit` chạy chung `_enforce`, hành vi không đổi). AC của #350 không đổi: `tests/core/test_extract_gate.py` (đường cố vấn vẫn `output_config == {"effort": "low"}`, `timeout_seconds` 14 giây) và `tests/api/test_gh350_cong_extract.py` giữ xanh. RED/GREEN: `specs/232-doc-tin-mo-hinh/tdd.md`.

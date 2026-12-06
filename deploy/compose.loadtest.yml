@@ -43,7 +43,7 @@ services:
       HAIDO_MARKET_SOURCE_CITY_DETAIL: stat
       HAIDO_MARKET_SOURCE_LEARNING_PATH: stat
       HAIDO_MARKET_SOURCE_POSTING_CHECK: stat  # #230, #234: như prod, số thật từ `stat_cells` (tests/deploy/test_gh230_*)
-      HAIDO_POSTING_READER: model  # #230: như prod; chưa cài đặt nên 503 read_unavailable
+      HAIDO_POSTING_READER: model  # #230, #232: như prod; không có ANTHROPIC_API_KEY thì 503 read_unavailable
       # Như prod (#343). Đo không cache: HAIDO_RESPONSE_CACHE=off docker compose -f deploy/compose.loadtest.yml up -d
       HAIDO_RESPONSE_CACHE: ${HAIDO_RESPONSE_CACHE:-on}
     ports:

@@ -6,7 +6,7 @@ AD-11: không ghi chữ dán vào đâu, kể cả nhật ký và lỗi. Mọi l
 AD-9: thân bị chặn cỡ trước khi phân tích, như `haido_api/uploads.py` làm với CV: `Content-Length` vượt `posting_read.max_body_bytes`
 của `config/rules.toml` bị từ chối ngay; thân không khai độ dài (hoặc khai gian) bị dừng lúc đọc khi vượt trần. Chữ dài hơn 20.000 ký tự
 (FR-26) trong thân nhỏ hơn trần byte cũng là 413. Cả hai: 413 `text_too_long`, câu nêu giới hạn, nguồn đọc không được gọi. Trần tốc độ
-theo IP (`rate_limited`) và câu chữ trên màn là của #231; nguồn đọc thật là của #232. Chọn nguồn bằng `HAIDO_POSTING_READER` (xem
+theo IP (`rate_limited`, 429, `HAIDO_POSTING_RATE_LIMIT`, #231) chạy sau khi thân đã qua trần cỡ và trước khi nguồn đọc được gọi; nguồn đọc thật là của #232. Chọn nguồn bằng `HAIDO_POSTING_READER` (xem
 `haido_api.posting_read`).
 """
 
@@ -21,6 +21,7 @@ from fastapi.routing import APIRoute
 
 from haido_api.errors import error_response
 from haido_api.posting_read import PostingReader, PostingReadRefused
+from haido_api.rate_limit import check_posting_rate_limit
 from haido_api.schemas.error import ErrorEnvelope
 from haido_api.schemas.posting import (
     POSTING_READ_MESSAGES,
@@ -138,6 +139,7 @@ def _reader(request: Request) -> PostingReader:
     "/posting-reads",
     response_model=PostingReadResponse,
     summary="Đọc một tin tuyển dụng dán vào",
+    dependencies=[Depends(check_posting_rate_limit)],
 )
 def post_posting_read(
     body: PostingReadRequest,
