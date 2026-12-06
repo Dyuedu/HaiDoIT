@@ -1,0 +1,10 @@
+# Kiểm thử hồ sơ trình duyệt
+
+Input: https://github.com/Dyuedu/HaiDoIT/issues/211
+
+Status: In progress
+
+## Scenarios
+
+1. Given hồ sơ hoạt động bình thường, When tìm song ngữ, tick, mở lại hoặc xóa dữ liệu, Then hành vi khớp #120.
+2. Given trình duyệt chặn lưu, When tick rồi đổi màn hình, Then cùng phiên nhận mã và cảnh báo; test có mã FR-14 hoặc AD-23.

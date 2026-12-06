@@ -56,6 +56,19 @@ BEAT_ONE=0
 
   echo "=== $(date -Is) nhip hai"
   run pipeline.py dedupe && run pipeline.py process || echo "nhip hai hong, mai chay lai"
+  if [ -f ./backup.env ]; then
+    (
+      set -a
+      . ./backup.env
+      set +a
+      python3 ./backup.py run --category warehouse --day "$SNAPSHOT"
+      backup_status=$?
+      if [ "${HAIDO_BACKUP_EVAL:-0}" = "1" ]; then
+        python3 ./backup.py run --category eval || backup_status=$?
+      fi
+      exit "$backup_status"
+    ) || echo "BACKUP HONG: kiem tra lenh verify va log o tren"
+  fi
   echo "=== $(date -Is) xong"
 } >> "$LOG" 2>&1
 exit "$BEAT_ONE"

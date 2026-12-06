@@ -57,6 +57,7 @@ from haido_core.extract.gate import (
     call_claude_through_gate,
     load_gate_config,
 )
+from haido_core.extract_budget import BudgetExhausted, BudgetUnavailable
 from haido_core.vocab.skills import (
     MAX_PROFILE_SKILLS,
     SeedSkill,
@@ -576,6 +577,7 @@ class ModelPostingReader:
                 transport=self._transport,
                 output_schema=build_posting_schema(),
                 total_deadline_seconds=cfg.timeout_seconds,
+                channel="posting",
             )
             return future.result(timeout=cfg.timeout_seconds)
         finally:
@@ -597,6 +599,8 @@ class ModelPostingReader:
                 reply = self._call_within_deadline(system, user, cfg)
                 model_id = reply.model
                 raw = json.loads(reply.text)
+        except (BudgetExhausted, BudgetUnavailable):
+            raise
         except (httpx.TimeoutException, TimeoutError):
             failure = (504, "read_timeout", "Cổng model quá thời gian chờ.")
         except httpx.HTTPStatusError as exc:

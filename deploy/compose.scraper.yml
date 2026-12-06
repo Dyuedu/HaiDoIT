@@ -6,8 +6,8 @@
 services:
   scraper:
     build:
-      context: ../scraper
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: scraper/Dockerfile
     image: haidoit-scraper:local
     env_file: [.env]
     environment:
@@ -50,8 +50,8 @@ services:
   # Chrome chay nhieu gio hay vo voi /dev/shm nho.
   scraper-browser:
     build:
-      context: ../scraper
-      dockerfile: Dockerfile.browser
+      context: ..
+      dockerfile: scraper/Dockerfile.browser
     image: haidoit-scraper-browser:local
     env_file: [.env]
     environment:

@@ -84,3 +84,9 @@ fixture mới, hàng tài liệu mới, nguồn `posting_check` trong các lời
 ## Đợt 2026-12-01 (#164)
 
 Sửa code dùng chung theo #164 (kiểu làm việc: `job_posting_facts.work_model`, bốn số `remote_n`, `hybrid_n`, `onsite_n`, `unstated_n` của `stat_cells`, migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005). Hành vi của issue này không đổi, không AC nào đổi. Test "head duy nhất" và test cột của các file liên quan được cập nhật sang 0011 và cột mới. RED/GREEN của đợt này ở `specs/164-kieu-lam-viec/tdd.md`; toàn bộ test cũ của issue này vẫn xanh trong lần chạy toàn bộ cuối đợt.
+
+## Đợt 2026-12-07
+
+Crawler chuyển vào haido_core/crawl qua #88. Giữ nguyên hàng rào tổng listing và số trang lặp. Bằng chứng ba đêm sau triển khai vẫn chờ.
+
+RED công cụ tổng hợp đêm: pytest tests/steps/test_gh296_itnavi_evidence.py lỗi thu thập khi chưa có module.

@@ -73,11 +73,13 @@ export async function fetchSkillRates(options: {
   level: string;
   have: readonly string[];
   signal?: AbortSignal;
+  baseUrl?: string;
 }): Promise<SkillRatesResult> {
   let response: Response;
   let body: unknown;
   try {
-    response = await fetch(skillRatesUrl(options.role, options.level, options.have), {
+    const url = skillRatesUrl(options.role, options.level, options.have);
+    response = await fetch(options.baseUrl ? new URL(url, options.baseUrl) : url, {
       headers: { accept: "application/json" },
       cache: "no-store",
       signal: options.signal,

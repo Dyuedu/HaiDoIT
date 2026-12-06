@@ -63,11 +63,20 @@ async function forwardRequest(
 ): Promise<NextResponse> {
   try {
     const upstreamRes = await fetch(targetUrl, init);
-    const body = await upstreamRes.text();
     const contentType =
       upstreamRes.headers.get("content-type") || "application/json";
 
-    return new NextResponse(body, {
+    if (contentType.startsWith("text/event-stream")) {
+      return new NextResponse(upstreamRes.body, {
+        status: upstreamRes.status,
+        headers: {
+          "content-type": contentType,
+          "cache-control": "no-store",
+          "x-accel-buffering": "no",
+        },
+      });
+    }
+    return new NextResponse(await upstreamRes.text(), {
       status: upstreamRes.status,
       headers: {
         "content-type": contentType,
@@ -133,6 +142,6 @@ export async function POST(
     headers,
     body: rawBody,
     cache: "no-store",
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.any([request.signal, AbortSignal.timeout(45000)]),
   });
 }

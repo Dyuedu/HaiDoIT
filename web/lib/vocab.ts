@@ -74,9 +74,10 @@ function isSkillRow(value: unknown): value is SkillRow {
 }
 
 /** Gọi `GET /api/v1/skills`. Không ném lỗi: mạng hỏng hay body sai hợp đồng là "không đọc được". */
-export async function fetchSkills(options: { signal?: AbortSignal } = {}): Promise<SkillsResult> {
+export async function fetchSkills(options: { signal?: AbortSignal; baseUrl?: string } = {}): Promise<SkillsResult> {
   try {
-    const response = await fetch("/api/v1/skills", {
+    const path = "/api/v1/skills";
+    const response = await fetch(options.baseUrl ? new URL(path, options.baseUrl) : path, {
       headers: { accept: "application/json" },
       signal: options.signal,
     });

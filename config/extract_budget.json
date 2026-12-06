@@ -1,0 +1,8 @@
+{
+  "daily_nano_usd": 1000000000,
+  "monthly_nano_usd": 10000000000,
+  "models": {
+    "claude-haiku-5-5": {"input_nano_usd": 100, "output_nano_usd": 500},
+    "claude-sonnet-5-5": {"input_nano_usd": 2000, "output_nano_usd": 10000}
+  }
+}

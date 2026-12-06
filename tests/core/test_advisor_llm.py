@@ -64,9 +64,8 @@ def test_advisor_offline_fallback_trich_ky_nang_va_dung_lo_trinh_cho_moi_vai_tro
 
 def test_advisor_llm_mock_hau_kiem_ma_ky_nang_chu_trinh_url_va_tu_cam() -> None:
     def fake_caller(_system: str, _user: str) -> str:
-        return """```json
-{
-  "cv_skills": ["java", "unknown_fake_skill", "sql"],
+        return """{
+  "cv_mentions": ["Java", "unknown_fake_skill", "SQL"],
   "advisor_summary": "Bạn đã có nền tảng Java và SQL. Đừng học Docker vội.",
   "stages": [
     {
@@ -110,8 +109,7 @@ def test_advisor_llm_mock_hau_kiem_ma_ky_nang_chu_trinh_url_va_tu_cam() -> None:
       ]
     }
   ]
-}
-```"""
+}"""
 
     plan = generate_advisor_roadmap(
         _sample_input(),

@@ -6,6 +6,108 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/data-policy": {
+      "get": {
+        "summary": "Read Data Policy",
+        "operationId": "read_data_policy_api_v1_data_policy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicDataPolicy"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/eval/sessions": {
+      "post": {
+        "summary": "Start Session",
+        "operationId": "start_session_api_v1_eval_sessions_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trial"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/eval/sessions/{session_id}/events": {
+      "post": {
+        "summary": "Record Event",
+        "operationId": "record_event_api_v1_eval_sessions__session_id__events_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/eval/sessions/{session_id}/complete": {
+      "post": {
+        "summary": "Complete Session",
+        "operationId": "complete_session_api_v1_eval_sessions__session_id__complete_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/city-shares": {
       "get": {
         "tags": [
@@ -1110,7 +1212,7 @@
           "market"
         ],
         "summary": "Phân tích CV theo vai trò & cấp bậc để tạo lộ trình roadmap.sh",
-        "description": "Nhận file CV (PDF/DOCX trong bộ nhớ, không lưu), `role`, `level`, `consent` và sinh lộ trình học từ yêu cầu JD thật.",
+        "description": "Nhận PDF/DOCX trong bộ nhớ. Khi Accept là text/event-stream, phát tiến trình và cùng kết quả JSON.",
         "operationId": "post_advisor_roadmap_api_v1_advisor_roadmap_post",
         "responses": {
           "200": {
@@ -1119,6 +1221,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Envelope_AdvisorRoadmapData_"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1364,6 +1471,13 @@
             "title": "Cv Skills",
             "description": "Mã kỹ năng nhận diện từ CV (thuộc bộ từ vựng, tối đa 200)."
           },
+          "cv_gaps": {
+            "items": {
+              "$ref": "#/components/schemas/CvGapRow"
+            },
+            "type": "array",
+            "title": "Cv Gaps"
+          },
           "missing_core_skills": {
             "items": {
               "type": "string",
@@ -1414,6 +1528,7 @@
         "required": [
           "path",
           "cv_skills",
+          "cv_gaps",
           "missing_core_skills",
           "missing_common_skills",
           "advisor_summary",
@@ -1823,6 +1938,35 @@
         "title": "CoverageNote",
         "description": "Một lưu ý về độ phủ dữ liệu (ba lưu ý chuẩn của FR-36 và lưu ý số nguồn của §5)."
       },
+      "CvGapRow": {
+        "properties": {
+          "skill": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Skill"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in_cv",
+              "missing"
+            ],
+            "title": "Status"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/Stat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skill",
+          "status",
+          "rate"
+        ],
+        "title": "CvGapRow",
+        "description": "Đối chiếu một kỹ năng của ô entry với nội dung CV, độc lập với hồ sơ đã đánh dấu."
+      },
       "DisplayState": {
         "type": "string",
         "enum": [
@@ -2105,6 +2249,19 @@
         ],
         "title": "FeeFirstFact",
         "description": "D6 (đòi tiền trước): số trích dẫn về phí hoặc đặt cọc. Màn trích `fee_mentions[0 : quote_count]` của bước một."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
       },
       "HighReqLowPayFact": {
         "properties": {
@@ -4006,6 +4163,38 @@
         "title": "PostingWarnings",
         "description": "Mục dấu hiệu cần kiểm (#126, FR-31). `not_ready` ở dữ liệu tới #244–#246: rỗng, không phải \"không có dấu hiệu\"."
       },
+      "PublicDataPolicy": {
+        "properties": {
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "contact_email": {
+            "type": "string",
+            "title": "Contact Email"
+          },
+          "updated_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Updated On"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "team",
+          "contact_email",
+          "updated_on",
+          "sources"
+        ],
+        "title": "PublicDataPolicy"
+      },
       "RepostedFact": {
         "properties": {
           "kind": {
@@ -4488,6 +4677,36 @@
         "title": "TitleMatch",
         "description": "Kết quả phân loại một chức danh."
       },
+      "Trial": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "scenario": {
+            "type": "string",
+            "title": "Scenario"
+          },
+          "options": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Options"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "scenario",
+          "options"
+        ],
+        "title": "Trial"
+      },
       "UnusualContactFact": {
         "properties": {
           "kind": {
@@ -4512,6 +4731,46 @@
         ],
         "title": "UnusualContactFact",
         "description": "D5 (kênh liên hệ bất thường): các kênh đã tìm thấy, chỉ có kênh cá nhân. Màn trích `contact_quotes` của bước một theo kênh."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       },
       "WideSkillsFact": {
         "properties": {

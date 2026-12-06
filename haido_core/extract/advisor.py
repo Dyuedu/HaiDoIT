@@ -17,8 +17,11 @@ from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote_plus
 
+from pydantic import BaseModel, ConfigDict
+
 from haido_core.domain.mapping import VocabularyMapper
 from haido_core.domain.posting_text import fold, skill_counts
+from haido_core.domain.registry import Mention
 from haido_core.extract.gate import (
     ALLOWED_PROVIDER,
     DEFAULT_ANTHROPIC_BASE_URL,
@@ -28,6 +31,7 @@ from haido_core.extract.gate import (
     load_gate_config,
 )
 from haido_core.extract.redact import redact_cv_text
+from haido_core.extract_budget import BudgetExhausted, BudgetUnavailable
 from haido_core.vocab.skills import (
     MAX_PROFILE_SKILLS,
     SeedSkill,
@@ -215,7 +219,7 @@ def _build_prompt(inp: AdvisorInput) -> tuple[str, str]:
         "để vạch ra lộ trình học nhiều chặng theo phong cách roadmap.sh.\n"
         "Quy tắc bắt buộc:\n"
         "1. Chỉ trả về đúng một JSON object hợp lệ, không markdown hay giải thích ngoài JSON.\n"
-        "2. Mọi mã kỹ năng trong `cv_skills`, `stages[].skills[].skill`, và `prerequisite_for` PHẢI lấy nguyên văn từ danh sách mã kỹ năng hợp lệ được cung cấp.\n"
+        "2. Mỗi cv_mentions phải chép nguyên văn một cụm kỹ năng xuất hiện trong CV. Mọi mã trong `stages[].skills[].skill`, và `prerequisite_for` PHẢI lấy nguyên văn từ danh sách mã kỹ năng hợp lệ được cung cấp.\n"
         "3. Các chặng sắp xếp từ nền tảng đến nâng cao (khoảng 3 đến 8 chặng); cạnh `prerequisite_for` CHỈ được trỏ tới kỹ năng nằm ở chặng SAU.\n"
         "4. Không bịa tỷ lệ phần trăm hay số lượng tin trong lời dẫn `blurb`; viết ngắn gọn bằng tiếng Việt.\n"
         "5. Mỗi tài liệu học phải dùng URL `https://` uy tín và miễn phí (docs chính thức, MDN, roadmap.sh, freeCodeCamp, dev.java...)."
@@ -236,7 +240,7 @@ def _build_prompt(inp: AdvisorInput) -> tuple[str, str]:
         f"--- BẮT ĐẦU VĂN BẢN CV (DỮ LIỆU) ---\n{inp.document_chars[:12000]}\n--- KẾT THÚC VĂN BẢN CV ---\n\n"
         "Hãy trả về JSON theo đúng cấu trúc:\n"
         '{\n'
-        '  "cv_skills": ["ma_ky_nang_1", "..."],\n'
+        '  "cv_mentions": ["cụm kỹ năng chép nguyên văn"],\n'
         '  "advisor_summary": "Nhận xét ngắn gọn bằng tiếng Việt về điểm mạnh trong CV và khoảng trống cần bù so với yêu cầu JD ở cấp đã chọn.",\n'
         '  "stages": [\n'
         '    {\n'
@@ -258,23 +262,41 @@ def _build_prompt(inp: AdvisorInput) -> tuple[str, str]:
     return system_prompt, user_prompt
 
 
-def _parse_json_reply(raw_reply: str) -> dict[str, Any]:
-    text = raw_reply.strip()
-    if text.startswith("```"):
-        lines = text.splitlines()
-        if lines and lines[0].startswith("```"):
-            lines = lines[1:]
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]
-        text = "\n".join(lines).strip()
-    start = text.find("{")
-    end = text.rfind("}")
-    if start == -1 or end <= start:
-        raise ValueError("LLM không trả về JSON object.")
-    parsed = json.loads(text[start : end + 1])
-    if not isinstance(parsed, dict):
-        raise TypeError("JSON gốc phải là object.")
-    return parsed
+class _ModelSkill(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    skill: str
+    prerequisite_for: list[str]
+    blurb: str
+    resource_title: str
+    resource_url: str
+
+
+class _ModelStage(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    title: str
+    choose_one: bool
+    skills: list[_ModelSkill]
+
+
+class _ModelReply(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    cv_mentions: list[str]
+    advisor_summary: str
+    stages: list[_ModelStage]
+
+
+def _map_cv_mentions(mentions: Sequence[str], document: str) -> list[str]:
+    mapper = VocabularyMapper(load_vocabulary())
+    sent = fold(document[:12000])
+    evidenced: list[Mention] = []
+    for term in dict.fromkeys(mentions):
+        folded = fold(term.strip())
+        if not folded:
+            continue
+        match = re.search(r"(?<!\w)" + re.escape(folded) + r"(?!\w)", sent)
+        if match is not None:
+            evidenced.append(Mention(term.strip(), match.start(), match.end()))
+    return list(dict.fromkeys(item.skill_id for item in mapper.map_mentions(tuple(evidenced)) if item.skill_id is not None))
 
 
 def _normalize_plan(
@@ -537,23 +559,24 @@ def generate_advisor_roadmap(
             user_prompt,
             gate_cfg,
             llm_caller=llm_caller,
+            output_schema=_ModelReply.model_json_schema(),
+            total_deadline_seconds=cfg.timeout_seconds,
         )
-        parsed = _parse_json_reply(gate_resp.text)
-        raw_cv = parsed.get("cv_skills")
-        raw_summary = parsed.get("advisor_summary")
-        raw_stages = parsed.get("stages")
-        if not isinstance(raw_cv, list) or not isinstance(raw_stages, list) or not raw_stages:
-            raise ValueError("Phản hồi LLM thiếu cv_skills hoặc stages hợp lệ.")
+        parsed = _ModelReply.model_validate_json(gate_resp.text)
+        if not parsed.stages:
+            raise ValueError("Phản hồi LLM thiếu chặng hợp lệ.")
         return _normalize_plan(
-            raw_cv_skills=[str(x) for x in raw_cv],
-            raw_summary=str(raw_summary or ""),
-            raw_stages=raw_stages,
+            raw_cv_skills=_map_cv_mentions(parsed.cv_mentions, redacted.text),
+            raw_summary=parsed.advisor_summary,
+            raw_stages=[stage.model_dump() for stage in parsed.stages],
             inp=inp,
             mode="llm",
             model_id=gate_resp.model,
             prompt_version=gate_resp.prompt_version,
             config_version=gate_resp.config_version,
         )
+    except (BudgetExhausted, BudgetUnavailable):
+        raise
     except Exception as exc:
         if cfg.mode == "llm" and llm_caller is None:
             raise AdvisorGenerationError(f"Không gọi được LLM ({type(exc).__name__}).") from exc

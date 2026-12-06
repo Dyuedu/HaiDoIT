@@ -20,10 +20,11 @@ import os
 from collections.abc import Callable, Mapping
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 
-from haido_api.advisor_service import build_advisor_roadmap
+from haido_api.advisor_service import build_advisor_roadmap, prepare_advisor_upload
+from haido_api.advisor_stream import ADVISOR_STREAM, stream_advisor
 from haido_api.fake_market import FakeMarket
 from haido_api.market_source import MarketReadModel, UnknownSkill
 from haido_api.rate_limit import check_advisor_rate_limit
@@ -581,11 +582,15 @@ def get_skill_roles(
     "/advisor/roadmap",
     response_model=Envelope[AdvisorRoadmapData],
     summary="Phân tích CV theo vai trò & cấp bậc để tạo lộ trình roadmap.sh",
+    responses={200: {"content": {ADVISOR_STREAM: {"schema": {"type": "string"}}}}},
 )
 async def post_advisor_roadmap(
     request: Request,
     source: Annotated[MarketReadModel, Depends(_source_for("skill_rates"))],
-) -> Envelope[AdvisorRoadmapData]:
-    """Nhận file CV (PDF/DOCX trong bộ nhớ, không lưu), `role`, `level`, `consent` và sinh lộ trình học từ yêu cầu JD thật."""
+) -> Envelope[AdvisorRoadmapData] | Response:
+    """Nhận PDF/DOCX trong bộ nhớ. Khi Accept là text/event-stream, phát tiến trình và cùng kết quả JSON."""
     check_advisor_rate_limit(request)
-    return await build_advisor_roadmap(request, skill_rates_source=source)
+    upload = await prepare_advisor_upload(request)
+    if any(item.strip().split(";")[0] == ADVISOR_STREAM for item in request.headers.get("accept", "").split(",")):
+        return stream_advisor(request, upload, source)
+    return await build_advisor_roadmap(upload, skill_rates_source=source)

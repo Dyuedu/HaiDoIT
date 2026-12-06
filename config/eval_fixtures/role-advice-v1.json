@@ -1,0 +1,226 @@
+{
+  "version": "role-advice-v1",
+  "roles": {
+    "embedded": {
+      "scenario": "Bạn đã thực hành C trong một bài tập. Tin tuyển dụng mẫu yêu cầu C và STM32, đồng thời ưu tiên ứng viên từng dùng UART.",
+      "options": [
+        [
+          "Dùng bài tập C sẵn có để thực hành một tác vụ với STM32.",
+          "Sau khi hoàn thành, thử bổ sung UART và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung STM32 vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp C với UART, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "ai_ml": {
+      "scenario": "Bạn đã thực hành Python trong một bài tập. Tin tuyển dụng mẫu yêu cầu Python và Machine Learning, đồng thời ưu tiên ứng viên từng dùng PyTorch.",
+      "options": [
+        [
+          "Dùng bài tập Python sẵn có để thực hành một tác vụ với Machine Learning.",
+          "Sau khi hoàn thành, thử bổ sung PyTorch và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung Machine Learning vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Python với PyTorch, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "data_scientist": {
+      "scenario": "Bạn đã thực hành Python trong một bài tập. Tin tuyển dụng mẫu yêu cầu Python và SQL, đồng thời ưu tiên ứng viên từng dùng thống kê.",
+      "options": [
+        [
+          "Dùng bài tập Python sẵn có để thực hành một tác vụ với SQL.",
+          "Sau khi hoàn thành, thử bổ sung thống kê và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung SQL vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Python với thống kê, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "data_engineer": {
+      "scenario": "Bạn đã thực hành SQL trong một bài tập. Tin tuyển dụng mẫu yêu cầu SQL và Python, đồng thời ưu tiên ứng viên từng dùng Airflow.",
+      "options": [
+        [
+          "Dùng bài tập SQL sẵn có để thực hành một tác vụ với Python.",
+          "Sau khi hoàn thành, thử bổ sung Airflow và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung Python vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp SQL với Airflow, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "data_analyst": {
+      "scenario": "Bạn đã thực hành Excel trong một bài tập. Tin tuyển dụng mẫu yêu cầu Excel và SQL, đồng thời ưu tiên ứng viên từng dùng Power BI.",
+      "options": [
+        [
+          "Dùng bài tập Excel sẵn có để thực hành một tác vụ với SQL.",
+          "Sau khi hoàn thành, thử bổ sung Power BI và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung SQL vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Excel với Power BI, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "qa": {
+      "scenario": "Bạn đã thực hành kiểm thử thủ công trong một bài tập. Tin tuyển dụng mẫu yêu cầu kiểm thử thủ công và SQL, đồng thời ưu tiên ứng viên từng dùng Playwright.",
+      "options": [
+        [
+          "Dùng bài tập kiểm thử thủ công sẵn có để thực hành một tác vụ với SQL.",
+          "Sau khi hoàn thành, thử bổ sung Playwright và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung SQL vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp kiểm thử thủ công với Playwright, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "devops": {
+      "scenario": "Bạn đã thực hành Linux trong một bài tập. Tin tuyển dụng mẫu yêu cầu Linux và Docker, đồng thời ưu tiên ứng viên từng dùng CI/CD.",
+      "options": [
+        [
+          "Dùng bài tập Linux sẵn có để thực hành một tác vụ với Docker.",
+          "Sau khi hoàn thành, thử bổ sung CI/CD và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung Docker vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Linux với CI/CD, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "security": {
+      "scenario": "Bạn đã thực hành Linux trong một bài tập. Tin tuyển dụng mẫu yêu cầu Linux và TCP/IP, đồng thời ưu tiên ứng viên từng dùng SIEM.",
+      "options": [
+        [
+          "Dùng bài tập Linux sẵn có để thực hành một tác vụ với TCP/IP.",
+          "Sau khi hoàn thành, thử bổ sung SIEM và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung TCP/IP vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Linux với SIEM, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "it_infra": {
+      "scenario": "Bạn đã thực hành Windows Server trong một bài tập. Tin tuyển dụng mẫu yêu cầu Windows Server và TCP/IP, đồng thời ưu tiên ứng viên từng dùng Active Directory.",
+      "options": [
+        [
+          "Dùng bài tập Windows Server sẵn có để thực hành một tác vụ với TCP/IP.",
+          "Sau khi hoàn thành, thử bổ sung Active Directory và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung TCP/IP vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Windows Server với Active Directory, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "mobile": {
+      "scenario": "Bạn đã thực hành Kotlin trong một bài tập. Tin tuyển dụng mẫu yêu cầu Kotlin và Android SDK, đồng thời ưu tiên ứng viên từng dùng REST API.",
+      "options": [
+        [
+          "Dùng bài tập Kotlin sẵn có để thực hành một tác vụ với Android SDK.",
+          "Sau khi hoàn thành, thử bổ sung REST API và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung Android SDK vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Kotlin với REST API, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "frontend": {
+      "scenario": "Bạn đã thực hành HTML trong một bài tập. Tin tuyển dụng mẫu yêu cầu HTML và JavaScript, đồng thời ưu tiên ứng viên từng dùng React.",
+      "options": [
+        [
+          "Dùng bài tập HTML sẵn có để thực hành một tác vụ với JavaScript.",
+          "Sau khi hoàn thành, thử bổ sung React và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung JavaScript vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp HTML với React, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "backend": {
+      "scenario": "Bạn đã thực hành Java trong một bài tập. Tin tuyển dụng mẫu yêu cầu Java và SQL, đồng thời ưu tiên ứng viên từng dùng Spring Boot.",
+      "options": [
+        [
+          "Dùng bài tập Java sẵn có để thực hành một tác vụ với SQL.",
+          "Sau khi hoàn thành, thử bổ sung Spring Boot và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung SQL vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Java với Spring Boot, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "fullstack": {
+      "scenario": "Bạn đã thực hành JavaScript trong một bài tập. Tin tuyển dụng mẫu yêu cầu JavaScript và SQL, đồng thời ưu tiên ứng viên từng dùng REST API.",
+      "options": [
+        [
+          "Dùng bài tập JavaScript sẵn có để thực hành một tác vụ với SQL.",
+          "Sau khi hoàn thành, thử bổ sung REST API và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung SQL vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp JavaScript với REST API, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "ba_po_pm": {
+      "scenario": "Bạn đã thực hành BPMN trong một bài tập. Tin tuyển dụng mẫu yêu cầu BPMN và user story, đồng thời ưu tiên ứng viên từng dùng UAT.",
+      "options": [
+        [
+          "Dùng bài tập BPMN sẵn có để thực hành một tác vụ với user story.",
+          "Sau khi hoàn thành, thử bổ sung UAT và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung user story vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp BPMN với UAT, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "ui_ux": {
+      "scenario": "Bạn đã thực hành Figma trong một bài tập. Tin tuyển dụng mẫu yêu cầu Figma và wireframe, đồng thời ưu tiên ứng viên từng dùng kiểm thử khả dụng.",
+      "options": [
+        [
+          "Dùng bài tập Figma sẵn có để thực hành một tác vụ với wireframe.",
+          "Sau khi hoàn thành, thử bổ sung kiểm thử khả dụng và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung wireframe vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Figma với kiểm thử khả dụng, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "game": {
+      "scenario": "Bạn đã thực hành C# trong một bài tập. Tin tuyển dụng mẫu yêu cầu C# và Unity, đồng thời ưu tiên ứng viên từng dùng Git.",
+      "options": [
+        [
+          "Dùng bài tập C# sẵn có để thực hành một tác vụ với Unity.",
+          "Sau khi hoàn thành, thử bổ sung Git và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung Unity vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp C# với Git, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    },
+    "other": {
+      "scenario": "Bạn đã thực hành Git trong một bài tập. Tin tuyển dụng mẫu yêu cầu Git và Linux, đồng thời ưu tiên ứng viên từng dùng viết tài liệu kỹ thuật.",
+      "options": [
+        [
+          "Dùng bài tập Git sẵn có để thực hành một tác vụ với Linux.",
+          "Sau khi hoàn thành, thử bổ sung viết tài liệu kỹ thuật và ghi lại kết quả có thể kiểm chứng trong CV."
+        ],
+        [
+          "Bổ sung Linux vì đây là yêu cầu bạn chưa có trong hồ sơ.",
+          "Làm một bài tập nhỏ kết hợp Git với viết tài liệu kỹ thuật, rồi mô tả việc bạn đã tự làm trong CV."
+        ]
+      ]
+    }
+  }
+}

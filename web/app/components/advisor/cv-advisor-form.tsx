@@ -1,20 +1,34 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   type AdvisorRoadmapData,
   type AdvisorRoadmapEnvelope,
+  type AdvisorStage,
   CV_ACCEPT_ATTR,
   postAdvisorRoadmap,
   validateCvFile,
 } from "@/lib/advisor-roadmap";
+import type { Meta } from "@/lib/city-shares";
+import { formatDate, formatPercent, NOT_ENOUGH_DATA } from "@/lib/city-shares-view";
 import { buildCvPlanText, cvPlanFileName } from "@/lib/cv-plan-export";
+import { sourcesText } from "@/lib/source-labels";
 import { copyText } from "@/lib/clipboard";
 import type { GapDecision } from "@/lib/haido-keys";
 import { levelLabel, roleLabel } from "@/lib/labels";
 import type { LearningPathEnvelope } from "@/lib/learning-path";
 import { getGapSnapshot, getServerGapSnapshot, saveGapDecisions, subscribeProfile } from "@/lib/profile-store";
+
+import { useEvaluation } from "./evaluation-trial";
+
+const CV_STAGE_TEXT: Record<AdvisorStage | "uploading", string> = {
+  uploading: "Đang gửi tệp để phân tích CV…",
+  reading: "Đang đọc tệp CV…",
+  extracting: "Đang nhận diện kỹ năng trong CV…",
+  comparing: "Đang đối chiếu với tin tuyển dụng…",
+};
 
 const GAP_OPTIONS: readonly { id: GapDecision; label: string }[] = [
   { id: "know", label: "Đã biết, CV chưa ghi" },
@@ -28,6 +42,7 @@ interface CvAdvisorFormProps {
   haveSkills: readonly string[];
   skillName: (code: string) => string;
   advisorData: AdvisorRoadmapData | null;
+  advisorMeta?: Meta;
   ownedSkills: ReadonlySet<string>;
   onSuccess: (envelope: AdvisorRoadmapEnvelope) => void;
   onSetSkillOwned?: (code: string, have: boolean) => void;
@@ -42,17 +57,20 @@ export function CvAdvisorForm({
   haveSkills,
   skillName,
   advisorData,
+  advisorMeta,
   ownedSkills,
   onSuccess,
   onSetSkillOwned,
   onResetAdvisor,
   pathEnvelope = null,
 }: CvAdvisorFormProps) {
+  const trial = useEvaluation();
   const fileId = useId();
   const consentId = useId();
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [stage, setStage] = useState<AdvisorStage | "uploading" | null>(null);
+  const submitting = stage !== null;
   const [error, setError] = useState<string | null>(null);
   // Câu trả lời nằm trong hồ sơ trình duyệt (#200, #202), đọc qua store như hồ sơ kỹ năng.
   const decisions = useSyncExternalStore(subscribeProfile, getGapSnapshot, getServerGapSnapshot);
@@ -105,7 +123,7 @@ export function CvAdvisorForm({
     abortRef.current = controller;
 
     setError(null);
-    setSubmitting(true);
+    setStage("uploading");
     try {
       const result = await postAdvisorRoadmap({
         file,
@@ -114,6 +132,7 @@ export function CvAdvisorForm({
         consent: true,
         have: haveSkills,
         signal: controller.signal,
+        onStage: (next) => { if (!controller.signal.aborted) setStage(next); },
       });
       if (controller.signal.aborted) return;
 
@@ -126,7 +145,7 @@ export function CvAdvisorForm({
         setError("Không nhận được lộ trình phản hồi hợp lệ từ máy chủ. Vui lòng thử lại sau.");
       }
     } finally {
-      if (!controller.signal.aborted) setSubmitting(false);
+      if (!controller.signal.aborted) setStage(null);
     }
   };
 
@@ -137,7 +156,12 @@ export function CvAdvisorForm({
     ? advisorData.missing_common_skills.filter((code) => !ownedSkills.has(code))
     : [];
   // Mọi kỹ năng còn thiếu của ô JD đều trả lời được (#200), không cắt bớt.
-  const allMissingForTriage = advisorData
+  const gaps = advisorData?.cv_gaps;
+  const gapCell = gaps?.[0]?.rate.cell_id;
+  const gapSample = gapCell ? advisorMeta?.cells[gapCell]?.n_by_measure.skill_count : undefined;
+  const allMissingForTriage = gaps?.length
+    ? gaps.filter((row) => row.status === "missing").map((row) => ({ code: row.skill, group: "" }))
+    : advisorData
     ? [
         ...advisorData.missing_core_skills.map((code) => ({ code, group: "Cốt lõi JD" as const })),
         ...advisorData.missing_common_skills
@@ -153,6 +177,7 @@ export function CvAdvisorForm({
   const chooseDecision = (code: string, next: GapDecision) => {
     const prev = decisions[code];
     saveGapDecisions({ ...decisions, [code]: next });
+    trial?.recordDecision(code, next);
     setCvCopy(null);
     if (next === "know") {
       onSetSkillOwned?.(code, true);
@@ -168,6 +193,7 @@ export function CvAdvisorForm({
   };
 
   const downloadAddToCv = () => {
+    if (trial?.requestCompletion()) return;
     if (addToCvSkills.length === 0) return;
     const planRole = pathEnvelope?.data.role ?? role ?? "";
     const planLevel = pathEnvelope?.data.level ?? level;
@@ -263,6 +289,10 @@ export function CvAdvisorForm({
           </span>
         </label>
 
+        <Link href="/chinh-sach-du-lieu" className="w-fit text-caption text-text-secondary underline underline-offset-4">
+          Chính sách dữ liệu
+        </Link>
+
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"
@@ -283,18 +313,13 @@ export function CvAdvisorForm({
         </div>
       </form>
 
-      {submitting && role && (
+      {stage !== null && role && (
         <div
           role="status"
           aria-label="Tiến trình phân tích CV"
           className="flex flex-col gap-1 rounded-lg border border-border-chip bg-inset p-3 text-caption text-text-secondary"
         >
-          <p className="m-0 text-text">Đang phân tích CV và đối chiếu dữ liệu JD…</p>
-          <p className="m-0">
-            Vai trò <strong className="text-text">{roleLabel(role)}</strong> · Cấp bậc{" "}
-            <strong className="text-text">{levelLabel(level)}</strong> · Đang dựng lộ trình từng chặng kiểu
-            roadmap.sh
-          </p>
+          <p className="m-0 text-text">{CV_STAGE_TEXT[stage]}</p>
         </div>
       )}
 
@@ -310,6 +335,7 @@ export function CvAdvisorForm({
           className="flex flex-col gap-3 rounded-lg border border-border-chip bg-inset p-4"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
+            {trial && <button type="button" className="min-h-target text-ui text-text underline" onClick={trial.requestCompletion}>Lưu kết quả</button>}
             <h3 id="cv-gap-summary-heading" className="m-0 text-ui font-medium text-text">
               Phân tích CV theo yêu cầu tuyển dụng
             </h3>
@@ -378,6 +404,40 @@ export function CvAdvisorForm({
             </div>
           </div>
 
+          {gaps && (
+            <section aria-label="Đối chiếu CV ở cấp mới vào nghề" className="border-t border-border-row pt-3">
+              <h4 className="m-0 text-ui font-medium text-text">Đối chiếu CV ở cấp mới vào nghề</h4>
+              {gaps.length > 0 ? (
+                <>
+                  {advisorMeta && (
+                    <p className="mb-2 mt-1 text-caption text-text-muted">
+                      {gapSample !== undefined && <>Cỡ mẫu {gapSample} tin · </>}
+                      {formatDate(advisorMeta.snapshot_date)} · {sourcesText(advisorMeta.sources)}
+                    </p>
+                  )}
+                  <table className="w-full table-fixed border-collapse text-caption text-text-secondary">
+                    <thead className="text-text-muted">
+                      <tr className="border-b border-border-row">
+                        <th scope="col" className="py-2 text-left">Kỹ năng</th>
+                        <th scope="col" className="py-2 text-left">CV</th>
+                        <th scope="col" className="py-2 text-right">Tỷ trọng tin</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {gaps.map((row) => (
+                        <tr key={row.skill} className="border-b border-border-row">
+                          <th scope="row" className="break-words py-2 pr-2 text-left font-medium">{skillName(row.skill)}</th>
+                          <td className="py-2">{row.status === "in_cv" ? "Trong CV" : "Còn thiếu"}</td>
+                          <td className="py-2 text-right">{row.rate.value === null ? NOT_ENOUGH_DATA : formatPercent(row.rate.value)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              ) : <p className="mt-2 text-caption text-text-muted">{NOT_ENOUGH_DATA}</p>}
+            </section>
+          )}
+
           {allMissingForTriage.length > 0 && (
             <div className="flex flex-col gap-3 border-t border-border-row pt-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -396,7 +456,7 @@ export function CvAdvisorForm({
                     >
                       <div className="flex items-baseline gap-2">
                         <span className="text-ui font-medium text-text">{skillName(item.code)}</span>
-                        <span className="text-caption text-text-muted">{item.group}</span>
+                        {item.group && <span className="text-caption text-text-muted">{item.group}</span>}
                       </div>
                       <div role="group" aria-label={`Trạng thái ${skillName(item.code)}`} className="flex flex-wrap gap-1.5">
                         {GAP_OPTIONS.map((opt) => {

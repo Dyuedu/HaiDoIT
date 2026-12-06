@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppHeader } from "./components/app-header";
@@ -42,6 +43,11 @@ export default function RootLayout({
       <body className="min-h-screen bg-canvas font-sans text-text antialiased">
         <AppHeader />
         <main className="mx-auto max-w-content px-page py-6">{children}</main>
+        <footer className="mx-auto max-w-content px-page py-4 text-ui text-text-muted">
+          <Link href="/chinh-sach-du-lieu" className="inline-flex min-h-target items-center underline underline-offset-4 hover:text-text">
+            Chính sách dữ liệu
+          </Link>
+        </footer>
       </body>
     </html>
   );

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SkillProfilePage from "@/app/ho-so-ky-nang/page";
 import { NOT_ENOUGH_DATA } from "@/lib/city-shares-view";
 import { writeProfile } from "@/lib/haido-keys";
+import { clearAllProfileData, getProfileSnapshot } from "@/lib/profile-store";
 import { fetchSkillRates, type SkillRatesEnvelope } from "@/lib/skill-rates";
 
 import { jsonResponse } from "./helpers/fetch";
@@ -241,5 +242,34 @@ describe("fr19 ad17 #152 — envelope sai hợp đồng thì không đọc đư�
     routeSkillProfile();
     expect((await fetchSkillRates({ role: "backend", level: "entry", have: [] })).kind).toBe("ok");
     expect((await fetchSkillRates({ role: "data_engineer", level: "entry", have: [] })).kind).toBe("ok");
+  });
+});
+
+describe("FR-14 AD-23 #210 #211 — bộ nhớ trình duyệt bị chặn", () => {
+  it("tick qua tìm kiếm tiếng Việt, giữ trong lần dùng và báo chưa lưu", async () => {
+    const user = userEvent.setup();
+    const storage = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+    try {
+      const api = routeSkillProfile();
+      const first = await openProfile({ role: "backend", level: "entry" });
+      const query = screen.getByRole("searchbox", { name: /Tìm kỹ năng/ });
+      await user.type(query, "học máy");
+      const skill = await screen.findByRole("checkbox", { name: /Machine Learning|Học máy/i });
+      await user.click(skill);
+      expect((skill as HTMLInputElement).checked).toBe(true);
+      expect(screen.getByText("Trình duyệt không cho lưu kỹ năng. Lựa chọn chỉ được giữ trong lần dùng này.")).toBeTruthy();
+      first.unmount();
+
+      expect(getProfileSnapshot().skills).toContain("machine_learning");
+      await openProfile({ role: "backend", level: "entry" });
+      await waitFor(() => {
+        expect(api.calls("/api/v1/skill-rates").at(-1)?.params.have).toContain("machine_learning");
+      });
+    } finally {
+      storage.mockRestore();
+      clearAllProfileData();
+    }
   });
 });

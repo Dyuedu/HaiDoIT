@@ -19,7 +19,7 @@ from haido_api.response_cache import (
     ResponseCache,
     ResponseStore,
 )
-from haido_api.routes import market, posting, roles, skills
+from haido_api.routes import data_policy, evaluation, market, posting, roles, skills
 
 
 def create_app(
@@ -50,6 +50,8 @@ def create_app(
     app.state.market_sources = chosen
     app.state.posting_reader = posting_reader if posting_reader is not None else load_reader()
     install_error_handlers(app)
+    app.include_router(data_policy.router)
+    app.include_router(evaluation.router)
     app.include_router(market.router)
     app.include_router(posting.router)
     app.include_router(skills.router)

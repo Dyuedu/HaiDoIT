@@ -18,6 +18,7 @@ COPY haido_core ./haido_core
 COPY haido_api ./haido_api
 COPY alembic.ini ./
 COPY config ./config
+COPY scraper/data_policy.json ./scraper/data_policy.json
 
 # Sync project
 RUN uv sync --frozen --no-dev

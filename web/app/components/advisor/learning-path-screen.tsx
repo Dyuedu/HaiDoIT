@@ -24,6 +24,9 @@ import { skillProfileHref } from "@/lib/newcomer-roles-view";
 import {
   clearAllProfileData,
   getProfileSnapshot,
+  getProfileStorageBlocked,
+  getServerProfileStorageBlocked,
+  PROFILE_STORAGE_NOTICE,
   getServerProfileSnapshot,
   saveProfile,
   subscribeProfile,
@@ -35,6 +38,7 @@ import { FilterSelect } from "../map/filter-select";
 import { LoadError } from "../map/load-error";
 import { SnapshotCaption } from "../map/snapshot-caption";
 import { CvAdvisorForm } from "./cv-advisor-form";
+import { useEvaluation } from "./evaluation-trial";
 import { PathGraph } from "./path-graph";
 import { pathNodeId } from "./path-node";
 import { RoleCompare } from "./role-compare";
@@ -90,8 +94,10 @@ export function LearningPathScreen({
   unknownRole,
 }: LearningPathScreenProps) {
   // `undefined`: chưa chọn trên màn này, dùng giá trị phù hợp từ URL hoặc hồ sơ (FR-14). `null`: không có vai trò.
+  const trial = useEvaluation();
+  const evaluationMode = trial !== null;
   const [chosenRole, setChosenRole] = useState<string | null | undefined>(
-    initialRole ?? (unknownRole ? null : undefined),
+    trial?.role ?? initialRole ?? (unknownRole ? null : undefined),
   );
   const [chosenLevel, setChosenLevel] = useState<string | undefined>(initialLevel ?? undefined);
   const [openSkill, setOpenSkill] = useState<string | null>(initialSkill);
@@ -109,6 +115,9 @@ export function LearningPathScreen({
   const scrolledRef = useRef(false);
 
   const profile: Profile = useSyncExternalStore(subscribeProfile, getProfileSnapshot, getServerProfileSnapshot);
+  const storageBlocked = useSyncExternalStore(
+    subscribeProfile, getProfileStorageBlocked, getServerProfileStorageBlocked,
+  );
   const vocabCodeSet = useMemo(
     () => (vocab?.kind === "ok" ? new Set(vocab.skills.map((s) => s.code)) : null),
     [vocab],
@@ -193,8 +202,11 @@ export function LearningPathScreen({
   }, [requestKey, activeAdvisor]);
 
   useEffect(() => {
-    if (role) window.history.replaceState(window.history.state, "", learningPathHref(role, level, openSkill));
-  }, [role, level, openSkill]);
+    if (role) {
+      const path = learningPathHref(role, level, openSkill);
+      window.history.replaceState(window.history.state, "", evaluationMode ? path + "&mode=eval" : path);
+    }
+  }, [role, level, openSkill, evaluationMode]);
 
   const owned = useMemo(() => new Set(skills), [skills]);
   const nameOf = useMemo(() => {
@@ -413,6 +425,7 @@ export function LearningPathScreen({
   const currentShareCopy = shareCopy !== null && shareCopy.query === shareQuery ? shareCopy : null;
 
   const copyShareLink = async () => {
+    if (trial?.requestCompletion()) return;
     if (!role) return;
     const query = shareQuery;
     const url = `${window.location.origin}/co-van?${query}`;
@@ -541,6 +554,7 @@ export function LearningPathScreen({
           haveSkills={skills}
           skillName={(code) => nameOf(code) ?? code}
           advisorData={advisorEnvelope?.data ?? null}
+          advisorMeta={advisorEnvelope?.meta}
           ownedSkills={owned}
           onSuccess={handleAdvisorSuccess}
           onSetSkillOwned={setSkillOwned}
@@ -578,7 +592,11 @@ export function LearningPathScreen({
       )}
 
       <div className="order-6 flex flex-wrap items-center justify-between gap-3 border-t border-border-row pt-4 text-caption text-text-muted">
-        <span>Hồ sơ kỹ năng chỉ lưu cục bộ trên trình duyệt này, không gửi tệp CV lên máy chủ để lưu trữ.</span>
+        {storageBlocked ? (
+          <span role="status" className="text-amber">{PROFILE_STORAGE_NOTICE}</span>
+        ) : (
+          <span>Hồ sơ kỹ năng chỉ lưu cục bộ trên trình duyệt này, không gửi tệp CV lên máy chủ để lưu trữ.</span>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {clearedNotice && <span role="status">Đã xóa toàn bộ dữ liệu đã lưu trên trình duyệt.</span>}
           {!confirmClearData ? (

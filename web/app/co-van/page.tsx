@@ -1,6 +1,7 @@
 import { MAX_PROFILE_SKILLS, isSkillCode } from "@/lib/haido-keys";
 import { DEFAULT_LEVEL, LEVEL_OPTIONS, ROLE_OPTIONS } from "@/lib/labels";
 
+import { EvaluationTrial } from "../components/advisor/evaluation-trial";
 import { LearningPathScreen } from "../components/advisor/learning-path-screen";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -37,7 +38,7 @@ export default async function AdvisoryPage({ searchParams }: { searchParams: Sea
   const knownRole = ROLE_OPTIONS.some((option) => option.code === roleCode && option.code !== "all");
   const knownLevel = LEVEL_OPTIONS.some((option) => option.code === levelCode);
 
-  return (
+  const screen = (
     <section className="py-2">
       <LearningPathScreen
         initialRole={knownRole ? (roleCode as string) : null}
@@ -49,4 +50,7 @@ export default async function AdvisoryPage({ searchParams }: { searchParams: Sea
       />
     </section>
   );
+  return first(params.mode) === "eval"
+    ? <EvaluationTrial initialRole={knownRole ? roleCode ?? "" : ""}>{screen}</EvaluationTrial>
+    : screen;
 }

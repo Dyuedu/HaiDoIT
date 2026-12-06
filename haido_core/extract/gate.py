@@ -18,6 +18,9 @@ from typing import Any
 
 import httpx
 
+from haido_core.extract_budget import complete_usage, request_token_bound, reserve_usage
+from haido_core.vocab.skills import seed_version
+
 DEFAULT_EXTRACT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "extract.toml"
 ALLOWED_PROVIDER = "anthropic"
 DEFAULT_ANTHROPIC_BASE_URL = "https://api.anthropic.com"
@@ -128,6 +131,7 @@ def call_claude_through_gate(
     transport: httpx.BaseTransport | None = None,
     output_schema: dict[str, Any] | None = None,
     total_deadline_seconds: float | None = None,
+    channel: str = "cv",
 ) -> GateResponse:
     """Gọi Claude qua cổng duy nhất; chặn mọi provider khác.
 
@@ -175,6 +179,11 @@ def call_claude_through_gate(
         "system": system_prompt,
         "messages": [{"role": "user", "content": user_prompt}],
     }
+    reservation = reserve_usage(
+        channel, cfg.model, cfg.prompt_version, seed_version(),
+        input_bound=request_token_bound(system_prompt, user_prompt, json.dumps(output_schema or {})),
+        max_tokens=cfg.max_tokens,
+    )
     url = f"{cfg.base_url}/v1/messages"
     with httpx.Client(timeout=timeout, transport=transport) as client:
         if total_deadline_seconds is None:
@@ -183,6 +192,11 @@ def call_claude_through_gate(
             payload = resp.json()
         else:
             payload = _post_with_deadline(client, url, headers, body, total_deadline_seconds)
+    usage = payload.get("usage") or {}
+    input_tokens = usage.get("input_tokens")
+    if isinstance(input_tokens, int):
+        input_tokens += int(usage.get("cache_creation_input_tokens") or 0) + int(usage.get("cache_read_input_tokens") or 0)
+    complete_usage(reservation, input_tokens=input_tokens, output_tokens=usage.get("output_tokens"))
     if payload.get("stop_reason") == "refusal":
         raise GateRefusalError("Model từ chối yêu cầu.")
     blocks = payload.get("content", [])

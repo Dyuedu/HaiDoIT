@@ -139,7 +139,7 @@ def test_bo_dem_khong_phinh_vo_han() -> None:
 async def test_ket_qua_llm_ghi_model_prompt_va_phien_ban_config(monkeypatch: pytest.MonkeyPatch) -> None:
     reply = json.dumps(
         {
-            "cv_skills": ["python", "sql"],
+            "cv_mentions": ["Python", "SQL"],
             "advisor_summary": "CV có Python và SQL.",
             "stages": [
                 {"title": "Nền tảng", "choose_one": False, "skills": [

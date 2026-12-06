@@ -28,51 +28,51 @@ from pathlib import Path
 
 SOURCES = {
     "zalo": {
-        "module": "crawlers.zalo",
+        "module": "haido_core.crawl.zalo",
         "type": "api",
         "has_limit": False,
         "args": [],
     },
     "itnavi": {
-        "module": "crawlers.itnavi",
+        "module": "haido_core.crawl.itnavi",
         "type": "api",
         "has_limit": True,
         "args": ["--limit", "300"],
     },
     "careerlink": {
-        "module": "crawlers.careerlink",
+        "module": "haido_core.crawl.careerlink",
         "type": "api",
         "has_limit": False,
         "args": ["--force", "--delay", "5"],
     },
     "momo": {
-        "module": "crawlers.momo",
+        "module": "haido_core.crawl.momo",
         "type": "playwright",
         "has_limit": False,
         "args": [],
     },
     "vietnamworks": {
-        "module": "crawlers.vietnamworks",
+        "module": "haido_core.crawl.vietnamworks",
         "type": "api",
         "has_limit": True,
         "args": [],
     },
     "itviec": {
-        "module": "crawlers.itviec",
+        "module": "haido_core.crawl.itviec",
         "type": "nodriver",
         "has_limit": True,
         "args": [],
         "timeout": 6 * 3600,  # no detail limit; the seen file is written before details
     },
     "topdev": {
-        "module": "crawlers.topdev",
+        "module": "haido_core.crawl.topdev",
         "type": "api",
         "has_limit": True,
         "args": [],
         "timeout": 6 * 3600,  # no detail limit; the seen file is written before details
     },
     "topcv": {
-        "module": "crawlers.topcv",
+        "module": "haido_core.crawl.topcv",
         "type": "nodriver",
         "has_limit": True,
         "args": [],
@@ -99,6 +99,9 @@ def run_crawler(name: str, cfg: dict, extra_args: list[str]) -> bool:
     print(f"{'='*60}", flush=True)
 
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    root = SCRAPER_DIR.parent
+    if (root / "haido_core").is_dir():
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(root), env.get("PYTHONPATH"))))
     start = time.monotonic()
     try:
         result = subprocess.run(cmd, env=env, cwd=str(SCRAPER_DIR), timeout=cfg.get("timeout", 3600))

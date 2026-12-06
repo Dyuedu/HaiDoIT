@@ -118,6 +118,7 @@ jobs:
           scp deploy/compose.prod.yml "$USER@$HOST:$VPS_PATH/compose.prod.yml"
           # Lịch đêm đọc hai file này từ VPS_PATH. -p giữ mode 755 của daily.sh cho cron.
           scp -p deploy/compose.scraper.yml deploy/daily.sh "$USER@$HOST:$VPS_PATH/"
+          scp deploy/backup.py deploy/backup.env.example "$USER@$HOST:$VPS_PATH/"
           # Data lake (#362): lake-init đọc hai file này qua bind mount cạnh compose.scraper.yml.
           scp deploy/lake-init.sh deploy/lake-policy.json deploy/lake.env.example "$USER@$HOST:$VPS_PATH/"
 

@@ -319,6 +319,15 @@ class ExtractTrace(BaseModel):
     config_version: Annotated[str, StringConstraints(min_length=1)]
 
 
+class CvGapRow(BaseModel):
+    """Đối chiếu một kỹ năng của ô entry với nội dung CV, độc lập với hồ sơ đã đánh dấu."""
+
+    model_config = _CONFIG
+    skill: SkillCode
+    status: Literal["in_cv", "missing"]
+    rate: Stat
+
+
 class AdvisorRoadmapData(BaseModel):
     """Dữ liệu phản hồi của `POST /api/v1/advisor/roadmap`: phân tích CV + yêu cầu JD -> lộ trình roadmap.sh."""
 
@@ -329,6 +338,8 @@ class AdvisorRoadmapData(BaseModel):
 
     cv_skills: list[SkillCode]
     """Mã kỹ năng nhận diện từ CV (thuộc bộ từ vựng, tối đa 200)."""
+
+    cv_gaps: list[CvGapRow]
 
     missing_core_skills: list[SkillCode]
     """Kỹ năng cốt lõi của ô JD chưa có trong CV/hồ sơ."""

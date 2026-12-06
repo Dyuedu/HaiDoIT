@@ -24,14 +24,19 @@ RUN apt-get update \
  && google-chrome-stable --version \
  && rm -rf /var/lib/apt/lists/*
 
-COPY requirements-vps.txt .
+COPY scraper/requirements-vps.txt .
 # Ghim playwright: 1.65.2 cần libatomic.so.1 mà python:3.13-slim không có, build hỏng (2026-11-15).
 # Ghim nodriver theo bản đang chạy tay cho TopCV (#302).
 RUN pip install --no-cache-dir -r requirements-vps.txt playwright==1.64.1 nodriver==0.50.99 \
  && playwright install --with-deps chromium \
  && rm -rf /var/lib/apt/lists/*
 
-COPY . .
+COPY scraper/ .
+COPY haido_core/__init__.py ./haido_core/__init__.py
+COPY haido_core/crawl ./haido_core/crawl
+COPY haido_core/extract_budget.py ./haido_core/extract_budget.py
+COPY haido_core/vocab/skills_seed.json ./haido_core/vocab/skills_seed.json
+COPY config/extract_budget.json ./config/extract_budget.json
 
 RUN useradd -m -u 10001 runner && mkdir -p /app/data && chown -R runner:runner /app
 USER runner

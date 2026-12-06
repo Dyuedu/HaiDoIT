@@ -5,7 +5,15 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { type Profile, PROFILE_VERSION } from "@/lib/haido-keys";
 import { LEVEL_ENTRY_NOTE, LEVEL_OPTIONS, ROLE_OPTIONS, levelLabel, roleLabel } from "@/lib/labels";
 import { skillProfileHref } from "@/lib/newcomer-roles-view";
-import { getProfileSnapshot, getServerProfileSnapshot, saveProfile, subscribeProfile } from "@/lib/profile-store";
+import {
+  getProfileSnapshot,
+  getProfileStorageBlocked,
+  getServerProfileSnapshot,
+  getServerProfileStorageBlocked,
+  PROFILE_STORAGE_NOTICE,
+  saveProfile,
+  subscribeProfile,
+} from "@/lib/profile-store";
 import { GROUP_NOTE, buildSkillProfileView } from "@/lib/skill-profile-view";
 import { type SkillRatesResult, fetchSkillRates, skillRatesUrl } from "@/lib/skill-rates";
 import { type SkillsResult, fetchSkills, skillDisplayName } from "@/lib/vocab";
@@ -62,6 +70,9 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
   // Hồ sơ trình duyệt (#206): server và lần hydrate đầu thấy hồ sơ rỗng, trình duyệt thấy hồ sơ đã lưu.
   const profile = useSyncExternalStore(subscribeProfile, getProfileSnapshot, getServerProfileSnapshot);
   const skills = profile.skills;
+  const storageBlocked = useSyncExternalStore(
+    subscribeProfile, getProfileStorageBlocked, getServerProfileStorageBlocked,
+  );
   const savedRole = profile.role !== null && ROLE_CODES.has(profile.role) ? profile.role : null;
   const role = chosenRole === undefined ? savedRole : chosenRole;
 
@@ -214,6 +225,7 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
           Kỹ năng của bạn
         </h2>
         <SkillSearch vocab={vocab} owned={owned} onToggle={toggle} />
+        {storageBlocked && <p role="status" className="m-0 text-caption text-amber">{PROFILE_STORAGE_NOTICE}</p>}
       </section>
 
       <section aria-labelledby="ky-nang-tin-yeu-cau" className="flex flex-col gap-4">

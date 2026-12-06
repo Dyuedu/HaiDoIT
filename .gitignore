@@ -28,3 +28,4 @@ chrome_topcv_profile/
 # Agent skills & lockfile
 .agents/skills/
 skills-lock.json
+/deploy/backup.env

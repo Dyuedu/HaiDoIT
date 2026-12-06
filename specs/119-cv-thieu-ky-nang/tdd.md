@@ -42,3 +42,7 @@ Lý do: người dùng báo "Sao chép link lộ trình" không hoạt động. 
 
 - RED: `cd web && npx vitest run tests/copy-text.test.ts tests/advisor-compare-share.test.tsx`: **6 fail** (4 test `copyText` với stub luôn trả `true`; link chia sẻ vẫn báo "Đã sao chép link" khi không chép được; nút không trở về "Sao chép" sau khi đổi cấp). `npx vitest run tests/cv-gap-triage.test.tsx -t "không chép được"`: **1 fail** (vẫn báo "Đã sao chép").
 - GREEN: `cd web && npx vitest run`: **554 passed (43 file)**; `tsc`, `eslint` sạch.
+
+## Đợt 2026-12-07
+
+Thêm cv_gaps, dùng một lần gọi có schema và ánh xạ operation 1. Giao diện dùng tiến trình SSE và còn đọc JSON cũ. Đọc bằng chứng ở specs/194-ket-qua-cv, specs/203-tien-trinh-cv, specs/204-kiem-thu-cv-rieng-tu.

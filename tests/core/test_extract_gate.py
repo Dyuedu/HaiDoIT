@@ -147,7 +147,7 @@ def test_advisor_qua_cong_ghi_lai_model_prompt_va_config_version() -> None:
 
     def fake_caller(_s: str, _u: str) -> str:
         return """{
-          "cv_skills": ["python", "sql"],
+          "cv_mentions": ["Python", "SQL"],
           "advisor_summary": "Đã có nền tảng Python và SQL.",
           "stages": [
             {

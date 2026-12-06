@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from asyncio import to_thread, wait_for
+from collections.abc import Callable
+from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
@@ -13,6 +16,7 @@ from haido_api.learning_path import apply_have
 from haido_api.market_source import MarketReadModel, UnknownCell
 from haido_api.schemas.learning_path import (
     AdvisorRoadmapData,
+    CvGapRow,
     ExtractTrace,
     LearningPathData,
     PathResource,
@@ -23,7 +27,7 @@ from haido_api.schemas.learning_path import (
 )
 from haido_api.schemas.market import SkillRatesData
 from haido_api.stat_path import RolePath, load_paths
-from haido_api.uploads import read_cv_upload
+from haido_api.uploads import CvUpload, read_cv_upload
 from haido_core.config import ALL_LEVELS, RulesConfig, load_rules
 from haido_core.domain.envelope import CellMeta, Envelope, Meta
 from haido_core.extract import (
@@ -110,7 +114,7 @@ def _load_rates_with_level_fallback(
     *,
     role: str,
     level: str,
-) -> tuple[Envelope[SkillRatesData], str, dict[str, CellMeta]]:
+) -> tuple[Envelope[SkillRatesData], Envelope[SkillRatesData] | None, str, dict[str, CellMeta]]:
     """Đọc tỷ lệ kỹ năng JD cho `(role, level)`. Khi ô cấp cụ thể chưa có trong nguồn giả, quay về `all`."""
     try:
         rates_env = source.skill_rates(role=role, level=level, have=())
@@ -121,26 +125,35 @@ def _load_rates_with_level_fallback(
 
     cells: dict[str, CellMeta] = dict(rates_env.meta.cells)
     entry_cell_id = f"vn.{role}.entry"
-    if entry_cell_id not in cells:
+    entry_env = rates_env if level == "entry" and rates_env.data.level == "entry" else None
+    if entry_env is None:
         try:
-            entry_env = source.skill_rates(role=role, level="entry", have=())
-            if entry_cell_id in entry_env.meta.cells:
-                cells[entry_cell_id] = entry_env.meta.cells[entry_cell_id]
-            elif entry_env.data.cell_id in entry_env.meta.cells:
-                entry_cell_id = entry_env.data.cell_id
-                cells[entry_cell_id] = entry_env.meta.cells[entry_cell_id]
+            candidate = source.skill_rates(role=role, level="entry", have=())
         except UnknownCell:
-            entry_cell_id = rates_env.data.cell_id
-    return rates_env, entry_cell_id, cells
+            pass
+        else:
+            if candidate.meta.snapshot_date == rates_env.meta.snapshot_date:
+                entry_env = candidate
+    if entry_env is not None:
+        cells.update(entry_env.meta.cells)
+    if entry_cell_id not in cells:
+        entry_cell_id = entry_env.data.cell_id if entry_env is not None else rates_env.data.cell_id
+    return rates_env, entry_env, entry_cell_id, cells
 
 
-async def build_advisor_roadmap(
-    request: Request,
-    *,
-    skill_rates_source: MarketReadModel,
-    rules: RulesConfig | None = None,
-) -> Envelope[AdvisorRoadmapData]:
-    """Nhận multipart CV + role + level + consent trong RAM và trả về lộ trình `roadmap.sh` gắn số liệu JD."""
+AdvisorStage = Literal["reading", "extracting", "comparing"]
+
+
+@dataclass(frozen=True, slots=True)
+class AdvisorUpload:
+    cv: CvUpload
+    role: str
+    level: str
+    have: tuple[str, ...]
+
+
+async def prepare_advisor_upload(request: Request, rules: RulesConfig | None = None) -> AdvisorUpload:
+    """Nhận multipart trong RAM, kiểm tra consent và tham số trước khi phân tích hoặc mở stream."""
     cfg_rules = rules if rules is not None else load_rules()
     cv = await read_cv_upload(
         request,
@@ -163,13 +176,22 @@ async def build_advisor_roadmap(
     if level not in allowed_levels:
         raise _validation_error("level", "level không hợp lệ")
 
-    extra_have = _parse_have_field(cv.fields.get("have"))
-    document_chars = extract_document_chars(cv.content, cv.content_type)
+    return AdvisorUpload(cv, role, level, _parse_have_field(cv.fields.get("have")))
 
-    rates_env, entry_cell_id, cells = _load_rates_with_level_fallback(
-        skill_rates_source,
-        role=role,
-        level=level,
+
+async def build_advisor_roadmap(
+    upload: AdvisorUpload,
+    *,
+    skill_rates_source: MarketReadModel,
+    on_stage: Callable[[AdvisorStage], None] | None = None,
+) -> Envelope[AdvisorRoadmapData]:
+    cv, role, level, extra_have = upload.cv, upload.role, upload.level, upload.have
+    if on_stage is not None:
+        on_stage("reading")
+    document_chars = await to_thread(extract_document_chars, cv.content, cv.content_type)
+
+    rates_env, entry_env, entry_cell_id, cells = await to_thread(
+        _load_rates_with_level_fallback, skill_rates_source, role=role, level=level,
     )
     rates_by_code = {row.skill: row for row in rates_env.data.rows}
     vocab = load_seed_skills()
@@ -210,11 +232,22 @@ async def build_advisor_roadmap(
         reference_nodes=ref_nodes,
     )
     llm_cfg = load_advisor_config()
-    plan = generate_advisor_roadmap(
-        advisor_input,
-        config=llm_cfg,
-        llm_caller=_default_llm_caller(llm_cfg),
-    )
+    if on_stage is not None:
+        on_stage("extracting")
+    try:
+        plan = await wait_for(
+            to_thread(
+                generate_advisor_roadmap,
+                advisor_input,
+                config=llm_cfg,
+                llm_caller=_default_llm_caller(llm_cfg),
+            ),
+            timeout=llm_cfg.timeout_seconds,
+        )
+    except TimeoutError:
+        plan = await to_thread(generate_advisor_roadmap, advisor_input, config=AdvisorLlmConfig(mode="offline"))
+    if on_stage is not None:
+        on_stage("comparing")
 
     combined_have = tuple(dict.fromkeys([*plan.cv_skills, *extra_have]))[:MAX_PROFILE_SKILLS]
     owned_set = set(combined_have)
@@ -354,10 +387,18 @@ async def build_advisor_roadmap(
         coverage_notes=rates_env.meta.coverage_notes,
         cells=cells,
     )
+    cv_codes = set(plan.cv_skills)
+    requested_entry = f"vn.{role}.entry"
+    cv_gaps = [
+        CvGapRow(skill=row.skill, status="in_cv" if row.skill in cv_codes else "missing", rate=row.rate)
+        for row in (entry_env.data.rows if entry_env is not None and entry_env.data.cell_id == requested_entry else [])
+    ]
+
     return Envelope(
         data=AdvisorRoadmapData(
             path=path_data,
             cv_skills=plan.cv_skills,
+            cv_gaps=cv_gaps,
             missing_core_skills=missing_core,
             missing_common_skills=missing_common,
             advisor_summary=plan.advisor_summary,
