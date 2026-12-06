@@ -210,3 +210,7 @@ Lý do: AC2 của #139 gồm mức khớp, tín hiệu và câu Insights. `build
 - RED (`tests/tools/test_fr22_tat_dinh.py`, chạy thật trước khi sửa cổng): 9 failed. Hai test cũ đòi chi tiết "still deferred: signals, insight sentences" (cổng còn in "match level, signals, insight sentences") và bảy test mới về `_fr22_match_probe` (chưa có), cổng FAIL khi mức khớp đổi theo thứ tự hoặc theo hạt giống, probe crash.
 - GREEN: `tests/tools/test_fr22_tat_dinh.py` xanh; cổng thật PASS với "match level (build_match twice and reordered)". Toàn bộ: xem `specs/234-soi-tin-that/tdd.md`.
 
+
+## Đợt #234 CI (2026-12-06)
+
+Lý do: job cổng trên CI giờ cài phụ thuộc của dự án (`uv sync --locked`) và chạy cổng bằng `uv run`, vì phần mức khớp của FR-22 cần pydantic. Phần thứ tự học của issue này không đổi. RED và GREEN: `specs/234-soi-tin-that/tdd.md`, mục "Đợt CI (2026-12-06)".

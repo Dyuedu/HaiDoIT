@@ -191,6 +191,19 @@ def test_fr22_ci_requires_the_gate():
     assert "FR-22" in line.split()
 
 
+def test_gh234_ci_gates_job_runs_with_project_dependencies():
+    """Phần mức khớp của FR-22 gọi `build_match` (cần pydantic): job cổng phải cài phụ thuộc của dự án rồi chạy cổng bằng chúng.
+
+    Thiếu bước này, CI báo `build_match crashed: ModuleNotFoundError: No module named 'pydantic'` (PR #375).
+    """
+    ci = (Path(check_gates.__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    job = ci.split("name: Architecture gates (AD-24)", 1)[1].split("\n  scraper:", 1)[0]
+    assert "astral-sh/setup-uv@" in job
+    assert "uv sync --locked" in job
+    gate_line = next(row for row in job.splitlines() if "check_gates.py --require" in row)
+    assert "uv run python tools/gates/check_gates.py" in gate_line
+
+
 # ---------------------------------------------------------------- AC2 phải hiện trong log CI
 
 

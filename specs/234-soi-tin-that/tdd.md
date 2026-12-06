@@ -74,3 +74,15 @@ GREEN:
     - Chạy lại riêng file đó hai lần: 10 passed trong khoảng 26 giây; test chậm nhất trong file khoảng 3 giây.
     - Đây là treo một lần (máy ngủ hoặc Docker), không phải lỗi.
 - Gates: 10 pass, 0 skipped, 0 failed.
+
+## Đợt CI (2026-12-06)
+
+Lý do: trên PR #375, job "Architecture gates (AD-24)" đỏ, vì `FR-22: build_match crashed: ModuleNotFoundError: No module named 'pydantic'`. Job này chạy cổng bằng Python trơn, trong khi phần mức khớp mới gọi `build_match`, mà hàm này cần pydantic. Ở máy, cổng xanh vì chạy bằng `uv run`.
+
+- **Tái hiện ở máy:** chạy `python tools/gates/check_gates.py --require FR-22` bằng Python không có pydantic → FR-22 FAIL, đúng lỗi của CI.
+- **Test mới:** `tests/tools/test_fr22_tat_dinh.py::test_gh234_ci_gates_job_runs_with_project_dependencies`. Job cổng phải có `astral-sh/setup-uv`, `uv sync --locked`, và chạy `uv run python tools/gates/check_gates.py`.
+- **RED:** `uv run pytest -q tests/tools/test_fr22_tat_dinh.py` → 1 failed, 29 passed.
+- **Sửa:** `.github/workflows/ci.yml`, job `gates`: thay `setup-python` bằng `setup-uv` cùng phiên bản ghim với job Python; thêm `uv sync --locked`; chạy cổng bằng `uv run`.
+- **GREEN:**
+  - `uv run pytest -q tests/tools/` → 210 passed, 8 skipped;
+  - gates → 10 pass, 0 skipped, 0 failed.

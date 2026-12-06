@@ -41,12 +41,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      # Phần mức khớp của FR-22 (#139, #234) gọi build_match, cần pydantic: chạy cổng bằng phụ thuộc của dự án.
+      - uses: astral-sh/setup-uv@v10.3.3
         with:
-          python-version: "3.13"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked
       - name: Run gates
         # AD-1, AD-17, AD-25 từ #1/#2; AD-2 và AD-7 từ Sprint 1; FR-22 từ #139; FR-24 từ #138. SKIP cũng tính là đỏ.
-        run: python tools/gates/check_gates.py --require AD-1 AD-17 AD-25 AD-2 AD-7 FR-25/31/47 AD-11 FR-22 FR-24
+        run: uv run python tools/gates/check_gates.py --require AD-1 AD-17 AD-25 AD-2 AD-7 FR-25/31/47 AD-11 FR-22 FR-24
       # Khi một tầng đã xong, thêm mã cổng vào --require để cấm nó quay lại BO QUA.
 
   scraper:

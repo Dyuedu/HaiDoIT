@@ -33,3 +33,5 @@ specs/234-soi-tin-that/*, specs/230-hinh-soi-tin/*, specs/139-cong-tat-dinh-lo-t
 ## Rủi ro
 
 Nhãn quay về: khi `skill_rates` tự quay về qua `CellSelector` thì nhãn là của nó (bằng `skill-rates`); nhãn của `_posting_rates` chỉ dùng khi `skill_rates` ném `UnknownCell` ở cấp đã chọn.
+
+- `.github/workflows/ci.yml`: job `gates` cài phụ thuộc bằng uv và chạy cổng bằng `uv run` (đợt CI, 2026-12-06).
