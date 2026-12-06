@@ -1,4 +1,6 @@
 import { render, screen } from "@testing-library/react";
+import { NextRequest } from "next/server";
+import { POST } from "@/app/api/[...path]/route";
 import { expect, it, vi } from "vitest";
 
 import AdvisoryPage from "@/app/co-van/page";
@@ -11,6 +13,20 @@ it("FR-41 FR-42 hiện khảo sát trước khi render số trong Cố vấn", a
     expect(screen.getByText("Chế độ thử nghiệm")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Tạo lộ trình từ CV" })).toBeNull();
     expect((screen.getByRole("button", { name: "Bắt đầu thử nghiệm" }) as HTMLButtonElement).disabled).toBe(true);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("FR-43 giữ phản hồi 204 của phiên hoàn tất qua proxy Next", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
+  try {
+    const request = new NextRequest("http://localhost/api/v1/eval/sessions/test/complete", {
+      method: "POST", body: "{}",
+    });
+    const response = await POST(request, { params: Promise.resolve({ path: ["v1", "eval", "sessions", "test", "complete"] }) });
+    expect(response.status).toBe(204);
+    expect(await response.text()).toBe("");
   } finally {
     vi.unstubAllGlobals();
   }

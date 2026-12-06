@@ -63,6 +63,9 @@ async function forwardRequest(
 ): Promise<NextResponse> {
   try {
     const upstreamRes = await fetch(targetUrl, init);
+    if ([204, 205, 304].includes(upstreamRes.status)) {
+      return new NextResponse(null, { status: upstreamRes.status });
+    }
     const contentType =
       upstreamRes.headers.get("content-type") || "application/json";
 
