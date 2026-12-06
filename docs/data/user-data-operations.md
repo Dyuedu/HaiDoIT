@@ -28,9 +28,9 @@ Ghi checksum và số dòng CLI in vào bằng chứng nghiệm thu #92. Lệnh 
 `HAIDO_EXTRACT_BUDGET_REQUIRED=1` yêu cầu kết nối ledger trước khi gửi request. Trần và đơn giá nằm trong
 `config/extract_budget.json`. Rà đơn giá khi đổi model, rồi đo usage thật với bộ CV mẫu trước khi mở cho người dùng.
 
-Phiên thử nghiệm trong Cố vấn dùng `HAIDO_EVAL_DATABASE_URL` với quyền đọc ghi hai bảng `haido.eval_*`.
+Phiên thử nghiệm dùng `HAIDO_EVAL_DATABASE_URL` với quyền đọc ghi hai bảng `haido.eval_*`.
 Với DB ngoài VPS, API cần `HAIDO_ALLOW_EVAL_REMOTE_WRITE=1`. Vào bằng `/co-van?mode=eval&role=backend`.
-Bộ so sánh là nội dung mẫu tĩnh, nhóm cần rà soát trước khi thu dữ liệu thật. Xuất nội bộ bằng DSN chỉ đọc.
+Link Hồ sơ kỹ năng và Soi tin có thể tiếp tục cùng phiên trong tab đang dùng. Bộ so sánh là nội dung mẫu tĩnh, nhóm cần rà soát trước khi thu dữ liệu thật. Xuất nội bộ bằng DSN chỉ đọc.
 
     python -m haido_core.steps.evaluation > evaluation.csv
 

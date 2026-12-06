@@ -18,6 +18,7 @@ import { GROUP_NOTE, buildSkillProfileView } from "@/lib/skill-profile-view";
 import { type SkillRatesResult, fetchSkillRates, skillRatesUrl } from "@/lib/skill-rates";
 import { type SkillsResult, fetchSkills, skillDisplayName } from "@/lib/vocab";
 
+import { trialHref, useEvaluation } from "../advisor/evaluation-trial";
 import { FilterSelect } from "../map/filter-select";
 import { LoadError } from "../map/load-error";
 import { SnapshotCaption } from "../map/snapshot-caption";
@@ -57,8 +58,9 @@ interface SkillProfileScreenProps {
  */
 export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: SkillProfileScreenProps) {
   // `undefined`: người dùng chưa chọn trên màn này, dùng vai trò mục tiêu đã lưu (FR-14). `null`: không có vai trò.
+  const trial = useEvaluation();
   const [chosenRole, setChosenRole] = useState<string | null | undefined>(
-    initialRole ?? (unknownRole ? null : undefined),
+    trial?.role ?? initialRole ?? (unknownRole ? null : undefined),
   );
   const [level, setLevel] = useState(initialLevel);
   const [vocab, setVocab] = useState<SkillsResult | null>(null);
@@ -98,8 +100,8 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
   }, [requestKey]);
 
   useEffect(() => {
-    if (role) window.history.replaceState(window.history.state, "", skillProfileHref(role, level));
-  }, [role, level]);
+    if (role) window.history.replaceState(window.history.state, "", trialHref(skillProfileHref(role, level), trial !== null));
+  }, [role, level, trial]);
 
   const owned = useMemo(() => new Set(skills), [skills]);
   const names = useMemo(() => {

@@ -85,13 +85,13 @@ describe("Chế độ Sáng / Tối toàn hệ thống", () => {
     expect(css).toMatch(/--color-primary:\s*#c5f36a\s*;/i);
   });
 
-  it("các component dùng biến CSS thích ứng thay vì ép color-scheme:dark hay hex nền tối", () => {
+  it("các component dùng biến CSS thích ứng thay vì ép color-scheme:dark hay hex nền tối", async () => {
     const { container } = render(
       <FilterSelect label="Vai trò" value="backend" options={[{ code: "backend", label: "Backend" }]} onChange={() => {}} />,
     );
     expect(container.querySelector("select")?.className).not.toContain("[color-scheme:dark]");
 
-    const scan = render(<JobScanPage />);
+    const scan = render(await JobScanPage());
     expect(scan.container.querySelector("h1")?.className).toContain("text-text");
     expect(scan.container.querySelector("h1")?.className).not.toContain("text-[#");
   });

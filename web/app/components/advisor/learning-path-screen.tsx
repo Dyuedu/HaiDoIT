@@ -38,7 +38,7 @@ import { FilterSelect } from "../map/filter-select";
 import { LoadError } from "../map/load-error";
 import { SnapshotCaption } from "../map/snapshot-caption";
 import { CvAdvisorForm } from "./cv-advisor-form";
-import { useEvaluation } from "./evaluation-trial";
+import { trialHref, useEvaluation } from "./evaluation-trial";
 import { PathGraph } from "./path-graph";
 import { pathNodeId } from "./path-node";
 import { RoleCompare } from "./role-compare";
@@ -523,7 +523,7 @@ export function LearningPathScreen({
               {currentShareCopy?.ok ? "Đã sao chép link" : "Sao chép link lộ trình"}
             </button>
             <Link
-              href={skillProfileHref(role, level)}
+              href={trialHref(skillProfileHref(role, level), evaluationMode)}
               className="inline-flex min-h-target items-center justify-center rounded-md border border-border-chip px-4 text-ui text-text-secondary transition-colors hover:border-selected hover:text-text"
             >
               Xem hồ sơ kỹ năng

@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import type { GapDecision } from "@/lib/haido-keys";
+import { type GapDecision, readEvaluationSession, writeEvaluationSession } from "@/lib/haido-keys";
 import { ROLE_OPTIONS } from "@/lib/labels";
 import { fetchSkills, type SkillsResult, skillDisplayName } from "@/lib/vocab";
 import { SkillSearch } from "../skill-profile/skill-search";
@@ -18,6 +18,34 @@ interface Trial {
   session_id: string;
   scenario: string;
   options: string[][];
+}
+
+interface StoredTrial {
+  trial: Trial;
+  role: string;
+  completed: boolean;
+}
+
+function readStoredTrial(raw: string | null): StoredTrial | null {
+  try {
+    const value = raw ? JSON.parse(raw) as Partial<StoredTrial> : null;
+    const data = value?.trial;
+    if (!value || !data || !/^[0-9a-f-]{36}$/i.test(data.session_id)
+      || typeof data.scenario !== "string" || !Array.isArray(data.options) || data.options.length !== 2
+      || !data.options.every((lines) => Array.isArray(lines) && lines.every((line) => typeof line === "string"))
+      || typeof value.role !== "string" || typeof value.completed !== "boolean") return null;
+    return { trial: data, role: value.role, completed: value.completed };
+  } catch {
+    return null;
+  }
+}
+
+const subscribeSession = () => () => {};
+const serverSession = () => null;
+
+export function trialHref(href: string, active: boolean): string {
+  if (!active) return href;
+  return href + (href.includes("?") ? "&mode=eval" : "?mode=eval");
 }
 
 interface TrialActions {
@@ -66,9 +94,13 @@ export function EvaluationTrial({ initialRole, children }: { initialRole: string
   const [skills, setSkills] = useState<string[]>([]);
   const [vocab, setVocab] = useState<SkillsResult | null>(null);
   const [before, setBefore] = useState("");
-  const [trial, setTrial] = useState<Trial | null>(null);
+  const snapshot = useSyncExternalStore(subscribeSession, readEvaluationSession, serverSession);
+  const persisted = useMemo(() => readStoredTrial(snapshot), [snapshot]);
+  const [current, setCurrent] = useState<StoredTrial | null>(null);
+  const study = current ?? persisted;
+  const trial = study?.trial ?? null;
+  const completed = study?.completed ?? false;
   const [ending, setEnding] = useState(false);
-  const [completed, setCompleted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [after, setAfter] = useState("");
@@ -103,7 +135,9 @@ export function EvaluationTrial({ initialRole, children }: { initialRole: string
         device: window.matchMedia?.("(max-width: 639px)").matches ? "mobile" : "desktop",
       });
       if (!response.ok) throw new Error();
-      setTrial(await response.json() as Trial);
+      const session = { trial: await response.json() as Trial, role, completed: false };
+      writeEvaluationSession(JSON.stringify(session));
+      setCurrent(session);
     } catch {
       setError(ERROR);
     } finally {
@@ -150,7 +184,11 @@ export function EvaluationTrial({ initialRole, children }: { initialRole: string
         clarity: Number(after), will_act: willAct === "yes", ratings: ratings.map(Number), preferred: Number(preferred),
       });
       if (!response.ok && response.status !== 409) throw new Error();
-      setCompleted(true);
+      if (study) {
+        const done = { ...study, completed: true };
+        writeEvaluationSession(JSON.stringify(done));
+        setCurrent(done);
+      }
       closePanel();
     } catch {
       setError(ERROR);
@@ -205,7 +243,7 @@ export function EvaluationTrial({ initialRole, children }: { initialRole: string
           </form>
         </section>
       ) : (
-        <Context.Provider value={{ role, requestCompletion, recordDecision }}>
+        <Context.Provider value={{ role: study?.role ?? role, requestCompletion, recordDecision }}>
           <div hidden={ending}>{children}</div>
         </Context.Provider>
       )}

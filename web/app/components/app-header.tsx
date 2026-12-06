@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { trialHref } from "./advisor/evaluation-trial";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV_ITEMS = [
@@ -43,6 +44,13 @@ export function AppHeader() {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={(event) => {
+                  if (!["/co-van", "/soi-tin"].includes(item.href)
+                    || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+                    || new URLSearchParams(window.location.search).get("mode") !== "eval") return;
+                  event.preventDefault();
+                  window.location.assign(trialHref(item.href, true));
+                }}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex h-11 shrink-0 items-center border-b-2 px-3 text-ui transition-colors hover:text-text md:h-nav ${
                   isActive ? "border-selected text-text" : "border-transparent text-text-muted"
