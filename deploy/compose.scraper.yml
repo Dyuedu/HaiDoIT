@@ -8,7 +8,7 @@ services:
     build:
       context: ..
       dockerfile: scraper/Dockerfile
-    image: haidoit-scraper:local
+    image: ${HAIDO_SCRAPER_IMAGE:-haidoit-scraper:local}
     env_file: [.env]
     environment:
       TZ: Asia/Ho_Chi_Minh
@@ -52,7 +52,7 @@ services:
     build:
       context: ..
       dockerfile: scraper/Dockerfile.browser
-    image: haidoit-scraper-browser:local
+    image: ${HAIDO_SCRAPER_BROWSER_IMAGE:-haidoit-scraper-browser:local}
     env_file: [.env]
     environment:
       TZ: Asia/Ho_Chi_Minh

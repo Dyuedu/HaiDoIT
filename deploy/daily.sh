@@ -17,6 +17,13 @@ flock -n 9 || { echo "$(date -Is) luot truoc chua xong, bo qua" >> "$LOG"; exit 
 # Giu 30 ngay log, dia chi co 33 GB
 find "$LOG_DIR" -name 'daily-*.log' -mtime +30 -delete
 
+# Dùng hình ảnh đã được kéo trước và chỉ đổi tag sau khi bản deploy mới khỏe.
+if [ -s .scraper-tag ]; then
+  SCRAPER_TAG="$(tr -d '[:space:]' < .scraper-tag)"
+  export HAIDO_SCRAPER_IMAGE="ghcr.io/dyuedu/haidoit-scraper:$SCRAPER_TAG"
+  export HAIDO_SCRAPER_BROWSER_IMAGE="ghcr.io/dyuedu/haidoit-scraper-browser:$SCRAPER_TAG"
+fi
+
 run() { docker compose -f compose.scraper.yml run --rm -e HAIDO_SNAPSHOT="$SNAPSHOT" scraper "$@"; }
 run_browser() { docker compose -f compose.scraper.yml run --rm -e HAIDO_SNAPSHOT="$SNAPSHOT" scraper-browser "$@"; }
 # Image kho do workflow deploy build va keo ve; vps-deploy.sh ghi tag cua ban da deploy

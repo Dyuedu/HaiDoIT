@@ -134,3 +134,26 @@ def test_gh273_deploy_hong_thi_giu_tag_cu(tmp_path: Path) -> None:
     result, vps, _ = _run_deploy(tmp_path, healthy=False)
     assert result.returncode != 0
     assert (vps / ".warehouse-tag").read_text(encoding="utf-8").strip() == "sha-old"
+
+
+@needs_bash
+def test_gh88_deploy_crawler_images_with_release(tmp_path: Path) -> None:
+    matrix = _workflow()["jobs"]["build"]["strategy"]["matrix"]["include"]
+    apps = {item["app"]: item["dockerfile"] for item in matrix}
+    assert apps["scraper"] == "scraper/Dockerfile"
+    assert apps["scraper-browser"] == "scraper/Dockerfile.browser"
+    result, vps, log = _run_deploy(tmp_path, healthy=True)
+    assert result.returncode == 0, result.stderr + result.stdout
+    for image in ("scraper", "scraper-browser"):
+        assert log.index(f"docker pull ghcr.io/dyuedu/haidoit-{image}:sha-abc123") < log.index("docker logout ghcr.io")
+    assert (vps / ".scraper-tag").read_text(encoding="utf-8").strip() == "sha-abc123"
+    services = yaml.safe_load(SCRAPER_COMPOSE.read_text(encoding="utf-8"))["services"]
+    assert services["scraper"]["image"] == "${HAIDO_SCRAPER_IMAGE:-haidoit-scraper:local}"
+    assert services["scraper-browser"]["image"] == "${HAIDO_SCRAPER_BROWSER_IMAGE:-haidoit-scraper-browser:local}"
+
+
+@needs_bash
+def test_gh88_failed_deploy_does_not_select_crawler_images(tmp_path: Path) -> None:
+    result, vps, _ = _run_deploy(tmp_path, healthy=False)
+    assert result.returncode != 0
+    assert not (vps / ".scraper-tag").exists()

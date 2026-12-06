@@ -1,8 +1,9 @@
 # Vận hành CV, dữ liệu công khai và thử nghiệm
 
 [#361](https://github.com/Dyuedu/HaiDoIT/issues/361) ưu tiên CV và hồ sơ. Áp dụng migration trước khi chạy API.
-Với scraper, dùng checkout cùng SHA để build hai image từ gốc repo bằng Compose. Hai Dockerfile dùng cùng thư mục cấu hình
-chính sách và crawler trong core. Lệnh crawler cũ có bộ chuyển tiếp.
+Workflow deploy build hai image scraper từ cùng SHA với API, web và warehouse. Sau khi API và web khỏe, deploy ghi tag
+vào `.scraper-tag` để lượt đêm dùng đúng hai image đã kéo. Có thể build cục bộ từ gốc repo bằng Compose. Hai Dockerfile dùng
+cùng thư mục cấu hình chính sách và crawler trong core. Lệnh crawler cũ có bộ chuyển tiếp.
 
 ## Chính sách và gỡ tin
 
