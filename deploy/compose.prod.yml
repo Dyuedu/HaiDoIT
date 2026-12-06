@@ -23,9 +23,15 @@ services:
       HAIDO_MARKET_SOURCE_LEARNING_PATH: stat
       # Soi tin dán (#230): bước hai (GET posting-check) đọc `stat`, số thật từ `stat_cells` (#234); vai trò không có ô là 404 `unknown_cell`, không số giả.
       HAIDO_MARKET_SOURCE_POSTING_CHECK: stat
-      # Bước một (POST posting-reads) không phải số liệu thị trường nên có biến riêng: `model` là cổng đọc của #232, chưa cài đặt
-      # nên trả 503 `read_unavailable`. Mã mặc định là `fake` (tests/deploy/test_gh230_*).
+      # Bước một (POST posting-reads) không phải số liệu thị trường nên có biến riêng: `model` là cổng đọc của #232 (một lần gọi Claude qua
+      # cổng duy nhất, máy chủ kiểm lại kết quả). Không có khóa thì trả 503 `read_unavailable`. Mã mặc định là `fake` (tests/deploy/test_gh230_*).
       HAIDO_POSTING_READER: model
+      # Khóa Claude cho cổng extract duy nhất (#350, #232): cố vấn CV và đọc tin dán cùng dùng. Giá trị lấy từ .env của máy chủ,
+      # không nằm trong repo; trống thì tin dán trả 503 `read_unavailable` và cố vấn rơi về bộ dựng không dùng model
+      # (vps-deploy.sh cảnh báo khi trống). Đặt khóa cũng bật các lần gọi tính phí của cố vấn CV (#350).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Trần lượt đọc tin dán theo IP mỗi 60 giây (#231); 0 là tắt.
+      HAIDO_POSTING_RATE_LIMIT: "10"
       # Cache response theo snapshot (#343): mỗi request vẫn hỏi bảng snapshots, nên snapshot mới lên ngay.
       HAIDO_RESPONSE_CACHE: "on"
       # Trần lượt theo IP của POST /api/v1/advisor/roadmap (#350). API chỉ nhận kết nối từ container web (cùng mạng

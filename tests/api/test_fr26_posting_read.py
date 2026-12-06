@@ -300,7 +300,9 @@ def test_fr26_ma_loi_cua_duong_that_da_khai() -> None:
         assert code in description, code
 
 
-def test_ad9_nguon_model_chua_cai_tra_503_read_unavailable() -> None:
+def test_ad9_nguon_model_khong_co_khoa_tra_503_read_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)  # không có khóa thì không bao giờ gọi API thật
+    monkeypatch.delenv("HAIDO_LLM_API_KEY", raising=False)
     test_client = TestClient(create_app(posting_reader=ModelPostingReader()))
     resp = test_client.post(URL, json={"text": BACKEND_TEXT})
     assert resp.status_code == 503

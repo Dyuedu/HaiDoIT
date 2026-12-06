@@ -2,7 +2,7 @@
 
 **Feature Branch**: `fix/pdf-header-tolerance`
 **Created**: 2026-12-02
-**Status**: Xong (chờ review). AC4 đạt bằng quyết định đổi NFR-15 chốt 2026-12-02 (`docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`): dùng `claude-haiku-5-5`.
+**Status**: Xong (chờ review). Cập nhật 2026-12-06 (#232): cổng nhận thêm `output_schema` tùy chọn và `load_gate_config(section=)`; cấu hình có bảng `[posting_read]`, `extract_config_version` là `2026-12-06.1`; AC của #350 không đổi. AC4 đạt bằng quyết định đổi NFR-15 chốt 2026-12-02 (`docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`): dùng `claude-haiku-5-5`.
 **Input**: GitHub issue [#350](https://github.com/Dyuedu/HaiDoIT/issues/350) — Route the CV advisor's model calls through the single extract gate.
 
 ## Bối cảnh

@@ -91,3 +91,7 @@ Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trìn
 ## Đợt #234 (2026-12-05)
 
 Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).
+
+## Đợt #232 (2026-12-06)
+
+Lý do: #232 sửa `deploy/compose.prod.yml` (thêm `ANTHROPIC_API_KEY` và `HAIDO_POSTING_RATE_LIMIT`) và `haido_api/posting_read.py`. Quy tắc của issue này không đổi: prod vẫn `HAIDO_POSTING_READER: model`, không bao giờ phục vụ kết quả giả (`tests/deploy/test_gh230_posting_nguon_prod.py` xanh, thêm `tests/deploy/test_gh232_prod_khoa_claude.py`). RED/GREEN: `specs/232-doc-tin-mo-hinh/tdd.md`.

@@ -251,3 +251,7 @@ Lý do: #234 và #235 thay `raise CheckUnavailable` của `StatMarket.posting_ch
 - RED: `tests/api/test_ad17_meta_nguon_stat.py` (2 failed: `posting-check` vẫn 503, test đòi 200 và 404) và `tests/deploy/test_gh230_posting_nguon_prod.py` (1 failed: vẫn 503 `check_unavailable`), cùng 15 test mới của `tests/api/test_gh234_soi_tin_stat.py`. Chi tiết ở `specs/234-soi-tin-that/tdd.md`.
 - GREEN: các test trên xanh; `test_gh230_posting_nguon_prod.py` nay khẳng định `stat` là bản thật, `CheckUnavailable` vẫn khác `UnknownCell` và vẫn khai 503 trong OpenAPI. `docs/api/openapi.json` sinh lại (mô tả 503). Toàn bộ: xem `specs/234-soi-tin-that/tdd.md`.
 
+
+## Đợt #231, #232, #238 (2026-12-06)
+
+Lý do: các issue này sửa file chung với issue này (`haido_api/posting_read.py`, `haido_api/routes/posting.py`, `haido_api/rate_limit.py`, `haido_core/extract/gate.py`, `config/extract.toml`, `deploy/compose.prod.yml`, `tests/conftest.py`): `ModelPostingReader` thật thay bản luôn trả 503, route có dependency trần lượt. Hình `PostingReadData`, mã lỗi và mọi AC của #230 không đổi; test cũ giữ nguyên và xanh (`test_ad9_nguon_model_chua_cai_tra_503_read_unavailable` vẫn đúng vì không có khóa API trong test, tên của nó chỉ còn là lịch sử; đợt 2026-12-06 "review fixes" của #232 đổi tên thành `test_ad9_nguon_model_khong_co_khoa_tra_503_read_unavailable` và xóa khóa khỏi môi trường test). RED/GREEN của đợt: `specs/232-doc-tin-mo-hinh/tdd.md`.

@@ -86,3 +86,7 @@ Lý do: trên PR #375, job "Architecture gates (AD-24)" đỏ, vì `FR-22: build
 - **GREEN:**
   - `uv run pytest -q tests/tools/` → 210 passed, 8 skipped;
   - gates → 10 pass, 0 skipped, 0 failed.
+
+## Đợt #232 (2026-12-06)
+
+Lý do: #232 sửa `deploy/compose.prod.yml` và `tests/conftest.py` (autouse bỏ khóa Claude, tắt trần lượt tin dán), chung file với issue này. Hành vi và AC của #234, #235 không đổi; test cũ xanh. RED/GREEN: `specs/232-doc-tin-mo-hinh/tdd.md`.

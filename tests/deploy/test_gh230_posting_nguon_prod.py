@@ -80,7 +80,7 @@ def test_gh230_check_unavailable_khai_503_trong_openapi() -> None:
 @pytest.mark.parametrize("compose", ["compose.demo.yml", "compose.loadtest.yml"])
 def test_gh230_demo_va_loadtest_cung_la_model_va_stat_nhu_prod(compose: str) -> None:
     """Demo và loadtest không phục vụ tin dán giả: bản giả chọn kết quả từ vài chữ khóa, người xem demo sẽ tưởng là số thật.
-    Nên cả hai đặt `HAIDO_POSTING_READER: model` (503 `read_unavailable` tới #232) và `posting_check: stat` (số thật từ #234)."""
+    Nên cả hai đặt `HAIDO_POSTING_READER: model` (cổng đọc bằng model của #232; không có khóa thì 503 `read_unavailable`) và `posting_check: stat` (số thật từ #234)."""
     env = _api_env(compose)
     assert env[READER_ENV] == "model"
     assert env[SOURCE_ENV["posting_check"]] == "stat"

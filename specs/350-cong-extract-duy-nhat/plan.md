@@ -35,3 +35,5 @@ Spec cũ có file bị đụng: `cv-advisor-roadmap` (`advisor.py`, `schemas/lea
 ## Sửa sau (2026-12-04, #369)
 
 `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md` trỏ `epics.md` sang tag `archive/bmad`. Xem `specs/369-gon-goc-repo/`.
+
+- Đợt #232 (2026-12-06): `haido_core/extract/gate.py`, `config/extract.toml`, `haido_api/rate_limit.py` thêm `output_schema`, bảng `[posting_read]` và bộ đếm tin dán; xem `specs/232-doc-tin-mo-hinh/plan.md`.

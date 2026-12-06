@@ -72,6 +72,14 @@ env_value() {
   printf '%s' "$value"
 }
 
+# Khóa Claude (#232): compose cấp chuỗi rỗng khi .env không đặt, nên API vẫn lên nhưng tin dán trả 503 read_unavailable. Chỉ cảnh báo,
+# không chặn deploy. Không bao giờ in giá trị. Đặt khóa cũng bật các lần gọi tính phí của cố vấn CV (#350).
+warn_if_no_claude_key() {
+  if [ -z "$(env_value ANTHROPIC_API_KEY)" ]; then
+    echo "CẢNH BÁO: ANTHROPIC_API_KEY trống trong .env, Soi tin sẽ trả 503 read_unavailable (cố vấn CV rơi về bộ dựng không dùng model)"
+  fi
+}
+
 # URL kho: HAIDO_DATABASE_URL, không có thì suy từ DATABASE_URL của scraper. Không in ra log.
 resolve_db_url() {
   local url base
@@ -105,6 +113,7 @@ main() {
 
   HAIDO_DATABASE_URL=$(resolve_db_url)
   export HAIDO_DATABASE_URL
+  warn_if_no_claude_key
 
   if [ -z "${PULL_TOKEN:-}" ]; then
     echo "Thiếu token kéo image"

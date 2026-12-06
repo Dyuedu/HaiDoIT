@@ -67,6 +67,17 @@ describe("gh233 gh237 bản nhìn của kết quả khớp", () => {
     expect(view.cvFirst.length).toBe(have.data.match.cv_first.length);
   });
 
+  it("gh235 danh sách Nên đưa lên đầu CV: tên kỹ năng theo thứ tự cv_first của API, chỉ kỹ năng đã có", () => {
+    const view = buildCheckView(have);
+    const names = view.sections.flatMap((s) => s.skills);
+    const owned = names.filter((k) => k.mark === "✓ Có").map((k) => k.name);
+    expect(view.cvFirst.length).toBeGreaterThan(0);
+    expect(view.cvFirst.length).toBe(have.data.match.cv_first.length);
+    expect(view.cvFirst.every((name) => owned.includes(name))).toBe(true);
+    expect(view.cvFirst[0]).toBe("Java");
+    expect(buildCheckView(noProfile).cvFirst).toEqual([]);
+  });
+
   it("không hồ sơ: có nhóm và tỷ lệ, không mức khớp, không dấu Có/Thiếu, không đếm có/tổng", () => {
     const view = buildCheckView(noProfile);
     expect(view.hasProfile).toBe(false);

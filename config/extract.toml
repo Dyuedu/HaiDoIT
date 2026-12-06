@@ -1,7 +1,7 @@
 # Cổng extract duy nhất (AD-9, #350): model và phiên bản prompt cho mọi lần gọi mô hình lúc người dùng gửi yêu cầu.
 # Đổi bất kỳ giá trị nào ở đây thì tăng extract_config_version; mỗi kết quả trả về ghi lại model, prompt_version và
 # extract_config_version đã dùng. Khóa API đọc từ biến môi trường (ANTHROPIC_API_KEY hoặc HAIDO_LLM_API_KEY), không nằm ở đây.
-extract_config_version = "2026-12-02.2"
+extract_config_version = "2026-12-06.1"
 
 # AD-9: v1 chỉ gọi Claude.
 provider = "anthropic"
@@ -21,3 +21,16 @@ max_tokens = 8000
 
 # Chờ tối đa (giây) trước khi rơi về bộ dựng từ dữ liệu thị trường.
 timeout_seconds = 14.0
+
+# Đường đọc tin dán (POST /api/v1/posting-reads, #232, #238): prompt riêng và thời gian chờ ngắn hơn để cả lần đọc nằm trong 15 giây.
+# Các khóa ở đây ghi đè khóa cùng tên ở gốc (haido_core.extract.gate.load_gate_config(section="posting_read")).
+# Tăng prompt_version khi đổi prompt hoặc schema trong haido_api/posting_read.py.
+[posting_read]
+prompt_version = "posting-read-v1"
+effort = "low"
+# Đủ cho danh sách kỹ năng và trích dẫn của một tin; schema ép JSON hợp lệ nên không cần chỗ cho suy nghĩ dài.
+max_tokens = 3000
+timeout_seconds = 12.0
+# Chờ kết nối tối đa 3 giây: chỉ đường này; cố vấn giữ một trần 14 giây cho mọi pha. Hạn tổng của cả lần gọi cũng là timeout_seconds
+# (haido_api/posting_read.py cắt ở đó dù máy chủ nhỏ giọt từng byte).
+connect_timeout_seconds = 3.0

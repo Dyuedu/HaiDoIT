@@ -14,3 +14,5 @@
 - [x] T005 Chạy pytest đầy đủ, ruff, cổng.
 
 - [x] T-230 Cập nhật 2026-11-27 theo #230: thêm nguồn `posting_check` (và các mục cộng thêm) vào các file của issue này; kiểm bằng `tdd.md` mục "Đợt sửa 2026-11-27"
+
+- [x] Đợt #232 (2026-12-06): compose prod thêm khóa Claude và trần lượt tin dán, vẫn `HAIDO_POSTING_READER: model`; xem `specs/232-doc-tin-mo-hinh/tasks.md`.

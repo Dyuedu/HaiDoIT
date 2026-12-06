@@ -116,3 +116,17 @@ class ScraperDb:
 @pytest.fixture
 def scraper_db(pg_engine: Engine) -> ScraperDb:
     return ScraperDb(pg_engine)
+
+
+@pytest.fixture(autouse=True)
+def _khong_goi_claude_that_va_khong_chan_luot_tin_dan(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Test không bao giờ gọi API Claude thật (khóa trong môi trường máy dev bị bỏ) và trần lượt tin dán (#231) mặc định tắt;
+    test của trần tự đặt `HAIDO_POSTING_RATE_LIMIT` và bộ đếm được đặt lại quanh mỗi test."""
+    from haido_api.rate_limit import POSTING_LIMITER
+
+    for name in ("ANTHROPIC_API_KEY", "HAIDO_LLM_API_KEY", "HAIDO_LLM_BASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HAIDO_POSTING_RATE_LIMIT", "0")
+    POSTING_LIMITER.reset()
+    yield
+    POSTING_LIMITER.reset()

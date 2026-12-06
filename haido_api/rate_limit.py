@@ -3,7 +3,9 @@
 Khóa là IP của người gửi. Chỉ đọc `X-Forwarded-For` khi kết nối đến từ proxy tin cậy (`HAIDO_TRUSTED_PROXIES`,
 danh sách IP/CIDR cách nhau dấu phẩy), và lấy IP không tin cậy ngoài cùng bên phải, như `ProxyHeadersMiddleware`
 của uvicorn: phần bên trái do client tự ghi nên không dùng làm khóa. Trần đọc từ `HAIDO_ADVISOR_RATE_LIMIT`
-(số lượt mỗi 60 giây, `0` là tắt). Bộ đếm nằm trong RAM của tiến trình (prod chạy một worker).
+(số lượt mỗi 60 giây, `0` là tắt). `POST /api/v1/posting-reads` dùng cùng cách lấy IP nhưng bộ đếm riêng và trần riêng
+`HAIDO_POSTING_RATE_LIMIT` (#231, mặc định 10 mỗi 60 giây, `0` là tắt): tin dán không ăn vào lượt của cố vấn CV. Bộ đếm nằm trong
+RAM của tiến trình (prod chạy một worker).
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from fastapi import Request
 from haido_api.errors import RateLimitedError
 
 DEFAULT_ADVISOR_RATE_LIMIT = 20
+DEFAULT_POSTING_RATE_LIMIT = 10
 WINDOW_SECONDS = 60.0
 
 
@@ -100,23 +103,32 @@ class SlidingWindowLimiter:
 
 
 ADVISOR_LIMITER = SlidingWindowLimiter()
+POSTING_LIMITER = SlidingWindowLimiter()
 
 
-def _cap_from_env() -> int:
-    raw = os.environ.get("HAIDO_ADVISOR_RATE_LIMIT", str(DEFAULT_ADVISOR_RATE_LIMIT)).strip()
+def _cap_from_env(name: str = "HAIDO_ADVISOR_RATE_LIMIT", default: int = DEFAULT_ADVISOR_RATE_LIMIT) -> int:
+    raw = os.environ.get(name, str(default)).strip()
     try:
         return int(raw)
     except ValueError:
-        return DEFAULT_ADVISOR_RATE_LIMIT
+        return default
 
 
-def check_advisor_rate_limit(request: Request) -> None:
-    """Ném `RateLimitedError` (429) khi IP đã gửi quá trần trong 60 giây."""
-    cap = _cap_from_env()
+def _enforce(request: Request, limiter: SlidingWindowLimiter, cap: int) -> None:
     if cap <= 0:
         return
     peer = request.client.host if request.client else "unknown"
     trusted = os.environ.get("HAIDO_TRUSTED_PROXIES", "").split(",")
     key = client_ip(peer, request.headers.get("x-forwarded-for", ""), trusted=trusted)
-    if not ADVISOR_LIMITER.hit(key, cap=cap):
+    if not limiter.hit(key, cap=cap):
         raise RateLimitedError()
+
+
+def check_advisor_rate_limit(request: Request) -> None:
+    """Ném `RateLimitedError` (429) khi IP đã gửi quá trần trong 60 giây."""
+    _enforce(request, ADVISOR_LIMITER, _cap_from_env())
+
+
+def check_posting_rate_limit(request: Request) -> None:
+    """Như `check_advisor_rate_limit` cho `POST /api/v1/posting-reads`: bộ đếm riêng, trần `HAIDO_POSTING_RATE_LIMIT` (#231)."""
+    _enforce(request, POSTING_LIMITER, _cap_from_env("HAIDO_POSTING_RATE_LIMIT", DEFAULT_POSTING_RATE_LIMIT))

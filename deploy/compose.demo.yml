@@ -15,5 +15,5 @@ services:
       HAIDO_MARKET_SOURCE_CITY_DETAIL: stat
       HAIDO_MARKET_SOURCE_LEARNING_PATH: stat
       HAIDO_MARKET_SOURCE_POSTING_CHECK: stat  # #230, #234: số thật từ `stat_cells`; demo không phục vụ tin dán giả
-      HAIDO_POSTING_READER: model  # #230: chưa có cổng đọc (#232), trả 503 read_unavailable (cùng prod, tests/deploy/test_gh230_*)
+      HAIDO_POSTING_READER: model  # #230, #232: cổng đọc bằng model như prod; không có ANTHROPIC_API_KEY thì 503 read_unavailable (tests/deploy/test_gh230_*)
       HAIDO_RESPONSE_CACHE: "on"
