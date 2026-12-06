@@ -1,6 +1,6 @@
 {
   "version": "seed-2026-11-23",
-  "note": "Danh sách mồi cho hồ sơ trình duyệt (#205). Bộ từ vựng v1 (#96) sẽ thay file này.",
+  "note": "Danh sách mồi cho hồ sơ trình duyệt (#205).",
   "composites": {
     "c/c++": [
       "c",

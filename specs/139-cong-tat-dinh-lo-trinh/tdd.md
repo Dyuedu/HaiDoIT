@@ -203,6 +203,10 @@ Lý do: `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipe
 
 - GREEN: `uv run pytest -q` → 1937 passed, 369 skipped; `tools/gates/check_gates.py` → 10 pass, 0 skip, 0 fail.
 
+## Đợt #371 (2026-12-05)
+
+Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
 ## Đợt #234 (2026-12-05): cổng FR-22 phủ mức khớp
 
 Lý do: AC2 của #139 gồm mức khớp, tín hiệu và câu Insights. `build_match` (#230) đã có thân hàm nên cổng chạy nó: hai lần trên cùng đầu vào, và trên đầu vào có `posting_skills` và `have` xếp khác (đảo, lặp, 20 lần xáo), ở `PYTHONHASHSEED` 0 và 1. `deferred.json` mục `FR-22` chỉ còn tín hiệu và câu Insights, hạn 2026-12-13. AC2 chưa tick.

@@ -444,7 +444,7 @@ def gate_fr24_loi_dan_khong_so():
 
 _FR24_KEYS = {
     "top": {"_note", "roles"},
-    "role": {"skills", "topics", "review"},
+    "role": {"skills", "topics"},
     "topic": {"title", "choose_one", "skills"},
     "node": {"skill", "requires", "foundation", "blurb", "resource"},
     "resource": {"title", "url"},

@@ -34,6 +34,10 @@ Lý do: `main` thêm `tests/tools/test_gh164_ad7_work_model.py` còn quét `haid
 - RED: `uv run pytest -q -x` → 1 failed, 2134 passed: `test_gh369_khong_con_haido_pipeline_va_loadtest_o_goc`.
 - GREEN: bỏ `haido_pipeline` khỏi test #164; `uv run pytest -q` → 2136 passed, 412 skipped; `check_gates.py` → 10 pass; `ruff check .` sạch.
 
+## Đợt #371 (2026-12-05)
+
+Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
 ## Đợt #234 (2026-12-05)
 
 Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).

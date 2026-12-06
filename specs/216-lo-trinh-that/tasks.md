@@ -9,3 +9,5 @@
 - [ ] T007 Đánh dấu rà soát khi có biên bản (#96, #214, #215)
 
 - [x] T-230 Cập nhật 2026-11-27 theo #230: thêm nguồn `posting_check` (và các mục cộng thêm) vào các file của issue này; kiểm bằng `tdd.md` mục "Đợt sửa 2026-11-27"
+
+- [x] T-371 Đợt #371 (2026-12-05): bỏ cổng rà soát theo DEC-14; T007 (đánh dấu rà soát khi có biên bản) không còn cần

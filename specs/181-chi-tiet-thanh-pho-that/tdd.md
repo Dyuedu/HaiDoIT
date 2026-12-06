@@ -39,6 +39,10 @@ Chi tiết RED, GREEN và mutation ở `specs/180-chi-tiet-thanh-pho/tdd.md` (m�
 - Test thêm: snapshot thiếu `stat_sources` bị bỏ; snapshot mới có ô entry nhưng không có `stat_city_shares` thì lấy snapshot cũ như `city-shares`; `display` của dòng qa bằng `city-shares`; ô tổng đo, ô vai trò NULL cả bốn, `role=` đặt là `not_measured`.
 - RED: 7 test của file này đỏ trước khi sửa code (note luôn có ×3 test cũ đổi kỳ vọng, NULL một phần ×2, ô thiếu ×2). GREEN: 63 passed cùng hai file khác. Mutant 3, 4 và 4b của #180 do file này bắt.
 
+## Đợt #371 (2026-12-05)
+
+Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
 ## Đợt #234 (2026-12-05)
 
 Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).

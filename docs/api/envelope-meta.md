@@ -425,7 +425,7 @@ trên số mã gửi lên, trước khi loại trùng (150 mã khác nhau cộng
 - `rate`: `skill_rate`, `cell_id = data.cell_id`, bằng đúng số của `skill-rates` cùng vai trò, cấp, ô. Khi `cell_id` quay
   về ô rộng hơn, `meta.cells[cell_id].fallback_label` giải thích (FR-19). Quay về chỉ đi trong vai trò (vai trò × cấp,
   rồi vai trò × mọi cấp); `cell_id` không bao giờ là ô của vai trò khác. Không ô nào đạt 30 tin thì mọi `rate` là
-  `null_data`, `group = null`, lộ trình vẫn `ready` (đã rà soát), và `cell_id` là ô cuối đã thử trong vai trò.
+  `null_data`, `group = null`, lộ trình vẫn `ready`, và `cell_id` là ô cuối đã thử trong vai trò.
   Ở bước cuối (vai trò × mọi cấp) khi người chọn cấp entry, nhãn ghi tỷ lệ tin Mid trở lên (FR-19).
 - `entry_cell_id`: ô entry-level của vai trò; `meta.cells[entry_cell_id].n` là số tin entry-level (#221), có cả khi `cell_id` quay về.
 - `foundation_for` không rỗng là kỹ năng nền tảng (FR-20): ghi "Kỹ năng nền tảng (cần cho X)". Gồm các kỹ năng `core`
@@ -607,7 +607,7 @@ Mỗi phép chọn nguồn riêng qua biến môi trường, mặc định `fake
 | `HAIDO_MARKET_SOURCE_CITY_DETAIL` | `/api/v1/city-detail` | `stat` (#181): `stat_cells` của thành phố ở snapshot mà `city-shares` chọn cho cùng cấp và số năm; `deploy/compose.prod.yml`, `compose.demo.yml` và `compose.loadtest.yml` đặt `stat` |
 | `HAIDO_MARKET_SOURCE_SKILL_RATES` | `/api/v1/skill-rates` | `stat` (#151): `stat_skill_rates` của snapshot đọc được mới nhất, quay về qua phép 2 (#106); `deploy/compose.prod.yml` đặt `stat` |
 | `HAIDO_MARKET_SOURCE_NEWCOMER_ROLES` | `/api/v1/newcomer-roles`, `/api/v1/market-overview` (#327) | `stat` (#145, #146): ô `vn.<role>.entry` và `vn.<role>` của snapshot đã công bố mới nhất có hàng cấp `entry`; `deploy/compose.prod.yml` đặt `stat`, `compose.local.yml` giữ `fake` |
-| `HAIDO_MARKET_SOURCE_LEARNING_PATH` | `/api/v1/learning-path` | `stat` (#216): vai trò có `review` trong `haido_api/content/learning_path.json` (giảng viên đã rà soát, #96) trả lộ trình với tỷ lệ của `skill-rates`; vai trò khác 200 `not_ready`; chưa có snapshot thì 404. `deploy/compose.prod.yml` đặt `stat` (#309). App demo (`haido_api.demo`) hiện cả lộ trình chưa rà soát, kèm lưu ý `draft_path` |
+| `HAIDO_MARKET_SOURCE_LEARNING_PATH` | `/api/v1/learning-path` | `stat` (#216): vai trò có trong `haido_api/content/learning_path.json` trả lộ trình với tỷ lệ của `skill-rates`; vai trò không có trong file 200 `not_ready`; chưa có snapshot thì 404. `deploy/compose.prod.yml` đặt `stat` (#309). Không có bước giảng viên rà soát (DEC-14, #371): nội dung được rà soát trong PR và kiểm tự động lúc nạp file. App demo (`haido_api.demo`) dùng cùng nguồn `stat` |
 | `HAIDO_MARKET_SOURCE_SKILL_ROLES` | `/api/v1/skill-roles` | `stat` (#168): `stat_skill_rates` hàng entry của kỹ năng và `stat_cells` ô `vn.<role>.entry` của snapshot đọc được mới nhất; `deploy/compose.prod.yml` đặt `stat` (#166) |
 | `HAIDO_MARKET_SOURCE_POSTING_CHECK` | `/api/v1/posting-check` | `stat` (#234): chưa có số thật, `StatMarket.posting_check` trả 503 `check_unavailable` (không phải 404 `unknown_cell`) cho tới đó; `deploy/compose.prod.yml`, `compose.demo.yml` và `compose.loadtest.yml` đặt `stat` (#230) |
 | `HAIDO_POSTING_READER` | `/api/v1/posting-reads` | `model` (#232): cổng đọc bằng model, chưa cài đặt nên trả 503 `read_unavailable`; `fake` mặc định; `deploy/compose.prod.yml`, `compose.demo.yml` và `compose.loadtest.yml` đặt `model` (#230) |

@@ -72,3 +72,7 @@ Phần ghép của `DraftPathMarket` chuyển vào `haido_api/stat_path.py` và 
 - Thêm `web/lib/advisor-roadmap.ts`, `web/app/components/advisor/cv-advisor-form.tsx`; cập nhật `web/app/co-van/page.tsx`, `web/lib/learning-path-view.ts` (`DEFAULT_PATH_LEVEL`) và `web/app/components/advisor/learning-path-screen.tsx`. Chi tiết: [specs/cv-advisor-roadmap/plan.md](../cv-advisor-roadmap/plan.md).
 
 **Cập nhật 2026-11-27 (#230)**: các file sau của issue này được #230 sửa thêm, hành vi không đổi: `deploy/compose.demo.yml`, `docs/api/envelope-meta.md`, `docs/api/openapi.json`, `haido_api/fake_market.py`, `tests/api/test_fr22_learning_path_draft.py`. Xem `specs/230-hinh-soi-tin/plan.md`.
+
+## Đợt #371 (2026-12-05)
+
+`haido_api/draft_path.py` đã xóa; `haido_api/demo.py` dùng `load_sources()`; `deploy/compose.demo.yml` bỏ chú thích bản nháp.

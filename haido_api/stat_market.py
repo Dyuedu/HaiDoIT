@@ -46,11 +46,12 @@ lại từ bảng tin, không đọc bảng của scraper (AD-5, cổng AD-7). C
   `n_scanned` lớn hơn `n` của ô, hoặc vai trò có `n_with > 0` ở cấp entry khi hàng `all` × `all` có `n_with = 0`, là dữ
   liệu hỏng (`RuntimeError`). Mã kỹ năng ngoài bộ từ vựng là `UnknownSkill`, kiểm trước khi mở kết nối. Chỉ đọc `stat_*` theo khóa (AD-7).
 - Soi tin dán (#230, #234): lấy `skill_rates` của cùng ô (cùng snapshot, θ, nguồn) rồi đưa qua `haido_api.posting_match.build_match`,
-  cùng hàm với bản giả, nên cùng quy ước nhóm. Cấp không có ô quay về ô mọi cấp của vai trò (phép 2) kèm `fallback_label`; vai trò không
-  có ô nào là `UnknownCell` (404), không bao giờ 500. `market` và `warnings` vẫn `not_ready` (#125, #126). `CheckUnavailable` vẫn còn
-  trong `market_source` cho route, nhưng bản thật không ném nữa.
-- Lộ trình học (#216): cùng snapshot đọc được như tỷ lệ kỹ năng. Vai trò có lộ trình đã rà soát (`review` của
-  `content/learning_path.json`, #96) lấy ô, tỷ lệ và nhóm từ chính `skill_rates`, nên bằng `/skill-rates`; vai trò khác là
+  cùng hàm với bản giả, nên cùng quy ước nhóm. Cấp không có ô quay về ô mọi cấp (phép 2) bằng chính `skill_rates`, cùng nhãn như màn hồ
+  sơ kỹ năng; kỹ năng dưới θ_common lấy tỷ lệ thật của ô (`raw_rates`). Vai trò không có ô nào là `UnknownCell` (404), không bao giờ
+  500. `market` và `warnings` vẫn `not_ready` (#125, #126). `CheckUnavailable` vẫn còn trong `market_source` cho route, nhưng bản thật
+  không ném nữa.
+- Lộ trình học (#216): cùng snapshot đọc được như tỷ lệ kỹ năng. Vai trò có trong
+  `content/learning_path.json` (không còn bước giảng viên rà soát, DEC-14, #371) lấy ô, tỷ lệ và nhóm từ chính `skill_rates`, nên bằng `/skill-rates`; vai trò khác là
   `not_ready` ở mọi cấp, kèm ô entry. Phần ghép ở `haido_api/stat_path.py`.
 """
 
@@ -88,7 +89,6 @@ from haido_api.schemas.posting import (
     PostingWarnings,
 )
 from haido_api.stat_path import (
-    DRAFT_NOTE,
     RolePath,
     load_paths,
     not_ready,
@@ -512,17 +512,14 @@ class StatMarket:
         if data is None:
             raise UnknownCell("Lộ trình của vai trò đã chọn chưa có số liệu ở cấp bậc này.", snapshot_date=day)
         notes = list(rates.meta.coverage_notes)
-        if path.review is None:
-            notes.append(DRAFT_NOTE)
         # Ô entry có thể chính là ô đã chọn: giữ `CellMeta` của `skill-rates` (có cỡ mẫu theo kỹ năng).
         cells = {entry_cell_id: _cell_meta(*entry)} | rates.meta.cells
         meta = rates.meta.model_copy(update={"cells": cells, "coverage_notes": notes})
         return Envelope[LearningPathData](data=data, meta=meta)
 
     def _path_for(self, role: str) -> RolePath | None:
-        """Lộ trình được hiện của `role`: chỉ lộ trình đã có giảng viên rà soát (#96)."""
-        path = self._paths.get(role)
-        return path if path is not None and path.review is not None else None
+        """Lộ trình của `role`: có trong file nội dung là hiện (DEC-14, #371)."""
+        return self._paths.get(role)
 
     def _path_not_ready(
         self, role: str, level: str, have: Collection[str], entry_cell_id: str
