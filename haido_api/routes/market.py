@@ -8,8 +8,8 @@ Mỗi phép chọn nguồn riêng qua biến môi trường, mặc định `fake
 - `HAIDO_MARKET_SOURCE_NEWCOMER_ROLES` cho `GET /api/v1/newcomer-roles` (bản thật: #145, #146);
 - `HAIDO_MARKET_SOURCE_LEARNING_PATH` cho `GET /api/v1/learning-path` (bản thật: #216);
 - `HAIDO_MARKET_SOURCE_SKILL_ROLES` cho `GET /api/v1/skill-roles` (bản thật: #168);
-- `HAIDO_MARKET_SOURCE_POSTING_CHECK` cho `GET /api/v1/posting-check` (bản thật: #234). `stat` ném `CheckUnavailable` (503 `check_unavailable`)
-  cho tới đó.
+- `HAIDO_MARKET_SOURCE_POSTING_CHECK` cho `GET /api/v1/posting-check` (bản thật: #234, `skill_rates` của cùng ô qua
+  `posting_match.build_match`). `CheckUnavailable` (503 `check_unavailable`) còn trong route cho nguồn tương lai chưa nối số; `stat` không ném nữa.
 
 `POST /api/v1/posting-reads` (#230) không phải số liệu thị trường nên có nguồn riêng, `HAIDO_POSTING_READER` (xem `routes/posting.py`).
 
@@ -435,8 +435,8 @@ def get_learning_path(
         503: {
             "model": ErrorEnvelope,
             "description": (
-                "Chưa có số thật để soi tin (`check_unavailable`, tới #234): lỗi tạm thời, thử lại được, khác 404 `unknown_cell` "
-                "(vai trò và cấp không có ô). Production trả mã này cho tới khi nối số thật, không bao giờ số giả."
+                "Nguồn chưa sẵn sàng để soi tin (`check_unavailable`): lỗi tạm thời, thử lại được, khác 404 `unknown_cell` "
+                "(vai trò và cấp không có ô). Nguồn `stat` đã có số thật từ #234 và không ném mã này; không bao giờ số giả."
             ),
         },
     },
@@ -524,7 +524,7 @@ def get_posting_check(
     `meta.cells[data.cell_id].fallback_label`); cấp `unknown` (tin không ghi cấp) và cấp không có ô quay về ô mọi cấp của vai trò.
     `data.market` (#125, FR-30) và `data.warnings` (#126, FR-31) có `status = not_ready` và rỗng cho tới khi #240–#246 xong; hình
     khi `ready` đã chốt đầy đủ trong schema (phân vị kèm khoảng tin cậy, lương đã quy đổi, bảy dấu hiệu D1 đến D7). Tham số lạ,
-    nhánh không thuộc vai trò hoặc mã kỹ năng ngoài bộ từ vựng: 422. Chưa có số thật: 503 `check_unavailable`.
+    nhánh không thuộc vai trò hoặc mã kỹ năng ngoài bộ từ vựng: 422. Nguồn chưa sẵn sàng: 503 `check_unavailable` (nguồn `stat` từ #234 không ném).
     """
     facts = _posting_facts(
         role=role,

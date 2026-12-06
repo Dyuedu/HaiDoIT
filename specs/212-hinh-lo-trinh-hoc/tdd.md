@@ -245,3 +245,7 @@ Hành vi của issue này không đổi và các AC vẫn đúng. Các file chun
 Lý do: DEC-14 (người dùng quyết định 2026-12-05) bỏ bước giảng viên rà soát. Chỉ đổi chữ "đã rà soát" ở docstring và tài liệu; hình response và hành vi không đổi.
 
 RED: 29 failed, 240 passed. GREEN: 269 passed trong cùng lệnh; xem `specs/371-noi-dung-lo-trinh/tdd.md`.
+
+## Đợt #234 (2026-12-05)
+
+Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).

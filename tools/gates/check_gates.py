@@ -599,6 +599,83 @@ def _fr22_probe(hash_seed: str) -> tuple[dict | None, str]:
         return None, "PYTHONHASHSEED=%s: order_path printed unreadable output" % hash_seed
 
 
+# Mức khớp của tin dán (#139 AC2, #234): `build_match` hai lần trên cùng đầu vào, và trên đầu vào có `posting_skills` và `have` xếp
+# thứ tự khác, phải ra đúng cùng một `PostingMatch` (`level`, `groups`, `skills`, `cv_first`). Tỷ lệ lấy từ bản giả của cùng ô.
+FR22_MATCH_POSTING = ["java", "sql", "spring_boot", "git", "docker", "mysql", "kafka", "linux", "python", "rest_api"]
+FR22_MATCH_HAVE = ["java", "git", "docker", "python", "sql", "linux"]
+FR22_MATCH_PROBE = r"""
+import json, random, sys
+from haido_api.fake_market import FakeMarket
+from haido_api.posting_match import build_match
+
+fx = json.load(sys.stdin)
+rates = FakeMarket().skill_rates(role="backend", level="junior").data
+weights = {"core": 3, "common": 2, "specific": 1}
+
+def run(posting, have):
+    return build_match(rates, list(posting), list(have), weights, "gate").model_dump(mode="json")
+
+out = {"base": run(fx["posting"], fx["have"]), "again": run(fx["posting"], fx["have"]), "shuffled": []}
+variants = [(fx["posting"][::-1], fx["have"][::-1]), (fx["posting"] + fx["posting"][:3], fx["have"] + fx["have"][:2])]
+for seed in range(fx["shuffles"]):
+    rng = random.Random(seed)
+    p, h = list(fx["posting"]), list(fx["have"])
+    rng.shuffle(p); rng.shuffle(h)
+    variants.append((p, h))
+for p, h in variants:
+    out["shuffled"].append(run(p, h))
+print(json.dumps(out, sort_keys=True))
+"""
+
+
+def _fr22_match_probe(hash_seed: str) -> tuple[dict | None, str]:
+    env = dict(os.environ)
+    env["PYTHONHASHSEED"] = hash_seed
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONPATH"] = str(ROOT)
+    payload = json.dumps({"posting": FR22_MATCH_POSTING, "have": FR22_MATCH_HAVE, "shuffles": FR22_SHUFFLES})
+    try:
+        done = subprocess.run(
+            [sys.executable, "-c", FR22_MATCH_PROBE], input=payload, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", env=env, cwd=str(ROOT), timeout=60, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return None, "PYTHONHASHSEED=%s: build_match timed out" % hash_seed
+    if done.returncode != 0:
+        tail = ((done.stderr or "").strip().splitlines() or ["no stderr"])[-1]
+        return None, "PYTHONHASHSEED=%s: build_match crashed: %s" % (hash_seed, tail[:160])
+    try:
+        return json.loads(done.stdout or ""), ""
+    except ValueError:
+        return None, "PYTHONHASHSEED=%s: build_match printed unreadable output" % hash_seed
+
+
+def _fr22_match_hits() -> list[str]:
+    hits: list[str] = []
+    runs: dict[str, dict] = {}
+    for seed in ("0", "1"):
+        result, problem = _fr22_match_probe(seed)
+        if result is None:
+            hits.append(problem)
+        else:
+            runs[seed] = result
+    for seed, result in runs.items():
+        base = result.get("base") or {}
+        if base.get("status") != "ready" or not base.get("cv_first") or not base.get("groups") or not base.get("level"):
+            hits.append("PYTHONHASHSEED=%s: match is not a ready match with level, groups and cv_first" % seed)
+        if result.get("again") != base:
+            hits.append("PYTHONHASHSEED=%s: build_match gave a different match on the same input" % seed)
+        bad = sum(1 for other in result.get("shuffled", []) if other != base)
+        if bad or not result.get("shuffled"):
+            hits.append("PYTHONHASHSEED=%s: %d of %d reordered postings or profiles gave a different match"
+                        % (seed, bad, len(result.get("shuffled", []))))
+    if len(runs) == 2 and runs["0"] != runs["1"]:
+        hits.append("match differs between PYTHONHASHSEED=0 and PYTHONHASHSEED=1")
+    return hits
+
+
 @gate("FR-22", "Order path determinism")
 def gate_fr22_tat_dinh():
     path_order_file = ROOT / "haido_core" / "domain" / "path_order.py"
@@ -624,16 +701,21 @@ def gate_fr22_tat_dinh():
             hits.append("PYTHONHASHSEED=%s: a batch of two requests did not give the same order twice" % seed)
     if len(runs) == 2 and runs["0"] != runs["1"]:
         hits.append("result differs between PYTHONHASHSEED=0 and PYTHONHASHSEED=1")
+    match_checked = (ROOT / "haido_api" / "posting_match.py").is_file()
+    if match_checked:
+        hits.extend(_fr22_match_hits())
     if hits:
-        return FAIL, "order_path is not deterministic or not in FR-22 order", hits
+        return FAIL, "order_path or build_match is not deterministic or not in FR-22 order", hits
 
-    # AC2 của #139 (mức khớp, tín hiệu, câu Insights) còn hoãn tới hạn của mục FR-22 (2026-12-13).
+    # AC2 của #139: mức khớp (build_match) đã nằm trong cổng này; tín hiệu và câu Insights còn hoãn tới hạn của mục FR-22 (2026-12-13).
     # Câu nhắc bắt đầu bằng DEFERRED_NOTE để `main()` in nó ra cả khi cổng PASS.
     failure, issue, due = _deferral("FR-22")
     if failure is not None:
         return failure
     checked = "expected order, %d shuffles, PYTHONHASHSEED 0/1, batch" % FR22_SHUFFLES
-    return PASS, "order check passed (%s); %s: match level, signals, insight sentences until %s (%s)" % (
+    if match_checked:
+        checked += ", match level (build_match twice and reordered)"
+    return PASS, "order check passed (%s); %s: signals, insight sentences until %s (%s)" % (
         checked, DEFERRED_NOTE, due, issue), []
 
 

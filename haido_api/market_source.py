@@ -32,7 +32,7 @@ class UnknownCell(LookupError):
 
 
 class CheckUnavailable(RuntimeError):
-    """Nguồn chưa có số thật để soi tin dán (#230, tới #234): "chưa sẵn sàng, thử lại sau", không phải "không có số cho vai trò này".
+    """Nguồn chưa sẵn sàng để soi tin dán (#230; `StatMarket` có số thật từ #234 và không ném nữa): "chưa sẵn sàng, thử lại sau", không phải "không có số cho vai trò này".
 
     Route trả 503 `check_unavailable`, khác 404 `unknown_cell` (vai trò và cấp không có ô), nên màn không nhầm một chỗ chưa nối số với
     một kết quả cuối. Thông điệp không có chữ của tin: nguồn không bao giờ nhận chữ.
@@ -159,6 +159,6 @@ class MarketReadModel(Protocol):
 
         Raises:
             UnknownCell: không có ô nào cho `role` × `level`, kể cả sau khi quay về.
-            CheckUnavailable: nguồn chưa có số thật (đến #234); 503, không phải 404.
+            CheckUnavailable: nguồn chưa sẵn sàng (`StatMarket` không ném từ #234); 503, không phải 404.
         """
         ...

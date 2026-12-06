@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: AC1 và AC3 đã làm xong, chờ merge. AC2 (mức khớp, tín hiệu, câu Insights, hạn 2026-12-13) ngoài phạm vi đợt này, còn hoãn trong `tools/gates/deferred.json` (mục `FR-22`, hạn 2026-12-13). Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
+**Status**: AC1 và AC3 đã làm xong, chờ merge. AC2 làm một phần: mức khớp đã vào cổng (#234, 2026-12-05); tín hiệu và câu Insights (hạn 2026-12-13) còn hoãn trong `tools/gates/deferred.json` (mục `FR-22`, hạn 2026-12-13). AC2 chưa tick. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#139](https://github.com/Dyuedu/HaiDoIT/issues/139) — Determinism gate for path order, match level, signals, and insight sentences. Task ràng buộc (`type:chore`) phục vụ #110, #117, #121, #125, #126.
 
@@ -51,16 +51,22 @@ Người làm #213, #216 sửa luật xếp hoặc đồ thị. Nếu cùng đ�
 **Acceptance Scenarios**:
 
 1. **Given** chưa có `path_order.py`, **When** chạy cổng, **Then** `deferred.json` mục `FR-22` nêu #139 và 2026-11-22; log CI in ra lời hoãn (AC3). Quá hạn hoặc thiếu mục thì FAIL. Nhánh này vẫn giữ để bảo vệ (xóa `path_order.py` thì cổng lại hoãn, và CI với `--require FR-22` coi SKIP là đỏ). Trong `deferred.json` thật, mục `FR-22` nay mang hạn 2026-12-13 của AC2 (xem kịch bản 2).
-2. **Given** `path_order.py` có mặt, **When** chạy cổng, **Then** PASS do phép kiểm thứ tự quyết định, không do sổ hoãn. Chi tiết là "order check passed (...); still deferred: match level, signals, insight sentences until 2026-12-13 (<URL #139>)", lấy hạn và URL từ mục `FR-22`. `main()` in dòng chi tiết này cả khi PASS (chỉ khi nó chứa "still deferred"; các cổng PASS khác vẫn không in chi tiết), nên log CI thấy lời nhắc AC2.
+2. **Given** `path_order.py` có mặt, **When** chạy cổng, **Then** PASS do phép kiểm thứ tự quyết định, không do sổ hoãn. Chi tiết là "order check passed (...); still deferred: signals, insight sentences until 2026-12-13 (<URL #139>)", lấy hạn và URL từ mục `FR-22`. `main()` in dòng chi tiết này cả khi PASS (chỉ khi nó chứa "still deferred"; các cổng PASS khác vẫn không in chi tiết), nên log CI thấy lời nhắc AC2.
 3. **Given** mục `FR-22` quá hạn hoặc thiếu, **When** chạy cổng, **Then** FAIL: để quá 2026-12-13 mà chưa làm AC2 thì CI đỏ.
-4. **Given** AC2 của #139 (mức khớp, tín hiệu, câu Insights) hoãn tới 2026-12-13, **When** cổng chạy trước hạn, **Then** log CI in lời nhắc ở kịch bản 2; **When** chạy sau hạn mà mục `FR-22` còn trong `deferred.json`, **Then** cổng FAIL ("deferred deadline expired") và test `test_fr22_real_repo_passes_with_the_signals_deferral_in_the_detail` cũng đỏ, cố ý. Lưu ý: `ci.yml` chỉ chạy khi `pull_request` và `push` lên main, nên màu đỏ chỉ hiện ở PR hoặc lần push kế tiếp sau 2026-12-13, không tự đỏ đúng ngày. Muốn hết đỏ thì làm AC2 và bỏ mục `FR-22`.
+4. **Given** AC2 của #139 (tín hiệu, câu Insights; mức khớp đã vào cổng ở kịch bản 3 của Story 3) hoãn tới 2026-12-13, **When** cổng chạy trước hạn, **Then** log CI in lời nhắc ở kịch bản 2; **When** chạy sau hạn mà mục `FR-22` còn trong `deferred.json`, **Then** cổng FAIL ("deferred deadline expired") và test `test_fr22_real_repo_passes_with_the_signals_deferral_in_the_detail` cũng đỏ, cố ý. Lưu ý: `ci.yml` chỉ chạy khi `pull_request` và `push` lên main, nên màu đỏ chỉ hiện ở PR hoặc lần push kế tiếp sau 2026-12-13, không tự đỏ đúng ngày. Muốn hết đỏ thì làm AC2 và bỏ mục `FR-22`.
 5. **Given** cổng in ra ống `cp1252` (Windows), **When** chi tiết FAIL có tiếng Việt, **Then** `main()` không ném `UnicodeEncodeError` mà thay ký tự không mã hóa được, mã thoát vẫn là 1.
 
 ---
 
-### User Story 3 - AC2: mức khớp, tín hiệu, câu Insights (Priority: P3, ngoài phạm vi)
+### User Story 3 - AC2: mức khớp, tín hiệu, câu Insights (Priority: P3)
 
-**Ngoài phạm vi đợt này.** Hạn 2026-12-13. Khi các phép đó có thân hàm, mở rộng cùng cổng, rồi bỏ mục `FR-22`. Chưa có kịch bản kiểm vì chưa có mã để kiểm.
+Mức khớp đã vào cổng ở #234 (2026-12-05). Tín hiệu và câu Insights vẫn ngoài phạm vi, hạn 2026-12-13: khi các phép đó có thân hàm, mở rộng cùng cổng, rồi bỏ mục `FR-22`. AC2 của #139 chưa tick vì còn hai phần này.
+
+**Acceptance Scenarios**:
+
+1. **Given** `haido_api/posting_match.py` có mặt, **When** cổng FR-22 chạy, **Then** nó gọi `build_match` hai lần trên cùng đầu vào và trên đầu vào có `posting_skills` và `have` xếp thứ tự khác (đảo, lặp, 20 lần xáo), ở `PYTHONHASHSEED` 0 và 1, và đòi `PostingMatch` giống hệt (`level`, `groups`, `skills`, `cv_first`). Khác thì FAIL kèm dòng "different match".
+2. **Given** chi tiết PASS, **Then** nó nêu "match level (build_match twice and reordered)" trong phần đã kiểm, và phần còn hoãn chỉ là "signals, insight sentences".
+3. **Given** `deferred.json` mục `FR-22`, **Then** ghi chú chỉ còn tín hiệu và câu Insights, hạn vẫn 2026-12-13.
 
 ### Edge Cases
 

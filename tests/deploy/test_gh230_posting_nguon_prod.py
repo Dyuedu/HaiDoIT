@@ -1,7 +1,7 @@
 """#230 — production không bao giờ phục vụ tin dán giả: `posting_check` đọc `stat`, `posting-reads` đọc nguồn `model`.
 
 Quy tắc chung của #309 (mọi khóa `SOURCE_ENV` là `stat` ở prod) đã bao `posting_check`; test này thêm phần riêng của #230:
-nguồn đọc chữ dán có biến riêng vì nó không phải số liệu thị trường, và cả hai nguồn của prod đều từ chối thay vì trả fixture.
+nguồn đọc chữ dán có biến riêng vì nó không phải số liệu thị trường, và cả hai nguồn của prod đều từ chối hoặc đọc số thật thay vì trả fixture.
 """
 
 from pathlib import Path
@@ -19,7 +19,6 @@ from haido_api.posting_read import (
     load_reader,
 )
 from haido_api.routes.market import SOURCE_ENV, load_sources
-from haido_api.schemas.posting import PostingFacts
 from haido_api.stat_market import StatMarket
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,39 +55,32 @@ def test_gh230_prod_khong_tra_du_lieu_gia_o_ca_hai_buoc() -> None:
     client = TestClient(app, raise_server_exceptions=False)
     read = client.post("/api/v1/posting-reads", json={"text": TEXT})
     assert read.status_code == 503 and read.json()["error"]["code"] == "read_unavailable"
+    # #234: `stat` là bản thật, không còn 503 `check_unavailable`. Máy test không có Postgres thật nên không đọc được snapshot nào:
+    # kết quả là 404 `unknown_cell` hoặc lỗi kết nối, không bao giờ 200 với số giả (số thật của bản `stat`: tests/api/test_gh234_*).
     check = client.get(
         "/api/v1/posting-check", params={"role": "backend", "level": "junior", "skills": "java,sql"}
     )
-    # Chưa có số thật: "chưa sẵn sàng, thử lại sau" (503 `check_unavailable`), không phải 404 `unknown_cell`, vì 404 là "không có
-    # số cho vai trò và cấp này" mà màn hiểu là kết quả cuối, không thử lại.
-    assert check.status_code == 503, check.text
-    assert check.json()["error"]["code"] == "check_unavailable"
-    assert "data" not in check.json()
+    assert check.status_code != 200 and "data" not in check.json()
+    assert check.json().get("error", {}).get("code") != "check_unavailable"
 
 
-def test_gh230_prod_check_unavailable_khac_unknown_cell_cua_vai_tro_khong_co_so() -> None:
-    env = _api_env("compose.prod.yml")
-    sources = load_sources({k: v for k, v in env.items() if k in SOURCE_ENV.values()})
-    with pytest.raises(CheckUnavailable):
-        sources["posting_check"].posting_check(role="backend", level="junior", have=(), skills=("java",), facts=PostingFacts())
+def test_gh230_check_unavailable_van_la_503_rieng_khac_unknown_cell() -> None:
+    """Lớp và xử lý của route còn đó cho nguồn tương lai chưa nối số; `StatMarket` không ném nữa (#234)."""
     assert not issubclass(CheckUnavailable, UnknownCell) and not issubclass(UnknownCell, CheckUnavailable)
     unknown = TestClient(app).get("/api/v1/posting-check", params={"role": "khong_ton_tai", "level": "junior"})
     assert (unknown.status_code, unknown.json()["error"]["code"]) == (404, "unknown_cell")
 
 
-def test_gh230_check_unavailable_khai_503_trong_openapi_va_co_snapshot_date_null() -> None:
+def test_gh230_check_unavailable_khai_503_trong_openapi() -> None:
     op = app.openapi()["paths"]["/api/v1/posting-check"]["get"]
     assert op["responses"]["503"]["content"]["application/json"]["schema"]["$ref"].endswith("ErrorEnvelope")
     assert "check_unavailable" in op["responses"]["503"]["description"]
-    prod = TestClient(create_app({name: StatMarket() for name in SOURCE_ENV}, posting_reader=ModelPostingReader()), raise_server_exceptions=False)
-    body = prod.get("/api/v1/posting-check", params={"role": "backend", "level": "junior"}).json()
-    assert body["error"]["snapshot_date"] is None and body["error"]["message"]
 
 
 @pytest.mark.parametrize("compose", ["compose.demo.yml", "compose.loadtest.yml"])
 def test_gh230_demo_va_loadtest_cung_la_model_va_stat_nhu_prod(compose: str) -> None:
     """Demo và loadtest không phục vụ tin dán giả: bản giả chọn kết quả từ vài chữ khóa, người xem demo sẽ tưởng là số thật.
-    Nên cả hai đặt `HAIDO_POSTING_READER: model` (503 `read_unavailable` tới #232) và `posting_check: stat` (503 `check_unavailable` tới #234)."""
+    Nên cả hai đặt `HAIDO_POSTING_READER: model` (503 `read_unavailable` tới #232) và `posting_check: stat` (số thật từ #234)."""
     env = _api_env(compose)
     assert env[READER_ENV] == "model"
     assert env[SOURCE_ENV["posting_check"]] == "stat"

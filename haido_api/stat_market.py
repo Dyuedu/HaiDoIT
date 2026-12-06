@@ -45,9 +45,11 @@ lại từ bảng tin, không đọc bảng của scraper (AD-5, cổng AD-7). C
   `all` ở cấp `all` (mọi cấp, AC 4 của #113). Kỹ năng không có hàng nào ở snapshot là `UnknownCell` kèm ngày.
   `n_scanned` lớn hơn `n` của ô, hoặc vai trò có `n_with > 0` ở cấp entry khi hàng `all` × `all` có `n_with = 0`, là dữ
   liệu hỏng (`RuntimeError`). Mã kỹ năng ngoài bộ từ vựng là `UnknownSkill`, kiểm trước khi mở kết nối. Chỉ đọc `stat_*` theo khóa (AD-7).
-- Soi tin dán (#230): chưa có số thật. `posting_check` ném `CheckUnavailable` (503 `check_unavailable`, thử lại được) cho tới #234, nên prod
-  không bao giờ phục vụ số giả và cũng không giả làm "không có số cho vai trò này" (404 `unknown_cell`).
-  Bản thật sẽ lấy `skill_rates` của cùng ô rồi đưa qua `haido_api.posting_match.build_match`, như bản giả.
+- Soi tin dán (#230, #234): lấy `skill_rates` của cùng ô (cùng snapshot, θ, nguồn) rồi đưa qua `haido_api.posting_match.build_match`,
+  cùng hàm với bản giả, nên cùng quy ước nhóm. Cấp không có ô quay về ô mọi cấp (phép 2) bằng chính `skill_rates`, cùng nhãn như màn hồ
+  sơ kỹ năng; kỹ năng dưới θ_common lấy tỷ lệ thật của ô (`raw_rates`). Vai trò không có ô nào là `UnknownCell` (404), không bao giờ
+  500. `market` và `warnings` vẫn `not_ready` (#125, #126). `CheckUnavailable` vẫn còn trong `market_source` cho route, nhưng bản thật
+  không ném nữa.
 - Lộ trình học (#216): cùng snapshot đọc được như tỷ lệ kỹ năng. Vai trò có trong
   `content/learning_path.json` (không còn bước giảng viên rà soát, DEC-14, #371) lấy ô, tỷ lệ và nhóm từ chính `skill_rates`, nên bằng `/skill-rates`; vai trò khác là
   `not_ready` ở mọi cấp, kèm ô entry. Phần ghép ở `haido_api/stat_path.py`.
@@ -64,7 +66,8 @@ from sqlalchemy import Connection, Engine
 from haido_api.city_detail import build_city_detail
 from haido_api.city_detail_read import read_city_cells
 from haido_api.market_overview import OverviewCounts, build_market_overview
-from haido_api.market_source import CheckUnavailable, UnknownCell, UnknownSkill
+from haido_api.market_source import UnknownCell, UnknownSkill
+from haido_api.posting_match import build_match
 from haido_api.schemas.learning_path import LearningPathData
 from haido_api.schemas.market import (
     CityDetailData,
@@ -79,14 +82,23 @@ from haido_api.schemas.market import (
     SkillRoleRow,
     SkillRolesData,
 )
-from haido_api.schemas.posting import PostingCheckData, PostingFacts
+from haido_api.schemas.posting import (
+    PostingCheckData,
+    PostingFacts,
+    PostingMarket,
+    PostingWarnings,
+)
 from haido_api.stat_path import (
     RolePath,
     load_paths,
     not_ready,
     ready,
 )
-from haido_core.config import PRE_FREEZE_THETA_VERSION, RulesConfig, load_rules
+from haido_core.config import (
+    PRE_FREEZE_THETA_VERSION,
+    RulesConfig,
+    load_rules,
+)
 from haido_core.db.engine import make_read_engine
 from haido_core.db.tables import (
     snapshots,
@@ -545,9 +557,28 @@ class StatMarket:
         skills: Collection[str],
         facts: PostingFacts,
     ) -> Envelope[PostingCheckData]:
-        # #230: chưa có bản thật (#234 nối `skill_rates` vào `build_match`). Không số giả. 503, không phải 404: 404 là "không có số cho
-        # vai trò và cấp này" mà màn hiểu là kết quả cuối, còn đây là chưa nối số, thử lại sau.
-        raise CheckUnavailable("Soi tin dán chưa sẵn sàng. Hãy thử lại sau.")
+        # `skill_rates` đã tự quay về ô mọi cấp (phép 2, `CellSelector`) kèm nhãn của nó: soi tin dùng đúng ô và nhãn đó, như hồ sơ kỹ năng.
+        rates = self.skill_rates(role=role, level=level)  # UnknownCell (404) khi vai trò không có ô nào
+        chosen_level = rates.data.cell_id.removeprefix(f"{NATIONWIDE}.{role}").removeprefix(".") or ALL
+        with self._db().connect() as conn:
+            # Tỷ lệ mọi kỹ năng của cùng ô: kỹ năng dưới θ_common không có dòng trong `rates` nhưng vẫn có tỷ lệ thật (review #234).
+            raw_rates = {skill: rate for skill, _, rate in _skill_rate_rows(conn, rates.meta.snapshot_date, role, chosen_level)}
+        match = build_match(
+            rates.data, list(skills), have, dict(self._rules.posting_match_weights), self._rules.config_version, raw_rates
+        )
+        data = PostingCheckData(
+            role=role,
+            branch=facts.branch,
+            level=level,
+            cell_id=rates.data.cell_id,
+            has_profile=bool(have),
+            match=match,
+            market=PostingMarket(status="not_ready", cell_id=None, years=None, skill_count=None, salary=None, note=None),  # #125
+            warnings=PostingWarnings(  # #126
+                status="not_ready", checklist=[], signs=[], collected_match=None, salary_note=None, disclaimer=None
+            ),
+        )
+        return Envelope[PostingCheckData](data=data, meta=rates.meta)
 
     def skill_roles(self, *, skill: str) -> Envelope[SkillRolesData]:
         rules = self._rules

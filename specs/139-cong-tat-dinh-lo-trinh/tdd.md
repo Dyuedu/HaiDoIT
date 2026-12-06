@@ -206,3 +206,15 @@ Lý do: `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipe
 ## Đợt #371 (2026-12-05)
 
 Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
+## Đợt #234 (2026-12-05): cổng FR-22 phủ mức khớp
+
+Lý do: AC2 của #139 gồm mức khớp, tín hiệu và câu Insights. `build_match` (#230) đã có thân hàm nên cổng chạy nó: hai lần trên cùng đầu vào, và trên đầu vào có `posting_skills` và `have` xếp khác (đảo, lặp, 20 lần xáo), ở `PYTHONHASHSEED` 0 và 1. `deferred.json` mục `FR-22` chỉ còn tín hiệu và câu Insights, hạn 2026-12-13. AC2 chưa tick.
+
+- RED (`tests/tools/test_fr22_tat_dinh.py`, chạy thật trước khi sửa cổng): 9 failed. Hai test cũ đòi chi tiết "still deferred: signals, insight sentences" (cổng còn in "match level, signals, insight sentences") và bảy test mới về `_fr22_match_probe` (chưa có), cổng FAIL khi mức khớp đổi theo thứ tự hoặc theo hạt giống, probe crash.
+- GREEN: `tests/tools/test_fr22_tat_dinh.py` xanh; cổng thật PASS với "match level (build_match twice and reordered)". Toàn bộ: xem `specs/234-soi-tin-that/tdd.md`.
+
+
+## Đợt #234 CI (2026-12-06)
+
+Lý do: job cổng trên CI giờ cài phụ thuộc của dự án (`uv sync --locked`) và chạy cổng bằng `uv run`, vì phần mức khớp của FR-22 cần pydantic. Phần thứ tự học của issue này không đổi. RED và GREEN: `specs/234-soi-tin-that/tdd.md`, mục "Đợt CI (2026-12-06)".

@@ -1,0 +1,59 @@
+# Feature Specification: Soi tin dán có số thật (đã có, còn thiếu, đặt đầu CV)
+
+**Feature Branch**: `gh-234-soi-tin-that`
+
+**Created**: 2026-12-05
+
+**Status**: Implemented, chờ merge (lát 1 của story #124).
+
+**Input**: GitHub issues [#234](https://github.com/Dyuedu/HaiDoIT/issues/234) (Mark pasted skills as had or lacked) và [#235](https://github.com/Dyuedu/HaiDoIT/issues/235) (List the matched skills to put first in the CV), cùng phần mức khớp của AC2 trong [#139](https://github.com/Dyuedu/HaiDoIT/issues/139). Phục vụ story #124 (Soi tin).
+
+**Hợp đồng không đổi.** #230 đã chốt hình `PostingCheckData` và `PostingMatch` (`specs/230-hinh-soi-tin/`). Đợt này chỉ làm `StatMarket.posting_check` có số thật: lấy `skill_rates` của cùng ô (cùng snapshot, θ, nguồn) rồi đưa qua `haido_api.posting_match.build_match`, cùng hàm với bản giả. `market` và `warnings` vẫn `not_ready` (#125, #126).
+
+## User Scenarios & Testing
+
+### User Story 1 - Kỹ năng trong tin: đã có hay còn thiếu (#234, Priority: P1)
+
+**Acceptance Scenarios**:
+
+1. **Given** hồ sơ đã lưu `java, git` và tin nêu `java, sql, git, docker`, **When** `GET /api/v1/posting-check` đọc nguồn `stat`, **Then** `java` và `git` có `have = true`, `sql` và `docker` có `have = false`; kỹ năng của hồ sơ mà tin không nêu không xuất hiện (AC1 của #234).
+2. **Given** không có hồ sơ, **Then** mọi `have` là `null`, `match.level` là `null`, `has_profile = false`.
+3. **Given** ô có `java` 0.6, `sql` 0.2, `git` 0.05 và θ `theta-1`, **Then** nhóm là `core`, `common`, `specific`; `meta.thresholds.theta_version` là phiên bản của snapshot (AC2 của #234).
+4. **Given** kỹ năng của tin không có dòng trong ô, **Then** nhóm `specific`, tỷ lệ 0, `display = shown`.
+5. **Given** ô dưới ngưỡng 30 tin, kể cả sau khi quay về, **Then** `match.status = not_enough_data`, không nhóm, `rate` là `null_data`, `level` null.
+6. **Given** cấp không có ô (hoặc ô `n = 0`, hoặc `unknown`), **Then** quay về ô mọi cấp của vai trò, `cell_id` là ô đó và `meta.cells[cell_id].fallback_label` giải thích.
+7. **Given** vai trò không có ô nào, **Then** 404 `unknown_cell`, không bao giờ 500 và không 503.
+8. **Given** một snapshot, **Then** `meta.snapshot_date`, `meta.thresholds`, `meta.cells[cell_id].n` lấy từ cùng snapshot với `skill-rates`.
+
+### User Story 2 - Danh sách đặt đầu CV (#235, Priority: P1)
+
+1. **Given** hồ sơ `python, git, java, rest_api` và tin nêu `java, sql, git, docker`, **Then** `match.cv_first = ["java", "git"]`: đúng các kỹ năng vừa đã lưu vừa được tin nêu, theo thứ tự của `skills` (nhóm, rồi tỷ lệ giảm dần, rồi mã) (AC1 của #235).
+2. **Given** không có hồ sơ, **Then** `cv_first` rỗng.
+
+### User Story 3 - Cùng đáp án với bản giả (FR-28, Priority: P2)
+
+1. **Given** cùng tỷ lệ, **Then** bản `stat` và bản giả cho cùng `status`, nhóm và cờ `have` của từng kỹ năng, `groups`, `level`, `cv_first`, `config_version`. Cả hai gọi chung `build_match`, nên quy ước nhóm không có khác biệt (cập nhật dòng "#234 theo cùng hoặc ghi lại khác biệt" ở `posting_match.py`).
+2. **Given** trọng số 3/2/1 của `config/rules.toml` `[posting_match]`, **Then** bản `stat` dùng đúng trọng số và `config_version` của cấu hình, không viết cứng.
+
+### User Story 4 - Cổng tất định phủ mức khớp (#139 AC2, phần mức khớp, Priority: P2)
+
+1. **Given** `build_match` chạy hai lần trên cùng đầu vào, và trên đầu vào có `posting_skills` và `have` xếp thứ tự khác, **When** cổng FR-22 chạy, **Then** kết quả giống hệt (`level`, `groups`, `skills`, `cv_first`) ở `PYTHONHASHSEED` 0 và 1; khác thì FAIL.
+2. **Given** `tools/gates/deferred.json`, **Then** mục `FR-22` chỉ còn tín hiệu và câu Insights, hạn 2026-12-13. AC2 của #139 chưa tick.
+
+## Edge Cases
+
+- Mã kỹ năng trùng trong tin: `build_match` bỏ trùng, giữ thứ tự xuất hiện đầu.
+- Kỹ năng ngoài bộ từ vựng: route trả 422 trước khi tới nguồn (không đổi).
+- `CheckUnavailable` và xử lý 503 của route giữ nguyên cho nguồn chưa nối số; `StatMarket` không ném nữa. Prod vẫn `HAIDO_MARKET_SOURCE_POSTING_CHECK: stat`.
+
+## Requirements
+
+- **FR-001**: `StatMarket.posting_check(role, level, have, skills, facts)` trả `Envelope[PostingCheckData]` với `meta` của `skill_rates` cùng ô.
+- **FR-002**: Cấp không có ô quay về mọi cấp (phép 2) kèm `fallback_label` cùng chữ với bản giả khi chính `StatMarket` quay về; vai trò không có ô: `UnknownCell`.
+- **FR-003**: Không đổi schema, fixture, web.
+
+## Đợt review (2026-12-05)
+
+- Cấp không có ô: soi tin dùng đúng ô và nhãn quay về của `skill-rates` (`CellSelector`), giống màn hồ sơ kỹ năng. Bản giả vẫn dùng câu "Chưa có số riêng cho … ở cấp bậc này…". Câu chữ của hai nguồn khác nhau, nhưng ô và số giống nhau.
+- Kỹ năng của tin nằm dưới θ_common trong ô vẫn ở nhóm `specific`, với **tỷ lệ thật của ô** (`raw_rates`), không phải 0. Chỉ kỹ năng không có dòng nào trong ô mới là 0.
+- Giới hạn đã biết: nếu mọi dòng của ô đủ mẫu đều dưới θ_common thì `rows` rỗng, và trạng thái là `not_enough_data`. Trường hợp này gần như không xảy ra, vì ô đủ mẫu luôn có kỹ năng vượt θ_common. Không sửa trong đợt này.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Implemented, chờ merge. Đã qua hai đợt rà lại (2026-11-27; đợt hai: D2 not_evaluable, trần 200 kỹ năng, `market.note`, checklist `present` null, 422 không nêu khóa lạ, D7 tương thích tiến): hợp đồng nay mang đủ #231–#247 chỉ bằng cách thêm giá trị, không đổi hình. Test và kiểm tra đều xanh (xem `tdd.md`). Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
+**Status**: Implemented, chờ merge. Đã qua hai đợt rà lại (2026-11-27; đợt hai: D2 not_evaluable, trần 200 kỹ năng, `market.note`, checklist `present` null, 422 không nêu khóa lạ, D7 tương thích tiến): hợp đồng nay mang đủ #231–#247 chỉ bằng cách thêm giá trị, không đổi hình. Test và kiểm tra đều xanh (xem `tdd.md`). Cập nhật 2026-12-05 (#234): nguồn `stat` của `posting-check` có số thật (không còn 503 `check_unavailable`), hợp đồng không đổi. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#230](https://github.com/Dyuedu/HaiDoIT/issues/230) — Agree the pasted-posting response shape and add fake data. Phục vụ story #124 (US-D1) và để chừa chỗ cho #125 (US-D2: so với thị trường) và #126 (US-D3: dấu hiệu cần kiểm). Đọc sau này bởi #231 (trần tốc độ, câu chữ), #232 (đọc bằng model), #234 (đánh dấu có/thiếu bằng số thật), #235, #236, #237 (màn hình), #240–#243 (so thị trường), #244–#247 (kiểm cảnh báo). Yêu cầu gốc: FR-26 đến FR-32 (D1 đến D7) ở `_bmad-output/planning-artifacts/epics.md`, AD-9, AD-10, AD-11, AD-17, AD-22, AD-26.
 
@@ -80,7 +80,7 @@ Số lần nhắc (`mentions`) không đưa vào query: mức khớp theo FR-28 
 
 Một mục chưa làm luôn là `not_ready`, không phải số 0 hay danh sách rỗng trông như "không có gì". Ngưỡng của D1 đến D7 (P90, ≥ 4 và > 50%, P75 và P25 với 30 tin có lương, ≥ 2 lần đăng lại hoặc ≥ 30 snapshot) là của #245 và sẽ vào `config/rules.toml` ở đó (AD-10); hình chỉ mang các số đã kích hoạt chúng. Câu chữ của dấu hiệu và gợi ý ở web, không dùng "lừa đảo", "tin giả", "tin ma" (cổng FR-25/31/47 vẫn xanh; mã câu là snake_case tiếng Anh).
 
-**Nguồn**: `GET` đi qua `MarketReadModel.posting_check` với khóa `SOURCE_ENV["posting_check"]` = `HAIDO_MARKET_SOURCE_POSTING_CHECK`. Prod đặt `stat`; `StatMarket.posting_check` ném `CheckUnavailable`: **503 `check_unavailable`** ("chưa sẵn sàng, thử lại sau", khai trong OpenAPI, web coi là thử lại được) cho tới #234, **không phải** 404 `unknown_cell` (kết quả cuối "không có số cho vai trò này"), để màn không nhầm chưa nối số với không có dữ liệu. `POST` đi qua `PostingReader` với biến `HAIDO_POSTING_READER` (`fake` mặc định, `model` ở prod, demo và loadtest, trả 503 `read_unavailable` tới #232). Mặc định `fake` khi không đặt biến, như mọi nguồn khác (#309: đóng cửa ở compose, không ở mã; các test deploy giữ cả ba file compose). Prod, demo và loadtest không bao giờ trả dữ liệu giả.
+**Nguồn**: `GET` đi qua `MarketReadModel.posting_check` với khóa `SOURCE_ENV["posting_check"]` = `HAIDO_MARKET_SOURCE_POSTING_CHECK`. Prod đặt `stat`; từ #234 (2026-12-05) `StatMarket.posting_check` có số thật: lấy `skill_rates` của cùng ô rồi đưa qua `build_match`, như bản giả; vai trò không có ô nào là 404 `unknown_cell`. Lớp `CheckUnavailable` (**503 `check_unavailable`**, "chưa sẵn sàng, thử lại sau", khai trong OpenAPI, web coi là thử lại được) vẫn còn cho nguồn chưa nối số, nhưng `StatMarket` không ném nữa; mã này **không phải** 404 `unknown_cell` (kết quả cuối "không có số cho vai trò này"). `POST` đi qua `PostingReader` với biến `HAIDO_POSTING_READER` (`fake` mặc định, `model` ở prod, demo và loadtest, trả 503 `read_unavailable` tới #232). Mặc định `fake` khi không đặt biến, như mọi nguồn khác (#309: đóng cửa ở compose, không ở mã; các test deploy giữ cả ba file compose). Prod, demo và loadtest không bao giờ trả dữ liệu giả.
 
 **Bản giả quay về cho mọi cấp**: tin đọc ở bước 1 luôn qua được bước 2. Cấp không có ô trong fixture (`unknown` của tin không ghi cấp, hay `mid` của `devops`) quay về ô mọi cấp của vai trò, kèm `fallback_label` (phép 2 như `intern`); chỉ vai trò không có ô nào là 404. `skill-rates` giả không đổi (vẫn 404 ở những cấp đó).
 
@@ -114,7 +114,7 @@ Người làm #233–#237 (kết quả khớp), #240–#243 (so thị trường)
 16. **Given** kết quả của cổng đọc vượt trần hoặc sai hình, **Then** quá cỡ thì bị cắt (200), sai hình thì 502 `read_failed`, không bao giờ 500 và không có chữ của tin trong response hay log (AD-11).
 17. **Given** thân quá 131.072 byte, hoặc `text` quá 20.000 ký tự, **Then** 413 `text_too_long` nêu giới hạn, nguồn đọc không được gọi (AD-9; chồng với #231 AC 1).
 18. **Given** `market` và `warnings` ở hình `ready` (ví dụ viết tay), **Then** hợp lệ với `Envelope[PostingCheckData]` kể cả luật với `meta` (X/30 theo ô của `market`, khoảng tin cậy khi 30 ≤ n < 100), và mọi kiểu sai bị schema từ chối (FR-30, FR-31).
-19. **Given** nguồn `stat` chưa có số thật, **Then** 503 `check_unavailable` (không phải 404 `unknown_cell`), web coi là thử lại được.
+19. **Given** một nguồn chưa có số thật ném `CheckUnavailable`, **Then** 503 `check_unavailable` (không phải 404 `unknown_cell`), web coi là thử lại được. Cập nhật 2026-12-05 (#234): nguồn `stat` đã có số thật nên không còn ném lỗi này; route và lớp `CheckUnavailable` giữ nguyên.
 20. **Given** web nhận `market` hoặc `warnings` ở hình `ready`, **Then** bộ kiểm chấp nhận và màn không trắng; hình sai bị từ chối.
 21. **Given** ô khớp chưa đủ mẫu nên không có nhóm kỹ năng, **Then** D2 là `not_evaluable` với `reason = not_enough_data` (đợt rà lại 2026-11-27); lý do khác thì bị từ chối.
 22. **Given** tin nhắc quá 200 kỹ năng, **When** đọc rồi gọi bước 2, **Then** `skills` của bước 1 bị cắt còn 200 và bước 2 trả 200, không phải 422.
@@ -125,7 +125,7 @@ Người làm #233–#237 (kết quả khớp), #240–#243 (so thị trường)
 
 ### Edge Cases
 
-- Kỹ năng của tin không có dòng trong ô đã dùng: tỷ lệ 0, nhóm `specific` (quy ước của bản giả; #234 phải theo cùng quy tắc hoặc ghi lại khác biệt).
+- Kỹ năng của tin không có dòng trong ô đã dùng: tỷ lệ 0, nhóm `specific` (quy ước của bản giả; #234 theo cùng quy tắc vì dùng chung `build_match`, không có khác biệt).
 - Tin có kỹ năng nhưng ô bị ẩn (dưới 30): `status = not_enough_data`, `group = null`, `rate` là `null_data`, `have` vẫn có nếu có hồ sơ.
 - `fees` lớn hơn 5, `years_min` âm, `salary_min` lớn hơn `salary_max`, có lương mà thiếu tiền tệ hay kỳ, `salary_non_numeric` cùng `salary_*`, `collected_reposts` mà thiếu `collected_snapshots`: 422.
 - `have` có mã không có trong bộ từ vựng: không lỗi, mã đó không khớp kỹ năng nào (như `skill-rates`).

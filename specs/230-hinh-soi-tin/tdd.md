@@ -243,3 +243,11 @@ Hành vi của issue này không đổi và các AC vẫn đúng. Các file chun
 ## Đợt #371 (2026-12-05)
 
 Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trình và sửa các file chung với issue này. Hành vi và AC của issue này không đổi. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
+## Đợt #234 (2026-12-05): nguồn `stat` của `posting-check` có số thật
+
+Lý do: #234 và #235 thay `raise CheckUnavailable` của `StatMarket.posting_check` bằng bản thật (`skill_rates` của cùng ô qua `build_match`). Hợp đồng (`PostingCheckData`, `PostingMatch`) không đổi. Điều đổi: nguồn `stat` không còn trả 503 `check_unavailable` (kịch bản 19 của `spec.md` đã ghi lại; lớp `CheckUnavailable` và xử lý của route giữ nguyên), vai trò không có ô là 404 `unknown_cell`; quy ước nhóm của bản giả (kỹ năng không có dòng là `specific`, tỷ lệ 0) được bản thật theo đúng vì dùng chung `build_match`, không có khác biệt.
+
+- RED: `tests/api/test_ad17_meta_nguon_stat.py` (2 failed: `posting-check` vẫn 503, test đòi 200 và 404) và `tests/deploy/test_gh230_posting_nguon_prod.py` (1 failed: vẫn 503 `check_unavailable`), cùng 15 test mới của `tests/api/test_gh234_soi_tin_stat.py`. Chi tiết ở `specs/234-soi-tin-that/tdd.md`.
+- GREEN: các test trên xanh; `test_gh230_posting_nguon_prod.py` nay khẳng định `stat` là bản thật, `CheckUnavailable` vẫn khác `UnknownCell` và vẫn khai 503 trong OpenAPI. `docs/api/openapi.json` sinh lại (mô tả 503). Toàn bộ: xem `specs/234-soi-tin-that/tdd.md`.
+
