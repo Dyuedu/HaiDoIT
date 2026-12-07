@@ -430,7 +430,7 @@ def gate_fr24_loi_dan_khong_so():
                     m = re.search(r"phần\s+trăm", norm)
                     line_no = norm.count("\n", 0, m.start()) + 1 if m else 1
                     hits.append("%s:%d: %s" % (rel, line_no, "; ".join(whole)))
-    # Lời dẫn đang hiện ra hôm nay: blurb và resource.title của lộ trình giả (#138, quyết định 2026-11-16).
+    # Lời dẫn đang hiện ra hôm nay: blurb và resources[].title của lộ trình giả (#138, quyết định 2026-11-16).
     for fixture in fixtures:
         where_scanned.append(fixture.relative_to(ROOT).as_posix())
         fx_hits, fx_count = _fr24_scan_fixture(fixture, prepared_text_problems)
@@ -443,16 +443,16 @@ def gate_fr24_loi_dan_khong_so():
 
 
 _FR24_KEYS = {
-    "top": {"_note", "roles"},
+    "top": {"_note", "resource_domains", "roles"},
     "role": {"skills", "topics"},
     "topic": {"title", "choose_one", "skills"},
-    "node": {"skill", "requires", "foundation", "blurb", "resource"},
-    "resource": {"title", "url"},
+    "node": {"skill", "requires", "foundation", "blurb", "resources"},
+    "resource": {"title", "url", "kind", "cost"},
 }
 
 
 def _fr24_scan_fixture(fixture: Path, prepared_text_problems) -> tuple[list[str], int]:
-    """Quét blurb, resource.title và tên chủ đề; khóa lạ hay kiểu sai là lỗi, để trường chữ mới không lọt qua cổng."""
+    """Quét blurb, resources[].title và tên chủ đề; khóa lạ hay kiểu sai là lỗi, để trường chữ mới không lọt qua cổng."""
     name = fixture.name
     try:
         data = json.loads(fixture.read_bytes().decode("utf-8"))
@@ -498,16 +498,19 @@ def _fr24_scan_fixture(fixture: Path, prepared_text_problems) -> tuple[list[str]
             skill = node.get("skill")
             label = "%s.%s" % (role, skill if isinstance(skill, str) else "skills[%d]" % idx)
             unknown(node, "node", label)
-            resource = node.get("resource")
-            if resource is not None and not isinstance(resource, dict):
-                hits.append("%s: %s.resource: must be an object" % (name, label))
-                resource = None
-            if isinstance(resource, dict):
-                unknown(resource, "resource", label + ".resource")
-            for field, text in (
-                ("blurb", node.get("blurb")),
-                ("resource.title", (resource or {}).get("title")),
-            ):
+            resources = node.get("resources")
+            if resources is not None and not isinstance(resources, list):
+                hits.append("%s: %s.resources: must be a list" % (name, label))
+                resources = None
+            texts: list[tuple[str, object]] = [("blurb", node.get("blurb"))]
+            for r_idx, resource in enumerate(resources or []):
+                r_label = "resources[%d]" % r_idx
+                if not isinstance(resource, dict):
+                    hits.append("%s: %s.%s: must be an object" % (name, label, r_label))
+                    continue
+                unknown(resource, "resource", "%s.%s" % (label, r_label))
+                texts.append((r_label + ".title", resource.get("title")))
+            for field, text in texts:
                 if not isinstance(text, str):
                     hits.append("%s: %s.%s: missing or not a string (%s)" % (name, label, field, type(text).__name__))
                     continue

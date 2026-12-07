@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-25
 
-**Status**: Implemented, chờ merge. 2026-12-05 (#371, DEC-14 (người dùng quyết định 2026-12-05, #371)): `haido_api/draft_path.py` đã xóa, `haido_api.demo` dùng `load_sources()` như prod, không còn lưu ý `draft_path`; FR-006 (demo) và FR-007 đọc theo đó. 2026-11-25: thêm app demo chạy bằng snapshot thật (`haido_api.demo`, một phần của #216; #216 chưa xong). 2026-11-25 đợt 4: người dùng thấy màn chưa giống roadmap.sh, chọn làm lại theo chủ đề, giữ nền tối. Đợt 2026-12-07 (#115, review fixes): #115 sửa 3 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
+**Status**: Đợt 2026-12-07 (#121, DEC-14 sửa): tài liệu thành `resources` (2 đến 5, có `kind` và `cost`, cho phép trả phí có nhãn) và thêm `not_on_path`; xem phần "Đợt 2026-12-07 (#121, DEC-14 sửa)" ở cuối file. Ngăn chi tiết không còn "một tài liệu miễn phí" mà là các tài liệu gom theo loại với nhãn Miễn phí hay Trả phí; màn thêm một câu khi API ghi `not_on_path`. (Cũ:) Implemented, chờ merge. 2026-12-05 (#371, DEC-14 (người dùng quyết định 2026-12-05, #371)): `haido_api/draft_path.py` đã xóa, `haido_api.demo` dùng `load_sources()` như prod, không còn lưu ý `draft_path`; FR-006 (demo) và FR-007 đọc theo đó. 2026-11-25: thêm app demo chạy bằng snapshot thật (`haido_api.demo`, một phần của #216; #216 chưa xong). 2026-11-25 đợt 4: người dùng thấy màn chưa giống roadmap.sh, chọn làm lại theo chủ đề, giữ nền tối. Đợt 2026-12-07 (#115, review fixes): #115 sửa 3 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#217](https://github.com/Dyuedu/HaiDoIT/issues/217) — Show the learning path as stages. Phục vụ story #121 (US-C1). Đọc hình response của #212 (dữ liệu giả; bản thật ở #216). Người dùng chọn giao diện kiểu roadmap.sh (25/11/2026): lấy cách trình bày, không lấy nội dung.
 
@@ -47,7 +47,7 @@ Kiểu roadmap.sh: bấm một nút mở ngăn chi tiết. Phần màn của AC 
 
 **Acceptance Scenarios**:
 
-1. **Given** một nút, **When** bấm, **Then** ngăn mở với tỷ lệ, nhóm, lời dẫn, "Cần học trước", "Học xong thì học được", một tài liệu miễn phí, ô "Tôi đã có kỹ năng này". Không gọi thêm API (FR-23).
+1. **Given** một nút, **When** bấm, **Then** ngăn mở với tỷ lệ, nhóm, lời dẫn, "Cần học trước", "Học xong thì học được", các tài liệu gom theo loại kèm nhãn Miễn phí hay Trả phí (đợt 2026-12-07), ô "Tôi đã có kỹ năng này". Không gọi thêm API (FR-23).
 2. **Given** ngăn đang mở, **When** bấm Escape hay Đóng, **Then** ngăn đóng, focus về nút đã mở.
 3. **Given** `?skill=spring_boot`, **When** mở trang, **Then** ngăn của Spring Boot mở sẵn (#153). Kỹ năng không có trên lộ trình thì nói "… không nằm trên lộ trình của vai trò này."; mã lạ không được in.
 
@@ -95,3 +95,20 @@ Người dùng chọn **Hướng B**: mở khóa chọn `Cấp bậc` (`level`) 
 ## Đợt #371 (2026-12-05): demo dùng nguồn thật
 
 Theo DEC-14 (người dùng quyết định 2026-12-05, #371): app demo không còn lộ trình "bản nháp". `haido_api.demo:app = create_app(load_sources())`; lộ trình ở demo giống prod. Màn không đổi.
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Lý do sửa: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121.
+
+Ngăn chi tiết không còn "một tài liệu miễn phí" mà là các tài liệu gom theo loại với nhãn Miễn phí hay Trả phí; màn thêm một câu khi API ghi `not_on_path`.
+
+Scenario của đợt này (mỗi AC của thay đổi có một scenario; test nằm ở `tests/api/test_gh121_tai_lieu_lo_trinh.py` và `web/tests/gh121-tai-lieu-lo-trinh.test.tsx`):
+
+1. **Given** file nội dung có kỹ năng với `resources` gồm 2 đến 5 tài liệu `{title, url, kind, cost}` đúng luật, **When** `load_paths`, **Then** nạp được và giữ nguyên thứ tự; **Given** khóa cũ `resource`, hoặc `resources` ngoài 2 đến 5 mục, tiêu đề rỗng, URL không `https://` có tên miền, `kind` hay `cost` ngoài tập, khóa thừa hay thiếu, URL trùng trong cùng kỹ năng, **Then** `ValueError` nêu vai trò và mã kỹ năng, không nạp nửa vời.
+2. **Given** một kỹ năng, **When** nạp, **Then** có ít nhất một tài liệu `learn` miễn phí, tối đa một `overview`, xếp theo loại (`overview`, `learn`, `practice`) và trong cùng loại miễn phí trước trả phí; ngược lại là `ValueError`.
+3. **Given** `resource_domains` (list không rỗng các tên miền viết thường, không trùng) ở cấp trên của file, **When** nạp, **Then** tên miền của URL phải bằng một mục hoặc là tên miền phụ của nó (`docs.python.org` khớp `python.org`, `evilpython.org` thì không); thiếu hay sai `resource_domains`, hay khóa lạ ở cấp trên (ngoài `_note`, `resource_domains`, `roles`), là `ValueError`.
+4. **Given** `GET /api/v1/learning-path` ở vai trò có lộ trình, **When** đọc `data.stages[].skills[]`, **Then** mỗi kỹ năng có `resources` (2 đến 5, đúng luật trên, schema kiểm lại) thay cho `resource`; `PathResource` có `kind` và `cost`.
+5. **Given** ô đã dùng (sau khi quay về) có kỹ năng `core` hoặc `common` mà vai trò không có nút, **When** gọi, **Then** `data.not_on_path` là mã các kỹ năng đó, core trước common, tỷ lệ giảm dần, mã A-Z; rỗng khi nhóm bị ẩn hay `not_ready`; không trùng và không có trên lộ trình (schema kiểm).
+6. **Given** màn lộ trình, **When** mở ngăn một kỹ năng, **Then** tài liệu gom dưới "Tìm hiểu" (overview), "Học" (learn), "Thực hành" (practice), bỏ nhóm rỗng, giữ thứ tự API; mỗi link có nhãn chữ "Miễn phí" hoặc "Trả phí" và mở tab mới với `rel="noopener noreferrer"`.
+7. **Given** `not_on_path` không rỗng, **When** mở màn lộ trình, **Then** có một câu "Các kỹ năng phổ biến ở cấp này chưa có trong lộ trình: A, B." (tên theo từ vựng, không chữ số, không đếm); rỗng thì không có câu.
+8. **Given** envelope có `resources` sai hợp đồng hay thiếu `not_on_path`, **When** web đọc, **Then** coi là không đọc được (như mọi lỗi hợp đồng khác).

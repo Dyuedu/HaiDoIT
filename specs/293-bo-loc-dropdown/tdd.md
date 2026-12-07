@@ -142,3 +142,7 @@ Lý do: #316 sửa `web/app/components/map/map-screen.tsx`: bố cục hai cột
 Lý do: #182 sửa web/app/components/map/map-screen.tsx và `web/tests/fr33-map-screen.test.tsx` (test "Tab đi qua ...") để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của ba ô lọc dạng dropdown; thứ tự Tab ô lọc, cụm lối xem, rồi từng dòng thành phố vẫn đúng, chỉ có thêm nút "Xem chi tiết <nơi>" sau mỗi dòng nên test bỏ các nút đó khi so không đổi; không AC nào của issue này đổi.
 
 - GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121. Đợt này sửa file mà issue này từng đụng (`check_gates`); hành vi và AC của issue này không đổi, nên không có RED mới. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.

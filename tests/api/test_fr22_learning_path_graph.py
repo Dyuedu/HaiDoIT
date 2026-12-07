@@ -136,7 +136,10 @@ def _skill(
         "prerequisite_for": list(prereq),
         "have": False,
         "blurb": "Một câu.",
-        "resource": {"title": "Tài liệu", "url": "https://example.org/x"},
+        "resources": [
+            {"title": "Tài liệu", "url": "https://example.org/x", "kind": "learn", "cost": "free"},
+            {"title": "Bài tập", "url": "https://example.org/y", "kind": "practice", "cost": "free"},
+        ],
     }
 
 
@@ -155,6 +158,7 @@ def _path(*stages: list[dict[str, Any]]) -> dict[str, Any]:
         "have_on_path": 0,
         "path_size": sum(len(s) for s in stages),
         "have_ignored": [],
+        "not_on_path": [],
     }
 
 

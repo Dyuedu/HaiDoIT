@@ -28,3 +28,7 @@ Dùng stub `redact_cv_text` trả nguyên văn để test chạy tới mức hà
 - `uv run pytest -q`: **1921 passed, 369 skipped, 1 warning in 97.27s (0:01:37)**.
 - `cd web && npx vitest run`: **Test Files 41 passed (41) / Tests 545 passed (545)**. `tsc`, `eslint` sạch.
 - Ruff: hai lần sửa theo ruff (`re.I` thành `re.IGNORECASE`, `str.split` thành list), sau đó All checks passed!. Cổng: 10 gates: 10 pass, 0 skipped (code not present yet), 0 failed.
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121. Đợt này sửa file mà issue này từng đụng (`advisor-roadmap`, `extract/advisor.py`); hành vi và AC của issue này không đổi, nên không có RED mới. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.

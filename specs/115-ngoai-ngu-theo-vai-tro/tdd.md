@@ -99,3 +99,7 @@ Từ `scraper/data/raw/2026-11-05/topdev.jsonl` và `vietnamworks.jsonl` (ngoài
   - Tin có dòng "Biết ngoại ngữ (Tiếng Anh, Tiếng Nhật) là một lợi thế" nằm ở mục quyền lợi: bộ lọc mục (`requirement_text`, dùng chung với kỹ năng #101) bỏ cả dòng, luật thấy "không nhắc" cho cả hai ngôn ngữ. Giống ca #46 của mẫu đầu. Không sửa: đổi bộ lọc mục là đổi số kỹ năng.
   - Tin "Tiếng Anh tốt là lợi thế, yêu cầu tối thiểu có thể đọc được tài liệu...": tôi gán bắt buộc (mức tối thiểu là yêu cầu), luật cho điểm cộng vì mệnh đề sau không nhắc ngôn ngữ. Nhập nhằng; không có luật chung rõ ràng nên không sửa.
 - Các lỗi khác của mẫu đầu (#15, #33: dòng ngoại ngữ nằm ngoài `requirement_text`) vẫn là giới hạn của bộ lọc mục.
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121. Đợt này sửa file mà issue này từng đụng (`envelope-meta`, `fake_market.py`, `openapi.json`); hành vi và AC của issue này không đổi, nên không có RED mới. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.

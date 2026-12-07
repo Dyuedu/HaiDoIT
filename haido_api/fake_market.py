@@ -39,6 +39,7 @@ from haido_api.learning_path import (
     apply_have,
     build_stages,
     foundation_targets,
+    missing_codes,
     topics_of,
 )
 from haido_api.market_overview import BIG_CITIES, OverviewCounts, build_market_overview
@@ -320,7 +321,7 @@ class FakeMarket:
             empty = LearningPathData(
                 role=role, level=level, status=PathStatus.NOT_READY, cell_id=None,
                 entry_cell_id=entry_cell_id, stages=[], current_stage=None,
-                have_on_path=0, path_size=0, have_ignored=sorted(set(have)),
+                have_on_path=0, path_size=0, have_ignored=sorted(set(have)), not_on_path=[],
             )  # fmt: skip
             return Envelope[LearningPathData](
                 data=empty, meta=self._meta([entry_cell_id], {})
@@ -363,6 +364,14 @@ class FakeMarket:
             role=role, level=level, status=PathStatus.READY, cell_id=cell_id,
             entry_cell_id=entry_cell_id, stages=out, current_stage=current,
             have_on_path=have_on_path, path_size=path_size, have_ignored=ignored,
+            not_on_path=missing_codes(
+                (
+                    (r["skill"], None if stat.display is DisplayState.NULL_DATA else r["group"], stat.value)
+                    for r in rates["rows"]
+                    if (stat := self._stat(r["rate"], MeasureKind.SKILL_RATE, cell_id))
+                ),
+                {*nodes, *have},
+            ),
         )  # fmt: skip
         cells = list(dict.fromkeys([cell_id, entry_cell_id]))
         meta = self._meta(cells, {cell_id: rates["fallback_label"]})

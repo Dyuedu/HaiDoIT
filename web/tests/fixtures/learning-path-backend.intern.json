@@ -26,10 +26,20 @@
             ],
             "have": false,
             "blurb": "Làm việc nhóm cần quản lý phiên bản; biết nhánh, commit và gộp mã là đủ để bắt đầu.",
-            "resource": {
-              "title": "Sách Pro Git",
-              "url": "https://git-scm.com/book/en/v2"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Git",
+                "url": "https://en.wikipedia.org/wiki/Git",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Sách Pro Git",
+                "url": "https://git-scm.com/book/en/v2",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "linux",
@@ -50,10 +60,20 @@
             ],
             "have": false,
             "blurb": "Dòng lệnh và quyền tệp trên Linux là nền để học container và triển khai.",
-            "resource": {
-              "title": "Dòng lệnh Linux cho người mới (Ubuntu)",
-              "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Linux",
+                "url": "https://en.wikipedia.org/wiki/Linux",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Dòng lệnh Linux cho người mới (Ubuntu)",
+                "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -79,10 +99,20 @@
             ],
             "have": false,
             "blurb": "Ngôn ngữ để viết dịch vụ phía máy chủ; nắm cú pháp, hướng đối tượng và bộ sưu tập trước khi học framework.",
-            "resource": {
-              "title": "Học Java (dev.java)",
-              "url": "https://dev.java/learn/"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Java",
+                "url": "https://en.wikipedia.org/wiki/Java_(programming_language)",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Học Java (dev.java)",
+                "url": "https://dev.java/learn/",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -107,10 +137,20 @@
             ],
             "have": false,
             "blurb": "Truy vấn dữ liệu là việc hằng ngày của backend; bắt đầu từ SELECT, JOIN và nhóm dữ liệu.",
-            "resource": {
-              "title": "Hướng dẫn SQL của PostgreSQL",
-              "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về SQL",
+                "url": "https://en.wikipedia.org/wiki/SQL",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Hướng dẫn SQL của PostgreSQL",
+                "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -134,10 +174,20 @@
             ],
             "have": false,
             "blurb": "Cơ sở dữ liệu quan hệ mã nguồn mở; học sau khi đã quen SQL cơ bản.",
-            "resource": {
-              "title": "Hướng dẫn PostgreSQL",
-              "url": "https://www.postgresql.org/docs/current/tutorial.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về PostgreSQL",
+                "url": "https://en.wikipedia.org/wiki/PostgreSQL",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Hướng dẫn PostgreSQL",
+                "url": "https://www.postgresql.org/docs/current/tutorial.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "mysql",
@@ -152,10 +202,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Cơ sở dữ liệu quan hệ khác cùng họ SQL; kiến thức SQL chuyển sang được, khác ở công cụ và cấu hình.",
-            "resource": {
-              "title": "Hướng dẫn MySQL",
-              "url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về MySQL",
+                "url": "https://en.wikipedia.org/wiki/MySQL",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Hướng dẫn MySQL",
+                "url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -179,10 +239,20 @@
             ],
             "have": false,
             "blurb": "Framework để dựng dịch vụ Java; cần Java vững để đọc được cấu hình và chú thích.",
-            "resource": {
-              "title": "Bắt đầu với Spring Boot",
-              "url": "https://spring.io/guides/gs/spring-boot/"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Spring Boot",
+                "url": "https://en.wikipedia.org/wiki/Spring_Framework",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Bắt đầu với Spring Boot",
+                "url": "https://spring.io/guides/gs/spring-boot/",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "nodejs",
@@ -197,10 +267,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Chạy JavaScript phía máy chủ; học nếu hướng tới các công ty dùng stack này.",
-            "resource": {
-              "title": "Làm quen với Node.js",
-              "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Node.js",
+                "url": "https://en.wikipedia.org/wiki/Node.js",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Làm quen với Node.js",
+                "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -224,10 +304,20 @@
             ],
             "have": false,
             "blurb": "Cách các dịch vụ và giao diện nói chuyện với nhau; nắm phương thức HTTP, mã trạng thái và định dạng JSON.",
-            "resource": {
-              "title": "Tổng quan HTTP (MDN)",
-              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về REST API",
+                "url": "https://en.wikipedia.org/wiki/REST",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Tổng quan HTTP (MDN)",
+                "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "unit_testing",
@@ -242,10 +332,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Viết kiểm thử cho từng đơn vị mã để sửa lỗi sớm; bắt đầu với JUnit.",
-            "resource": {
-              "title": "Hướng dẫn JUnit",
-              "url": "https://docs.junit.org/current/user-guide/"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Unit testing",
+                "url": "https://en.wikipedia.org/wiki/Unit_testing",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Hướng dẫn JUnit",
+                "url": "https://docs.junit.org/current/user-guide/",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -270,10 +370,20 @@
             ],
             "have": false,
             "blurb": "Đóng gói ứng dụng để chạy giống nhau ở mọi máy; cần quen dòng lệnh Linux.",
-            "resource": {
-              "title": "Docker: Get started",
-              "url": "https://docs.docker.com/get-started/"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Docker",
+                "url": "https://en.wikipedia.org/wiki/Docker_(software)",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Docker: Get started",
+                "url": "https://docs.docker.com/get-started/",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "redis",
@@ -288,10 +398,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Kho dữ liệu trong bộ nhớ dùng làm bộ đệm; học sau khi hiểu cơ sở dữ liệu chính.",
-            "resource": {
-              "title": "Bắt đầu với Redis",
-              "url": "https://redis.io/docs/latest/develop/get-started/"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Redis",
+                "url": "https://en.wikipedia.org/wiki/Redis",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Bắt đầu với Redis",
+                "url": "https://redis.io/docs/latest/develop/get-started/",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -313,10 +433,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Chia hệ thống thành các dịch vụ nhỏ; cần REST, framework và container trước.",
-            "resource": {
-              "title": "Các mẫu microservices",
-              "url": "https://microservices.io/patterns/microservices.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Microservices",
+                "url": "https://en.wikipedia.org/wiki/Microservices",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Các mẫu microservices",
+                "url": "https://microservices.io/patterns/microservices.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "ci_cd",
@@ -331,10 +461,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Tự động kiểm thử và triển khai mỗi lần đẩy mã; cần Git và container.",
-            "resource": {
-              "title": "Tài liệu GitHub Actions",
-              "url": "https://docs.github.com/en/actions"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về CI/CD",
+                "url": "https://en.wikipedia.org/wiki/CI/CD",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Tài liệu GitHub Actions",
+                "url": "https://docs.github.com/en/actions",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       }
@@ -342,7 +482,8 @@
     "current_stage": 1,
     "have_on_path": 0,
     "path_size": 14,
-    "have_ignored": []
+    "have_ignored": [],
+    "not_on_path": []
   },
   "meta": {
     "snapshot_date": "2026-11-03",

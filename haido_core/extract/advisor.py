@@ -22,6 +22,13 @@ from pydantic import BaseModel, ConfigDict
 from haido_core.domain.mapping import VocabularyMapper
 from haido_core.domain.posting_text import fold, skill_counts
 from haido_core.domain.registry import Mention
+from haido_core.domain.resource_url import (
+    MAX_TITLE,
+    host_allowed,
+    resource_list_problem,
+    url_key,
+    url_problem,
+)
 from haido_core.extract.gate import (
     ALLOWED_PROVIDER,
     DEFAULT_ANTHROPIC_BASE_URL,
@@ -43,7 +50,6 @@ logger = logging.getLogger("haido_core.extract.advisor")
 
 AdvisorMode = Literal["auto", "llm", "offline"]
 GenerationMode = Literal["llm", "market_fallback"]
-_HTTPS_RE = re.compile(r"^https://\S+$")
 # Dùng mã thoát Unicode để tránh chuỗi mẫu nằm trực tiếp trong mã nguồn khi cổng FR-25/31/47 quét file .py.
 _BANNED_PHRASES: tuple[str, ...] = (
     "\u0111\u1eebng h\u1ecdc",
@@ -93,6 +99,9 @@ class RawStageNode:
     blurb: str
     resource_title: str
     resource_url: str
+    resources: tuple[dict[str, str], ...] = ()
+    """Tài liệu phân loại (#121): của nội dung đã biên soạn khi hợp lệ, không thì bài tổng quan cộng một tài liệu `learn`.
+    `resource_title` và `resource_url` là `learn` miễn phí đầu tiên trong đó."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,6 +175,17 @@ def _curated_reference_nodes() -> dict[str, dict[str, Any]]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _curated_domains() -> tuple[str, ...]:
+    """`resource_domains` của file nội dung đã biên soạn; rỗng khi không đọc được (mọi URL ngoài đều bị bỏ)."""
+    try:
+        raw = json.loads(_REF_PATH_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ()
+    domains = raw.get("resource_domains") if isinstance(raw, dict) else None
+    return tuple(d for d in domains if isinstance(d, str)) if isinstance(domains, list) else ()
+
+
 def _sanitize_text(text: str, fallback: str) -> str:
     cleaned = " ".join(text.strip().split())
     if not cleaned:
@@ -178,21 +198,72 @@ def _sanitize_text(text: str, fallback: str) -> str:
     return cleaned
 
 
-def _safe_resource(code: str, display_name: str, title: str | None, url: str | None, curated: dict[str, dict[str, Any]]) -> tuple[str, str]:
-    ref = curated.get(code)
-    clean_title = (title or "").strip()
+_RESOURCE_KEYS = ("title", "url", "kind", "cost")
+
+
+def _model_resource(title: str | None, url: str | None, domains: tuple[str, ...]) -> dict[str, str] | None:
+    """Tài liệu do mô hình đề xuất, chỉ giữ khi URL qua luật chung (https, không `@`, cổng, khoảng trắng) và tên miền
+    thuộc `resource_domains` của nội dung; nhãn `learn` miễn phí. Tiêu đề lọc câu cấm và cắt ở `MAX_TITLE` ký tự."""
     clean_url = (url or "").strip()
-    if _HTTPS_RE.fullmatch(clean_url) and clean_title:
-        return _sanitize_text(clean_title, f"Tìm hiểu {display_name}"), clean_url
-    if ref and isinstance(ref.get("resource"), dict):
-        r_title = str(ref["resource"].get("title", "")).strip()
-        r_url = str(ref["resource"].get("url", "")).strip()
-        if _HTTPS_RE.fullmatch(r_url) and r_title:
-            return r_title, r_url
-    return (
-        f"Tài liệu học {display_name} trên roadmap.sh",
-        f"https://roadmap.sh/search?q={quote_plus(display_name)}",
-    )
+    clean_title = " ".join((title or "").split())
+    if not clean_title or url_problem(clean_url) is not None or not host_allowed(clean_url, domains):
+        return None
+    return {
+        "title": _sanitize_text(clean_title, clean_title)[:MAX_TITLE].strip(),
+        "url": clean_url,
+        "kind": "learn",
+        "cost": "free",
+    }
+
+
+def _curated_resources(ref: object, domains: tuple[str, ...]) -> tuple[dict[str, str], ...]:
+    """`resources` của nút đã biên soạn khi qua đúng luật của nội dung (`resource_list_problem`, kể cả tên miền); sai bất
+    kỳ chỗ nào thì rỗng để dùng bản dự phòng, không bao giờ làm hỏng cả phản hồi."""
+    items = ref.get("resources") if isinstance(ref, dict) else None
+    if resource_list_problem(items, domains) is not None:
+        return ()
+    return tuple({k: str(item[k]) for k in _RESOURCE_KEYS} for item in items or ())
+
+
+def _resources_for(
+    code: str,
+    display_name: str,
+    title: str | None,
+    url: str | None,
+    curated: dict[str, dict[str, Any]],
+) -> tuple[dict[str, str], ...]:
+    """Tài liệu phân loại của một nút (#121): nội dung đã biên soạn nếu có và hợp lệ; không thì bài tổng quan
+    (Wikipedia tìm kiếm, vì không biết tên bài) cộng một tài liệu `learn` miễn phí: URL của mô hình nếu qua luật, không thì
+    liên kết roadmap.sh. Loại URL trùng theo `url_key`; luôn từ 2 mục."""
+    domains = _curated_domains()
+    if found := _curated_resources(curated.get(code), domains):
+        return found
+    query = quote_plus(display_name)
+    items: list[dict[str, str]] = [
+        {
+            "title": f"Tổng quan về {display_name}",
+            "url": f"https://en.wikipedia.org/wiki/Special:Search?search={query}",
+            "kind": "overview",
+            "cost": "free",
+        }
+    ]
+    fallback_learn = {
+        "title": f"Tài liệu học {display_name} trên roadmap.sh",
+        "url": f"https://roadmap.sh/search?q={query}",
+        "kind": "learn",
+        "cost": "free",
+    }
+    seen = {url_key(items[0]["url"])}
+    for candidate in (_model_resource(title, url, domains), fallback_learn):
+        if candidate is not None and url_key(candidate["url"]) not in seen:
+            items.append(candidate)
+            break
+    return tuple(items)
+
+
+def _first_free_learn(resources: tuple[dict[str, str], ...]) -> dict[str, str]:
+    return next(r for r in resources if r["kind"] == "learn" and r["cost"] == "free")
+
 
 
 def _extract_skills_from_text(document_chars: str) -> list[str]:
@@ -313,7 +384,7 @@ def _normalize_plan(
     vocab_map = {s.code: s for s in inp.vocab}
     market_map = {s.code: s for s in inp.market_skills}
     allowed_stage_codes = set(market_map) if market_map else set(vocab_map)
-    curated = {**inp.reference_nodes, **_curated_reference_nodes()}
+    curated = {**_curated_reference_nodes(), **inp.reference_nodes}
 
     cv_skills = list(
         dict.fromkeys(
@@ -377,20 +448,22 @@ def _normalize_plan(
                 str(node.get("blurb", "")),
                 _default_blurb(display_name, inp.role_label, inp.level_label, mkt.group if mkt else None),
             )
-            res_title, res_url = _safe_resource(
+            resources = _resources_for(
                 code,
                 display_name,
                 node.get("resource_title") if isinstance(node.get("resource_title"), str) else None,
                 node.get("resource_url") if isinstance(node.get("resource_url"), str) else None,
                 curated,
             )
+            main = _first_free_learn(resources)
             nodes_out.append(
                 RawStageNode(
                     skill=code,
                     prerequisite_for=prereqs,
                     blurb=blurb,
-                    resource_title=res_title,
-                    resource_url=res_url,
+                    resource_title=main["title"],
+                    resource_url=main["url"],
+                    resources=resources,
                 )
             )
         normalized_stages.append(RawStage(title=title, choose_one=choose_one, skills=nodes_out))
@@ -434,7 +507,7 @@ def build_fallback_plan(inp: AdvisorInput) -> RawAdvisorPlan:
     cv_skills = _extract_skills_from_text(inp.document_chars)
     market_map = {s.code: s for s in inp.market_skills}
     vocab_map = {s.code: s for s in inp.vocab}
-    curated = {**inp.reference_nodes, **_curated_reference_nodes()}
+    curated = {**_curated_reference_nodes(), **inp.reference_nodes}
     forward_by_skill: dict[str, list[str]] = {}
     for target_code, node_meta in curated.items():
         reqs = node_meta.get("requires", ()) if isinstance(node_meta, dict) else ()
@@ -455,14 +528,11 @@ def build_fallback_plan(inp: AdvisorInput) -> RawAdvisorPlan:
             ref_nodes = []
             for c in topic_skills:
                 node = curated.get(c, {})
-                res = node.get("resource", {}) if isinstance(node.get("resource"), dict) else {}
                 ref_nodes.append(
                     {
                         "skill": c,
                         "prerequisite_for": sorted(set(forward_by_skill.get(c, ())) & set(market_map)),
                         "blurb": node.get("blurb", ""),
-                        "resource_title": res.get("title", ""),
-                        "resource_url": res.get("url", ""),
                     }
                 )
             stages_raw.append(

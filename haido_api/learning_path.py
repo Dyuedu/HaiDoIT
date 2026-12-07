@@ -7,7 +7,7 @@ Chặng là chủ đề khai báo sẵn (`topic_stages`); cạnh tiên quyết l
 nút, chu trình) ra `PathGraphError`, không `KeyError` hay `RecursionError`.
 """
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -169,7 +169,7 @@ def build_stages(
             prerequisite_for=sorted(needed_by[code]),
             have=False,
             blurb=node["blurb"],
-            resource=PathResource(**node["resource"]),
+            resources=[PathResource(**item) for item in node["resources"]],
         )
 
     ordered = order_topics(stages, requires, stats, groups)
@@ -182,6 +182,23 @@ def build_stages(
         )
         for number, (topic, codes) in enumerate(zip(stages, ordered, strict=True), start=1)
     ]
+
+
+def missing_codes(
+    rows: Iterable[tuple[str, str | None, float | None]], on_path: Collection[str]
+) -> list[str]:
+    """Mã kỹ năng `core` hoặc `common` của ô mà `on_path` không có: core trước common, tỷ lệ giảm dần, rồi mã A-Z.
+
+    `rows` là (mã, nhóm, tỷ lệ) của cùng ô đã dùng để dựng lộ trình. Ô bị ẩn (nhóm `None`) không có dòng nào thuộc hai
+    nhóm này nên kết quả rỗng.
+    """
+    wanted = [
+        (code, group, value)
+        for code, group, value in rows
+        if group in ("core", "common") and code not in on_path
+    ]
+    wanted.sort(key=lambda row: (row[1] != "core", -(row[2] or 0.0), row[0]))
+    return [code for code, _, _ in wanted]
 
 
 def foundation_targets(

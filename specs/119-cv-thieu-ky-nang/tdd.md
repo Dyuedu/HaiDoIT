@@ -46,3 +46,7 @@ Lý do: người dùng báo "Sao chép link lộ trình" không hoạt động. 
 ## Đợt 2026-12-07
 
 Thêm cv_gaps, dùng một lần gọi có schema và ánh xạ operation 1. Giao diện dùng tiến trình SSE và còn đọc JSON cũ. Đọc bằng chứng ở specs/194-ket-qua-cv, specs/203-tien-trinh-cv, specs/204-kiem-thu-cv-rieng-tu.
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121. Đợt này sửa file mà issue này từng đụng (`advisor-roadmap`); hành vi và AC của issue này không đổi, nên không có RED mới. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.

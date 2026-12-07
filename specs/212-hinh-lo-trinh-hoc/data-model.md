@@ -43,3 +43,7 @@ Không thêm bảng, cột hay revision Alembic (không đổi ở cả hai đ�
 ## Đợt B của #217 (2026-11-25)
 
 Không đổi bảng. `PathStage` thêm `title` và `choose_one`; file lộ trình thêm `topics` (`title`, `choose_one`, `skills`) cho mỗi vai trò.
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Không đổi bảng, cột hay revision Alembic. Đổi hình JSON: nội dung `learning_path.json` thêm `resource_domains` và `resources` (thay `resource`); response `learning-path` có `resources[]` với `kind`, `cost`, và `not_on_path`. Xem `docs/api/envelope-meta.md`, `docs/api/openapi.json`.

@@ -218,3 +218,7 @@ Lý do: AC2 của #139 gồm mức khớp, tín hiệu và câu Insights. `build
 ## Đợt #234 CI (2026-12-06)
 
 Lý do: job cổng trên CI giờ cài phụ thuộc của dự án (`uv sync --locked`) và chạy cổng bằng `uv run`, vì phần mức khớp của FR-22 cần pydantic. Phần thứ tự học của issue này không đổi. RED và GREEN: `specs/234-soi-tin-that/tdd.md`, mục "Đợt CI (2026-12-06)".
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121. Đợt này sửa file mà issue này từng đụng (`check_gates`, `haido_api/learning_path.py`); hành vi và AC của issue này không đổi, nên không có RED mới. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.

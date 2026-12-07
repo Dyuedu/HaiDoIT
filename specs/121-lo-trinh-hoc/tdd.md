@@ -17,3 +17,11 @@
 
 - RED: CI Python ở a780c75 báo 18 ca đỏ. Fixture tạo trùng ô AI/ML và Frontend, dùng Frontend làm ví dụ thiếu lộ trình, hoặc đòi mọi vai trò có chặng chọn một.
 - GREEN: 82 test qua trên PostgreSQL, gồm ba suite bị ảnh hưởng và kiểm tra độ phủ. Dùng Vai trò khác để kiểm tra trạng thái thiếu lộ trình. Chặng chọn một vẫn phải có ít nhất hai lựa chọn và hành vi chọn một của Backend vẫn được kiểm.
+
+## Đợt 2026-12-07: gộp với #380 (mười bốn vai trò mới) sang dạng `resources[]`
+
+- Lý do: #380 thêm 14 vai trò (138 nút) vào `learning_path.json` theo dạng cũ `resource: {title,url}`, trong khi thay đổi này đổi nội dung sang `resources[]` (hai đến năm tài liệu, phân loại overview, learn, practice, free, paid) kèm `resource_domains` và `not_on_path`.
+- Cách làm: giữ nguyên chủ đề, `requires`, `foundation` và lời dẫn của 14 vai trò; đổi từng nút sang `resources`. 43 mã kỹ năng dùng lại danh sách đã kiểm của Backend hoặc Data Engineer; 54 mã có liên kết mới (giữ liên kết của #380 làm tài liệu học miễn phí khi còn mở được và đúng chủ đề, thêm một bài Wikipedia làm tổng quan, một số có thêm bài thực hành). Thêm 26 tên miền mới vào `resource_domains` (tên miền chia sẻ như `jakevdp.github.io` và `www.gov.uk` ghi đúng tên miền).
+- Test của #380 còn kỳ vọng dạng cũ (`tests/api/test_advisor_learning_path_coverage.py`) đã sửa sang `resources`.
+- Mở thử mọi URL mới: Wikipedia qua API MediaWiki, còn lại GET một lần cộng tối đa một lần thử lại; các liên kết trả 404, 403 hoặc lỗi chứng chỉ được thay trước khi ghi vào file.
+- GREEN: `pytest tests/api` toàn bộ qua (gồm `test_fr23_blurbs.py` và cổng FR-24); `tests/steps tests/db`: 270 qua; phần còn lại của `tests/`: 1346 qua; Vitest 713 qua; `tsc --noEmit`, ESLint, `ruff check` sạch; `check_gates.py` 10 cổng qua.

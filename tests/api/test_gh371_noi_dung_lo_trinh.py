@@ -44,6 +44,7 @@ def test_gh371_vai_tro_chi_co_skills_va_topics_nap_duoc(tmp_path: Path) -> None:
         assert set(entry) == {"skills", "topics"}
     paths = _load(tmp_path, raw)
     assert set(paths) == set(raw["roles"]) and paths["backend"].nodes
+    assert set(raw) == {"_note", "resource_domains", "roles"}  # #121: thêm resource_domains
 
 
 def test_gh371_review_con_sot_la_loi_nam_ten_vai_tro(tmp_path: Path) -> None:
@@ -83,16 +84,16 @@ def test_gh371_blurb_rong_la_loi(tmp_path: Path, blurb: object) -> None:
 def test_gh371_url_khong_phai_https_la_loi(tmp_path: Path, url: object) -> None:
     raw = _raw()
     node = raw["roles"]["backend"]["skills"][0]
-    node["resource"]["url"] = url
+    node["resources"][0]["url"] = url
     with pytest.raises(ValueError, match=rf"backend.*{node['skill']}"):
         _load(tmp_path, raw)
 
 
-@pytest.mark.parametrize("resource", [{"url": "https://example.com"}, {"title": " ", "url": "https://example.com"}, None])
-def test_gh371_tai_lieu_thieu_tieu_de_la_loi(tmp_path: Path, resource: object) -> None:
+@pytest.mark.parametrize("item", [{"url": "https://example.com"}, {"title": " ", "url": "https://example.com"}, None])
+def test_gh371_tai_lieu_thieu_tieu_de_la_loi(tmp_path: Path, item: object) -> None:
     raw = _raw()
     node = raw["roles"]["backend"]["skills"][0]
-    node["resource"] = resource
+    node["resources"][0] = item
     with pytest.raises(ValueError, match=rf"backend.*{node['skill']}"):
         _load(tmp_path, raw)
 
@@ -136,7 +137,7 @@ def test_gh371_hinh_dang_ngoai_la_value_error_khong_phai_key_hay_type_error(tmp_
         ("node thiếu foundation", lambda e: _first_node(e).pop("foundation")),
         ("foundation không là bool", lambda e: _first_node(e).__setitem__("foundation", "yes")),
         ("node thiếu blurb", lambda e: _first_node(e).pop("blurb")),
-        ("node thiếu resource", lambda e: _first_node(e).pop("resource")),
+        ("node thiếu resources", lambda e: _first_node(e).pop("resources")),
         ("topic không là object", lambda e: e["topics"].__setitem__(0, "x")),
         ("topic thiếu title", lambda e: e["topics"][0].pop("title")),
         ("topic title rỗng", lambda e: e["topics"][0].__setitem__("title", " ")),

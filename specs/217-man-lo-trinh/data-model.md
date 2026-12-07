@@ -14,3 +14,7 @@ Không đổi bảng, cột, revision Alembic hay hình API. Không thêm khóa 
 | Câu quay về, số tin | `meta.cells[data.cell_id]` |
 
 Đợt 4 (2026-11-25): không đổi bảng; hình response và file lộ trình xem `specs/212-hinh-lo-trinh-hoc/data-model.md`.
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Không đổi bảng, cột hay revision Alembic. Đổi hình JSON: nội dung `learning_path.json` thêm `resource_domains` và `resources` (thay `resource`); response `learning-path` có `resources[]` với `kind`, `cost`, và `not_on_path`. Xem `docs/api/envelope-meta.md`, `docs/api/openapi.json`.

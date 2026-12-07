@@ -26,9 +26,17 @@ export interface SkillRateStat extends Stat {
   kind: "skill_rate";
 }
 
+export type ResourceKind = "overview" | "learn" | "practice";
+export type ResourceCost = "free" | "paid";
+
 export interface PathResource {
   title: string;
+  /** Link `https://`. */
   url: string;
+  /** `overview` giới thiệu chung, `learn` tài liệu chính, `practice` bài tập. */
+  kind: ResourceKind;
+  /** `free` hay `paid`: web ghi nhãn chữ. */
+  cost: ResourceCost;
 }
 
 export interface PathSkill {
@@ -43,7 +51,8 @@ export interface PathSkill {
   have: boolean;
   /** Lời dẫn viết sẵn, không có số ngoài tên công nghệ. */
   blurb: string;
-  resource: PathResource;
+  /** 2 đến 5 tài liệu, API đã xếp sẵn theo loại rồi miễn phí trước trả phí; web không xếp lại (AD-22). */
+  resources: PathResource[];
 }
 
 export interface PathStage {
@@ -71,6 +80,8 @@ export interface LearningPathData {
   have_on_path: number;
   path_size: number;
   have_ignored: string[];
+  /** Mã kỹ năng core hoặc common của ô mà lộ trình chưa có; API xếp sẵn. Rỗng khi `not_ready` hay nhóm bị ẩn. */
+  not_on_path: string[];
 }
 
 export interface LearningPathEnvelope {
@@ -99,16 +110,55 @@ function isOrdinal(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value > 0;
 }
 
+const KINDS: readonly string[] = ["overview", "learn", "practice"];
+const COSTS: readonly string[] = ["free", "paid"];
+
+/** Link đi thẳng vào `href`: chỉ https, không khoảng trắng, dấu gạch ngược hay `@` (cùng luật với API). */
+const RESOURCE_URL = /^https:\/\/[^\s\\@]+$/;
+
+/**
+ * Khóa so trùng của một link tài liệu, cùng luật với API: tên miền viết thường, đường dẫn bỏ `/` cuối, bỏ fragment,
+ * giữ query. Dùng làm `key` React; link đã qua `isPathResources`.
+ */
+export function resourceKey(url: string): string {
+  const parts = new URL(url);
+  const query = parts.search === "" || parts.search === "?" ? "" : parts.search;
+  return `${parts.hostname.toLowerCase()}${parts.pathname.replace(/\/+$/, "")}${query}`;
+}
+
+/** Thứ tự của một tài liệu: loại (overview, learn, practice) rồi miễn phí trước trả phí. */
+function resourceRank(item: { kind: string; cost: string }): number {
+  return KINDS.indexOf(item.kind) * 2 + (item.cost === "paid" ? 1 : 0);
+}
+
+/**
+ * 2 đến 5 tài liệu, mỗi cái đủ tên, link hợp lệ, loại và chi phí hợp lệ, xếp đúng thứ tự API cam kết. Web không xếp lại
+ * (AD-22), nên thứ tự sai là hợp đồng sai.
+ */
+export function isPathResources(value: unknown): value is PathResource[] {
+  if (!Array.isArray(value) || value.length < 2 || value.length > 5) return false;
+  const valid = value.every(
+    (item) =>
+      isRecord(item) &&
+      isNonEmptyString(item.title) &&
+      typeof item.url === "string" &&
+      RESOURCE_URL.test(item.url) &&
+      typeof item.kind === "string" &&
+      KINDS.includes(item.kind) &&
+      typeof item.cost === "string" &&
+      COSTS.includes(item.cost),
+  );
+  if (!valid) return false;
+  const ranks = (value as PathResource[]).map(resourceRank);
+  return ranks.every((rank, index) => index === 0 || ranks[index - 1] <= rank);
+}
+
 function isPathSkill(value: unknown, cellId: string): value is PathSkill {
-  if (!isRecord(value) || !isRecord(value.rate) || !isRecord(value.resource)) return false;
-  const { rate, resource } = value;
+  if (!isRecord(value) || !isRecord(value.rate) || !isPathResources(value.resources)) return false;
+  const { rate } = value;
   if (typeof value.skill !== "string" || !isSkillCode(value.skill)) return false;
   if (typeof value.have !== "boolean" || !isNonEmptyString(value.blurb)) return false;
   if (!isStringArray(value.foundation_for) || !isStringArray(value.prerequisite_for)) return false;
-  // Link đi thẳng vào `href`: chỉ nhận https.
-  if (!isNonEmptyString(resource.title) || typeof resource.url !== "string" || !/^https:\/\/\S+$/.test(resource.url)) {
-    return false;
-  }
   if (rate.kind !== "skill_rate" || rate.cell_id !== cellId) return false;
   if (rate.display === "null_data") return rate.value === null && value.group === null;
   return (
@@ -136,9 +186,11 @@ function isEnvelope(body: unknown): body is LearningPathEnvelope {
   if (!isNonEmptyString(data.role) || !isNonEmptyString(data.level)) return false;
   if (!isNonEmptyString(data.entry_cell_id) || !hasCell(meta, data.entry_cell_id)) return false;
   if (!Array.isArray(data.stages) || !isCount(data.have_on_path) || !isCount(data.path_size)) return false;
-  if (data.have_on_path > data.path_size || !isStringArray(data.have_ignored)) return false;
+  if (data.have_on_path > data.path_size || !isStringArray(data.have_ignored) || !isStringArray(data.not_on_path)) {
+    return false;
+  }
   if (data.current_stage !== null && !isOrdinal(data.current_stage)) return false;
-  if (data.status === "not_ready") return data.stages.length === 0;
+  if (data.status === "not_ready") return data.stages.length === 0 && data.not_on_path.length === 0;
   if (data.status !== "ready" || data.stages.length === 0) return false;
   const cellId = data.cell_id;
   if (!isNonEmptyString(cellId) || !hasCell(meta, cellId)) return false;

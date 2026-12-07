@@ -9,7 +9,8 @@
     "current_stage": null,
     "have_on_path": 0,
     "path_size": 0,
-    "have_ignored": []
+    "have_ignored": [],
+    "not_on_path": []
   },
   "meta": {
     "snapshot_date": "2026-11-03",

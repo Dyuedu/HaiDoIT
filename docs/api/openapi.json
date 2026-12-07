@@ -2599,6 +2599,15 @@
             "type": "array",
             "title": "Have Ignored",
             "description": "Mã hợp lệ trong `?have=` không có trên lộ trình này, xếp A–Z."
+          },
+          "not_on_path": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "title": "Not On Path",
+            "description": "Mã kỹ năng `core` hoặc `common` của ô đã dùng (`cell_id`, sau khi quay về) mà nội dung của vai trò không có nút\nvà người dùng chưa có (`have`; ở luồng CV là kỹ năng đọc từ CV cộng `have`): core trước common, tỷ lệ giảm dần, rồi\nmã A–Z. Tính theo nội dung biên soạn của vai trò, không theo kế hoạch đã được mô hình tỉa. Rỗng khi nhóm bị ẩn (`null_data`) hoặc `not_ready`. Web hiện câu\n\"các kỹ năng phổ biến ở cấp này chưa có trong lộ trình\" kèm tên; không tự tính (AD-22)."
           }
         },
         "additionalProperties": false,
@@ -2613,7 +2622,8 @@
           "current_stage",
           "have_on_path",
           "path_size",
-          "have_ignored"
+          "have_ignored",
+          "not_on_path"
         ],
         "title": "LearningPathData",
         "description": "`data` của `GET /api/v1/learning-path`."
@@ -3011,17 +3021,27 @@
           "url": {
             "type": "string",
             "title": "Url",
-            "description": "Link `https://`."
+            "description": "Link `https://` không có dấu gạch ngược, `@`, khoảng trắng hay cổng; fragment được phép. Hai link của cùng một kỹ\nnăng không được trùng sau khi chuẩn hóa (tên miền viết thường, bỏ `/` cuối, bỏ fragment, giữ query)."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ResourceKind",
+            "description": "`overview`, `learn` hoặc `practice`."
+          },
+          "cost": {
+            "$ref": "#/components/schemas/ResourceCost",
+            "description": "`free` hoặc `paid`; web ghi nhãn chữ \"Miễn phí\" hoặc \"Trả phí\"."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "title",
-          "url"
+          "url",
+          "kind",
+          "cost"
         ],
         "title": "PathResource",
-        "description": "Một tài liệu miễn phí cho kỹ năng."
+        "description": "Một tài liệu của kỹ năng, có loại và chi phí (#121)."
       },
       "PathSkill": {
         "properties": {
@@ -3076,9 +3096,15 @@
             "title": "Blurb",
             "description": "Lời dẫn viết sẵn: không chữ số ngoài tên công nghệ, không `%` (FR-23)."
           },
-          "resource": {
-            "$ref": "#/components/schemas/PathResource",
-            "description": "Một tài liệu miễn phí."
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/PathResource"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Resources",
+            "description": "2 đến 5 tài liệu, xếp sẵn theo loại (`overview`, `learn`, `practice`), cùng loại thì miễn phí trước trả phí. Có ít\nnhất một `learn` miễn phí, tối đa một `overview`, URL không trùng. Web không sắp xếp lại (AD-22)."
           }
         },
         "additionalProperties": false,
@@ -3091,7 +3117,7 @@
           "prerequisite_for",
           "have",
           "blurb",
-          "resource"
+          "resources"
         ],
         "title": "PathSkill",
         "description": "Một kỹ năng trên lộ trình."
@@ -4444,6 +4470,23 @@
         ],
         "title": "RepostedFact",
         "description": "D4 (tin đăng lại nhiều lần): vòng đời của tin thu thập khớp."
+      },
+      "ResourceCost": {
+        "type": "string",
+        "enum": [
+          "free",
+          "paid"
+        ],
+        "title": "ResourceCost"
+      },
+      "ResourceKind": {
+        "type": "string",
+        "enum": [
+          "overview",
+          "learn",
+          "practice"
+        ],
+        "title": "ResourceKind"
       },
       "RoleForTitleData": {
         "properties": {

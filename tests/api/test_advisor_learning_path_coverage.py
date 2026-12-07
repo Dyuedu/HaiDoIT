@@ -9,4 +9,4 @@ def test_advisor_covers_all_specific_roles() -> None:
     assert set(paths) == set(load_rules().roles) - {"other"}
     for path in paths.values():
         assert len(path.topics) >= 3
-        assert all(node["resource"]["url"].startswith("https://") for node in path.nodes.values())
+        assert all(r["url"].startswith("https://") for node in path.nodes.values() for r in node["resources"])

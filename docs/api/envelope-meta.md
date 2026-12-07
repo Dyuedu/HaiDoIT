@@ -405,9 +405,13 @@ trên số mã gửi lên, trước khi loại trùng (150 mã khác nhau cộng
         { "skill": "java",
           "rate": { "value": 0.6538461538461539, "kind": "skill_rate", "display": "shown", "cell_id": "vn.backend.entry" },
           "group": "core", "foundation_for": [], "prerequisite_for": ["rest_api", "spring_boot", "unit_testing"],
-          "have": false, "blurb": "…", "resource": { "title": "Học Java (dev.java)", "url": "https://dev.java/learn/" } } ] }
+          "have": false, "blurb": "…",
+          "resources": [
+            { "title": "Tổng quan về Java", "url": "https://en.wikipedia.org/wiki/Java_(programming_language)", "kind": "overview", "cost": "free" },
+            { "title": "Học Java (dev.java)", "url": "https://dev.java/learn/", "kind": "learn", "cost": "free" } ] } ] }
     ],
-    "current_stage": 1, "have_on_path": 0, "path_size": 14, "have_ignored": []
+    "current_stage": 1, "have_on_path": 0, "path_size": 14, "have_ignored": [],
+    "not_on_path": ["docker", "linux"]
   },
   "meta": { "…": "…", "cells": { "vn.backend.entry": { "n": 52, "…": "…" } } }
 }
@@ -433,7 +437,8 @@ trên số mã gửi lên, trước khi loại trùng (150 mã khác nhau cộng
   chỉ cạnh trực tiếp. Chỉ kỹ năng nền tảng mới được `company_specific`. Khi nhóm bị ẩn (`null_data`), `foundation_for`
   rỗng vì chưa biết nhóm của ai.
 - `blurb`: lời dẫn viết sẵn, không có chữ số ngoài tên công nghệ, không `%` (FR-23), không nói bao nhiêu tin đòi kỹ
-  năng. Quy tắc kiểm nằm ở `haido_core/vocab/prepared_text.py` (cổng #138 dùng lại). `resource`: một link `https://` miễn phí.
+  năng. Quy tắc kiểm nằm ở `haido_core/vocab/prepared_text.py` (cổng #138 dùng lại). `resources`: 2 đến 5 tài liệu `{title, url, kind, cost}` (#121). `kind`: `overview` (giới thiệu chung), `learn` (tài liệu chính thức, hướng dẫn, khóa học, sách), `practice` (bài tập, dự án). `cost`: `free` (đọc được không phải trả tiền, dự thính miễn phí tính là `free`) hoặc `paid`. Luôn có ít nhất một `learn` miễn phí, tối đa một `overview`, URL không trùng, xếp sẵn theo loại (`overview`, `learn`, `practice`) và trong cùng loại miễn phí trước trả phí. Web gom theo loại, ghi nhãn chữ "Miễn phí" hay "Trả phí", không xếp lại (AD-22).
+- `not_on_path`: mã kỹ năng `core` hoặc `common` của ô đã dùng (`cell_id`, sau khi quay về) mà nội dung của vai trò không có nút. Thứ tự: `core` trước `common`, tỷ lệ giảm dần, mã A–Z. Rỗng khi nhóm bị ẩn (`null_data`) hoặc `not_ready`; không trùng và không có trên lộ trình. Web nêu tên các kỹ năng này trong một câu không có số.
 - `have_on_path`/`path_size` là "N of M skills on this path". `current_stage` là chặng đầu chưa xong,
   `null` nếu mọi chặng đã xong hoặc `not_ready`. `have_ignored`: mã hợp lệ không có trên lộ trình, A–Z.
 - `status = not_ready` (200, không phải lỗi): không có chặng, `cell_id = null`, `current_stage = null`, hai số đếm bằng 0;

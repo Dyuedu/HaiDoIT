@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-05
 
-**Status**: Đã làm xong, chờ merge. Đã sửa theo review 2026-12-05 (kiểm lúc nạp đầy đủ, từ vựng thật, URL, test không ghim danh sách vai trò). Đợt 2026-12-07 (#115, review fixes): #115 sửa 6 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
+**Status**: Đợt 2026-12-07 (#121, DEC-14 sửa): tài liệu thành `resources` (2 đến 5, có `kind` và `cost`, cho phép trả phí có nhãn) và thêm `not_on_path`; xem phần "Đợt 2026-12-07 (#121, DEC-14 sửa)" ở cuối file. AC của issue này về "một link miễn phí cho mỗi kỹ năng, không có khóa học trả phí" được người dùng sửa ngày 2026-12-07: nay là 2 đến 5 tài liệu có phân loại, trả phí được phép khi có nhãn và luôn có ít nhất một `learn` miễn phí. (Cũ:) Đã làm xong, chờ merge. Đã sửa theo review 2026-12-05 (kiểm lúc nạp đầy đủ, từ vựng thật, URL, test không ghim danh sách vai trò). Đợt 2026-12-07 (#115, review fixes): #115 sửa 6 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#371](https://github.com/Dyuedu/HaiDoIT/issues/371) — DEC-14: learning-path content no longer needs a lecturer review. Quyết định của người dùng ngày 2026-12-05. #96 đóng vì đã bị thay thế.
 
@@ -50,3 +50,35 @@ Các issue từng ghi "giảng viên rà soát" là điều kiện (#121, #213, 
 ## Ngoài phạm vi
 
 - Thêm vai trò mới (#372, #373); đổi kỹ năng, lời dẫn hay tài liệu hiện có.
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Lý do sửa: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121.
+
+AC của issue này về "một link miễn phí cho mỗi kỹ năng, không có khóa học trả phí" được người dùng sửa ngày 2026-12-07: nay là 2 đến 5 tài liệu có phân loại, trả phí được phép khi có nhãn và luôn có ít nhất một `learn` miễn phí.
+
+Scenario của đợt này (mỗi AC của thay đổi có một scenario; test nằm ở `tests/api/test_gh121_tai_lieu_lo_trinh.py` và `web/tests/gh121-tai-lieu-lo-trinh.test.tsx`):
+
+1. **Given** file nội dung có kỹ năng với `resources` gồm 2 đến 5 tài liệu `{title, url, kind, cost}` đúng luật, **When** `load_paths`, **Then** nạp được và giữ nguyên thứ tự; **Given** khóa cũ `resource`, hoặc `resources` ngoài 2 đến 5 mục, tiêu đề rỗng, URL không `https://` có tên miền, `kind` hay `cost` ngoài tập, khóa thừa hay thiếu, URL trùng trong cùng kỹ năng, **Then** `ValueError` nêu vai trò và mã kỹ năng, không nạp nửa vời.
+2. **Given** một kỹ năng, **When** nạp, **Then** có ít nhất một tài liệu `learn` miễn phí, tối đa một `overview`, xếp theo loại (`overview`, `learn`, `practice`) và trong cùng loại miễn phí trước trả phí; ngược lại là `ValueError`.
+3. **Given** `resource_domains` (list không rỗng các tên miền viết thường, không trùng) ở cấp trên của file, **When** nạp, **Then** tên miền của URL phải bằng một mục hoặc là tên miền phụ của nó (`docs.python.org` khớp `python.org`, `evilpython.org` thì không); thiếu hay sai `resource_domains`, hay khóa lạ ở cấp trên (ngoài `_note`, `resource_domains`, `roles`), là `ValueError`.
+4. **Given** `GET /api/v1/learning-path` ở vai trò có lộ trình, **When** đọc `data.stages[].skills[]`, **Then** mỗi kỹ năng có `resources` (2 đến 5, đúng luật trên, schema kiểm lại) thay cho `resource`; `PathResource` có `kind` và `cost`.
+5. **Given** ô đã dùng (sau khi quay về) có kỹ năng `core` hoặc `common` mà vai trò không có nút, **When** gọi, **Then** `data.not_on_path` là mã các kỹ năng đó, core trước common, tỷ lệ giảm dần, mã A-Z; rỗng khi nhóm bị ẩn hay `not_ready`; không trùng và không có trên lộ trình (schema kiểm).
+6. **Given** màn lộ trình, **When** mở ngăn một kỹ năng, **Then** tài liệu gom dưới "Tìm hiểu" (overview), "Học" (learn), "Thực hành" (practice), bỏ nhóm rỗng, giữ thứ tự API; mỗi link có nhãn chữ "Miễn phí" hoặc "Trả phí" và mở tab mới với `rel="noopener noreferrer"`.
+7. **Given** `not_on_path` không rỗng, **When** mở màn lộ trình, **Then** có một câu "Các kỹ năng phổ biến ở cấp này chưa có trong lộ trình: A, B." (tên theo từ vựng, không chữ số, không đếm); rỗng thì không có câu.
+8. **Given** envelope có `resources` sai hợp đồng hay thiếu `not_on_path`, **When** web đọc, **Then** coi là không đọc được (như mọi lỗi hợp đồng khác).
+
+## Đợt 2026-12-07 (sửa theo review của #121)
+
+Lý do: review của thay đổi #121 yêu cầu một luật URL dùng chung, `resource_domains` chặt hơn, luồng CV theo cùng luật, `not_on_path` có nghĩa rõ, một chủ đề nội dung sai, và vài chỗ web.
+
+**AC trên GitHub được sửa theo quyết định của người dùng ngày 2026-12-07** (phiên chính cập nhật GitHub; đợt này không sửa GitHub): #121 AC4 "một tài liệu miễn phí" nay là 2 đến 5 tài liệu có phân loại; các hàng bảng và AC2 của #371 nói "một link miễn phí cho mỗi kỹ năng, không có khóa học trả phí" nay cho phép trả phí có nhãn, luôn có ít nhất một `learn` miễn phí; tiêu đề #218 theo đó. Không AC nào khác của issue này đổi.
+
+Scenario của đợt này (test nằm ở `tests/api/test_gh121_tai_lieu_lo_trinh.py`, `tests/core/test_gh121_advisor_resources.py`, `tests/api/test_advisor_roadmap.py`, `web/tests/gh121-tai-lieu-lo-trinh.test.tsx`):
+
+9. **Given** một URL tài liệu, **When** nạp nội dung, kiểm schema `PathResource` hay dựng lộ trình từ CV, **Then** cùng một luật (`haido_core/domain/resource_url.py`): chỉ `https://`, không có dấu gạch ngược, `@`, khoảng trắng hay cổng; fragment được phép; hai URL của cùng một kỹ năng trùng nhau khi tên miền viết thường, đường dẫn bỏ `/` cuối, bỏ fragment, giữ query. Loader và luồng CV còn đòi tên miền thuộc `resource_domains`; schema chỉ kiểm cú pháp vì không thấy danh sách.
+10. **Given** `resource_domains`, **When** nạp, **Then** mục là hậu tố dùng chung (`github.io`, `gitlab.io`, `herokuapp.com`, `js.org`, `netlify.app`, `vercel.app`, `pages.dev`, `blogspot.com`, `web.app`, `firebaseapp.com`) hay đuôi cấp hai của quốc gia (đúng hai nhãn, nhãn đầu thuộc `co, com, or, go, ac, gov, edu, net, org`, nhãn sau hai chữ cái, như `or.jp`, `co.uk`, `com.vn`) là `ValueError`. File nội dung ghi tên miền cụ thể (`google.github.io`, `learngitbranching.js.org`, `the-internet.herokuapp.com`, `www.irodori.jpf.go.jp`, `www.nhk.or.jp`) và không có mục nào mà không URL nào dùng.
+11. **Given** lộ trình dựng từ CV, **When** nút có `resources` đã biên soạn đúng luật, **Then** dùng nguyên; sai bất kỳ chỗ nào thì dùng bản dự phòng, không bao giờ 500; nút của chính vai trò đang hỏi thắng nút của vai trò khác. Không có nội dung: bài tổng quan `overview` (tìm Wikipedia theo tên) cộng một `learn` miễn phí là URL của mô hình khi nó qua luật chung và thuộc `resource_domains`, không thì liên kết roadmap.sh; loại URL trùng theo khóa chuẩn hóa; luôn từ 2 mục; tiêu đề của mô hình cắt ở 120 ký tự.
+12. **Given** `not_on_path`, **When** tính, **Then** là kỹ năng `core` hoặc `common` của ô mà nội dung của vai trò không có nút, trừ kỹ năng người dùng đã có (`have` ở luồng thống kê; CV cộng `have` ở luồng CV) và trừ kỹ năng đã nằm trên lộ trình (hợp đồng schema). Luồng CV tính theo nội dung biên soạn, không theo kế hoạch đã tỉa của mô hình. Web ghi nguyên văn câu cũ, không chữ số.
+13. **Given** nội dung `backend`, **When** đọc chủ đề "Framework phía máy chủ" (`choose_one`), **Then** không còn `hibernate` và `entity_framework` (ORM, không thay nhau với framework); hai kỹ năng nằm ở chủ đề không `choose_one` "ORM và truy cập dữ liệu" ngay sau đó.
+14. **Given** envelope, **When** web kiểm, **Then** từ chối URL có `\` hay `@`, `resources` sai thứ tự loại, và `not_ready` có `not_on_path` không rỗng; liên kết tài liệu có `break-words min-w-0`; `key` React là khóa chuẩn hóa; có fixture từ API giả với `not_on_path` không rỗng được dựng thành câu trên màn.

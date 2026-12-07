@@ -358,6 +358,11 @@ export function LearningPathScreen({
             {view.nText && <p className="mt-1 mb-0 font-mono text-footer text-text-muted">{view.nText}</p>}
           </div>
         )}
+        {view.notOnPathText && (
+          <p data-testid="not-on-path" className="m-0 text-body-md text-text-secondary">
+            {view.notOnPathText}
+          </p>
+        )}
         {missingName && (
           <p data-testid="insight-sentence" className="m-0 text-body-md text-amber-soft">
             {missingName} không nằm trên lộ trình của vai trò này.

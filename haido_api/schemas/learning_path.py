@@ -5,7 +5,6 @@ Lộ trình đã xếp sẵn (AD-7). Mỗi chặng là một chủ đề có tê
 (nhóm, tỷ lệ giảm dần, mã kỹ năng A–Z), do phép 8 (`order_path`) quyết định; không có khóa xếp thứ hai.
 """
 
-import re
 from collections import Counter
 from collections.abc import Sequence
 from enum import StrEnum
@@ -18,6 +17,7 @@ from haido_core.domain.envelope import CellId, Ordinal, Stat
 from haido_core.domain.path_order import PathOrderer
 from haido_core.domain.registry import PathRequest, SkillBand
 from haido_core.domain.registry import PathSkill as RegistryPathSkill
+from haido_core.domain.resource_url import url_key, url_problem
 from haido_core.vocab.skills import is_skill_code
 
 _CONFIG = ConfigDict(
@@ -29,7 +29,6 @@ _BAND_OF_GROUP: dict[str | None, SkillBand] = {
     "company_specific": SkillBand.RARE,
     None: SkillBand.RARE,
 }
-_HTTPS = re.compile(r"https://\S+")
 
 SkillCode = Annotated[str, Field(max_length=40)]
 
@@ -42,8 +41,34 @@ class PathStatus(StrEnum):
     """Chưa có lộ trình trong file nội dung: không có chặng; web gợi ý hồ sơ kỹ năng (`skill-rates`)."""
 
 
+class ResourceKind(StrEnum):
+    OVERVIEW = "overview"
+    """Giới thiệu chung, định nghĩa (ví dụ Wikipedia)."""
+
+    LEARN = "learn"
+    """Tài liệu chính thức, hướng dẫn, khóa học, sách."""
+
+    PRACTICE = "practice"
+    """Bài tập, phòng thực hành, dự án."""
+
+
+class ResourceCost(StrEnum):
+    FREE = "free"
+    """Đọc được nội dung mà không phải trả tiền (khóa cho dự thính miễn phí cũng tính)."""
+
+    PAID = "paid"
+
+
+_KIND_ORDER = {
+    ResourceKind.OVERVIEW: 0,
+    ResourceKind.LEARN: 1,
+    ResourceKind.PRACTICE: 2,
+}
+MIN_RESOURCES, MAX_RESOURCES = 2, 5
+
+
 class PathResource(BaseModel):
-    """Một tài liệu miễn phí cho kỹ năng."""
+    """Một tài liệu của kỹ năng, có loại và chi phí (#121)."""
 
     model_config = _CONFIG
 
@@ -51,12 +76,19 @@ class PathResource(BaseModel):
     """Tên tài liệu."""
 
     url: str
-    """Link `https://`."""
+    """Link `https://` không có dấu gạch ngược, `@`, khoảng trắng hay cổng; fragment được phép. Hai link của cùng một kỹ
+    năng không được trùng sau khi chuẩn hóa (tên miền viết thường, bỏ `/` cuối, bỏ fragment, giữ query)."""
+
+    kind: ResourceKind
+    """`overview`, `learn` hoặc `practice`."""
+
+    cost: ResourceCost
+    """`free` hoặc `paid`; web ghi nhãn chữ "Miễn phí" hoặc "Trả phí"."""
 
     @model_validator(mode="after")
     def _link_https(self) -> Self:
-        if not _HTTPS.fullmatch(self.url):
-            raise ValueError("url phải là link https.")
+        if (problem := url_problem(self.url)) is not None:
+            raise ValueError(f"url phải là link https hợp lệ ({problem}).")
         return self
 
 
@@ -89,8 +121,11 @@ class PathSkill(BaseModel):
     blurb: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     """Lời dẫn viết sẵn: không chữ số ngoài tên công nghệ, không `%` (FR-23)."""
 
-    resource: PathResource
-    """Một tài liệu miễn phí."""
+    resources: Annotated[
+        list[PathResource], Field(min_length=MIN_RESOURCES, max_length=MAX_RESOURCES)
+    ]
+    """2 đến 5 tài liệu, xếp sẵn theo loại (`overview`, `learn`, `practice`), cùng loại thì miễn phí trước trả phí. Có ít
+    nhất một `learn` miễn phí, tối đa một `overview`, URL không trùng. Web không sắp xếp lại (AD-22)."""
 
     @model_validator(mode="after")
     def _kiem_tung_ky_nang(self) -> Self:
@@ -103,11 +138,29 @@ class PathSkill(BaseModel):
             raise ValueError("rate là null_data thì group phải là null.")
         if not hidden and self.group is None:
             raise ValueError("rate có giá trị thì group phải có.")
+        _check_resource_list(self)
         if self.group == "company_specific" and not self.foundation_for:
             raise ValueError(
                 f"{self.skill}: kỹ năng riêng công ty chỉ vào lộ trình khi là nền tảng (FR-20)."
             )
         return self
+
+
+def _check_resource_list(skill: "PathSkill") -> None:
+    items = skill.resources
+    if not any(
+        r.kind is ResourceKind.LEARN and r.cost is ResourceCost.FREE for r in items
+    ):
+        raise ValueError(f"{skill.skill}: phải có ít nhất một tài liệu learn miễn phí.")
+    if sum(r.kind is ResourceKind.OVERVIEW for r in items) > 1:
+        raise ValueError(f"{skill.skill}: tối đa một tài liệu overview.")
+    if len({url_key(r.url) for r in items}) != len(items):
+        raise ValueError(f"{skill.skill}: URL tài liệu trùng nhau.")
+    keys = [(_KIND_ORDER[r.kind], r.cost is ResourceCost.PAID) for r in items]
+    if keys != sorted(keys):
+        raise ValueError(
+            f"{skill.skill}: tài liệu phải xếp theo loại, cùng loại thì miễn phí trước."
+        )
 
 
 class PathStage(BaseModel):
@@ -206,6 +259,12 @@ class LearningPathData(BaseModel):
     have_ignored: list[SkillCode]
     """Mã hợp lệ trong `?have=` không có trên lộ trình này, xếp A–Z."""
 
+    not_on_path: list[SkillCode]
+    """Mã kỹ năng `core` hoặc `common` của ô đã dùng (`cell_id`, sau khi quay về) mà nội dung của vai trò không có nút
+    và người dùng chưa có (`have`; ở luồng CV là kỹ năng đọc từ CV cộng `have`): core trước common, tỷ lệ giảm dần, rồi
+    mã A–Z. Tính theo nội dung biên soạn của vai trò, không theo kế hoạch đã được mô hình tỉa. Rỗng khi nhóm bị ẩn (`null_data`) hoặc `not_ready`. Web hiện câu
+    "các kỹ năng phổ biến ở cấp này chưa có trong lộ trình" kèm tên; không tự tính (AD-22)."""
+
     @model_validator(mode="after")
     def _trang_thai(self) -> Self:
         if self.status is PathStatus.NOT_READY:
@@ -213,6 +272,8 @@ class LearningPathData(BaseModel):
                 raise ValueError("not_ready thì không có chặng.")
             if self.cell_id is not None:
                 raise ValueError("not_ready thì cell_id phải là null.")
+            if self.not_on_path:
+                raise ValueError("not_ready thì not_on_path phải rỗng.")
             if self.current_stage is not None or self.have_on_path or self.path_size:
                 raise ValueError(
                     "not_ready thì current_stage là null, have_on_path và path_size là 0."
@@ -295,9 +356,18 @@ class LearningPathData(BaseModel):
             raise ValueError(
                 f"current_stage phải là {want}, nhận {self.current_stage}."
             )
+        on_path = {s.skill for s in skills}
+        if len(set(self.not_on_path)) != len(self.not_on_path):
+            raise ValueError("not_on_path không được trùng mã.")
+        listed = sorted(c for c in self.not_on_path if c in on_path)
+        if listed:
+            raise ValueError(
+                f"not_on_path có mã đã có trên lộ trình: {', '.join(listed)}."
+            )
+        if not all(is_skill_code(c) for c in self.not_on_path):
+            raise ValueError("not_on_path chỉ gồm mã đúng định dạng.")
         if self.have_ignored != sorted(set(self.have_ignored)):
             raise ValueError("have_ignored phải xếp A–Z và không trùng.")
-        on_path = {s.skill for s in skills}
         bad = [c for c in self.have_ignored if c in on_path or not is_skill_code(c)]
         if bad:
             raise ValueError(
