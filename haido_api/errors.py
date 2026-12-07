@@ -21,6 +21,7 @@ from haido_api.schemas.error import ErrorBody, ErrorEnvelope
 from haido_api.schemas.posting import POSTING_READ_ERRORS, POSTING_READ_MESSAGES
 from haido_api.uploads import UploadRejected
 from haido_core.extract import AdvisorGenerationError, UnreadableCvError
+from haido_core.extract_budget import BudgetExhausted, BudgetUnavailable
 
 logger = logging.getLogger("haido_api")
 
@@ -144,7 +145,17 @@ async def _internal_error(request: Request, exc: Exception) -> JSONResponse:
     return error_response(500, "internal_error", "Máy chủ gặp lỗi ngoài dự kiến.")
 
 
+async def _budget_exhausted(_: Request, exc: BudgetExhausted) -> JSONResponse:
+    return error_response(429, "model_budget_exhausted", str(exc))
+
+
+async def _budget_unavailable(_: Request, exc: BudgetUnavailable) -> JSONResponse:
+    return error_response(503, "model_budget_unavailable", str(exc))
+
+
 def install_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(BudgetExhausted, _budget_exhausted)
+    app.add_exception_handler(BudgetUnavailable, _budget_unavailable)
     app.add_exception_handler(UnknownCell, _unknown_cell)
     app.add_exception_handler(UnknownSkill, _unknown_skill)
     app.add_exception_handler(CheckUnavailable, _check_unavailable)

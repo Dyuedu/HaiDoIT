@@ -8,7 +8,10 @@ set -euo pipefail
 WAREHOUSE_IMAGE=ghcr.io/dyuedu/haidoit-warehouse
 # daily.sh đọc tag image kho đã deploy từ file này, cùng thư mục VPS_PATH.
 WAREHOUSE_TAG_FILE=.warehouse-tag
-APP_IMAGES="ghcr.io/dyuedu/haidoit-api ghcr.io/dyuedu/haidoit-web $WAREHOUSE_IMAGE"
+SCRAPER_TAG_FILE=.scraper-tag
+SCRAPER_IMAGE=ghcr.io/dyuedu/haidoit-scraper
+SCRAPER_BROWSER_IMAGE=ghcr.io/dyuedu/haidoit-scraper-browser
+APP_IMAGES="ghcr.io/dyuedu/haidoit-api ghcr.io/dyuedu/haidoit-web $WAREHOUSE_IMAGE $SCRAPER_IMAGE $SCRAPER_BROWSER_IMAGE"
 # Mỗi lần deploy khỏe ghi một dòng tag vào đây. Thứ tự "mới nhất" lấy từ file này, không
 # từ CreatedAt: image build lại được nên mọi tag cùng CreatedAt (2026-11-19).
 DEPLOY_HISTORY=.deploy-history
@@ -127,6 +130,8 @@ main() {
   # Image kho không phải service của compose.prod.yml: kéo riêng khi còn đăng nhập GHCR,
   # để cron đêm (không có token) chạy được bằng image có sẵn trên máy (#273).
   docker pull "$WAREHOUSE_IMAGE:$IMAGE_TAG"
+  docker pull "$SCRAPER_IMAGE:$IMAGE_TAG"
+  docker pull "$SCRAPER_BROWSER_IMAGE:$IMAGE_TAG"
   docker logout ghcr.io
   docker compose -f compose.prod.yml run --rm --no-deps -T -e HAIDO_ALLOW_REMOTE_MIGRATION=1 api alembic upgrade head < /dev/null
   docker network inspect haido-edge >/dev/null 2>&1 || docker network create haido-edge
@@ -143,7 +148,9 @@ main() {
       # rồi mv, để daily.sh không bao giờ đọc phải file ghi dở.
       printf '%s\n' "$IMAGE_TAG" > "$WAREHOUSE_TAG_FILE.tmp"
       mv "$WAREHOUSE_TAG_FILE.tmp" "$WAREHOUSE_TAG_FILE"
-      echo "lịch đêm dùng $WAREHOUSE_IMAGE:$IMAGE_TAG"
+      printf '%s\n' "$IMAGE_TAG" > "$SCRAPER_TAG_FILE.tmp"
+      mv "$SCRAPER_TAG_FILE.tmp" "$SCRAPER_TAG_FILE"
+      echo "lịch đêm dùng tag $IMAGE_TAG cho warehouse và hai image crawler"
       printf '%s\n' "$IMAGE_TAG" >> "$DEPLOY_HISTORY"
       # Dọn chỉ khi bản mới đã khỏe: deploy hỏng thì còn nguyên các tag để rollback.
       prune_old_tags || echo "dọn image cũ lỗi, deploy vẫn xong"

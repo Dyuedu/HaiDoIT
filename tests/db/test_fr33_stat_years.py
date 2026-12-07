@@ -70,7 +70,7 @@ def _share(engine: Engine, years: str) -> None:
 
 def test_fr33_migration_0006_noi_tiep_0005_va_la_head_duy_nhat() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == ["0012_haido_language_shares"]  # #176 nối 0012  # #164 nối 0011, #102 nối 0010, #101 nối 0009, #285 nối 0008  # #283 nối 0007 sau 0006
+    assert script.get_heads() == ["0016_merge_user_data_language"]
     revision = script.get_revision("0006_haido_years_filter")
     assert revision is not None and revision.down_revision == "0005_haido_city_share_level"
 

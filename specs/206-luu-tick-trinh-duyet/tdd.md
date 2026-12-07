@@ -94,6 +94,10 @@ Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trìn
 
 Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).
 
+## Đợt 2026-12-07
+
+Khi localStorage chặn ghi, giữ bộ nhớ qua đổi màn trong cùng tài liệu và báo tình trạng ở Hồ sơ và Cố vấn. Không thay khóa lưu. Xem test FR-14 AD-23 ở specs/210-luu-ky-nang-trong-phien.
+
 ## Đợt 2026-12-07 (#115, review fixes)
 
 Lý do sửa: #115 sửa file mà issue này từng đụng: `web/app/components/skill-profile/skill-profile-screen.tsx` (thêm nội dung của #115). Hành vi và AC của issue này không đổi.

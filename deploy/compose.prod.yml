@@ -8,6 +8,10 @@ services:
     restart: unless-stopped
     environment:
       HAIDO_DATABASE_URL: ${HAIDO_DATABASE_URL:?}
+      HAIDO_EXTRACT_BUDGET_DATABASE_URL: ${HAIDO_EXTRACT_BUDGET_DATABASE_URL:-}
+      HAIDO_EXTRACT_BUDGET_REQUIRED: ${HAIDO_EXTRACT_BUDGET_REQUIRED:-0}
+      HAIDO_EVAL_DATABASE_URL: ${HAIDO_EVAL_DATABASE_URL:-}
+      HAIDO_ALLOW_REMOTE_WRITE: ${HAIDO_ALLOW_EVAL_REMOTE_WRITE:-0}
       # Production đọc snapshot đã công bố (#162). Mặc định trong mã vẫn là `fake`; compose.local giữ `fake`
       # để job smoke của CI chạy trên DB rỗng.
       HAIDO_MARKET_SOURCE_CITY_SHARES: stat

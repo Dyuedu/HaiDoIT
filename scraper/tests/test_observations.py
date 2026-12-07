@@ -296,7 +296,7 @@ def test_browser_crawlers_keep_walking_past_the_detail_limit(workdir, monkeypatc
     page = FakePage({1: [1, 2], 2: [3]}, card)
     fake_browser(module, page)
     run_crawler(module, monkeypatch, "--limit", "1")
-    doc = seen_doc(module.__name__.split(".")[1])
+    doc = seen_doc(module.__name__.rsplit(".", 1)[-1])
     assert sorted(doc["job_urls"]) == [prefix + "1", prefix + "2", prefix + "3"]
     assert doc["listing_complete"] is True
     assert page.details == 1
@@ -312,7 +312,7 @@ def test_itviec_playwright_flag_runs_the_playwright_walk(workdir, monkeypatch, f
 def test_browser_crawlers_block_is_an_incomplete_run(workdir, monkeypatch, fake_browser, module, card):
     fake_browser(module, FakePage({1: [1]}, card, blocked_on=2))
     run_crawler(module, monkeypatch)
-    doc = seen_doc(module.__name__.split(".")[1])
+    doc = seen_doc(module.__name__.rsplit(".", 1)[-1])
     assert len(doc["job_urls"]) == 1
     assert doc["listing_complete"] is False
 
@@ -321,7 +321,7 @@ def test_browser_crawlers_block_is_an_incomplete_run(workdir, monkeypatch, fake_
 def test_browser_crawlers_empty_first_page_is_not_a_complete_run(workdir, monkeypatch, fake_browser, module, card):
     fake_browser(module, FakePage({}, card))
     run_crawler(module, monkeypatch)
-    assert seen_doc(module.__name__.split(".")[1])["listing_complete"] is False
+    assert seen_doc(module.__name__.rsplit(".", 1)[-1])["listing_complete"] is False
 
 
 @pytest.mark.parametrize("module,card", [(itviec, itviec_card)])
@@ -335,7 +335,7 @@ def test_browser_crawlers_keep_observations_when_details_die(workdir, monkeypatc
 
     fake_browser(module, DiesOnDetail({1: [1, 2]}, card))
     run_crawler(module, monkeypatch)
-    doc = seen_doc(module.__name__.split(".")[1])
+    doc = seen_doc(module.__name__.rsplit(".", 1)[-1])
     assert len(doc["job_urls"]) == 2
     assert doc["listing_complete"] is True
 
@@ -353,7 +353,7 @@ def test_browser_crawlers_slow_page_is_not_the_end_of_the_listing(workdir, monke
 
     fake_browser(module, SlowPageTwo({1: [1], 2: [2], 3: [3]}, card))
     run_crawler(module, monkeypatch, "--skip-details")
-    doc = seen_doc(module.__name__.split(".")[1])
+    doc = seen_doc(module.__name__.rsplit(".", 1)[-1])
     assert len(doc["job_urls"]) == 3
     assert doc["listing_complete"] is True
 
@@ -376,7 +376,7 @@ def test_crashed_tab_is_replaced_and_writes_no_empty_row(workdir, monkeypatch, f
 
     fake_browser(module, CrashesOnce({1: [1, 2, 3]}, card))
     run_crawler(module, monkeypatch)
-    name = module.__name__.split(".")[1]
+    name = module.__name__.rsplit(".", 1)[-1]
     rows = [json.loads(x) for x in Path(f"data/raw/{name}.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 2  # the crashed one waits for the next run, the others still load
     assert all(r["description"] for r in rows)
@@ -392,7 +392,7 @@ def test_browser_that_stays_dead_stops_without_writing(workdir, monkeypatch, fak
 
     fake_browser(module, AlwaysDead({1: list(range(30))}, card))
     run_crawler(module, monkeypatch)
-    name = module.__name__.split(".")[1]
+    name = module.__name__.rsplit(".", 1)[-1]
     assert not Path(f"data/raw/{name}.jsonl").exists()
     assert len(seen_doc(name)["job_urls"]) == 30
 
@@ -984,7 +984,7 @@ def test_pipeline_wraps_nodriver_in_xvfb_without_display(monkeypatch, name):
     pipeline.run_crawler(name, pipeline.SOURCES[name], [])
 
     assert seen["cmd"][0] == "xvfb-run"
-    assert seen["cmd"][-2:] == ["-m", f"crawlers.{name}"]
+    assert seen["cmd"][-2:] == ["-m", f"haido_core.crawl.{name}"]
     assert seen["timeout"] == 6 * 3600
 
 

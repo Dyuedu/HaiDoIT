@@ -14,6 +14,16 @@ def text_message(text):
     return SimpleNamespace(content=[SimpleNamespace(type="text", text=text)])
 
 
+def valid_reply(is_it_job=True):
+    return json.dumps({
+        "is_it_job": is_it_job, "it_confidence": 0.98, "title_cleaned": "Backend",
+        "skills_raw": [], "tech_stack": [], "keywords": [],
+        "years_experience_min": None, "years_experience_max": None,
+        "title_category": extract.TITLE_CATEGORY[0], "seniority_category": extract.SENIORITY_CATEGORY[0],
+        "location_category": extract.LOCATION_CATEGORY[0], "work_model_category": extract.WORK_MODEL_CATEGORY[0],
+    })
+
+
 def thinking_only():
     return SimpleNamespace(content=[SimpleNamespace(type="thinking", thinking="...")])
 
@@ -70,7 +80,7 @@ def test_sync_skips_a_bad_reply_and_raises_the_output_cap(tmp_path, monkeypatch)
     messages = SyncMessages([
         text_message("{"),
         thinking_only(),
-        text_message('{"is_it_job": true}'),
+        text_message(valid_reply()),
     ])
     client = SimpleNamespace(messages=messages)
     rows = [row("https://a"), row("https://b"), row("https://c")]
@@ -99,7 +109,7 @@ def test_batch_id_is_stored_before_polling(tmp_path, monkeypatch):
             return super().retrieve(batch_id)
 
     one = row("https://a")
-    batches = Watching(["ended"], {"msgbatch_new": [succeeded("job-0", '{"is_it_job": false}')]})
+    batches = Watching(["ended"], {"msgbatch_new": [succeeded("job-0", valid_reply(False))]})
     client = SimpleNamespace(messages=SimpleNamespace(batches=batches))
 
     extract.run_batch(client, [one], extract.MODEL, {}, poll=60)
@@ -119,7 +129,7 @@ def test_open_batch_is_resumed_and_not_submitted_again(tmp_path, monkeypatch):
     ])
     batches = Batches(
         ["in_progress", "ended"],
-        {"msgbatch_old": [succeeded("job-0", '{"is_it_job": true}')]},
+        {"msgbatch_old": [succeeded("job-0", valid_reply())]},
     )
     client = SimpleNamespace(messages=SimpleNamespace(batches=batches))
 
@@ -162,7 +172,7 @@ def test_missing_batch_is_submitted_again(tmp_path, monkeypatch):
 
     batches = Batches(
         [Gone("missing"), "ended"],
-        {"msgbatch_new": [succeeded("job-0", '{"is_it_job": true}')]},
+        {"msgbatch_new": [succeeded("job-0", valid_reply())]},
     )
     client = SimpleNamespace(messages=SimpleNamespace(batches=batches))
 
@@ -183,7 +193,7 @@ def test_changed_prompt_does_not_block_a_new_batch(tmp_path, monkeypatch):
         "prompt_version": "gate-old",
         "items": [{"custom_id": "job-0", "key": "stale"}],
     }), encoding="utf-8")
-    batches = Batches(["ended"], {"msgbatch_new": [succeeded("job-0", '{"is_it_job": true}')]})
+    batches = Batches(["ended"], {"msgbatch_new": [succeeded("job-0", valid_reply())]})
     client = SimpleNamespace(messages=SimpleNamespace(batches=batches))
 
     extract.run_batch(client, [row("https://a")], extract.MODEL, {}, poll=60)

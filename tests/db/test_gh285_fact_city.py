@@ -20,7 +20,7 @@ def _columns(engine: Engine) -> dict[str, tuple[str, str]]:
 
 def test_gh285_migration_0008_noi_tiep_0007_va_la_head_duy_nhat() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == ["0012_haido_language_shares"]  # #176 nối 0012  # #164 nối 0011, #102 nối 0010
+    assert script.get_heads() == ["0016_merge_user_data_language"]
     revision = script.get_revision("0008_haido_fact_city")
     assert revision is not None and revision.down_revision == "0007_haido_classify_at_ingest"
 

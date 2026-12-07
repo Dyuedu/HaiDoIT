@@ -68,10 +68,18 @@ def _sample_cv_docx() -> bytes:
 
 POST_ROUTES: frozenset[str] = frozenset({"/api/v1/advisor/roadmap"})
 
+# Thử nghiệm ghi phản hồi do người thử chọn, không trả số liệu thị trường.
+EVAL_ROUTES = frozenset({
+    "/api/v1/eval/sessions",
+    "/api/v1/eval/sessions/{session_id}/events",
+    "/api/v1/eval/sessions/{session_id}/complete",
+})
+
 # Route không trả con số nào nên không dùng Envelope (AD-17 chỉ áp cho response chứa số).
 # Test bên dưới kiểm response của chúng không có số. Thêm route vào đây phải có lý do.
 # Giá trị là truy vấn hợp lệ của route. `role-for-title` (#150) trả mã vai trò, không trả số.
 NUMBERLESS_SAMPLE: dict[str, dict[str, str]] = {
+    "/api/v1/data-policy": {},  # Metadata cấu hình, ngày là chuỗi ISO.
     "/api/v1/skills": {},
     "/api/v1/role-for-title": {"title": "Lập trình viên Java"},
 }
@@ -123,7 +131,7 @@ def test_ad17_moi_route_tra_envelope(client: TestClient, monkeypatch: pytest.Mon
         body = client.post(path, json={"text": "x" * 300 + " Java developer"}).json()
         assert set(body) == {"data"}, f"{path} không được có meta"
         assert _numbers_by_field(body) <= USER_TEXT_NUMBER_FIELDS, path
-    routes = {p: r for p, r in all_routes.items() if p not in NUMBERLESS_ROUTES | USER_TEXT_ROUTES}
+    routes = {p: r for p, r in all_routes.items() if p not in NUMBERLESS_ROUTES | USER_TEXT_ROUTES | EVAL_ROUTES}
     assert set(routes) == set(SAMPLE_QUERY) | set(POST_ROUTES)
     for path in NUMBERLESS_ROUTES:
         assert path in all_routes, path

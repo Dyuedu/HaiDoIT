@@ -19,6 +19,19 @@ snapshots = sa.Table(
     sa.Column("closed_at", sa.DateTime(timezone=True)),
     sa.Column("sources_failed", sa.ARRAY(sa.Text()), nullable=False, server_default=sa.text("'{}'::text[]")),
     sa.Column("theta_version", sa.Text()),
+    sa.Column("removals_through", sa.BigInteger()),
+)
+
+removal_requests = sa.Table(
+    "removal_requests",
+    metadata,
+    sa.Column("id", sa.BigInteger(), sa.Identity(), primary_key=True),
+    sa.Column("source", sa.Text(), nullable=False),
+    sa.Column("source_url", sa.Text(), nullable=False),
+    sa.Column("received_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("effective_snapshot", sa.Date(), nullable=False),
+    sa.Column("responded_at", sa.DateTime(timezone=True)),
+    sa.UniqueConstraint("source", "source_url", name="removal_requests_source_url_key"),
 )
 
 pipeline_runs = sa.Table(

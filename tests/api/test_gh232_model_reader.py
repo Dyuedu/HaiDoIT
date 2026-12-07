@@ -174,11 +174,11 @@ def test_ad9_may_chu_tu_dien_model_id_prompt_version_va_vocab_version() -> None:
 def test_ad9_config_that_co_prompt_rieng_cho_tin_dan_va_cho_toi_da_12_giay() -> None:
     posting = load_gate_config(section="posting_read")
     advisor = load_gate_config()
-    assert posting.prompt_version == "posting-read-v1" and advisor.prompt_version == "advisor-v2"
+    assert posting.prompt_version == "posting-read-v1" and advisor.prompt_version == "advisor-v3"
     assert posting.model == advisor.model and posting.config_version == advisor.config_version
     assert posting.config_version != "2026-12-02.2"  # đã tăng khi thêm bảng posting_read
     assert posting.timeout_seconds <= 12.0
-    assert advisor.timeout_seconds == 14.0  # đường cố vấn không đổi
+    assert advisor.timeout_seconds == 11.0  # #203 chừa thời gian cho các bước còn lại
 
 
 def test_ad9_ban_dung_cua_reader_lay_tu_posting_read_va_khoa_tu_moi_truong(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -479,11 +479,11 @@ def test_gh238_may_chu_nho_giot_van_bi_cat_o_han_tong_504() -> None:
     assert time.monotonic() - started < 2.5
 
 
-def test_gh238_ket_noi_3_giay_chi_cho_posting_read_con_co_van_giu_14_giay() -> None:
+def test_gh238_ket_noi_3_giay_chi_cho_posting_read_con_co_van_giu_11_giay() -> None:
     captured: dict[str, Any] = {}
     advisor = replace(load_gate_config(), api_key="sk-test-khong-that")
     call_claude_through_gate("s", "u", advisor, transport=_transport("{}", captured))
-    assert captured["timeout"]["connect"] == 14.0 and captured["timeout"]["read"] == 14.0
+    assert captured["timeout"]["connect"] == 11.0 and captured["timeout"]["read"] == 11.0
     posting = replace(load_gate_config(section="posting_read"), api_key="sk-test-khong-that")
     call_claude_through_gate("s", "u", posting, transport=_transport("{}", captured))
     assert captured["timeout"]["connect"] == 3.0 and captured["timeout"]["read"] == 12.0

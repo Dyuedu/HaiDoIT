@@ -15,6 +15,7 @@ from sqlalchemy import Engine
 from haido_core.config import RulesConfig
 from haido_core.db import snapshot_store
 from haido_core.steps.common import SnapshotClosedError, StepError, parse_snapshot_id
+from haido_core.steps.removal import lock_removals, removals_changed
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,6 +28,7 @@ class PublishResult:
 def publish_snapshot(snapshot_id: str, *, engine: Engine, rules: RulesConfig) -> PublishResult:
     day = parse_snapshot_id(snapshot_id)
     with engine.begin() as conn:
+        lock_removals(conn)
         status = snapshot_store.lock_status(conn, day)
         if status is None:
             raise StepError(f"Snapshot {day.isoformat()} chưa mở; chạy `haido ingest` trước.")
@@ -37,6 +39,8 @@ def publish_snapshot(snapshot_id: str, *, engine: Engine, rules: RulesConfig) ->
             )
         if not snapshot_store.has_city_shares(conn, day):
             raise StepError(f"Snapshot {day.isoformat()} chưa có số liệu tổng hợp; chạy `haido aggregate` trước.")
+        if removals_changed(conn, day):
+            raise StepError("Có yêu cầu gỡ tin mới sau lần tổng hợp. Chạy lại aggregate trước khi publish.")
         runs = snapshot_store.runs_at(conn, day)
         failed = tuple(sorted(source for source in rules.auto_sources if not runs.get(source, False)))
         final = "partial" if failed else "published"

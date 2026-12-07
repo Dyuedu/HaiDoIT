@@ -1,3 +1,4 @@
+import { postAdvisorRoadmap } from "@/lib/advisor-roadmap";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -167,7 +168,7 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
     expect(sent.get("consent")).toBe("true");
     expect((sent.get("cv") as File).name).toBe("ung-vien.pdf");
     expect(screen.getByRole("status", { name: "Tiến trình phân tích CV" }).textContent).toMatch(
-      /Đang phân tích CV|Đang đối chiếu|Đang dựng lộ trình/i,
+      /Đang gửi tệp để phân tích CV|Đang đọc tệp CV/i,
     );
 
     pending.resolve(jsonResponse(200, makeAdvisorEnvelope({ role: "backend", level: "junior" })));
@@ -228,4 +229,28 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
     await waitFor(() => expect(api.postCalls).toHaveLength(1));
     expect((await screen.findByRole("alert")).textContent).toContain("Word, Canva hoặc Overleaf");
   });
+});
+
+it("FR-12 #203 nhận tiến trình ngay khi mỗi khung stream đến", async () => {
+  const encoder = new TextEncoder();
+  const onStage = vi.fn();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(encoder.encode('data: {"type":"stage","stage":"read'));
+      controller.enqueue(encoder.encode('ing"}\n\ndata: {"type":"stage","stage":"comparing"}\n\n'));
+      controller.enqueue(encoder.encode(
+        'data: {"type":"error","status":422,"error":{"code":"cv_unreadable","message":"Không đọc được CV.","snapshot_date":null}}\n\n',
+      ));
+      controller.close();
+    },
+  });
+  const fetcher = vi.fn().mockResolvedValue(new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+  vi.stubGlobal("fetch", fetcher);
+  const result = await postAdvisorRoadmap({
+    file: new File(["%PDF-1.4"], "sample.pdf", { type: "application/pdf" }),
+    role: "backend", level: "entry", consent: true, onStage,
+  });
+  expect(fetcher.mock.calls[0][1].headers.Accept).toBe("text/event-stream");
+  expect(onStage.mock.calls).toEqual([["reading"], ["comparing"]]);
+  expect(result).toMatchObject({ kind: "error", status: 422, code: "cv_unreadable" });
 });

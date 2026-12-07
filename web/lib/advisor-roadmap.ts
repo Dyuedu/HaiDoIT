@@ -1,6 +1,7 @@
 import {
   type ErrorBody,
   type Meta,
+  type Stat,
   isCount,
   isMeta,
   isNonEmptyString,
@@ -13,9 +14,18 @@ import type { LearningPathData, LearningPathEnvelope, PathSkill, PathStage } fro
 
 export type AdvisorGenerationMode = "llm" | "market_fallback";
 
+export type AdvisorStage = "reading" | "extracting" | "comparing";
+
+export interface CvGapRow {
+  skill: string;
+  status: "in_cv" | "missing";
+  rate: Stat;
+}
+
 export interface AdvisorRoadmapData {
   path: LearningPathData;
   cv_skills: string[];
+  cv_gaps?: CvGapRow[];
   missing_core_skills: string[];
   missing_common_skills: string[];
   advisor_summary: string;
@@ -35,6 +45,7 @@ export type AdvisorRoadmapResult =
   | { kind: "unreadable" };
 
 export const ADVISOR_ROADMAP_URL = "/api/v1/advisor/roadmap";
+export const ADVISOR_STREAM_TYPE = "text/event-stream";
 export const CV_MAX_BYTES = 5 * 1024 * 1024;
 export const CV_ACCEPT_ATTR =
   ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -120,10 +131,20 @@ function isLearningPathPayload(data: unknown, meta: Meta): data is LearningPathD
 export function isAdvisorRoadmapEnvelope(body: unknown): body is AdvisorRoadmapEnvelope {
   if (!isRecord(body) || !isRecord(body.data) || !isMeta(body.meta)) return false;
   const d = body.data;
-  if (!isLearningPathPayload(d.path, body.meta)) return false;
+  const meta = body.meta;
+  if (!isLearningPathPayload(d.path, meta)) return false;
   if (!isStringArray(d.cv_skills) || !isStringArray(d.missing_core_skills) || !isStringArray(d.missing_common_skills)) {
     return false;
   }
+  if (d.cv_gaps !== undefined && (!Array.isArray(d.cv_gaps) || !d.cv_gaps.every((row) =>
+    isRecord(row) && typeof row.skill === "string" && isSkillCode(row.skill)
+    && (row.status === "in_cv" || row.status === "missing")
+    && isRecord(row.rate) && row.rate.kind === "skill_rate"
+    && (row.rate.display === "shown" || row.rate.display === "null_data")
+    && (row.rate.display === "null_data" ? row.rate.value === null
+      : typeof row.rate.value === "number" && row.rate.value >= 0 && row.rate.value <= 1)
+    && typeof row.rate.cell_id === "string" && isCellEntry(meta.cells[row.rate.cell_id])
+  ))) return false;
   if (!isNonEmptyString(d.advisor_summary)) return false;
   return d.generation_mode === "llm" || d.generation_mode === "market_fallback";
 }
@@ -191,6 +212,45 @@ export function applyHaveToAdvisorEnvelope(
   };
 }
 
+async function readAdvisorStream(
+  stream: ReadableStream<Uint8Array>,
+  onStage?: (stage: AdvisorStage) => void,
+): Promise<AdvisorRoadmapResult> {
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) return { kind: "unreadable" };
+      buffer += decoder.decode(chunk.value, { stream: true });
+      let boundary = buffer.indexOf("\n\n");
+      while (boundary >= 0) {
+        const frame = buffer.slice(0, boundary);
+        buffer = buffer.slice(boundary + 2);
+        boundary = buffer.indexOf("\n\n");
+        if (!frame.startsWith("data: ")) continue;
+        const event: unknown = JSON.parse(frame.slice(6));
+        if (!isRecord(event)) return { kind: "unreadable" };
+        if (event.type === "stage") {
+          const stage = event.stage;
+          if (stage === "reading" || stage === "extracting" || stage === "comparing") onStage?.(stage);
+        } else if (event.type === "result") {
+          return isAdvisorRoadmapEnvelope(event.body) ? { kind: "ok", envelope: event.body } : { kind: "unreadable" };
+        } else if (event.type === "error") {
+          const error = readErrorBody(event);
+          return error && typeof event.status === "number"
+            ? { kind: "error", status: event.status, code: error.code, message: error.message }
+            : { kind: "unreadable" };
+        }
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
+
 export async function postAdvisorRoadmap(options: {
   file: File;
   role: string;
@@ -198,6 +258,7 @@ export async function postAdvisorRoadmap(options: {
   consent: boolean;
   have?: readonly string[];
   signal?: AbortSignal;
+  onStage?: (stage: AdvisorStage) => void;
 }): Promise<AdvisorRoadmapResult> {
   const form = new FormData();
   form.append("cv", options.file, options.file.name);
@@ -212,9 +273,13 @@ export async function postAdvisorRoadmap(options: {
   try {
     const res = await fetch(ADVISOR_ROADMAP_URL, {
       method: "POST",
+      headers: { Accept: options.onStage ? ADVISOR_STREAM_TYPE : "application/json" },
       body: form,
       signal: options.signal,
     });
+    if (res.body && res.headers.get("content-type")?.startsWith(ADVISOR_STREAM_TYPE)) {
+      return await readAdvisorStream(res.body, options.onStage);
+    }
     const body: unknown = await res.json();
     if (!res.ok) {
       const error = readErrorBody(body);

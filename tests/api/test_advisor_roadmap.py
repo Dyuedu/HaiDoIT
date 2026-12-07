@@ -114,7 +114,7 @@ async def test_advisor_roadmap_dung_llm_va_gan_ty_le_jd_that_theo_role_level(
         captured["user"] = user_prompt
         return json.dumps(
             {
-                "cv_skills": ["python", "sql"],
+                "cv_mentions": ["Python", "SQL"],
                 "advisor_summary": "CV đã có Python và SQL, cần học thêm PyTorch cho hướng AI/ML.",
                 "stages": [
                     {

@@ -63,6 +63,7 @@ from haido_core.domain.population import CountedPosting, window_start
 from haido_core.domain.registry import UNSTATED_WORK, Classification, PostingFacts
 from haido_core.domain.skill_rates import aggregate_skill_rates
 from haido_core.steps.common import SnapshotClosedError, StepError, parse_snapshot_id
+from haido_core.steps.removal import applicable_removals, lock_removals, note_applied
 from haido_core.vocab.skills import load_seed_skills, seed_version
 
 
@@ -129,6 +130,7 @@ def aggregate_snapshot(
     cfg = classify or load_classify_config()
     classifier = RuleClassifier(cfg)
     with engine.begin() as conn:
+        lock_removals(conn)
         status = snapshot_store.lock_status(conn, day)
         if status is None:
             raise StepError(f"Snapshot {day.isoformat()} chưa mở; chạy `haido ingest` trước.")
@@ -147,6 +149,8 @@ def aggregate_snapshot(
         lives = [row for row in snapshot_store.lifecycle_postings(conn, day) if row[1].strip().lower() not in excluded]
         facts = snapshot_store.facts_at(conn, day)
         urls = snapshot_store.posting_urls(conn, [posting_id for posting_id, _, _ in lives])
+        through, removed = applicable_removals(conn, day)
+        lives = [row for row in lives if (row[1], urls.get(row[0], "")) not in removed]
         empty = snapshot_store.FactVersion(None, None, None, None, None)
         members: list[ClusterMember] = []
         last_seen: dict[str, date] = {}
@@ -273,6 +277,7 @@ def aggregate_snapshot(
             theta_version=rules.theta_version,
             language_shares=language_shares,
         )
+        note_applied(conn, day, through)
     return AggregateResult(
         day, len(aggregate.cells), len(aggregate.shares), len(skill_rates), sources, rules.config_version,
         len(language_shares),

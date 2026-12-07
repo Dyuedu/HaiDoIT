@@ -17,6 +17,7 @@ on:
     paths:
       - "haido_core/**"
       - "haido_api/**"
+      - "scraper/**"
       - "web/**"
       - "config/**"
       - "deploy/**"
@@ -56,6 +57,10 @@ jobs:
           # không chạy code kho cũ hơn main (#273).
           - app: warehouse
             dockerfile: deploy/warehouse.Dockerfile
+          - app: scraper
+            dockerfile: scraper/Dockerfile
+          - app: scraper-browser
+            dockerfile: scraper/Dockerfile.browser
     steps:
       - uses: actions/checkout@v7
         with:
@@ -84,7 +89,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # Mỗi image một scope, để ba job song song không ghi đè cache của nhau.
+          # Mỗi image một scope, để các job song song không ghi đè cache của nhau.
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
@@ -118,6 +123,7 @@ jobs:
           scp deploy/compose.prod.yml "$USER@$HOST:$VPS_PATH/compose.prod.yml"
           # Lịch đêm đọc hai file này từ VPS_PATH. -p giữ mode 755 của daily.sh cho cron.
           scp -p deploy/compose.scraper.yml deploy/daily.sh "$USER@$HOST:$VPS_PATH/"
+          scp deploy/backup.py deploy/backup.env.example "$USER@$HOST:$VPS_PATH/"
           # Data lake (#362): lake-init đọc hai file này qua bind mount cạnh compose.scraper.yml.
           scp deploy/lake-init.sh deploy/lake-policy.json deploy/lake.env.example "$USER@$HOST:$VPS_PATH/"
 

@@ -7,11 +7,20 @@ import { LEVEL_ENTRY_NOTE, LEVEL_OPTIONS, ROLE_OPTIONS, levelLabel, roleLabel } 
 import { type LanguageSharesResult, fetchLanguageShares, languageSharesUrl } from "@/lib/language-shares";
 import { buildLanguageSharesView } from "@/lib/language-shares-view";
 import { skillProfileHref } from "@/lib/newcomer-roles-view";
-import { getProfileSnapshot, getServerProfileSnapshot, saveProfile, subscribeProfile } from "@/lib/profile-store";
+import {
+  getProfileSnapshot,
+  getProfileStorageBlocked,
+  getServerProfileSnapshot,
+  getServerProfileStorageBlocked,
+  PROFILE_STORAGE_NOTICE,
+  saveProfile,
+  subscribeProfile,
+} from "@/lib/profile-store";
 import { GROUP_NOTE, buildSkillProfileView } from "@/lib/skill-profile-view";
 import { type SkillRatesResult, fetchSkillRates, skillRatesUrl } from "@/lib/skill-rates";
 import { type SkillsResult, fetchSkills, skillDisplayName } from "@/lib/vocab";
 
+import { trialHref, useEvaluation } from "../advisor/evaluation-trial";
 import { FilterSelect } from "../map/filter-select";
 import { LoadError } from "../map/load-error";
 import { SnapshotCaption } from "../map/snapshot-caption";
@@ -58,8 +67,9 @@ interface SkillProfileScreenProps {
  */
 export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: SkillProfileScreenProps) {
   // `undefined`: người dùng chưa chọn trên màn này, dùng vai trò mục tiêu đã lưu (FR-14). `null`: không có vai trò.
+  const trial = useEvaluation();
   const [chosenRole, setChosenRole] = useState<string | null | undefined>(
-    initialRole ?? (unknownRole ? null : undefined),
+    trial?.role ?? initialRole ?? (unknownRole ? null : undefined),
   );
   const [level, setLevel] = useState(initialLevel);
   const [vocab, setVocab] = useState<SkillsResult | null>(null);
@@ -74,6 +84,9 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
   // Hồ sơ trình duyệt (#206): server và lần hydrate đầu thấy hồ sơ rỗng, trình duyệt thấy hồ sơ đã lưu.
   const profile = useSyncExternalStore(subscribeProfile, getProfileSnapshot, getServerProfileSnapshot);
   const skills = profile.skills;
+  const storageBlocked = useSyncExternalStore(
+    subscribeProfile, getProfileStorageBlocked, getServerProfileStorageBlocked,
+  );
   const savedRole = profile.role !== null && ROLE_CODES.has(profile.role) ? profile.role : null;
   const role = chosenRole === undefined ? savedRole : chosenRole;
 
@@ -113,8 +126,8 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
   }, [languagesKey]);
 
   useEffect(() => {
-    if (role) window.history.replaceState(window.history.state, "", skillProfileHref(role, level));
-  }, [role, level]);
+    if (role) window.history.replaceState(window.history.state, "", trialHref(skillProfileHref(role, level), trial !== null));
+  }, [role, level, trial]);
 
   const owned = useMemo(() => new Set(skills), [skills]);
   const names = useMemo(() => {
@@ -261,6 +274,7 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
           Kỹ năng của bạn
         </h2>
         <SkillSearch vocab={vocab} owned={owned} onToggle={toggle} />
+        {storageBlocked && <p role="status" className="m-0 text-caption text-amber">{PROFILE_STORAGE_NOTICE}</p>}
       </section>
 
       <section aria-labelledby="ky-nang-tin-yeu-cau" className="flex flex-col gap-4">

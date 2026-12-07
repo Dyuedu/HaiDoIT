@@ -1,4 +1,4 @@
-"""#262 đợt 5 — deploy xóa tag sha cũ của image api, web, kho, chỉ giữ vài bản mới nhất.
+"""#262 đợt 5 — deploy xóa tag sha cũ của image api, web, kho v? crawler, chỉ giữ vài bản mới nhất.
 
 `docker image prune` chỉ xóa image dangling, nên mỗi lần deploy để lại khoảng 1,5 GB
 image có tag. Ngày 2026-11-19 đĩa VPS lên 94%.
@@ -16,7 +16,13 @@ SCRIPT = ROOT / "deploy" / "vps-deploy.sh"
 BASH = shutil.which("bash")
 needs_bash = pytest.mark.skipif(BASH is None, reason="không có bash")
 
-REPOS = ("ghcr.io/dyuedu/haidoit-api", "ghcr.io/dyuedu/haidoit-web", "ghcr.io/dyuedu/haidoit-warehouse")
+REPOS = (
+    "ghcr.io/dyuedu/haidoit-api",
+    "ghcr.io/dyuedu/haidoit-web",
+    "ghcr.io/dyuedu/haidoit-warehouse",
+    "ghcr.io/dyuedu/haidoit-scraper",
+    "ghcr.io/dyuedu/haidoit-scraper-browser",
+)
 
 
 def _lib(tmp_path: Path, call: str, stdin: str = "") -> list[str]:
@@ -132,7 +138,7 @@ def _deploy(
 
 
 @needs_bash
-def test_deploy_khoe_xoa_tag_cu_cua_ba_image(tmp_path: Path) -> None:
+def test_deploy_khoe_xoa_tag_cu_cua_nam_image(tmp_path: Path) -> None:
     code, log = _deploy(tmp_path, healthy=True)
     assert code == 0, log
     removed = {line.split()[2] for line in log.splitlines() if line.startswith("docker rmi ")}

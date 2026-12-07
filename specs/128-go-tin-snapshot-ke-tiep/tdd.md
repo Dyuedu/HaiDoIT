@@ -1,0 +1,15 @@
+# Red–Green
+
+## RED 2026-12-06
+
+pytest lỗi thu thập do chưa có module removal.
+
+## GREEN cục bộ 2026-12-07
+
+Kiểm ghi yêu cầu, mốc 48 giờ và ngày áp dụng trên PostgreSQL đã qua. Quy trình phản hồi hộp thư cần vận hành thử.
+
+## Đồng bộ PR #378 với main
+
+RED: CI Python tại 692b7f2 báo ba lỗi so khớp schema và một lỗi kiểm tra dọn tag image. Sau khi nhập main, test head duy nhất cũng đỏ do migration ngoại ngữ và migration ngân sách là hai head riêng.
+
+GREEN: 65 test PostgreSQL qua, gồm schema, nâng và hạ migration. Revision 0016 hợp nhất hai lịch sử migration. Test schema vẫn kiểm đủ bảng PostgreSQL và đối chiếu các bảng đã đăng ký trong SQLAlchemy metadata. Test deploy kiểm tra thêm hai image crawler theo danh sách dọn tag hiện hành.

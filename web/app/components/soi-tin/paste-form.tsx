@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useId } from "react";
 
 import { NOT_STORED_NOTE, textCounter } from "@/lib/posting-view";
@@ -38,6 +39,9 @@ export function PasteForm({ text, onTextChange, onSubmit, reading }: PasteFormPr
         <span className="font-mono text-footer">{counter.text}</span>
         {counter.limitNote && <span className="text-amber">{counter.limitNote}</span>}
         <span>{NOT_STORED_NOTE}</span>
+        <Link href="/chinh-sach-du-lieu" className="w-fit underline underline-offset-4">
+          Chính sách dữ liệu
+        </Link>
       </div>
       <div>
         <button

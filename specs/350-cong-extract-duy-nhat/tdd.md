@@ -83,6 +83,10 @@ Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô t�
 
 Lý do: #232 dùng cổng này cho tin dán. Sửa `haido_core/extract/gate.py` (tham số `output_schema` gửi `output_config.format`; `load_gate_config(section=)`; thời gian chờ kết nối tối đa 3 giây), `config/extract.toml` (bảng `[posting_read]`; `extract_config_version` tăng sang `2026-12-06.1`) và `haido_api/rate_limit.py` (thêm `POSTING_LIMITER` và `check_posting_rate_limit`; `check_advisor_rate_limit` chạy chung `_enforce`, hành vi không đổi). AC của #350 không đổi: `tests/core/test_extract_gate.py` (đường cố vấn vẫn `output_config == {"effort": "low"}`, `timeout_seconds` 14 giây) và `tests/api/test_gh350_cong_extract.py` giữ xanh. RED/GREEN: `specs/232-doc-tin-mo-hinh/tdd.md`.
 
+## Đợt 2026-12-07
+
+Thêm schema CV và ledger #108 trong cổng thực thi. Phản hồi trace cũ giữ hợp đồng. Đọc specs/108-cong-va-ngan-sach-mo-hinh và specs/197-mo-hinh-doc-cv.
+
 ## Đợt 2026-12-07 (#115, review fixes)
 
 Lý do sửa: #115 sửa file mà issue này từng đụng: `config/rules.toml` (`config_version` thành `2026-12-07.1`); `docs/api/openapi.json` (thêm route và schema `language-shares`); `haido_api/routes/market.py` (thêm route `/language-shares`). Hành vi và AC của issue này không đổi.

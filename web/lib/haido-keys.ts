@@ -193,8 +193,30 @@ export function writeGapDecisions(decisions: Record<string, GapDecision>): boole
   return setItem(HAIDO_KEYS.cvGaps, JSON.stringify({ v: GAPS_VERSION, decisions: clean }));
 }
 
+/** Phiên thử nghiệm chỉ phục hồi trong cùng tab và khi URL đang ở chế độ eval. */
+export function readEvaluationSession(): string | null {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage.getItem(HAIDO_KEYS.session);
+  } catch {
+    return null;
+  }
+}
+
+export function writeEvaluationSession(value: string): void {
+  try {
+    window.sessionStorage.setItem(HAIDO_KEYS.session, value);
+  } catch {
+    // Phiên vẫn có hiệu lực ở màn đang mở khi tab chặn bộ nhớ.
+  }
+}
+
 /** Xóa mọi khóa có tiền tố `haido:`, kể cả khóa không còn trong danh sách. Giữ khóa của trang khác. */
 export function clearHaidoData(): void {
+  try {
+    if (typeof window !== "undefined") window.sessionStorage.removeItem(HAIDO_KEYS.session);
+  } catch {
+    // Một số trình duyệt chặn cả session storage.
+  }
   try {
     const store = storage();
     if (!store) return;

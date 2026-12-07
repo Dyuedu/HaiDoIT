@@ -13,7 +13,8 @@ mật khẩu), 2 là cú pháp lệnh sai.
 import argparse
 import sys
 from collections.abc import Callable, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+from pathlib import Path
 
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -30,6 +31,8 @@ from haido_core.steps.common import StepError, parse_snapshot_id
 from haido_core.steps.ingest import ingest_snapshot
 from haido_core.steps.lifecycle import lifecycle_snapshot
 from haido_core.steps.publish import publish_snapshot
+from haido_core.steps.removal import mark_responded, record_removal
+from haido_core.steps.seed_backfill import import_seed_backfill
 
 
 def _now() -> datetime:
@@ -115,7 +118,45 @@ def _build_parser() -> argparse.ArgumentParser:
             metavar="YYYY-MM-DD",
             help="Ngày snapshot theo Asia/Ho_Chi_Minh (mặc định: hôm nay).",
         )
+    received = sub.add_parser("record-removal", help="Ghi URL tin được yêu cầu gỡ.")
+    received.add_argument("--source", required=True)
+    received.add_argument("--url", required=True)
+    received.add_argument("--received-at", required=True, help="ISO 8601 kèm múi giờ")
+    replied = sub.add_parser("reply-removal", help="Ghi lúc nhóm đã phản hồi email.")
+    replied.add_argument("--id", type=int, required=True)
+    replied.add_argument("--responded-at", required=True, help="ISO 8601 kèm múi giờ")
+    seed = sub.add_parser("import-seed", help="Nạp một corpus lịch sử tách riêng.")
+    seed.add_argument("--input", required=True, type=Path)
+    seed.add_argument("--snapshot", required=True, type=date.fromisoformat)
+    seed.add_argument("--default-provenance", choices=("raw", "rewritten_en"), required=True)
     return parser
+
+
+def _import_seed(args: argparse.Namespace) -> str:
+    target = make_write_engine()
+    try:
+        result = import_seed_backfill(target, args.input, args.snapshot, args.default_provenance)
+    except OSError as exc:
+        raise StepError("Không đọc được tệp corpus seed.") from exc
+    except ValueError as exc:
+        raise StepError(str(exc)) from exc
+    finally:
+        target.dispose()
+    action = "Đã nạp" if result.created else "Đã có"
+    return f"{action} {result.rows} tin seed; sha256={result.sha256}."
+
+
+def _log_removal(args: argparse.Namespace) -> str:
+    target = make_write_engine()
+    try:
+        with target.begin() as conn:
+            if args.command == "record-removal":
+                request_id = record_removal(conn, args.source, args.url, datetime.fromisoformat(args.received_at))
+                return f"Đã ghi yêu cầu gỡ {request_id}."
+            result = mark_responded(conn, args.id, datetime.fromisoformat(args.responded_at))
+            return "Đã ghi phản hồi trong 48 giờ." if result.on_time else "Đã ghi phản hồi sau 48 giờ."
+    finally:
+        target.dispose()
 
 
 def _utf8_output() -> None:
@@ -130,6 +171,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     _utf8_output()
     args = _build_parser().parse_args(argv)
     try:
+        if args.command == "import-seed":
+            print(_import_seed(args))
+            return 0
+        if args.command in {"record-removal", "reply-removal"}:
+            try:
+                print(_log_removal(args))
+            except ValueError as exc:
+                raise StepError("Không ghi được yêu cầu. Kiểm tra mã nguồn, URL, mã yêu cầu và thời điểm có múi giờ.") from exc
+            return 0
         snapshot_id = args.snapshot if args.snapshot is not None else snapshot_id_at(_now())
         parse_snapshot_id(snapshot_id)
         print(COMMANDS[args.command](snapshot_id))

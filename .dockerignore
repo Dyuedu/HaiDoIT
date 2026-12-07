@@ -25,5 +25,8 @@ web/.next/
 logs/
 .claude/
 tests/
-scraper/
+scraper/tests/
+scraper/.venv/
+scraper/.pytest_cache/
 _bmad/
+scraper/data
