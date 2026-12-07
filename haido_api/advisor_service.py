@@ -12,7 +12,7 @@ from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 
 from haido_api.errors import MissingConsentError
-from haido_api.learning_path import apply_have
+from haido_api.learning_path import apply_have, missing_codes
 from haido_api.market_source import MarketReadModel, UnknownCell
 from haido_api.schemas.learning_path import (
     AdvisorRoadmapData,
@@ -319,10 +319,7 @@ async def build_advisor_roadmap(
                 prerequisite_for=pruned_edges[raw_node.skill],
                 have=False,
                 blurb=raw_node.blurb,
-                resource=PathResource(
-                    title=raw_node.resource_title,
-                    url=raw_node.resource_url,
-                ),
+                resources=[PathResource(**item) for item in raw_node.resources],
             )
             for raw_node in items
         ]
@@ -352,6 +349,12 @@ async def build_advisor_roadmap(
             have_on_path=have_on_path,
             path_size=path_size,
             have_ignored=have_ignored,
+            not_on_path=missing_codes(
+                ((r.skill, r.group, r.rate.value) for r in rates_env.data.rows),
+                # Nội dung của vai trò trừ kỹ năng người dùng đã có (CV và `have`); kỹ năng đang trên lộ trình thì
+                # không thể "chưa có trên lộ trình" (hợp đồng schema). Không tính theo kế hoạch đã tỉa của mô hình.
+                set(ref_nodes) | owned_set | {n.skill for st in final_stages for n in st.skills},
+            ),
         )
     else:
         path_data = LearningPathData(
@@ -365,6 +368,7 @@ async def build_advisor_roadmap(
             have_on_path=0,
             path_size=0,
             have_ignored=sorted(owned_set),
+            not_on_path=[],
         )
 
     missing_core = [

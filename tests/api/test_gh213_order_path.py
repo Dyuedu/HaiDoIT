@@ -44,7 +44,7 @@ def _stat(value: float | None) -> Stat:
 
 
 def _node(requires: list[str]) -> dict[str, Any]:
-    return {"requires": requires, "foundation": False, "blurb": "x", "resource": {"title": "t", "url": "https://x.test"}}
+    return {"requires": requires, "foundation": False, "blurb": "x", "resources": [{"title": "t", "url": "https://x.test", "kind": "learn", "cost": "free"}, {"title": "u", "url": "https://x.test/2", "kind": "practice", "cost": "free"}]}
 
 
 def _build(

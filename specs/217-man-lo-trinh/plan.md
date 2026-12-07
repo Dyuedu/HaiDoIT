@@ -78,3 +78,13 @@ Phần ghép của `DraftPathMarket` chuyển vào `haido_api/stat_path.py` và 
 `haido_api/draft_path.py` đã xóa; `haido_api/demo.py` dùng `load_sources()`; `deploy/compose.demo.yml` bỏ chú thích bản nháp.
 
 > Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/language-shares`); `docs/api/openapi.json` (thêm route và schema `language-shares`); `haido_api/fake_market.py` (thêm `language_shares` cho bản giả). Test riêng của issue này (file do issue này thêm) không đổi. Danh sách file và task của kế hoạch này không đổi.
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121.
+
+File code: `haido_api/stat_path.py` (kiểm `resources`, `resource_domains`, `not_on_path` ở `ready`/`not_ready`), `haido_api/learning_path.py` (`missing_codes`, `build_stages` ghi `resources`), `haido_api/schemas/learning_path.py` (`ResourceKind`, `ResourceCost`, `PathResource`, `PathSkill.resources`, `LearningPathData.not_on_path`), `haido_api/fixtures/fake_learning_path.json`, `haido_api/fake_market.py`, `haido_api/advisor_service.py` và `haido_core/extract/advisor.py` (lộ trình từ CV dùng cùng hình), `tools/gates/check_gates.py` (cổng FR-24 quét `resources[].title`), `docs/api/envelope-meta.md`, `docs/api/openapi.json`; web: `web/lib/learning-path.ts`, `web/lib/learning-path-view.ts`, `web/lib/advisor-roadmap.ts`, `web/app/components/advisor/skill-panel.tsx`, `web/app/components/advisor/learning-path-screen.tsx`, `web/tests/fixtures/learning-path-*.json`.
+
+File test: `tests/api/test_gh121_tai_lieu_lo_trinh.py` (mới), `tests/api/test_gh371_noi_dung_lo_trinh.py`, `tests/api/test_fr22_learning_path.py`, `tests/api/test_fr22_learning_path_graph.py`, `tests/api/test_fr23_blurbs.py`, `tests/api/test_gh213_order_path.py`, `tests/api/test_gh371_lo_trinh_demo.py`, `tests/tools/test_fr24_loi_dan_khong_so.py`, `web/tests/gh121-tai-lieu-lo-trinh.test.tsx` (mới), `web/tests/fr22-lo-trinh-hoc.test.tsx`.
+
+Lộ trình từ CV (`advisor_service`): nút lấy `resources` của nội dung đã biên soạn khi có; không có thì bài tổng quan Wikipedia (tìm theo tên kỹ năng) cộng tài liệu `learn` miễn phí đã qua `_safe_resource`. `not_on_path` ở đây là kỹ năng core/common của ô mà lộ trình dựng ra không có.

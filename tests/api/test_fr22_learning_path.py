@@ -101,7 +101,7 @@ def test_fr22_hinh_response_backend(backend: dict[str, Any]) -> None:
     data = backend["data"]
     assert set(data) == {
         "role", "level", "status", "cell_id", "entry_cell_id", "stages",
-        "current_stage", "have_on_path", "path_size", "have_ignored",
+        "current_stage", "have_on_path", "path_size", "have_ignored", "not_on_path",
     }  # fmt: skip
     assert (data["role"], data["level"], data["status"]) == (
         "backend",
@@ -115,12 +115,14 @@ def test_fr22_hinh_response_backend(backend: dict[str, Any]) -> None:
     assert 12 <= data["path_size"] <= 16
     for _, skill in _skills(backend):
         assert set(skill) == {
-            "skill", "rate", "group", "foundation_for", "prerequisite_for", "have", "blurb", "resource",
+            "skill", "rate", "group", "foundation_for", "prerequisite_for", "have", "blurb", "resources",
         }  # fmt: skip
         assert skill["rate"]["kind"] == "skill_rate"
         assert skill["rate"]["cell_id"] == data["cell_id"]
-        assert set(skill["resource"]) == {"title", "url"}
-        assert skill["resource"]["url"].startswith("https://")
+        assert 2 <= len(skill["resources"]) <= 5
+        for item in skill["resources"]:
+            assert set(item) == {"title", "url", "kind", "cost"}
+            assert item["url"].startswith("https://")
 
 
 def test_fr22_moi_chang_la_mot_chu_de_co_ten(backend: dict[str, Any]) -> None:
@@ -532,8 +534,9 @@ def test_fr23_moi_tai_nguyen_la_link_https_khong_trung_ky_nang(
 ) -> None:
     body = _get(client, role="backend", level="entry")
     for _, skill in _skills(body):
-        assert re.fullmatch(r"https://[^\s]+", skill["resource"]["url"])
-        assert skill["resource"]["title"].strip()
+        for item in skill["resources"]:
+            assert re.fullmatch(r"https://[^\s]+", item["url"])
+            assert item["title"].strip()
 
 
 # ---------------------------------------------------------------- nguồn
@@ -578,7 +581,10 @@ def _skill(
         "prerequisite_for": list(prereq),
         "have": have,
         "blurb": "Một câu.",
-        "resource": {"title": "Tài liệu", "url": "https://example.org/x"},
+        "resources": [
+            {"title": "Tài liệu", "url": "https://example.org/x", "kind": "learn", "cost": "free"},
+            {"title": "Bài tập", "url": "https://example.org/y", "kind": "practice", "cost": "free"},
+        ],
     }
 
 
@@ -605,6 +611,7 @@ def _data(**override: Any) -> dict[str, Any]:
         "have_on_path": 0,
         "path_size": 3,
         "have_ignored": [],
+        "not_on_path": [],
     }
     data.update(override)
     return data
@@ -735,7 +742,7 @@ BROKEN: list[tuple[str, dict[str, Any], str]] = [
     ("lời dẫn rỗng", _mutated("stages.0.skills.0.blurb", ""), "blurb"),
     (
         "link không https",
-        _mutated("stages.0.skills.0.resource.url", "http://example.org"),
+        _mutated("stages.0.skills.0.resources.0.url", "http://example.org"),
         "url",
     ),
     ("trường lạ", _mutated("extra", 1), "extra"),

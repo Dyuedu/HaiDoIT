@@ -46,3 +46,10 @@
 - [x] T-230 Cập nhật 2026-11-27 theo #230: thêm nguồn `posting_check` (và các mục cộng thêm) vào các file của issue này; kiểm bằng `tdd.md` mục "Đợt sửa 2026-11-27"
 
 - [x] T-371 Đợt #371 (2026-12-05): xóa `draft_path.py`, `demo.py` dùng `load_sources()`
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+- [x] Test trước: `tests/api/test_gh121_tai_lieu_lo_trinh.py`, sửa các test cũ sang `resources`, `web/tests/gh121-tai-lieu-lo-trinh.test.tsx`; chạy, ghi RED ở `tdd.md`.
+- [x] Code: kiểm lúc nạp (`stat_path.py`), schema, `missing_codes`, bản giả, lộ trình từ CV, cổng FR-24, fixture web (sinh lại từ API giả), validator và view web, ngăn kỹ năng, câu `not_on_path`, tài liệu API.
+- [x] Ghi GREEN ở `tdd.md`.
+- [ ] Viết lại `haido_api/content/learning_path.json` theo hình mới (agent nội dung, ngoài phạm vi đợt này); sau đó chạy lại các test đọc file thật.

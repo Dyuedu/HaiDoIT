@@ -512,7 +512,7 @@ describe("fr22 #217 — điện thoại là danh sách, đường nối chỉ l�
 describe("fr22 ad17 #217 — envelope sai hợp đồng thì không đọc được", () => {
   const broken: [string, (env: LearningPathEnvelope) => void][] = [
     ["have không phải bool", (e) => ((e.data.stages[0].skills[0] as unknown as { have: unknown }).have = "yes")],
-    ["tài liệu không phải https", (e) => (e.data.stages[0].skills[0].resource.url = "javascript:alert(1)")],
+    ["tài liệu không phải https", (e) => (e.data.stages[0].skills[0].resources[0].url = "javascript:alert(1)")],
     ["rate thuộc ô khác", (e) => (e.data.stages[0].skills[0].rate.cell_id = "vn.khac")],
     ["shown mà không có giá trị", (e) => (e.data.stages[0].skills[0].rate.value = null)],
     ["null_data mà có nhóm", (e) => {

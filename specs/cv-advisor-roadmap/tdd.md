@@ -68,3 +68,19 @@ Lý do sửa: #115 sửa file mà issue này từng đụng: `docs/api/envelope-
 Test riêng của issue này (file do issue này thêm) không đổi, nên đợt này không có RED hay GREEN riêng của issue này. Các test đó chỉ được chạy lại trong lần chạy toàn bộ cuối đợt và xanh (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).
 
 Test dùng chung mà issue này từng đụng và #115 đổi (RED/GREEN của chúng ghi ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`, không tính cho issue này): `tests/api/test_ad17_routes.py`.
+
+## Đợt 2026-12-07 (#121, DEC-14 sửa)
+
+Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121. Đợt này sửa file mà issue này từng đụng (`advisor-roadmap`, `check_gates`, `envelope-meta`, `extract/advisor.py`, `learning-path-view`, `openapi.json`, `schemas/learning_path`); hành vi của luồng CV có đổi (tài liệu `resources` phân loại và `path.not_on_path`), nên có đợt RED/GREEN riêng ở dưới. Đợt nội dung chung: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
+## Đợt 2026-12-07 (#121, sửa theo review): luật tài liệu và `not_on_path` ở luồng CV
+
+Lý do: luồng CV dựng tài liệu của nút và `not_on_path` bằng luật riêng; review yêu cầu cùng luật URL với nội dung (`haido_core/domain/resource_url.py`), nội dung hỏng không được làm 500, nút của vai trò đang hỏi thắng, URL của mô hình chỉ giữ khi thuộc `resource_domains`, và `not_on_path` tính theo nội dung trừ kỹ năng đã có. Spec cập nhật: Acceptance Scenario 4 và 5 của User Story 1, FR-004.
+
+Lệnh: `uv run pytest -q tests/core/test_gh121_advisor_resources.py tests/api/test_advisor_roadmap.py tests/core/test_advisor_llm.py tests/api/test_gh350_cong_extract.py`.
+
+Hành vi: nội dung hợp lệ dùng nguyên; nội dung sai thì dự phòng và không lỗi; nút vai trò thắng; URL mô hình ngoài danh sách hay sai cú pháp bị bỏ; trùng URL dự phòng không lỗi; dự phòng là `overview` Wikipedia (tìm theo tên) cộng `learn` roadmap.sh, luôn 2 mục trở lên; tiêu đề cắt ở 120; `not_on_path` ở luồng CV (hai ca API, kể cả ca mô hình tỉa còn một kỹ năng).
+
+RED (chạy thật 2026-12-07): 20 errors (toàn bộ file mới `tests/core/test_gh121_advisor_resources.py`, lỗi ở fixture vì `_curated_domains` chưa có; yếu hơn lỗi theo từng ca) và 2 failed ở `test_advisor_roadmap.py` (hai ca `not_on_path` luồng CV, đỏ vì tính theo kế hoạch đã tỉa). Các test cũ của file `test_advisor_llm.py` và `test_gh350_cong_extract.py` vẫn xanh.
+
+GREEN: bốn file trên xanh; toàn bộ: `uv run pytest -q tests/api` 1461 passed, `--ignore=tests/api` 1616 passed; số liệu đầy đủ ở `specs/371-noi-dung-lo-trinh/tdd.md`.

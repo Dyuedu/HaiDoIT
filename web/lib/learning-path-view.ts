@@ -16,7 +16,7 @@ import {
   snapshotCaption,
 } from "./city-shares-view";
 import { levelLabel, roleLabel } from "./labels";
-import type { LearningPathEnvelope, PathSkill } from "./learning-path";
+import type { LearningPathEnvelope, PathResource, PathSkill, ResourceKind } from "./learning-path";
 import { GROUP_LABELS } from "./skill-profile-view";
 
 /** Cấp bậc mặc định khi URL và hồ sơ chưa chọn cấp bậc (#217, Hướng B). */
@@ -28,6 +28,28 @@ export const PATH_LEVEL = DEFAULT_PATH_LEVEL;
 export const NOT_READY_TEXT = "Chưa có đồ thị kỹ năng theo số liệu tuyển dụng cho lựa chọn này.";
 export const NOT_READY_HINT = "Mở hồ sơ kỹ năng để xem yêu cầu tuyển dụng của vai trò này.";
 export const ALL_DONE_TEXT = "Bạn đã đi hết các chặng của lộ trình này.";
+
+/** Tiêu đề nhóm tài liệu theo loại (#121). */
+export const RESOURCE_HEADINGS: Record<ResourceKind, string> = {
+  overview: "Tìm hiểu",
+  learn: "Học",
+  practice: "Thực hành",
+};
+export const FREE_TEXT = "Miễn phí";
+export const PAID_TEXT = "Trả phí";
+
+export interface ResourceItemView {
+  title: string;
+  url: string;
+  /** "Miễn phí" hoặc "Trả phí": chữ, không chỉ màu. */
+  costText: string;
+}
+
+export interface ResourceGroupView {
+  kind: ResourceKind;
+  heading: string;
+  items: ResourceItemView[];
+}
 
 export interface SkillLink {
   skill: string;
@@ -56,7 +78,8 @@ export interface PathNode {
   /** Các lựa chọn khác của cùng chặng chọn một; rỗng ở chặng thường. */
   alternatives: SkillLink[];
   blurb: string;
-  resource: { title: string; url: string };
+  /** Tài liệu gom theo loại, giữ nguyên thứ tự API (nhóm theo lần gặp đầu); không có nhóm rỗng. */
+  resources: ResourceGroupView[];
 }
 
 export type PathSide = "left" | "right";
@@ -87,6 +110,19 @@ export interface LearningPathView {
   /** "Tính trên 157 tin"; `null` khi API ẩn mọi tỷ lệ. */
   nText: string | null;
   caption: SnapshotCaption;
+  /** "Các kỹ năng phổ biến ở cấp này chưa có trong lộ trình: A, B."; `null` khi API không ghi kỹ năng nào. Không có số. */
+  notOnPathText: string | null;
+}
+
+/** Gom theo loại, giữ thứ tự API: web không sắp xếp lại (AD-22). */
+function groupResources(resources: PathResource[]): ResourceGroupView[] {
+  const groups = new Map<ResourceKind, ResourceGroupView>();
+  for (const { title, url, kind, cost } of resources) {
+    const group = groups.get(kind) ?? { kind, heading: RESOURCE_HEADINGS[kind], items: [] };
+    group.items.push({ title, url, costText: cost === "free" ? FREE_TEXT : PAID_TEXT });
+    groups.set(kind, group);
+  }
+  return [...groups.values()];
 }
 
 function groupText(skill: PathSkill, names: (code: string) => string): string | null {
@@ -124,7 +160,7 @@ export function buildLearningPathView(
       unlocks: skill.prerequisite_for.map(link),
       alternatives: choices.filter((other) => other.skill !== skill.skill).map((other) => link(other.skill)),
       blurb: skill.blurb,
-      resource: skill.resource,
+      resources: groupResources(skill.resources),
     };
   };
 
@@ -156,6 +192,10 @@ export function buildLearningPathView(
     fallbackText: cell?.fallback_label ?? null,
     nText: cell && nodes.some((node) => node.shareShown) ? `Tính trên ${formatCount(cell.n)} tin` : null,
     caption: snapshotCaption(meta, filtersText([roleLabel(data.role), levelLabel(data.level), ANY_YEARS_TEXT])),
+    notOnPathText:
+      data.not_on_path.length === 0
+        ? null
+        : `Các kỹ năng phổ biến ở cấp này chưa có trong lộ trình: ${data.not_on_path.map(names).join(", ")}.`,
   };
 }
 

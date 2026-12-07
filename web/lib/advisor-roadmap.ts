@@ -10,7 +10,7 @@ import {
   readErrorBody,
 } from "./city-shares";
 import { MAX_PROFILE_SKILLS, isSkillCode } from "./haido-keys";
-import type { LearningPathData, LearningPathEnvelope, PathSkill, PathStage } from "./learning-path";
+import { isPathResources, type LearningPathData, type LearningPathEnvelope, type PathSkill, type PathStage } from "./learning-path";
 
 export type AdvisorGenerationMode = "llm" | "market_fallback";
 
@@ -71,7 +71,7 @@ function isOrdinal(value: unknown): value is number {
 }
 
 function isPathSkill(value: unknown, cellId: string): value is PathSkill {
-  if (!isRecord(value) || !isRecord(value.rate) || !isRecord(value.resource)) return false;
+  if (!isRecord(value) || !isRecord(value.rate) || !isPathResources(value.resources)) return false;
   if (typeof value.skill !== "string" || !isSkillCode(value.skill)) return false;
   if (value.rate.kind !== "skill_rate" || value.rate.cell_id !== cellId) return false;
   if (value.rate.display === "null_data") {
@@ -85,11 +85,7 @@ function isPathSkill(value: unknown, cellId: string): value is PathSkill {
   }
   if (!isStringArray(value.foundation_for) || !isStringArray(value.prerequisite_for)) return false;
   if (typeof value.have !== "boolean" || !isNonEmptyString(value.blurb)) return false;
-  return (
-    isNonEmptyString(value.resource.title) &&
-    isNonEmptyString(value.resource.url) &&
-    value.resource.url.startsWith("https://")
-  );
+  return true;
 }
 
 function isCellEntry(cell: unknown): boolean {
@@ -104,10 +100,11 @@ function isLearningPathPayload(data: unknown, meta: Meta): data is LearningPathD
   if (!isRecord(data) || !isNonEmptyString(data.role) || !isNonEmptyString(data.level)) return false;
   if (typeof data.entry_cell_id !== "string" || !isCellEntry(meta.cells[data.entry_cell_id])) return false;
   if (!Array.isArray(data.stages) || !isStringArray(data.have_ignored)) return false;
+  if (!isStringArray(data.not_on_path)) return false;
   if (!isOrdinal(data.have_on_path) || !isOrdinal(data.path_size)) return false;
 
   if (data.status === "not_ready") {
-    return data.cell_id === null && data.stages.length === 0 && data.current_stage === null;
+    return data.cell_id === null && data.stages.length === 0 && data.current_stage === null && data.not_on_path.length === 0;
   }
   if (data.status !== "ready" || typeof data.cell_id !== "string" || !isCellEntry(meta.cells[data.cell_id])) {
     return false;

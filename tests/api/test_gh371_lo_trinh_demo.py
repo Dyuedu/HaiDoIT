@@ -178,8 +178,9 @@ def test_fr23_loi_dan_dung_quy_tac() -> None:
         for node in entry["skills"]:
             key = f"{role}.{node['skill']}"
             assert prepared_text_problems(node["blurb"]) == [], key
-            assert prepared_text_problems(node["resource"]["title"]) == [], key
-            assert node["resource"]["url"].startswith("https://"), key
+            for item in node["resources"]:
+                assert prepared_text_problems(item["title"]) == [], key
+                assert item["url"].startswith("https://"), key
             for phrase in (*FREQUENCY_CLAIMS, "đừng học", "bỏ qua", "không cần học"):
                 assert phrase not in node["blurb"].casefold(), f"{key}: {phrase}"
 

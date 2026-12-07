@@ -26,10 +26,20 @@
             ],
             "have": true,
             "blurb": "Quản lý phiên bản cho mã xử lý dữ liệu và làm việc nhóm.",
-            "resource": {
-              "title": "Sách Pro Git",
-              "url": "https://git-scm.com/book/en/v2"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Git",
+                "url": "https://en.wikipedia.org/wiki/Git",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Sách Pro Git",
+                "url": "https://git-scm.com/book/en/v2",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "linux",
@@ -47,10 +57,20 @@
             ],
             "have": false,
             "blurb": "Máy chủ dữ liệu và công cụ dòng lệnh chạy trên Linux; là nền để học container và đám mây.",
-            "resource": {
-              "title": "Dòng lệnh Linux cho người mới (Ubuntu)",
-              "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Linux",
+                "url": "https://en.wikipedia.org/wiki/Linux",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Dòng lệnh Linux cho người mới (Ubuntu)",
+                "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -76,10 +96,20 @@
             ],
             "have": false,
             "blurb": "Ngôn ngữ để viết các bước xử lý dữ liệu; bắt đầu từ kiểu dữ liệu, hàm và tệp.",
-            "resource": {
-              "title": "Hướng dẫn Python",
-              "url": "https://docs.python.org/3/tutorial/"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Python",
+                "url": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Hướng dẫn Python",
+                "url": "https://docs.python.org/3/tutorial/",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "sql",
@@ -100,10 +130,20 @@
             ],
             "have": true,
             "blurb": "Công cụ chính để lấy và biến đổi dữ liệu; nắm JOIN, nhóm dữ liệu và hàm cửa sổ.",
-            "resource": {
-              "title": "Hướng dẫn SQL của PostgreSQL",
-              "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về SQL",
+                "url": "https://en.wikipedia.org/wiki/SQL",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Hướng dẫn SQL của PostgreSQL",
+                "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -127,10 +167,20 @@
             ],
             "have": false,
             "blurb": "Thiết kế bảng và quan hệ để truy vấn nhanh và dễ hiểu.",
-            "resource": {
-              "title": "Định nghĩa dữ liệu trong PostgreSQL",
-              "url": "https://www.postgresql.org/docs/current/ddl.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Data modeling",
+                "url": "https://en.wikipedia.org/wiki/Data_modeling",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Định nghĩa dữ liệu trong PostgreSQL",
+                "url": "https://www.postgresql.org/docs/current/ddl.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "postgresql",
@@ -145,10 +195,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Cơ sở dữ liệu quan hệ mã nguồn mở để lưu và truy vấn dữ liệu có cấu trúc.",
-            "resource": {
-              "title": "Hướng dẫn PostgreSQL",
-              "url": "https://www.postgresql.org/docs/current/tutorial.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về PostgreSQL",
+                "url": "https://en.wikipedia.org/wiki/PostgreSQL",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Hướng dẫn PostgreSQL",
+                "url": "https://www.postgresql.org/docs/current/tutorial.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -172,10 +232,20 @@
             ],
             "have": false,
             "blurb": "Quy trình lấy, biến đổi và nạp dữ liệu; cần Python và SQL.",
-            "resource": {
-              "title": "Extract, transform, load (Wikipedia)",
-              "url": "https://en.wikipedia.org/wiki/Extract,_transform,_load"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về ETL",
+                "url": "https://en.wikipedia.org/wiki/Extract,_transform,_load",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Extract, transform, load (Wikipedia)",
+                "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "spark",
@@ -190,10 +260,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Công cụ xử lý dữ liệu lớn phân tán; viết phép biến đổi bằng Python và SQL trên cụm hoặc máy cá nhân.",
-            "resource": {
-              "title": "Apache Spark: Quick Start",
-              "url": "https://spark.apache.org/docs/latest/quick-start.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Apache Spark",
+                "url": "https://en.wikipedia.org/wiki/Apache_Spark",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Apache Spark: Quick Start",
+                "url": "https://spark.apache.org/docs/latest/quick-start.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -215,10 +295,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Công cụ lập lịch và điều phối các bước xử lý dữ liệu thành một quy trình chạy đều đặn.",
-            "resource": {
-              "title": "Xây dựng pipeline dữ liệu với Apache Airflow",
-              "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/pipeline.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Apache Airflow",
+                "url": "https://en.wikipedia.org/wiki/Apache_Airflow",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Xây dựng pipeline dữ liệu với Apache Airflow",
+                "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/pipeline.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "aws",
@@ -233,10 +323,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Nền tảng đám mây để lưu và xử lý dữ liệu; làm quen dịch vụ lưu trữ trước.",
-            "resource": {
-              "title": "Bắt đầu với Amazon S3",
-              "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/GetStartedWithS3.html"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Amazon Web Services",
+                "url": "https://en.wikipedia.org/wiki/Amazon_Web_Services",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Bắt đầu với Amazon S3",
+                "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/GetStartedWithS3.html",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "docker",
@@ -253,10 +353,20 @@
             ],
             "have": false,
             "blurb": "Đóng gói các bước xử lý để chạy giống nhau ở mọi môi trường.",
-            "resource": {
-              "title": "Docker: Get started",
-              "url": "https://docs.docker.com/get-started/"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Docker",
+                "url": "https://en.wikipedia.org/wiki/Docker_(software)",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Docker: Get started",
+                "url": "https://docs.docker.com/get-started/",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       },
@@ -278,10 +388,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Tự động kiểm thử và triển khai các bước xử lý dữ liệu.",
-            "resource": {
-              "title": "Tài liệu GitHub Actions",
-              "url": "https://docs.github.com/en/actions"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về CI/CD",
+                "url": "https://en.wikipedia.org/wiki/CI/CD",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Tài liệu GitHub Actions",
+                "url": "https://docs.github.com/en/actions",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           },
           {
             "skill": "data_warehouse",
@@ -296,10 +416,20 @@
             "prerequisite_for": [],
             "have": false,
             "blurb": "Kho dữ liệu tập trung phục vụ phân tích; cần quy trình ETL và mô hình dữ liệu.",
-            "resource": {
-              "title": "Kho dữ liệu (Wikipedia)",
-              "url": "https://en.wikipedia.org/wiki/Data_warehouse"
-            }
+            "resources": [
+              {
+                "title": "Tổng quan về Data warehouse",
+                "url": "https://en.wikipedia.org/wiki/Data_warehouse",
+                "kind": "overview",
+                "cost": "free"
+              },
+              {
+                "title": "Kho dữ liệu (Wikipedia)",
+                "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/data-warehousing",
+                "kind": "learn",
+                "cost": "free"
+              }
+            ]
           }
         ]
       }
@@ -309,7 +439,8 @@
     "path_size": 13,
     "have_ignored": [
       "java"
-    ]
+    ],
+    "not_on_path": []
   },
   "meta": {
     "snapshot_date": "2026-11-03",

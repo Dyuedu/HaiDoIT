@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef } from "react";
 
-import type { PathNode, SkillLink } from "@/lib/learning-path-view";
+import { resourceKey } from "@/lib/learning-path";
+import type { PathNode, ResourceGroupView, SkillLink } from "@/lib/learning-path-view";
 
 interface SkillPanelProps {
   node: PathNode;
@@ -37,9 +38,36 @@ function SkillLinks({ title, links, onOpen }: { title: string; links: SkillLink[
   );
 }
 
+function ResourceGroup({ group }: { group: ResourceGroupView }) {
+  const id = useId();
+  return (
+    <section>
+      <h3 id={id} className="m-0 font-mono text-kicker uppercase text-text-muted">
+        {group.heading}
+      </h3>
+      <ul aria-labelledby={id} className="mt-2 mb-0 flex list-none flex-col gap-1 p-0">
+        {group.items.map((item) => (
+          <li key={resourceKey(item.url)} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-target min-w-0 items-center break-words text-body-md text-primary underline underline-offset-4 hover:text-link-hover"
+            >
+              {item.title}
+              <span className="sr-only"> (mở tab mới)</span>
+            </a>
+            <span className="rounded-md border border-border-chip px-2 text-caption text-text-secondary">{item.costText}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /**
- * Ngăn chi tiết một kỹ năng (FR-23, #217): số ở ô riêng, lời dẫn viết sẵn không có số, kỹ năng trước và sau, một tài liệu
- * miễn phí. Mở ngăn không gọi API hay mô hình. Không chặn phần còn lại của màn (không modal); Escape hay nút Đóng để đóng.
+ * Ngăn chi tiết một kỹ năng (FR-23, #217): số ở ô riêng, lời dẫn viết sẵn không có số, kỹ năng trước và sau, tài liệu
+ * gom theo loại (tìm hiểu, học, thực hành), mỗi cái ghi miễn phí hay trả phí bằng chữ. Mở ngăn không gọi API hay mô hình. Không chặn phần còn lại của màn (không modal); Escape hay nút Đóng để đóng.
  */
 export function SkillPanel({ node, have, onToggle, onOpen, onClose }: SkillPanelProps) {
   const titleId = useId();
@@ -98,18 +126,9 @@ export function SkillPanel({ node, have, onToggle, onOpen, onClose }: SkillPanel
       <SkillLinks title="Cần học trước" links={node.needs} onOpen={onOpen} />
       <SkillLinks title="Học xong thì học được" links={node.unlocks} onOpen={onOpen} />
 
-      <section>
-        <h3 className="m-0 font-mono text-kicker uppercase text-text-muted">Tài liệu miễn phí</h3>
-        <a
-          href={node.resource.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-2 inline-flex min-h-target items-center text-body-md text-primary underline underline-offset-4 hover:text-link-hover"
-        >
-          {node.resource.title}
-          <span className="sr-only"> (mở tab mới)</span>
-        </a>
-      </section>
+      {node.resources.map((group) => (
+        <ResourceGroup key={group.kind} group={group} />
+      ))}
     </div>
   );
 }

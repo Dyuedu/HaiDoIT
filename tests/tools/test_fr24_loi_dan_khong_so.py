@@ -132,7 +132,7 @@ def _fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, blurb: str, title:
     monkeypatch.setattr(check_gates, "ROOT", tmp_path)
     fx = tmp_path / "haido_api" / "fixtures"
     fx.mkdir(parents=True)
-    data = {"roles": {"backend": {"skills": [{"skill": "java", "blurb": blurb, "resource": {"title": title}}]}}}
+    data = {"roles": {"backend": {"skills": [{"skill": "java", "blurb": blurb, "resources": [{"title": title}]}]}}}
     (fx / "fake_learning_path.json").write_text(json.dumps(data), encoding="utf-8")
 
 
@@ -181,7 +181,7 @@ def test_fr24_is_no_longer_in_deferred_ledger():
 
 
 def _node(skill: str, blurb="Sạch", title="Tài liệu Java 17", **extra):
-    node = {"skill": skill, "requires": [], "foundation": False, "blurb": blurb, "resource": {"title": title, "url": "https://x"}}
+    node = {"skill": skill, "requires": [], "foundation": False, "blurb": blurb, "resources": [{"title": title, "url": "https://x", "kind": "learn", "cost": "free"}]}
     node.update(extra)
     return node
 
@@ -294,7 +294,7 @@ def test_fr24_unknown_key_fails_naming_key(tmp_path: Path, monkeypatch: pytest.M
 
 def test_fr24_unknown_resource_key_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     node = _node("java")
-    node["resource"]["note"] = "Có 3 mục"
+    node["resources"][0]["note"] = "Có 3 mục"
     _write_fixture(tmp_path, monkeypatch, {"roles": {"b": {"skills": [node]}}})
     status, _detail, hits = check_gates.gate_fr24_loi_dan_khong_so()
     assert status == check_gates.FAIL
