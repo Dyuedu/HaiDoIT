@@ -187,11 +187,11 @@ def test_gh371_vai_tro_trong_file_la_ready_khong_nhan_dau_nhap_va_vai_tro_vang_v
     _snapshot(pg_engine)
     for role in paths:
         _cell(pg_engine, role, "entry", 80, 60, dict.fromkeys(paths[role].nodes, 30))
-    _cell(pg_engine, "frontend", "entry", 16, 16, {"html": 12})
+    _cell(pg_engine, "other", "entry", 16, 16, {"html": 12})
     client = _client(pg_engine, paths)
     for role in paths:
         body = client.get("/api/v1/learning-path", params={"role": role, "level": "entry"}).json()
         assert body["data"]["status"] == "ready", role
         assert "draft_path" not in {n["code"] for n in body["meta"]["coverage_notes"]}, role
-    body = client.get("/api/v1/learning-path", params={"role": "frontend", "level": "entry"}).json()
+    body = client.get("/api/v1/learning-path", params={"role": "other", "level": "entry"}).json()
     assert body["data"]["status"] == "not_ready"
