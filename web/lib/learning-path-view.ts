@@ -25,8 +25,8 @@ export const DEFAULT_PATH_LEVEL = "entry";
 /** Bí danh tương thích ngược của `DEFAULT_PATH_LEVEL`. */
 export const PATH_LEVEL = DEFAULT_PATH_LEVEL;
 
-export const NOT_READY_TEXT = "Lộ trình học có thứ tự cho vai trò này đang được biên soạn.";
-export const NOT_READY_HINT = "Trong lúc chờ, hồ sơ kỹ năng cho biết tin tuyển dụng của vai trò này yêu cầu những gì.";
+export const NOT_READY_TEXT = "Chưa có đồ thị kỹ năng theo số liệu tuyển dụng cho lựa chọn này.";
+export const NOT_READY_HINT = "Mở hồ sơ kỹ năng để xem yêu cầu tuyển dụng của vai trò này.";
 export const ALL_DONE_TEXT = "Bạn đã đi hết các chặng của lộ trình này.";
 
 export interface SkillLink {
