@@ -35,3 +35,5 @@ Issue chưa có `specs/` mà file bị đụng: #2, #93, #140, #162, #259, #263 
 ## Đợt #371 (2026-12-05)
 
 `haido_api/stat_path.py` (bỏ `Review`, `DRAFT_NOTE`; thêm kiểm tra lúc nạp), `haido_api/stat_market.py`, `haido_api/demo.py`, `haido_api/content/learning_path.json`, `tools/gates/check_gates.py` đổi; `haido_api/draft_path.py` đã xóa. Test: `tests/api/test_fr22_learning_path_stat.py`, `tests/api/test_fr22_learning_path_draft.py`.
+
+> Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `config/rules.toml` (`config_version` thành `2026-12-07.1`); `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/language-shares`); `haido_api/stat_market.py` (thêm `language_shares` đọc `stat_language_shares`). Test riêng của issue này (file do issue này thêm) không đổi. Test dùng chung mà issue này từng đụng và #115 đổi: `tests/api/test_ad17_meta_nguon_stat.py` (thêm `/api/v1/language-shares` vào danh sách route và một hàng ngoại ngữ vào dữ liệu mẫu). Danh sách file và task của kế hoạch này không đổi.

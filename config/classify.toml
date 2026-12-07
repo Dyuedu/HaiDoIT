@@ -1,9 +1,10 @@
 # Luật phân loại tin (phép 6, #283): vai trò, chức danh con, cấp, số năm, mục của JD, bằng chứng kỹ năng.
 # Đọc chức danh và văn bản JD trong bộ nhớ, không gọi mô hình. Đổi bất cứ giá trị nào ở đây (trừ [report_as]) thì đổi
 # classify_version (ghi vào từng job_posting_facts) và config_version của config/rules.toml.
+# Mục [languages] (#176) đọc ngoại ngữ bắt buộc hay điểm cộng của tin; đổi mục đó cũng đổi classify_version.
 # Cụm so khớp trên chữ đã bỏ dấu (đ → d), chữ thường, theo biên chữ/số; cụm có khoảng trắng đầu/cuối
 # được so nguyên văn (dùng cho chữ viết tắt ngắn).
-classify_version = "classify-2026-12-01.2"
+classify_version = "classify-2026-12-07.1"
 
 # Văn bản JD dài hơn thì chỉ đọc phần đầu.
 max_text_chars = 50000
@@ -714,3 +715,33 @@ phrases = ["cà mau", "bạc liêu"]
 keys = "dia diem|dia chi|noi lam viec|work location|working location|location|address|van phong|tru so|chi nhanh|lam viec tai|khu vuc|hinh thuc lam viec|hinh thuc|work mode|working model|onsite|on-site"
 window_chars = 160
 next_lines = 1
+
+# Ngoại ngữ của tin (#176, US-A6 #115): hàm thuần `haido_core.domain.languages.classify_languages`, quét mục yêu cầu (đã bỏ mục quyền lợi).
+# Mọi cụm so khớp trên chữ đã bỏ dấu (đ thành d), chữ thường, theo biên chữ/số. Một lượt nhắc phải có chữ chỉ ngôn ngữ: "Nhật", "Japan",
+# "công ty Nhật", "khách hàng Nhật Bản", "đi Nhật onsite" không phải yêu cầu ngôn ngữ nên không có trong `terms`.
+[languages]
+max_heading_chars = 70
+# Tiêu đề mục là dòng ngắn không phải gạch đầu dòng: kết thúc bằng dấu hai chấm, hoặc mở đầu bằng từ khóa và có tối đa chừng này chữ.
+max_heading_words = 3
+heading_keys = ["yeu cau", "uu tien", "diem cong", "bat buoc", "loi the", "nice to have", "bonus", "preferred", "requirement", "requirements", "required", "must have", "qualification", "qualifications", "plus", "desirable", "responsibilities", "mo ta cong viec", "kinh nghiem", "ky nang", "ngoai ngu", "ngon ngu", "languages", "language"]
+# Chữ điểm cộng: câu (mệnh đề) hay tiêu đề mục gần nhất có một trong các cụm này thì lượt nhắc là điểm cộng, không phải bắt buộc.
+plus_markers = ["la loi the", "la mot loi the", "loi the", "diem cong", "la diem cong", "uu tien", "duoc uu tien", "is a plus", "a plus", "plus point", "nice to have", "preferred", "advantage", "an advantage", "bonus", "desirable", "is plus", "will be a plus"]
+# Câu phủ định: lượt nhắc trong mệnh đề này không phải yêu cầu.
+negations = ["khong yeu cau", "khong can", "khong bat buoc", "khong doi hoi", "not required", "no need", "not necessary", "no japanese", "no english", "without", "not mandatory", "not a must", "not essential", "optional", "no ... required"]
+# Chữ bắt buộc: mệnh đề có chữ này không nhận điểm cộng lan từ mệnh đề trước ("Ưu tiên tiếng Nhật, yêu cầu tiếng Anh").
+required_markers = ["yeu cau", "bat buoc", "must", "required"]
+# Chỗ tách mệnh đề, viết CÓ DẤU (bỏ dấu thì "nhưng" trùng "những"). Phủ định chỉ bỏ lượt nhắc trong mệnh đề của nó.
+clause_breaks = ["nhưng", "but", "however"]
+# Chữ trần có thể là quốc tịch: bị bỏ khi đứng ngay trước một danh từ bối cảnh ("Japanese clients", "Japanese company").
+bare_terms = ["english", "japanese"]
+context_nouns = ["company", "companies", "client", "clients", "customer", "customers", "market", "markets", "partner", "partners", "project", "projects", "enterprise", "enterprises", "business", "culture", "team", "teams", "firm", "firms", "environment", "style", "people", "colleague", "colleagues", "stakeholder", "stakeholders", "corporation", "corporations", "branch", "office", "offices", "headquarter", "headquarters", "owner", "owners", "management", "manager", "managers", "investor", "investors"]
+# Chữ trần trong `cued_terms` ("japanese") chỉ tính khi cùng câu có một chữ chỉ kỹ năng ngôn ngữ dưới đây hoặc một chữ điểm cộng.
+cued_terms = ["japanese"]
+language_cues = ["fluent", "fluency", "fluently", "proficient", "proficiency", "speak", "speaking", "speaker", "communication", "communicate", "skill", "skills", "level", "language", "ability", "native", "business", "conversation", "command", "read", "reading", "write", "writing", "spoken", "written", "required", "must", "mandatory", "intermediate", "advanced", "basic", "good", "strong", "excellent", "knowledge", "certificate", "certification", "listening", "bilingual", "interpreter", "translate", "translation", "jlpt"]
+# Cấp N1 đến N5 chỉ tính là tiếng Nhật khi cùng câu có chữ chỉ tiếng Nhật; "tiếng", "cấp", "level" trần không đủ ("cấp N2 về Docker").
+level_context = ["jlpt", "tieng nhat", "nhat ngu", "nhat ban", "japan", "japanese"]
+[languages.terms]
+english = ["tieng anh", "english", "anh van", "toeic", "ielts", "toefl"]
+japanese = ["tieng nhat", "nhat ngu", "japanese", "jlpt"]
+[languages.level_terms]
+japanese = ["n1", "n2", "n3", "n4", "n5"]

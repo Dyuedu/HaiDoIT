@@ -209,3 +209,13 @@ def test_ad17_fixture_web_ready_la_vi_du_viet_tay_khop_posting_examples(name: st
     """
     fixture = json.loads((WEB_FIXTURES / f"posting-check-ready-{name}.json").read_text(encoding="utf-8"))
     assert ready_example(name) == fixture
+
+
+@pytest.mark.parametrize("role", ["backend", "frontend", "mobile"])
+def test_ad17_fixture_web_khop_response_language_shares(role: str) -> None:
+    """#175, #178: `language-shares-<vai trò>.json` là response của `GET /api/v1/language-shares?role=<vai trò>`
+    (backend đủ mẫu, frontend dưới 30, mobile đúng 30)."""
+    resp = TestClient(app).get("/api/v1/language-shares", params={"role": role})
+    assert resp.status_code == 200, resp.text
+    fixture = json.loads((WEB_FIXTURES / f"language-shares-{role}.json").read_text(encoding="utf-8"))
+    assert resp.json() == fixture

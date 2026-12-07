@@ -95,3 +95,9 @@ Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô t�
 ## Đợt #232 (2026-12-06)
 
 Lý do: #232 sửa `deploy/compose.prod.yml` (thêm `ANTHROPIC_API_KEY` và `HAIDO_POSTING_RATE_LIMIT`) và `haido_api/posting_read.py`. Quy tắc của issue này không đổi: prod vẫn `HAIDO_POSTING_READER: model`, không bao giờ phục vụ kết quả giả (`tests/deploy/test_gh230_posting_nguon_prod.py` xanh, thêm `tests/deploy/test_gh232_prod_khoa_claude.py`). RED/GREEN: `specs/232-doc-tin-mo-hinh/tdd.md`.
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/language-shares`); `haido_api/fixtures/fake_market.json` (thêm khối `language_shares`); `haido_api/routes/market.py` (thêm route `/language-shares`). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) không đổi, nên đợt này không có RED hay GREEN riêng của issue này. Các test đó chỉ được chạy lại trong lần chạy toàn bộ cuối đợt và xanh (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).

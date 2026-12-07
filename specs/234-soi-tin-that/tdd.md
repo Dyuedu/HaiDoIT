@@ -90,3 +90,11 @@ Lý do: trên PR #375, job "Architecture gates (AD-24)" đỏ, vì `FR-22: build
 ## Đợt #232 (2026-12-06)
 
 Lý do: #232 sửa `deploy/compose.prod.yml` và `tests/conftest.py` (autouse bỏ khóa Claude, tắt trần lượt tin dán), chung file với issue này. Hành vi và AC của #234, #235 không đổi; test cũ xanh. RED/GREEN: `specs/232-doc-tin-mo-hinh/tdd.md`.
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `config/rules.toml` (`config_version` thành `2026-12-07.1`); `docs/api/openapi.json` (thêm route và schema `language-shares`); `haido_api/market_source.py` (thêm phương thức `language_shares` vào giao diện); `haido_api/routes/market.py` (thêm route `/language-shares`); `haido_api/stat_market.py` (thêm `language_shares` đọc `stat_language_shares`). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) không đổi, nên đợt này không có RED hay GREEN riêng của issue này. Các test đó chỉ được chạy lại trong lần chạy toàn bộ cuối đợt và xanh (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).
+
+Test dùng chung mà issue này từng đụng và #115 đổi (RED/GREEN của chúng ghi ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`, không tính cho issue này): `tests/api/test_ad17_meta_nguon_stat.py`.

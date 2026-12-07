@@ -141,3 +141,11 @@ Sửa code dùng chung theo #164 (kiểu làm việc: `job_posting_facts.work_mo
 Lý do: `daily.sh` có thêm bước bronze sau nhịp một; `compose.scraper.yml` có thêm `lake`, `lake-init`; `pipeline.py` có action `bronze`. Bước crawl TopCV trong `scraper-browser` không đổi. Không đổi hành vi hay AC của issue này, nên không có RED mới.
 
 - GREEN: `uv run pytest -q tests/deploy; cd scraper && python -m pytest tests -q` → 129 passed; 106 passed, 9 skipped.
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `config/rules.toml` (`config_version` thành `2026-12-07.1`). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) không đổi, nên đợt này không có RED hay GREEN riêng của issue này. Các test đó chỉ được chạy lại trong lần chạy toàn bộ cuối đợt và xanh (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).
+
+Test dùng chung mà issue này từng đụng và #115 đổi (RED/GREEN của chúng ghi ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`, không tính cho issue này): `tests/core/test_ad10_rules_config.py`.

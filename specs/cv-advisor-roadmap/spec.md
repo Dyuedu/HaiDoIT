@@ -2,7 +2,7 @@
 
 **Feature Branch**: `gh-216-lo-trinh-that`  
 **Created**: 2026-11-27  
-**Status**: In Progress (theo yêu cầu người dùng chọn Hướng B ngày 27/11/2026). 2026-12-02: model và prompt chuyển vào `config/extract.toml`, kết quả thêm `extract`, trần lượt theo IP (#350); NFR-15 đã đổi để cho phép Hướng B, model `claude-haiku-5-5` (`docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`, chốt 2026-12-02). Văn bản CV gửi model đã xóa định danh (#355).  
+**Status**: In Progress (theo yêu cầu người dùng chọn Hướng B ngày 27/11/2026). 2026-12-02: model và prompt chuyển vào `config/extract.toml`, kết quả thêm `extract`, trần lượt theo IP (#350); NFR-15 đã đổi để cho phép Hướng B, model `claude-haiku-5-5` (`docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`, chốt 2026-12-02). Văn bản CV gửi model đã xóa định danh (#355).   Đợt 2026-12-07 (#115, review fixes): #115 sửa 2 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
 **Input**: Người dùng upload CV (PDF/DOCX), chọn cấp bậc (`level`) và vị trí việc làm mong muốn (`role`), hệ thống (LLM kết hợp dữ liệu yêu cầu kỹ năng từ các JD của nhà tuyển dụng trong lĩnh vực & cấp bậc đó) vạch ra lộ trình học hiển thị theo giao diện `roadmap.sh` (`/co-van`).
 
 > [!IMPORTANT]

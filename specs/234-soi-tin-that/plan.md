@@ -35,3 +35,5 @@ specs/234-soi-tin-that/*, specs/230-hinh-soi-tin/*, specs/139-cong-tat-dinh-lo-t
 Nhãn quay về: khi `skill_rates` tự quay về qua `CellSelector` thì nhãn là của nó (bằng `skill-rates`); nhãn của `_posting_rates` chỉ dùng khi `skill_rates` ném `UnknownCell` ở cấp đã chọn.
 
 - `.github/workflows/ci.yml`: job `gates` cài phụ thuộc bằng uv và chạy cổng bằng `uv run` (đợt CI, 2026-12-06).
+
+> Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `config/rules.toml` (`config_version` thành `2026-12-07.1`); `docs/api/openapi.json` (thêm route và schema `language-shares`); `haido_api/market_source.py` (thêm phương thức `language_shares` vào giao diện); `haido_api/routes/market.py` (thêm route `/language-shares`); `haido_api/stat_market.py` (thêm `language_shares` đọc `stat_language_shares`). Test riêng của issue này (file do issue này thêm) không đổi. Test dùng chung mà issue này từng đụng và #115 đổi: `tests/api/test_ad17_meta_nguon_stat.py` (thêm `/api/v1/language-shares` vào danh sách route và một hàng ngoại ngữ vào dữ liệu mẫu). Danh sách file và task của kế hoạch này không đổi.

@@ -93,3 +93,13 @@ Lý do: #371 (DEC-14) bỏ bước giảng viên rà soát nội dung lộ trìn
 ## Đợt #234 (2026-12-05)
 
 Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô tả 503 ở file chung (`haido_api/stat_market.py`, `routes/market.py`, `market_source.py`, compose) và cổng FR-22. Hành vi và AC của issue này không đổi, nên không có RED mới. Toàn bộ test cũ vẫn xanh (kết quả ở `specs/234-soi-tin-that/tdd.md`).
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `web/app/components/skill-profile/skill-profile-screen.tsx` (thêm nội dung của #115). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) đổi:
+
+- `web/tests/helpers/skill-profile.ts`: thêm fixture và route `language-shares` cho helper dùng chung của màn hồ sơ kỹ năng; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+
+RED: là các số đỏ ở trên, đo ngày 2026-12-07 bằng cách chạy bản test cũ (lấy từ HEAD) trên code mới; không test nào đỏ vì hành vi của issue này đổi. GREEN: bản test hiện hành xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).

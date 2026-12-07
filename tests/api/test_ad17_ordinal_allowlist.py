@@ -41,6 +41,11 @@ ALLOWED = {
     "RepostedFact.reposts",
     "RepostedFact.snapshots_seen",
     "FeeFirstFact.quote_count",
+    # #175: số cụm của từng mức ngoại ngữ (bắt buộc, điểm cộng, không nhắc) và số cụm đã quét (mẫu số); cùng số có ở
+    # `meta.cells[...].n_by_measure.language_scanned`, và `Envelope` kiểm `data.n` khớp nó.
+    "LanguageBucket.count",
+    "LanguageSharesData.n",
+    "LanguageSharesData.n_entry",  # đợt review fixes 2026-12-07: số tin entry của vai trò, bằng `meta.cells[...].n`
 }
 
 

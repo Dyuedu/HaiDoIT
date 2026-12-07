@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-17
 
-**Status**: Implemented, đã sửa theo review 2026-11-17, chờ merge.
+**Status**: Implemented, đã sửa theo review 2026-11-17, chờ merge. Đợt 2026-12-07 (#115, review fixes): #115 sửa 3 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#168](https://github.com/Dyuedu/HaiDoIT/issues/168) — For one skill, the API returns each role's share of entry-level postings that mention it (rates from #101). Phục vụ story #113. Hình response, bản giả và kiểm `Envelope` do #166 định; bảng `stat_skill_rates` do #101 ghi.
 

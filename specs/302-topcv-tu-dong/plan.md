@@ -62,3 +62,5 @@ scraper/crawlers/topcv.py                    trang rỗng để lại thử sau,
 ## Sửa sau (2026-12-04, #362, #363)
 
 `daily.sh` có thêm bước bronze sau nhịp một; `compose.scraper.yml` có thêm `lake`, `lake-init`; `pipeline.py` có action `bronze`. Bước crawl TopCV trong `scraper-browser` không đổi. Xem `specs/362-minio-lake/`, `specs/363-bronze-parquet/`.
+
+> Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `config/rules.toml` (`config_version` thành `2026-12-07.1`). Test riêng của issue này (file do issue này thêm) không đổi. Test dùng chung mà issue này từng đụng và #115 đổi: `tests/core/test_ad10_rules_config.py` (`config_version` mong đợi thành `2026-12-07.1`). Danh sách file và task của kế hoạch này không đổi.

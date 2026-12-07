@@ -1,0 +1,101 @@
+# TDD: Ngoại ngữ theo vai trò (#115)
+
+## Lệnh test
+
+```bash
+export HAIDO_TEST_DATABASE_URL=postgresql+psycopg://<user>:<mật khẩu>@127.0.0.1:5433/haido_test
+uv run pytest tests/domain/test_gh115_languages.py tests/domain/test_gh115_language_aggregate.py \
+  tests/api/test_gh115_language_shares.py tests/api/test_gh115_language_shares_stat.py \
+  tests/db/test_gh115_language_columns.py tests/steps/test_gh115_language_steps.py \
+  tests/tools/test_gh115_ad7_ad11.py -q
+cd web && npx vitest run tests/gh178-language-shares-view.test.ts tests/gh178-language-shares-screen.test.tsx
+```
+
+## Danh sách hành vi
+
+1. Bộ câu có nhãn (38 ca đầu, nay 72 test gồm ca đợt review; tiếng Anh và tiếng Việt): bắt buộc, điểm cộng, không nhắc, phủ định, tiêu đề điểm cộng, ngữ cảnh thị trường/quốc tịch không tính, "Japanese" trơn cần cue, câu dính liền không lây điểm cộng sang câu trước.
+2. Tin nhắc cả bắt buộc và điểm cộng thì bắt buộc thắng; tin điểm cộng nằm ở điểm cộng.
+3. `ingest` lưu `languages` (NULL khi tin không có văn bản); kho không chứa văn bản JD (AD-11).
+4. `aggregate` đếm theo cụm (mức cao nhất của cụm), chỉ ô entry toàn quốc; `n_scanned` không vượt `n` của ô.
+5. Chia phần trăm xác định (Hamilton), ba tỷ trọng cộng đúng 1.0 với mọi bộ đếm.
+6. API: đủ mẫu trả ba mức cho từng ngôn ngữ; dưới 30 trả `not_enough_data` kèm `n`, không tỷ trọng; đúng 30 đủ mẫu; mọi phần trăm là `Stat` cùng ô (AD-17); chỉ đọc `stat_*` (AD-7).
+7. Migration 0012: cột, bảng, CHECK, hạ cấp; head duy nhất.
+8. Web: mục "Ngoại ngữ" thanh ba phần và bảng cùng số, n và ngày snapshot; "Chưa đủ dữ liệu (X/30)"; không phép tính (AD-22); `min-h-target`, tên truy cập, không cuộn ngang ở 360 px.
+
+## RED (2026-12-07)
+
+Chạy thật, code chưa có (số liệu ghi từ các lần chạy trong phiên; không có lần nào được ghi mà chưa chạy).
+
+- Python, ba file test miền, API và aggregate: **lỗi collection** (chưa có `haido_core.domain.languages`, `language_shares`, `LanguageSharesData`), `3 errors`.
+- `tests/tools/test_gh115_ad7_ad11.py`, `tests/db/test_gh115_language_columns.py`, `tests/steps/test_gh115_language_steps.py`, `tests/api/test_gh115_language_shares_stat.py` (Postgres không có nên phần DB bị bỏ qua): **4 failed, 1 passed, 19 skipped**.
+- Sau khi có module, các test API/aggregate/tools: **2 failed, 21 passed** (đỏ vì route và cột chưa nối vào mọi nơi liệt kê).
+- Suite cũ sau khi thêm kind và route: **7 failed, 1093 passed, 216 skipped** (các assert danh sách route, REAL set, Ordinal allowlist, `config_version`, kind hiển thị).
+- Web: **11 failed | 1 passed (12)** và **1 failed | 20 passed (21)** (chưa có `language-shares*.ts` và mục trên màn).
+
+## GREEN (2026-12-07)
+
+- `tests/domain/test_gh115_languages.py`: **44 passed** (38 ca có nhãn và 6 ca phụ, gồm câu dính liền).
+- Suite python không tính API: **1323 passed, 236 skipped**; `tests/api`: **1093 passed, 216 skipped**. Số skipped là test cần Postgres (xem dưới).
+- `ruff check .`: All checks passed. `uv run alembic heads`: một head `0012_haido_language_shares`.
+- `tools/gates/check_gates.py --require AD-1 AD-17 AD-25 AD-2 AD-7 FR-25/31/47 AD-11 FR-22 FR-24`: 10 gate pass.
+- Web: `npx vitest run` **51 files, 667 passed**; `npx tsc --noEmit` sạch; `npm run lint` sạch; `npm run build` thành công.
+
+Đợt đầu chưa chạy được test cần Postgres (Docker tắt). Đợt review 2026-12-07 đã chạy với Postgres thật; xem đợt review bên dưới.
+
+## Kiểm độ chính xác trên tin thật
+
+Mẫu 50 tin lấy xác định theo băm `job_url` từ `scraper/data/raw/2026-11-05/topdev.jsonl` và `vietnamworks.jsonl`. **Nhãn là cách đọc của chính người viết (Claude), không phải người gán nhãn độc lập**, nên con số này chỉ cho thấy luật khớp với cách đọc đó, không phải độ chính xác thật. Không chép văn bản JD vào repo.
+
+- Cả tin (cả hai ngôn ngữ đúng): **47 / 50**. Theo ô (50 tin x 2 ngôn ngữ): **96 / 100**.
+- Trước khi thêm `cued_terms` ("Japanese" trơn cần cue; ca "Japanese omotenashi"): 46 / 50.
+- Mẫu chỉ có 2 tin điểm cộng trong nhãn, nên độ chính xác của mức điểm cộng gần như chưa đo. Rà thêm 132 tin ứng viên ngoài mẫu: 5 tin phân loại điểm cộng nằm ngoài mẫu đầu; tin "Project Manager" ("Japanese or English is a plus, but not required") đúng là điểm cộng cho cả hai.
+- Ba bất đồng (số thứ tự trong mẫu; nhãn của tôi, luật):
+  - #15: tôi `bắt buộc` tiếng Anh, luật `không nhắc`. Dòng "Working English (reading and writing)" nằm ngoài `requirement_text` (bộ lọc mục bỏ dòng này), luật không thấy.
+  - #33: tôi `bắt buộc` tiếng Anh, luật `không nhắc`. Dòng "Tiếng Anh: có thể đọc hiểu văn bản và viết" cũng nằm ngoài `requirement_text`.
+  - #46: tôi `điểm cộng` cho cả hai, luật `không nhắc`. Dòng "Biết ngoại ngữ (Tiếng Anh, Tiếng Nhật) là một lợi thế" nằm ngoài `requirement_text`.
+  - Cả ba là bỏ sót do bộ lọc mục, không phải nhận nhầm mức. Chưa chỉnh bộ lọc mục vì nó dùng chung với kỹ năng (#101) và đổi nó là đổi số liệu kỹ năng; ghi lại như một giới hạn đã biết (luật hơi thiên về bỏ sót, tỷ trọng "không nhắc" có thể cao hơn thực tế).
+
+## Đợt review 2026-12-07 (review fixes)
+
+Lệnh: như mục "Lệnh test" ở trên, với `HAIDO_TEST_DATABASE_URL` trỏ tới `haido_test` (container `haido-local-postgres-1`, cổng 5433), `PYTHONUTF8=1`. Test DB chạy thật, không có skip.
+
+### RED (chạy thật, trước khi sửa code)
+
+- `tests/domain/test_gh115_languages.py` sau khi thêm 26 ca (tiêu chí 1 đến 7 của review): **19 failed, 51 passed**. Đỏ vì luật cũ: tiêu đề mở đầu bằng chữ điểm cộng làm lan điểm cộng, thiếu phủ định tiếng Anh, không tách "nhưng/but/however", điểm cộng lan qua dấu chấm phẩy, chữ điểm cộng trong ngoặc cạnh N1, tiêu đề không đặt lại, N1 đến N5 tính với chữ "cấp".
+- API: lần chạy đầu có Postgres, `test_gh115_language_shares*.py`: **4 failed, 17 passed**. Ba đỏ vì chưa có `n_entry` (bản giả, bản thật, ngày snapshot cũ); một đỏ là lỗi dữ liệu của test cũ chưa từng chạy: `_seed_backend(scanned=20)` ghi 10 + 12 > 20, vi phạm CHECK `ck_stat_language_shares_scanned`. Đã sửa dữ liệu test (hàng dưới 22 tin dùng 5 + 6), còn **3 failed**.
+- Web: `gh178-language-shares-view.test.ts` và `gh178-language-shares-screen.test.tsx` thêm test cho `readText`, `language-read`, ngày snapshot và tiêu điểm Thử lại: **5 failed, 22 passed**. Test "ngày trên mục là ngày của response ngoại ngữ" đã xanh sẵn (màn đã in `meta.snapshot_date`), được thêm làm test chặn hồi quy.
+- Test ngoài nhóm: `test_ad17_ordinal_allowlist.py` (thêm `LanguageSharesData.n_entry`) và `test_ad4_snapshot_schema.py` (cột `languages` của `job_posting_facts`, lần chạy toàn bộ cuối ra **1 failed**; test này trước đó bị bỏ qua vì không có Postgres) sửa assert theo code.
+
+### GREEN
+
+- `tests/domain/test_gh115_languages.py`: **72 passed**.
+- `uv run pytest tests/api -q`: **1312 passed, 0 skipped**.
+- `uv run pytest --ignore=tests/api -q -rs`: **1586 passed, 1 failed** (`test_ad4_snapshot_schema`, xem trên); sửa assert rồi chạy lại file đó: **8 passed**. Không có test bị bỏ qua, không có dòng "HAIDO_TEST_DATABASE_URL chưa đặt".
+- `alembic heads`: một head `0012_haido_language_shares`. `ruff check .`: All checks passed. Gate (10): 10 pass.
+- Web: `npx vitest run` **51 files, 673 passed**; `npx tsc --noEmit` sạch; `npm run lint` sạch; `npm run build` thành công.
+
+### Kiểm thử đột biến
+
+Lệnh: tạm sửa một nhánh của `haido_core/domain/languages.py` rồi chạy `uv run pytest tests/domain/test_gh115_languages.py -q`, khôi phục file sau mỗi lần.
+
+| Đột biến | Kết quả |
+|---|---|
+| điểm cộng đè bắt buộc (`PLUS` thay cho "giữ mức cũ") | 1 failed, 69 passed |
+| bỏ che chữ điểm cộng trong ngoặc | 3 failed, 67 passed |
+| điểm cộng lan qua dấu chấm phẩy | lần đầu **70 passed (sống sót)**; thêm ca "Ưu tiên tiếng Nhật; tiếng Anh tốt" rồi 1 failed, 71 passed |
+| dòng có tên ngôn ngữ vẫn là tiêu đề | lần đầu **sống sót** (ca thử 4 chữ vượt giới hạn 3 chữ); đổi sang ca "Ưu tiên IELTS" rồi 1 failed, 71 passed |
+| bỏ khôi phục lượt nhắc sau "nhưng" | 1 failed, 69 passed |
+
+Hai ca thêm sau đột biến (hai hàng cuối) nên 72 test.
+
+### Độ phủ mức điểm cộng trên tin thật (đợt review)
+
+Từ `scraper/data/raw/2026-11-05/topdev.jsonl` và `vietnamworks.jsonl` (ngoài repo): chọn xác định theo băm SHA-1 của `job_url`, các tin có chữ điểm cộng trong 80 ký tự quanh chữ ngôn ngữ (trên văn bản đầy đủ). Chỉ có **24** tin thỏa (dưới 25). **Nhãn là cách đọc của chính tôi (Claude), không phải người gán nhãn độc lập**; chưa chép chữ nào của JD vào repo.
+
+- Luật đọc trên `requirement_text` như `ingest`. Theo ô (24 tin x 2 ngôn ngữ = 48): đồng ý **45 / 48**.
+- Nhãn điểm cộng của tôi: 8 ô (tiếng Anh ở 6 tin, tiếng Nhật ở 2 tin). Luật cho điểm cộng ở 7 ô: đúng 6, sai 1.
+- **Độ chính xác điểm cộng 6/7 = 85,7%; độ phủ 6/8 = 75,0%.** Mẫu nhỏ, nhãn tự gán: chỉ để tham khảo.
+- Hai ô sót (cùng một tin) và một ô nhận nhầm:
+  - Tin có dòng "Biết ngoại ngữ (Tiếng Anh, Tiếng Nhật) là một lợi thế" nằm ở mục quyền lợi: bộ lọc mục (`requirement_text`, dùng chung với kỹ năng #101) bỏ cả dòng, luật thấy "không nhắc" cho cả hai ngôn ngữ. Giống ca #46 của mẫu đầu. Không sửa: đổi bộ lọc mục là đổi số kỹ năng.
+  - Tin "Tiếng Anh tốt là lợi thế, yêu cầu tối thiểu có thể đọc được tài liệu...": tôi gán bắt buộc (mức tối thiểu là yêu cầu), luật cho điểm cộng vì mệnh đề sau không nhắc ngôn ngữ. Nhập nhằng; không có luật chung rõ ràng nên không sửa.
+- Các lỗi khác của mẫu đầu (#15, #33: dòng ngoại ngữ nằm ngoài `requirement_text`) vẫn là giới hạn của bộ lọc mục.

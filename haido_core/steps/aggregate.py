@@ -35,6 +35,10 @@ của tin đại diện); mẫu số `n_scanned` chỉ gồm cụm có ít nhấ
 chạy lại `ingest` (khác nhãn luật: nhãn cũ thì phân loại lại ngay, còn kỹ năng cần văn bản JD nên không làm lại ở đây).
 Hàng được đóng dấu bằng phiên bản đó. Nhóm theo θ không lưu.
 
+Tỷ trọng ngoại ngữ (#177, US-A6 #115): mỗi vai trò có một hàng cho mỗi ngôn ngữ ở `stat_language_shares`, cho ô entry toàn quốc, số năm `any`,
+đếm trên đúng các cụm đã được đếm vào `n` của ô đó. Mẫu số `n_scanned` chỉ gồm cụm có ít nhất một thành viên (thấy trong cửa sổ) có
+`languages` khác NULL và cùng `classify_version` với luật hiện hành; xem `domain/language_shares.py`.
+
 Mọi hàng của S ghi trong một transaction. Chạy lại cho S đang `open` ra cùng hàng; S đã
 `published` hoặc `partial` thì từ chối và không ghi gì.
 """
@@ -53,6 +57,8 @@ from haido_core.domain.classify import (
     counts_in_aggregate,
 )
 from haido_core.domain.cluster import ClusterMember, collapse_clusters
+from haido_core.domain.language_shares import aggregate_language_shares
+from haido_core.domain.languages import ABSENT, LANGUAGES, PLUS, REQUIRED
 from haido_core.domain.population import CountedPosting, window_start
 from haido_core.domain.registry import UNSTATED_WORK, Classification, PostingFacts
 from haido_core.domain.skill_rates import aggregate_skill_rates
@@ -68,6 +74,7 @@ class AggregateResult:
     skill_rates: int
     sources: tuple[str, ...]
     config_version: str
+    language_shares: int = 0
 
 
 def _code(table: dict[str, str], kind: str, name: str, label: str) -> str:
@@ -94,6 +101,17 @@ def _stored_or_fresh(
     return Classification(
         role=fact.role, branch=fact.branch, seniority=fact.seniority, city=fact.city or fresh.city,
         work_model=work_model,
+    )
+
+
+def _merge_languages(members: list[dict[str, str]]) -> tuple[tuple[str, str], ...] | None:
+    """Ngoại ngữ của cụm (#176): `None` khi không thành viên nào đã quét; không thì mỗi ngôn ngữ lấy mức cao nhất của các thành
+    viên đã quét, vì `required` thắng `plus` thắng `absent`. Bước đếm vẫn gộp lại theo ô, nên đây chỉ là bản tóm tắt của cụm."""
+    if not members:
+        return None
+    rank = {ABSENT: 0, PLUS: 1, REQUIRED: 2}
+    return tuple(
+        (code, max((m.get(code, ABSENT) for m in members), key=rank.__getitem__)) for code in LANGUAGES
     )
 
 
@@ -172,6 +190,7 @@ def aggregate_snapshot(
             if not counts_in_aggregate(result):
                 continue
             member_skills = []
+            member_languages: list[dict[str, str]] = []
             for member_id in cluster.member_ids:
                 if last_seen[member_id] < first_day:
                     continue  # chưa thấy trong cửa sổ: ingest không quét lại, nên cũng không góp kỹ năng
@@ -179,6 +198,9 @@ def aggregate_snapshot(
                 if member_fact.skills is not None:
                     member_skills.append(frozenset(code for code, mentions in member_fact.skills if mentions > 0))
                     scanned_versions.add(member_fact.vocab_version)
+                if member_fact.languages is not None and member_fact.classify_version == cfg.version:
+                    # ngoại ngữ của luật khác phiên bản không vào mẫu số (#176): kho không có JD để quét lại ở đây
+                    member_languages.append(dict(member_fact.languages))
             counted.append(
                 CountedPosting(
                     cluster_id=cluster.cluster_id,
@@ -189,6 +211,7 @@ def aggregate_snapshot(
                     years_min=years_min,
                     work_model=result.work_model,
                     skills=frozenset().union(*member_skills) if member_skills else None,
+                    languages=_merge_languages(member_languages),
                 )
             )
             for member_id in cluster.member_ids:
@@ -227,6 +250,17 @@ def aggregate_snapshot(
             )
         except ValueError as exc:
             raise StepError(f"Không tính được tỷ lệ kỹ năng của snapshot {day.isoformat()}: {exc}") from exc
+        try:
+            language_shares = aggregate_language_shares(
+                day,
+                counted,
+                aggregate.cells,
+                languages=LANGUAGES,
+                window_days=rules.window_days,
+                level_groups=rules.level_groups,
+            )
+        except ValueError as exc:
+            raise StepError(f"Không tính được tỷ trọng ngoại ngữ của snapshot {day.isoformat()}: {exc}") from exc
         sources = sources_in_window(day, source_rows, window_days=rules.window_days)
         snapshot_store.replace_stats(
             conn,
@@ -237,7 +271,9 @@ def aggregate_snapshot(
             sources,
             skill_rates,
             theta_version=rules.theta_version,
+            language_shares=language_shares,
         )
     return AggregateResult(
-        day, len(aggregate.cells), len(aggregate.shares), len(skill_rates), sources, rules.config_version
+        day, len(aggregate.cells), len(aggregate.shares), len(skill_rates), sources, rules.config_version,
+        len(language_shares),
     )

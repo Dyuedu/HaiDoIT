@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-25
 
-**Status**: Một phần. Từ 2026-12-05 (#371, DEC-14 (người dùng quyết định 2026-12-05, #371)) bỏ cổng giảng viên rà soát: vai trò có trong `learning_path.json` là `ready`, nội dung tự kiểm lúc nạp; các scenario về `review` và `draft_path` ở dưới không còn đúng. (Cũ:) AC 2 xong. AC 1: phần API xong và có test với lộ trình được đánh dấu đã rà soát, nhưng chưa vai trò nào có biên bản rà soát (#96) và thứ tự của #213 chưa có. Không đóng issue.
+**Status**: Một phần. Từ 2026-12-05 (#371, DEC-14 (người dùng quyết định 2026-12-05, #371)) bỏ cổng giảng viên rà soát: vai trò có trong `learning_path.json` là `ready`, nội dung tự kiểm lúc nạp; các scenario về `review` và `draft_path` ở dưới không còn đúng. (Cũ:) AC 2 xong. AC 1: phần API xong và có test với lộ trình được đánh dấu đã rà soát, nhưng chưa vai trò nào có biên bản rà soát (#96) và thứ tự của #213 chưa có. Không đóng issue. Đợt 2026-12-07 (#115, review fixes): #115 sửa 3 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#216](https://github.com/Dyuedu/HaiDoIT/issues/216) — Return an ordered path with each skill's share. Phục vụ story #121.
 

@@ -40,3 +40,5 @@ scraper/tests/test_observations.py thêm test ITnavi
 - `scraper/crawlers/itnavi.py` và `scraper/tests/test_observations.py`: git log không có commit nào gắn số issue, `specs/` không có plan nào trỏ tới. Không có spec cũ phải cập nhật.
 
 **Cập nhật 2026-11-27 (#230)**: các file sau của issue này được #230 sửa thêm, hành vi không đổi: `config/rules.toml`, `tests/core/test_ad10_rules_config.py`. Xem `specs/230-hinh-soi-tin/plan.md`.
+
+> Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `config/rules.toml` (`config_version` thành `2026-12-07.1`). Test riêng của issue này (file do issue này thêm) không đổi. Test dùng chung mà issue này từng đụng và #115 đổi: `tests/core/test_ad10_rules_config.py` (`config_version` mong đợi thành `2026-12-07.1`). Danh sách file và task của kế hoạch này không đổi.

@@ -255,3 +255,21 @@ Lý do: #234 và #235 thay `raise CheckUnavailable` của `StatMarket.posting_ch
 ## Đợt #231, #232, #238 (2026-12-06)
 
 Lý do: các issue này sửa file chung với issue này (`haido_api/posting_read.py`, `haido_api/routes/posting.py`, `haido_api/rate_limit.py`, `haido_core/extract/gate.py`, `config/extract.toml`, `deploy/compose.prod.yml`, `tests/conftest.py`): `ModelPostingReader` thật thay bản luôn trả 503, route có dependency trần lượt. Hình `PostingReadData`, mã lỗi và mọi AC của #230 không đổi; test cũ giữ nguyên và xanh (`test_ad9_nguon_model_chua_cai_tra_503_read_unavailable` vẫn đúng vì không có khóa API trong test, tên của nó chỉ còn là lịch sử; đợt 2026-12-06 "review fixes" của #232 đổi tên thành `test_ad9_nguon_model_khong_co_khoa_tra_503_read_unavailable` và xóa khóa khỏi môi trường test). RED/GREEN của đợt: `specs/232-doc-tin-mo-hinh/tdd.md`.
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `config/classify.toml` (thêm mục `[languages]`, `classify_version` thành `classify-2026-12-07.1`); `config/rules.toml` (`config_version` thành `2026-12-07.1`); `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/language-shares`); `docs/api/openapi.json` (thêm route và schema `language-shares`); `haido_api/fake_market.py` (thêm `language_shares` cho bản giả); `haido_api/fixtures/fake_market.json` (thêm khối `language_shares`); `haido_api/market_source.py` (thêm phương thức `language_shares` vào giao diện); `haido_api/routes/market.py` (thêm route `/language-shares`); `haido_api/stat_market.py` (thêm `language_shares` đọc `stat_language_shares`); `haido_core/config.py` (đọc mục `[languages]` vào `ClassifyConfig`). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) đổi:
+
+- `web/tests/fixtures/posting-check-backend.intern-have.json`: `config_version` trong fixture thành `2026-12-07.1`; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+- `web/tests/fixtures/posting-check-backend.junior-have.json`: `config_version` trong fixture thành `2026-12-07.1`; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+- `web/tests/fixtures/posting-check-backend.junior.json`: `config_version` trong fixture thành `2026-12-07.1`; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+- `web/tests/fixtures/posting-check-backend.unknown-fee.json`: `config_version` trong fixture thành `2026-12-07.1`; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+- `web/tests/fixtures/posting-check-data_engineer.entry-have.json`: `config_version` trong fixture thành `2026-12-07.1`; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+- `web/tests/fixtures/posting-check-ready-full.json`: `config_version` trong fixture thành `2026-12-07.1`; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+- `web/tests/fixtures/posting-check-ready-sparse.json`: `config_version` trong fixture thành `2026-12-07.1`; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+
+RED: là các số đỏ ở trên, đo ngày 2026-12-07 bằng cách chạy bản test cũ (lấy từ HEAD) trên code mới; không test nào đỏ vì hành vi của issue này đổi. GREEN: bản test hiện hành xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).
+
+Test dùng chung mà issue này từng đụng và #115 đổi (RED/GREEN của chúng ghi ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`, không tính cho issue này): `tests/api/test_ad17_meta_nguon_stat.py`; `tests/api/test_ad17_ordinal_allowlist.py`; `tests/api/test_ad17_routes.py`; `tests/api/test_ad17_web_fixtures.py`; `tests/core/test_ad10_rules_config.py`.

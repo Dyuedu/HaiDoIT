@@ -1,0 +1,127 @@
+{
+  "data": {
+    "role": "backend",
+    "level": "entry",
+    "cell_id": "vn.backend.entry",
+    "status": "ok",
+    "n": 52,
+    "n_entry": 52,
+    "languages": [
+      {
+        "language": "english",
+        "required": {
+          "count": 21,
+          "share": {
+            "value": 0.4,
+            "kind": "language_share",
+            "display": "shown",
+            "cell_id": "vn.backend.entry"
+          }
+        },
+        "plus": {
+          "count": 13,
+          "share": {
+            "value": 0.25,
+            "kind": "language_share",
+            "display": "shown",
+            "cell_id": "vn.backend.entry"
+          }
+        },
+        "absent": {
+          "count": 18,
+          "share": {
+            "value": 0.35,
+            "kind": "language_share",
+            "display": "shown",
+            "cell_id": "vn.backend.entry"
+          }
+        }
+      },
+      {
+        "language": "japanese",
+        "required": {
+          "count": 1,
+          "share": {
+            "value": 0.02,
+            "kind": "language_share",
+            "display": "shown",
+            "cell_id": "vn.backend.entry"
+          }
+        },
+        "plus": {
+          "count": 3,
+          "share": {
+            "value": 0.06,
+            "kind": "language_share",
+            "display": "shown",
+            "cell_id": "vn.backend.entry"
+          }
+        },
+        "absent": {
+          "count": 48,
+          "share": {
+            "value": 0.92,
+            "kind": "language_share",
+            "display": "shown",
+            "cell_id": "vn.backend.entry"
+          }
+        }
+      }
+    ]
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "vn.backend.entry": {
+        "n": 52,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 13,
+          "fresher": 7,
+          "junior": 32
+        },
+        "n_by_measure": {
+          "language_scanned": 52
+        },
+        "insufficient_by_measure": {
+          "language_scanned": false
+        }
+      }
+    }
+  }
+}

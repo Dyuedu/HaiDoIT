@@ -44,6 +44,7 @@ SAMPLE_QUERY: dict[str, dict[str, str]] = {
     "/api/v1/learning-path": {"role": "backend", "level": "entry"},
     "/api/v1/skill-roles": {"skill": "python"},
     "/api/v1/city-detail": {"city": "ha_noi"},  # #180
+    "/api/v1/language-shares": {"role": "backend"},  # #175
     "/api/v1/posting-check": {"role": "backend", "level": "junior", "skills": "java,sql"},  # #230
 }
 
@@ -202,6 +203,11 @@ def _all_fixture_requests() -> list[tuple[str, dict[str, str]]]:
     ]
     reqs.append(("/api/v1/newcomer-roles", {}))
     reqs += [("/api/v1/skill-roles", {"skill": skill}) for skill in raw["skill_roles"]]  # #166
+    reqs += [  # #175: chỉ vai trò đủ mẫu có Stat; `not_enough_data` không có số nào, có test riêng ở test_gh115_language_shares.py
+        ("/api/v1/language-shares", {"role": role})
+        for role, entry in raw["language_shares"].items()
+        if entry["scanned"] >= raw["snapshot"]["thresholds"]["min_sample"]
+    ]
     reqs += [  # #230: khớp có hồ sơ, không hồ sơ, quay về ô rộng, không ô nào đủ mẫu
         ("/api/v1/posting-check", {"role": "backend", "level": "junior", "skills": "java,sql,spring_boot,git,docker,mysql,kafka,linux", "have": "java,sql,git"}),
         ("/api/v1/posting-check", {"role": "backend", "level": "junior", "skills": "java,sql,spring_boot,git,docker,mysql,kafka,linux"}),
@@ -228,7 +234,8 @@ def test_ad17_display_chi_do_suppression_for_quyet(
     for stat in stats:
         cell = meta["cells"][stat["cell_id"]]
         # #166: cỡ mẫu của `skill_rate` là số tin đã quét kỹ năng; mọi loại khác theo `n` của ô.
-        n = cell["n_by_measure"].get("skill_count", cell["n"]) if stat["kind"] == "skill_rate" else cell["n"]
+        own = {"skill_rate": "skill_count", "language_share": "language_scanned"}.get(stat["kind"])  # #175: mẫu số riêng của phép đo
+        n = cell["n_by_measure"].get(own, cell["n"]) if own else cell["n"]
         assert stat["display"] == suppression_for(stat["kind"], n, min_sample=min_sample)
     for cell in meta["cells"].values():
         for measure, n in cell["n_by_measure"].items():

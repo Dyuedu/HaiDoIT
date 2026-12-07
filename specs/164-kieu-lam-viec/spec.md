@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Implemented, chờ merge. Đợt review 2026-12-01: tăng `config_version`; bốn số có thể NULL (chưa đo); `aggregate` không tính lại kiểu làm việc; luật chữ đòi ngữ cảnh làm việc.
+**Status**: Implemented, chờ merge. Đợt review 2026-12-01: tăng `config_version`; bốn số có thể NULL (chưa đo); `aggregate` không tính lại kiểu làm việc; luật chữ đòi ngữ cảnh làm việc. Đợt 2026-12-07 (#115, review fixes): #115 sửa 9 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); đổi 1 file test riêng của issue này; hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#164](https://github.com/Dyuedu/HaiDoIT/issues/164) — Keep the work model and count the remote and hybrid share per city. Task phục vụ story [#116](https://github.com/Dyuedu/HaiDoIT/issues/116). [#180](https://github.com/Dyuedu/HaiDoIT/issues/180) và [#181](https://github.com/Dyuedu/HaiDoIT/issues/181) đọc các cột này; issue này không đổi API.
 

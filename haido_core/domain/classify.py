@@ -14,6 +14,7 @@ from bisect import bisect_left
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from haido_core.domain.languages import LanguageRules
 from haido_core.domain.posting_text import fold
 from haido_core.domain.registry import (
     UNSTATED_WORK,
@@ -164,6 +165,8 @@ class ClassifyConfig:
     max_text_chars: int = 50000
     sections: SectionRules = SectionRules(70, _NEVER, _NEVER)
     years: YearsRules = YearsRules(70, 15, _NEVER, _NEVER, _NEVER)
+    languages: LanguageRules = field(default_factory=LanguageRules)
+    """Luật ngoại ngữ của tin (#176): `classify_languages` đọc, không nằm trong `RuleClassifier.classify`."""
 
     def __hash__(self) -> int:  # dict không băm được; phiên bản là danh tính của bảng luật
         return hash(self.version)

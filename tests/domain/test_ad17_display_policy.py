@@ -12,6 +12,7 @@ DUOI_NGUONG = {
     MeasureKind.PERCENTILE: DisplayState.NULL_DATA,
     MeasureKind.LEVEL_SHARE: DisplayState.NULL_DATA,
     MeasureKind.WORK_MODEL_SHARE: DisplayState.NULL_DATA,  # #180
+    MeasureKind.LANGUAGE_SHARE: DisplayState.NULL_DATA,  # #175
 }
 
 
