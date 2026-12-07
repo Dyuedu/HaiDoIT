@@ -97,3 +97,13 @@ Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô t�
 ## Đợt 2026-12-07
 
 Khi localStorage chặn ghi, giữ bộ nhớ qua đổi màn trong cùng tài liệu và báo tình trạng ở Hồ sơ và Cố vấn. Không thay khóa lưu. Xem test FR-14 AD-23 ở specs/210-luu-ky-nang-trong-phien.
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `web/app/components/skill-profile/skill-profile-screen.tsx` (thêm nội dung của #115). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) đổi:
+
+- `web/tests/helpers/skill-profile.ts`: thêm fixture và route `language-shares` cho helper dùng chung của màn hồ sơ kỹ năng; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+
+RED: là các số đỏ ở trên, đo ngày 2026-12-07 bằng cách chạy bản test cũ (lấy từ HEAD) trên code mới; không test nào đỏ vì hành vi của issue này đổi. GREEN: bản test hiện hành xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).

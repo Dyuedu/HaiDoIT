@@ -89,12 +89,17 @@ WORK_MODEL_STATED = "work_model_stated"
 """Khóa của `n_by_measure`: số tin của ô có ghi kiểu làm việc (remote + hybrid + onsite, #180). Là cỡ mẫu (`n_with_value`,
 AD-17) của `work_model_share`; nhỏ hơn hoặc bằng `n` của ô, phần còn lại là `unstated`."""
 
+LANGUAGE_SCANNED = "language_scanned"
+"""Khóa của `n_by_measure`: số tin entry-level đã quét ngoại ngữ của ô (#175; `n_scanned` của `stat_language_shares`). Là cỡ mẫu
+(`n_with_value`, AD-17) của `language_share`; nhỏ hơn hoặc bằng `n` của ô."""
+
 _RATIO_KINDS = frozenset(
     {
         MeasureKind.COMPOSITION_SHARE,
         MeasureKind.SKILL_RATE,
         MeasureKind.LEVEL_SHARE,
         MeasureKind.WORK_MODEL_SHARE,
+        MeasureKind.LANGUAGE_SHARE,
     }
 )
 
@@ -179,12 +184,15 @@ def sample_n(kind: MeasureKind, n: int, n_by_measure: Mapping[str, int]) -> int:
 
     `skill_rate` có mẫu số riêng là số tin đã quét kỹ năng (`n_by_measure[SKILL_COUNT]`); thiếu khóa thì dùng `n`. Mọi
     loại khác (`composition_share`, `level_share`, `percentile`) dùng `n` của ô, đúng như trước. `work_model_share` (#180) dùng
-    `n_by_measure[WORK_MODEL_STATED]`, thiếu khóa thì dùng `n`.
+    `n_by_measure[WORK_MODEL_STATED]`, thiếu khóa thì dùng `n`; `language_share` (#175) dùng `n_by_measure[LANGUAGE_SCANNED]`, thiếu
+    khóa thì dùng `n`.
     """
     if kind is MeasureKind.SKILL_RATE:
         return n_by_measure.get(SKILL_COUNT, n)
     if kind is MeasureKind.WORK_MODEL_SHARE:
         return n_by_measure.get(WORK_MODEL_STATED, n)
+    if kind is MeasureKind.LANGUAGE_SHARE:
+        return n_by_measure.get(LANGUAGE_SCANNED, n)
     return n
 
 

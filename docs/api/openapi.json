@@ -1138,6 +1138,90 @@
         }
       }
     },
+    "/api/v1/language-shares": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Tin entry-level yêu cầu tiếng Anh hay tiếng Nhật: bắt buộc, điểm cộng, không nhắc",
+        "description": "Với mỗi ngôn ngữ (tiếng Anh, tiếng Nhật): số tin entry-level (Intern/Fresher/Junior) của vai trò yêu cầu, ghi là điểm cộng\nhoặc không nhắc (US-A6 #115). Tin nêu ngôn ngữ là lợi thế hay ưu tiên nằm ở `plus`, không ở `required`.\n\nCỡ mẫu là `data.n` (= `meta.cells[data.cell_id].n_by_measure.language_scanned`, số tin đã quét ngoại ngữ). Dưới\n`meta.thresholds.min_sample` thì `data.status = not_enough_data`, `languages` rỗng: màn ghi \"Chưa đủ dữ liệu (n/min_sample)\".\nTừ đủ mẫu, ba tỷ trọng của mỗi ngôn ngữ cộng đúng 1,0 (chia phần trăm nguyên theo phần dư lớn nhất). Đọc cùng nguồn với `skill-rates`\n(biến `HAIDO_MARKET_SOURCE_SKILL_RATES`): hồ sơ kỹ năng là màn dùng nó.",
+        "operationId": "get_language_shares_api_v1_language_shares_get",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "embedded",
+                "ai_ml",
+                "data_scientist",
+                "data_engineer",
+                "data_analyst",
+                "qa",
+                "devops",
+                "security",
+                "it_infra",
+                "mobile",
+                "frontend",
+                "backend",
+                "fullstack",
+                "ba_po_pm",
+                "ui_ux",
+                "game",
+                "other"
+              ],
+              "type": "string",
+              "description": "Mã vai trò của `config/rules.toml` (như `city-detail`), snake_case.",
+              "title": "Role"
+            },
+            "description": "Mã vai trò của `config/rules.toml` (như `city-detail`), snake_case."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_LanguageSharesData_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không có ô thống kê cho tham số đã chọn (`unknown_cell`), hoặc mã kỹ năng không có trong bộ từ vựng (`unknown_skill`, chỉ ở `skill-roles`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Tham số truy vấn thiếu hoặc sai (`invalid_query`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi máy chủ (`internal_error`, `invalid_response`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/skill-roles": {
       "get": {
         "tags": [
@@ -2034,6 +2118,25 @@
         ],
         "title": "Envelope[CitySharesData]"
       },
+      "Envelope_LanguageSharesData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LanguageSharesData",
+            "description": "Phần riêng của route. Mọi con số trong đây là một `Stat`."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta",
+            "description": "Ngữ cảnh của con số: snapshot, nguồn, ngưỡng, lưu ý độ phủ, và từng ô."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[LanguageSharesData]"
+      },
       "Envelope_LearningPathData_": {
         "properties": {
           "data": {
@@ -2302,6 +2405,124 @@
         "title": "HighReqLowPayFact",
         "description": "D3 (yêu cầu cao, lương thấp): số kỹ năng so với P75 và lương trần (đã quy VND một tháng) so với P25 của lương trong ô."
       },
+      "LanguageBucket": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count",
+            "description": "Số cụm entry-level ở mức này. Ba mức của một ngôn ngữ cộng bằng `data.n`."
+          },
+          "share": {
+            "$ref": "#/components/schemas/Stat",
+            "description": "`kind = language_share`, `count / data.n` đã chia phần trăm nguyên cộng đúng 100 (`apportion_percent`, phương pháp phần dư lớn\nnhất), nên ba tỷ trọng của một ngôn ngữ cộng đúng 1,0. Web chỉ in, không cộng, không làm tròn lại."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "count",
+          "share"
+        ],
+        "title": "LanguageBucket",
+        "description": "Một mức (bắt buộc, điểm cộng, không nhắc) của một ngôn ngữ: số tin và tỷ trọng (#175)."
+      },
+      "LanguageShare": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "english",
+              "japanese"
+            ],
+            "title": "Language"
+          },
+          "required": {
+            "$ref": "#/components/schemas/LanguageBucket",
+            "description": "Tin yêu cầu ngôn ngữ (bất kỳ lượt nhắc nào là bắt buộc thì cả tin là bắt buộc)."
+          },
+          "plus": {
+            "$ref": "#/components/schemas/LanguageBucket",
+            "description": "Tin chỉ nêu ngôn ngữ là điểm cộng, lợi thế hay ưu tiên: không nằm ở `required`."
+          },
+          "absent": {
+            "$ref": "#/components/schemas/LanguageBucket",
+            "description": "Tin đã quét mà không nhắc ngôn ngữ."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "language",
+          "required",
+          "plus",
+          "absent"
+        ],
+        "title": "LanguageShare",
+        "description": "Ba mức của một ngôn ngữ (#175)."
+      },
+      "LanguageSharesData": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "Vai trò đã chọn."
+          },
+          "level": {
+            "type": "string",
+            "title": "Level",
+            "description": "Cấp bậc: luôn `entry` (Intern, Fresher, Junior gộp một)."
+          },
+          "cell_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Cell Id",
+            "description": "Ô entry toàn quốc `vn.<vai trò>.entry`; mọi `Stat` của response dùng ô này."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_enough_data"
+            ],
+            "title": "Status",
+            "description": "`not_enough_data` khi `n` dưới `meta.thresholds.min_sample`: `languages` rỗng, màn ghi \"Chưa đủ dữ liệu (n/min_sample)\"."
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N",
+            "description": "Số cụm entry-level đã quét ngoại ngữ (có văn bản JD và nhãn ngoại ngữ): mẫu số của mọi tỷ trọng, cũng là\n`meta.cells[cell_id].n_by_measure.language_scanned`. Nhỏ hơn hoặc bằng `meta.cells[cell_id].n`."
+          },
+          "n_entry": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Entry",
+            "description": "Số tin entry-level của vai trò (`meta.cells[cell_id].n`), kể cả tin chưa đọc được ngoại ngữ. `n` nhỏ hơn `n_entry` khi có tin\nthiếu văn bản JD: màn ghi \"Đọc được n/n_entry tin entry\" để \"52 tin entry, chỉ đọc 20\" nhìn thấy được. Cổng 30 tính trên `n`."
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageShare"
+            },
+            "type": "array",
+            "title": "Languages",
+            "description": "Tiếng Anh rồi tiếng Nhật khi `status = ok`; rỗng khi `not_enough_data`."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "level",
+          "cell_id",
+          "status",
+          "n",
+          "n_entry",
+          "languages"
+        ],
+        "title": "LanguageSharesData",
+        "description": "`data` của `GET /api/v1/language-shares` (US-A6 #115, #175)."
+      },
       "LearningPathData": {
         "properties": {
           "role": {
@@ -2524,7 +2745,8 @@
           "skill_rate",
           "percentile",
           "level_share",
-          "work_model_share"
+          "work_model_share",
+          "language_share"
         ],
         "title": "MeasureKind",
         "description": "Loại thước đo của một con số."

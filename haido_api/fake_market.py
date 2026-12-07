@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from haido_api.city_detail import CityCell, build_city_detail
+from haido_api.language_shares import build_language_shares, cell_id_for
 from haido_api.learning_path import (
     apply_have,
     build_stages,
@@ -52,6 +53,7 @@ from haido_api.schemas.market import (
     CityDetailData,
     CityShareRow,
     CitySharesData,
+    LanguageSharesData,
     MarketOverviewData,
     NewcomerRoleRow,
     NewcomerRolesData,
@@ -79,6 +81,7 @@ from haido_core.domain.envelope import (
     Thresholds,
     sample_n,
 )
+from haido_core.domain.languages import LANGUAGES
 from haido_core.vocab.skills import find_seed_skill
 
 FIXTURE = Path(__file__).parent / "fixtures" / "fake_market.json"
@@ -109,6 +112,8 @@ class FakeMarket:
         self._skill_rates: dict[str, dict[str, dict[str, Any]]] = raw["skill_rates"]
         self._newcomer_roles: dict[str, Any] = raw["newcomer_roles"]
         self._skill_roles: dict[str, dict[str, Any]] = raw["skill_roles"]
+        # Ngoại ngữ (#175): language_shares[vai trò] = {scanned, english: {required, plus}, japanese: {...}}; ô entry là `vn.<vai trò>.entry`.
+        self._language_shares: dict[str, dict[str, Any]] = raw["language_shares"]
         # Chi tiết thành phố (#180): city_detail[thành phố][cấp[.y<N>]] là số đếm thô của các ô; thành phố khác là `unknown_cell`.
         self._city_detail: dict[str, dict[str, list[dict[str, Any]]]] = {
             k: v for k, v in raw["city_detail"].items() if not k.startswith("_")
@@ -362,6 +367,22 @@ class FakeMarket:
         cells = list(dict.fromkeys([cell_id, entry_cell_id]))
         meta = self._meta(cells, {cell_id: rates["fallback_label"]})
         return Envelope[LearningPathData](data=data, meta=meta)
+
+    def language_shares(self, *, role: str) -> Envelope[LanguageSharesData]:
+        raw = self._language_shares.get(role)
+        cell = self._cells.get(cell_id_for(role))
+        if raw is None or cell is None:
+            raise UnknownCell("Không có ô thống kê nào cho vai trò đã chọn.", snapshot_date=self._snapshot_date)
+        data, cell_meta = build_language_shares(
+            role=role,
+            cell_n=cell["n"],
+            seniority_mix=cell["seniority_mix"],
+            scanned=raw["scanned"],
+            counts={code: (raw[code]["required"], raw[code]["plus"]) for code in LANGUAGES},
+            min_sample=self._thresholds.min_sample,
+        )
+        meta = self._meta([], {}).model_copy(update={"cells": {data.cell_id: cell_meta}})
+        return Envelope[LanguageSharesData](data=data, meta=meta)
 
     def skill_roles(self, *, skill: str) -> Envelope[SkillRolesData]:
         entry = self._skill_roles.get(skill)

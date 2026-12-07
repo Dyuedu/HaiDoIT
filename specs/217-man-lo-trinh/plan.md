@@ -76,3 +76,5 @@ Phần ghép của `DraftPathMarket` chuyển vào `haido_api/stat_path.py` và 
 ## Đợt #371 (2026-12-05)
 
 `haido_api/draft_path.py` đã xóa; `haido_api/demo.py` dùng `load_sources()`; `deploy/compose.demo.yml` bỏ chú thích bản nháp.
+
+> Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/language-shares`); `docs/api/openapi.json` (thêm route và schema `language-shares`); `haido_api/fake_market.py` (thêm `language_shares` cho bản giả). Test riêng của issue này (file do issue này thêm) không đổi. Danh sách file và task của kế hoạch này không đổi.

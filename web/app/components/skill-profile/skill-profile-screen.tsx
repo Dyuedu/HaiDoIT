@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 
 import { type Profile, PROFILE_VERSION } from "@/lib/haido-keys";
 import { LEVEL_ENTRY_NOTE, LEVEL_OPTIONS, ROLE_OPTIONS, levelLabel, roleLabel } from "@/lib/labels";
+import { type LanguageSharesResult, fetchLanguageShares, languageSharesUrl } from "@/lib/language-shares";
+import { buildLanguageSharesView } from "@/lib/language-shares-view";
 import { skillProfileHref } from "@/lib/newcomer-roles-view";
 import {
   getProfileSnapshot,
@@ -22,6 +24,7 @@ import { trialHref, useEvaluation } from "../advisor/evaluation-trial";
 import { FilterSelect } from "../map/filter-select";
 import { LoadError } from "../map/load-error";
 import { SnapshotCaption } from "../map/snapshot-caption";
+import { LanguageSharesSection } from "./language-shares-section";
 import { SkillList } from "./skill-list";
 import { SkillSearch } from "./skill-search";
 import { type TitleOutcome, TitleSearch } from "./title-search";
@@ -40,6 +43,12 @@ interface Loaded {
   role: string;
   level: string;
   result: SkillRatesResult;
+}
+
+interface LoadedLanguages {
+  key: string;
+  role: string;
+  result: LanguageSharesResult;
 }
 
 interface SkillProfileScreenProps {
@@ -67,7 +76,10 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
   const [title, setTitle] = useState<TitleOutcome>({ kind: "idle" });
   const [retry, setRetry] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [languagesRetry, setLanguagesRetry] = useState(0);
+  const [loadedLanguages, setLoadedLanguages] = useState<LoadedLanguages | null>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
+  const languagesStatusRef = useRef<HTMLParagraphElement>(null);
 
   // Hồ sơ trình duyệt (#206): server và lần hydrate đầu thấy hồ sơ rỗng, trình duyệt thấy hồ sơ đã lưu.
   const profile = useSyncExternalStore(subscribeProfile, getProfileSnapshot, getServerProfileSnapshot);
@@ -98,6 +110,20 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
     // `requestKey` gộp role, level, skills và lần thử lại.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestKey]);
+
+  // Ngoại ngữ (#178): chỉ phụ thuộc vai trò (nhóm mới vào nghề cố định), không đổi khi tick kỹ năng hay đổi cấp.
+  const languagesKey = role ? `${languageSharesUrl(role)}#${languagesRetry}` : null;
+
+  useEffect(() => {
+    if (!role || languagesKey === null) return;
+    const controller = new AbortController();
+    fetchLanguageShares({ role, signal: controller.signal }).then((result) => {
+      if (!controller.signal.aborted) setLoadedLanguages({ key: languagesKey, role, result });
+    });
+    return () => controller.abort();
+    // `languagesKey` gộp role và lần thử lại.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [languagesKey]);
 
   useEffect(() => {
     if (role) window.history.replaceState(window.history.state, "", trialHref(skillProfileHref(role, level), trial !== null));
@@ -193,6 +219,27 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
     );
   }
 
+  // Như Thử lại của kỹ năng: nút biến mất khi tải lại, nên chuyển tiêu điểm sang dòng trạng thái của mục.
+  const retryLanguages = () => {
+    setLanguagesRetry((n) => n + 1);
+    languagesStatusRef.current?.focus();
+  };
+  const languagesResult = role && loadedLanguages?.key === languagesKey ? loadedLanguages.result : null;
+  let languagesContent: React.ReactNode = null;
+  if (languagesResult?.kind === "ok") {
+    languagesContent = <LanguageSharesSection view={buildLanguageSharesView(languagesResult.envelope)} />;
+  } else if (languagesResult?.kind === "error") {
+    languagesContent = (
+      <LoadError
+        message={languagesResult.message}
+        snapshotDate={languagesResult.snapshotDate}
+        onRetry={languagesResult.retryable ? retryLanguages : undefined}
+      />
+    );
+  } else if (languagesResult?.kind === "unreadable") {
+    languagesContent = <LoadError message={UNREADABLE} onRetry={retryLanguages} />;
+  }
+
   const roleOptions = role ? PROFILE_ROLES : [{ code: "", label: "Chọn vai trò" }, ...PROFILE_ROLES];
 
   return (
@@ -251,6 +298,23 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
         )}
         {content}
       </section>
+
+      {role && (
+        <section aria-labelledby="ngoai-ngu" className="flex flex-col gap-4">
+          <h2 id="ngoai-ngu" className="m-0 text-section text-text">
+            Ngoại ngữ
+          </h2>
+          <p
+            ref={languagesStatusRef}
+            role="status"
+            tabIndex={-1}
+            className={languagesResult === null ? "m-0 text-body-md text-text-muted" : "sr-only"}
+          >
+            {languagesResult === null ? LOADING : ""}
+          </p>
+          {languagesContent}
+        </section>
+      )}
     </div>
   );
 }

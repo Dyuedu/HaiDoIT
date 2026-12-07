@@ -56,3 +56,15 @@ Lý do: #324 viết lại chữ hiển thị bằng tiếng Việt dễ hiểu (
 Lý do: #330 thêm thanh vào danh sách người mới, lollipop vào danh sách kỹ năng theo vai trò, bảng số cho cả hai và biểu đồ cơ cấu cấp bậc (`web/lib/newcomer-roles-view.ts`, `skill-roles-view.ts`, `market-overview-view.ts`, các component trong `web/app/components/insights/`). Chữ, số, thứ tự và luật ẩn số không đổi. Bộ quét DEC-6 trong `web/tests/fr37-newcomer-list.test.tsx` miễn thêm `table` (bảng số là ô số theo thiết kế).
 
 - RED và GREEN: `specs/330-bieu-do-nguoi-moi-ky-nang/tdd.md` (`npx vitest run` → 373 passed).
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `web/app/components/skill-profile/skill-profile-screen.tsx` (thêm nội dung của #115). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) đổi:
+
+- `web/tests/helpers/skill-profile.ts`: thêm fixture và route `language-shares` cho helper dùng chung của màn hồ sơ kỹ năng; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+
+RED: là các số đỏ ở trên, đo ngày 2026-12-07 bằng cách chạy bản test cũ (lấy từ HEAD) trên code mới; không test nào đỏ vì hành vi của issue này đổi. GREEN: bản test hiện hành xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).
+
+Test dùng chung mà issue này từng đụng và #115 đổi (RED/GREEN của chúng ghi ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`, không tính cho issue này): `tests/api/test_ad17_web_fixtures.py`.

@@ -90,3 +90,11 @@ Sửa code dùng chung theo #164 (kiểu làm việc: `job_posting_facts.work_mo
 Crawler chuyển vào haido_core/crawl qua #88. Giữ nguyên hàng rào tổng listing và số trang lặp. Bằng chứng ba đêm sau triển khai vẫn chờ.
 
 RED công cụ tổng hợp đêm: pytest tests/steps/test_gh296_itnavi_evidence.py lỗi thu thập khi chưa có module.
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `config/rules.toml` (`config_version` thành `2026-12-07.1`). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) không đổi, nên đợt này không có RED hay GREEN riêng của issue này. Các test đó chỉ được chạy lại trong lần chạy toàn bộ cuối đợt và xanh (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).
+
+Test dùng chung mà issue này từng đụng và #115 đổi (RED/GREEN của chúng ghi ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`, không tính cho issue này): `tests/core/test_ad10_rules_config.py`.

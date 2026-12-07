@@ -29,6 +29,10 @@ class MeasureKind(StrEnum):
     """Tỷ trọng một kiểu làm việc (remote, hybrid, onsite) trong số tin của ô (#180). Cỡ mẫu là số tin có ghi kiểu làm
     việc (`n_by_measure["work_model_stated"]`), không phải `n` của ô; dưới ngưỡng là `null_data`, như FR-30."""
 
+    LANGUAGE_SHARE = "language_share"
+    """Tỷ trọng một mức ngoại ngữ (bắt buộc, điểm cộng, không nhắc) trong số tin entry-level của vai trò (#175). Cỡ mẫu là số
+    tin đã quét ngoại ngữ (`n_by_measure["language_scanned"]`), không phải `n` của ô; dưới ngưỡng là `null_data`, không có tỷ trọng."""
+
 
 class DisplayState(StrEnum):
     """Trạng thái hiển thị của một con số, do `suppression_for` quyết."""

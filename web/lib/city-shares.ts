@@ -9,7 +9,13 @@
 import { BAR_CITIES, LEGEND_CITIES } from "./labels";
 
 export type DisplayState = "shown" | "low_sample_shown" | "null_data";
-export type MeasureKind = "composition_share" | "skill_rate" | "percentile" | "level_share" | "work_model_share";
+export type MeasureKind =
+  | "composition_share"
+  | "skill_rate"
+  | "percentile"
+  | "level_share"
+  | "work_model_share"
+  | "language_share";
 export type SnapshotStatus = "published" | "partial";
 
 /** Một con số kèm trạng thái hiển thị và ô đã sinh ra nó. */

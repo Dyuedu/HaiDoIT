@@ -42,3 +42,5 @@ web/tests/fixtures/skill-rates-*.json, skills.json      # mới, sinh từ API g
 ## Thay đổi sau merge (2026-11-25, #217)
 
 `web/lib/skill-profile-view.ts`: `learningPathHref` nhận `skill` tùy chọn. Hành vi của issue này không đổi.
+
+> Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `web/app/components/skill-profile/skill-profile-screen.tsx` (thêm nội dung của #115). Test riêng của issue này (file do issue này thêm) đổi: `web/tests/helpers/skill-profile.ts` (thêm fixture và route `language-shares` cho helper dùng chung của màn hồ sơ kỹ năng). Danh sách file và task của kế hoạch này không đổi.

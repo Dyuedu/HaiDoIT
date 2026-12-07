@@ -69,3 +69,13 @@ Lý do: #330 thêm thanh vào danh sách người mới, lollipop vào danh sác
 Lý do: màn lộ trình (#217) dựng URL không có kỹ năng. File bị đụng: `web/lib/skill-profile-view.ts` (chỉ `learningPathHref` và chú thích). Hành vi, AC và câu chữ của issue này không đổi.
 
 RED và GREEN: `specs/217-man-lo-trinh/tdd.md` (`npx vitest run` → 432 passed).
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `web/app/components/skill-profile/skill-profile-screen.tsx` (thêm nội dung của #115). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) đổi:
+
+- `web/tests/helpers/skill-profile.ts`: thêm fixture và route `language-shares` cho helper dùng chung của màn hồ sơ kỹ năng; không có test nào chạy đỏ riêng cho thay đổi này (dữ liệu hoặc helper dùng chung).
+
+RED: là các số đỏ ở trên, đo ngày 2026-12-07 bằng cách chạy bản test cũ (lấy từ HEAD) trên code mới; không test nào đỏ vì hành vi của issue này đổi. GREEN: bản test hiện hành xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).

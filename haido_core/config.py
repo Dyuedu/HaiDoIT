@@ -562,6 +562,15 @@ def _phrases(value: Any, where: str) -> tuple[str, ...]:
     return tuple(out)
 
 
+def _raw_phrases(value: Any, where: str) -> tuple[str, ...]:
+    """Cụm giữ nguyên dấu (chữ thường, NFC): dành cho "nhưng", bỏ dấu sẽ trùng "những"."""
+    import unicodedata
+
+    if not isinstance(value, list) or not value or not all(isinstance(p, str) and p.strip() for p in value):
+        raise ConfigError(f"{where} phải là danh sách cụm chữ không rỗng.")
+    return tuple(unicodedata.normalize("NFC", p.casefold()).strip() for p in value)
+
+
 def _str_list(raw: dict[str, Any], key: str) -> tuple[str, ...]:
     value = _need(raw, key)
     if not isinstance(value, list) or not all(isinstance(v, str) and v for v in value):
@@ -654,6 +663,63 @@ def _address_rules(raw: dict[str, Any]) -> Any:
         keys=_regex(table.get("keys"), "address.keys"),
         window_chars=int(_number(table, "window_chars", "address")),
         next_lines=int(_number(table, "next_lines", "address")),
+    )
+
+
+def _build_languages(raw: dict[str, Any]) -> Any:
+    """Mục `[languages]` của `classify.toml` (#176) thành `LanguageRules`; thiếu hay sai kiểu là `ConfigError`."""
+    from haido_core.domain.languages import (
+        LANGUAGES,
+        LanguageRules,
+        start_pattern,
+        word_pattern,
+    )
+
+    table = _table(raw, "languages")
+    where = "languages"
+
+    def phrases(key: str) -> tuple[str, ...]:
+        return _phrases(table.get(key), f"{where}.{key}")
+
+    def per_language(key: str, *, required: bool) -> tuple[tuple[str, tuple[str, ...]], ...]:
+        sub = table.get(key)
+        if not isinstance(sub, dict):
+            raise ConfigError(f"{where}.{key} phải là bảng mã ngôn ngữ → danh sách cụm.")
+        unknown = sorted(set(sub) - set(LANGUAGES))
+        if unknown or (required and set(sub) != set(LANGUAGES)):
+            raise ConfigError(f"{where}.{key} phải có đúng các ngôn ngữ {', '.join(LANGUAGES)}; lạ hoặc thiếu: {unknown or 'thiếu'}.")
+        return tuple((code, _phrases(sub[code], f"{where}.{key}.{code}")) for code in LANGUAGES if code in sub)
+
+    terms = per_language("terms", required=True)
+    levels = per_language("level_terms", required=False)
+    bare = frozenset(phrases("bare_terms"))
+    known = {term for _, group in terms for term in group}
+    if not bare <= known:
+        raise ConfigError(f"{where}.bare_terms phải là chữ có trong {where}.terms: {', '.join(sorted(bare - known))}.")
+    cued = frozenset(phrases("cued_terms"))
+    if not cued <= known:
+        raise ConfigError(f"{where}.cued_terms phải là chữ có trong {where}.terms: {', '.join(sorted(cued - known))}.")
+    max_chars = table.get("max_heading_chars")
+    max_words = table.get("max_heading_words")
+    if not isinstance(max_chars, int) or isinstance(max_chars, bool) or max_chars < 1:
+        raise ConfigError(f"{where}.max_heading_chars phải là số nguyên từ 1.")
+    if not isinstance(max_words, int) or isinstance(max_words, bool) or max_words < 1:
+        raise ConfigError(f"{where}.max_heading_words phải là số nguyên từ 1.")
+    return LanguageRules(
+        terms=tuple((code, word_pattern(group)) for code, group in terms),
+        bare_terms=bare,
+        cued_terms=cued,
+        language_cues=word_pattern(phrases("language_cues")),
+        context_nouns=word_pattern(phrases("context_nouns")),
+        level_terms=tuple((code, word_pattern(group)) for code, group in levels),
+        level_context=word_pattern(phrases("level_context")),
+        plus_markers=word_pattern(phrases("plus_markers")),
+        required_markers=word_pattern(phrases("required_markers")),
+        clause_breaks=word_pattern(_raw_phrases(table.get("clause_breaks"), f"{where}.clause_breaks")),
+        negations=word_pattern(phrases("negations")),
+        heading_keys=start_pattern(phrases("heading_keys")),
+        max_heading_chars=max_chars,
+        max_heading_words=max_words,
     )
 
 
@@ -782,6 +848,7 @@ def _build_classify(raw: dict[str, Any]) -> Any:
         max_text_chars=_int(raw, "max_text_chars", 1000),
         sections=sections,
         years=years,
+        languages=_build_languages(raw),
     )
 
 

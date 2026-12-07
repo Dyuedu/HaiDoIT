@@ -19,6 +19,17 @@ TABLES = {
     "stat_city_shares",
     "stat_sources",
     "stat_skill_rates",  # #101
+    "removal_requests",  # #128
+    "stat_language_shares",  # #177
+}
+
+# These tables are accessed through explicit SQL and are not registered in tables.metadata.
+SQL_ONLY_TABLES = {
+    "eval_sessions",
+    "eval_events",
+    "seed_backfill",  # #92
+    "seed_backfill_postings",
+    "extract_usage",  # #108
 }
 
 
@@ -62,7 +73,7 @@ def test_ad4_upgrade_downgrade_mot_head_va_xoa_sach_schema(pg_engine: Engine) ->
             r[0]
             for r in conn.execute(text("SELECT table_name FROM information_schema.tables WHERE table_schema='haido'"))
         }
-    assert found == TABLES
+    assert found == TABLES | SQL_ONLY_TABLES
 
     command.downgrade(alembic_config(), "base")
     with pg_engine.connect() as conn:
@@ -71,7 +82,9 @@ def test_ad4_upgrade_downgrade_mot_head_va_xoa_sach_schema(pg_engine: Engine) ->
 
 
 def test_ad4_cot_dung_thiet_ke_va_khong_co_cot_van_ban_jd(pg_engine: Engine) -> None:
-    assert _columns(pg_engine, "snapshots") == {"snapshot_id", "status", "opened_at", "closed_at", "sources_failed", "theta_version"}  # #102
+    assert _columns(pg_engine, "snapshots") == {
+        "snapshot_id", "status", "opened_at", "closed_at", "sources_failed", "theta_version", "removals_through",
+    }  # fmt: skip
     assert _columns(pg_engine, "pipeline_runs") == {
         "id", "snapshot_id", "source", "mode", "success", "seen_count", "error",
     }  # fmt: skip
@@ -84,6 +97,7 @@ def test_ad4_cot_dung_thiet_ke_va_khong_co_cot_van_ban_jd(pg_engine: Engine) -> 
         "city",  # #285: nhãn nơi làm việc
         "vocab_version",  # #101: phiên bản từ vựng đã quét kỹ năng
         "work_model",  # #164: kiểu làm việc của bộ phân loại
+        "languages",  # #176: nhãn ngoại ngữ (mã ngôn ngữ và mức), không phải văn bản JD
     }  # fmt: skip
     assert _columns(pg_engine, "job_observations") == {"posting_id", "snapshot_id", "pipeline_run_id"}
     assert _columns(pg_engine, "stat_job_lifecycle") == {

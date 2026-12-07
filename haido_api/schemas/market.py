@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from haido_api.schemas.skills import SkillCode
 from haido_core.domain.display_policy import DisplayState, MeasureKind
 from haido_core.domain.envelope import (
+    LANGUAGE_SCANNED,
     WORK_MODEL_STATED,
     CellId,
     Meta,
@@ -20,6 +21,8 @@ from haido_core.domain.envelope import (
     Stat,
     sample_n,
 )
+from haido_core.domain.language_shares import apportion_percent, share_values
+from haido_core.domain.languages import LANGUAGES
 
 _CONFIG = ConfigDict(extra="forbid", use_attribute_docstrings=True, revalidate_instances="always")
 
@@ -627,4 +630,105 @@ class CityDetailData(BaseModel):
                 loi.append(f"roles[{r.role}].share phải bằng n của ô chia n của total_cell_id")
         if math.fsum((sizes[r.role].n if sizes[r.role] else 0) for r in self.roles) > total.n:
             loi.append("Tổng n của các vai trò vượt n của total_cell_id")
+        return loi
+
+
+class LanguageBucket(BaseModel):
+    """Một mức (bắt buộc, điểm cộng, không nhắc) của một ngôn ngữ: số tin và tỷ trọng (#175)."""
+
+    model_config = _CONFIG
+
+    count: Ordinal
+    """Số cụm entry-level ở mức này. Ba mức của một ngôn ngữ cộng bằng `data.n`."""
+
+    share: Stat
+    """`kind = language_share`, `count / data.n` đã chia phần trăm nguyên cộng đúng 100 (`apportion_percent`, phương pháp phần dư lớn
+    nhất), nên ba tỷ trọng của một ngôn ngữ cộng đúng 1,0. Web chỉ in, không cộng, không làm tròn lại."""
+
+
+class LanguageShare(BaseModel):
+    """Ba mức của một ngôn ngữ (#175)."""
+
+    model_config = _CONFIG
+
+    language: Literal["english", "japanese"]
+    required: LanguageBucket
+    """Tin yêu cầu ngôn ngữ (bất kỳ lượt nhắc nào là bắt buộc thì cả tin là bắt buộc)."""
+    plus: LanguageBucket
+    """Tin chỉ nêu ngôn ngữ là điểm cộng, lợi thế hay ưu tiên: không nằm ở `required`."""
+    absent: LanguageBucket
+    """Tin đã quét mà không nhắc ngôn ngữ."""
+
+    def buckets(self) -> tuple[LanguageBucket, LanguageBucket, LanguageBucket]:
+        return (self.required, self.plus, self.absent)
+
+
+class LanguageSharesData(BaseModel):
+    """`data` của `GET /api/v1/language-shares` (US-A6 #115, #175)."""
+
+    model_config = _CONFIG
+
+    role: str
+    """Vai trò đã chọn."""
+
+    level: str
+    """Cấp bậc: luôn `entry` (Intern, Fresher, Junior gộp một)."""
+
+    cell_id: CellId
+    """Ô entry toàn quốc `vn.<vai trò>.entry`; mọi `Stat` của response dùng ô này."""
+
+    status: Literal["ok", "not_enough_data"]
+    """`not_enough_data` khi `n` dưới `meta.thresholds.min_sample`: `languages` rỗng, màn ghi "Chưa đủ dữ liệu (n/min_sample)"."""
+
+    n: Ordinal
+    """Số cụm entry-level đã quét ngoại ngữ (có văn bản JD và nhãn ngoại ngữ): mẫu số của mọi tỷ trọng, cũng là
+    `meta.cells[cell_id].n_by_measure.language_scanned`. Nhỏ hơn hoặc bằng `meta.cells[cell_id].n`."""
+
+    n_entry: Ordinal
+    """Số tin entry-level của vai trò (`meta.cells[cell_id].n`), kể cả tin chưa đọc được ngoại ngữ. `n` nhỏ hơn `n_entry` khi có tin
+    thiếu văn bản JD: màn ghi "Đọc được n/n_entry tin entry" để "52 tin entry, chỉ đọc 20" nhìn thấy được. Cổng 30 tính trên `n`."""
+
+    languages: list[LanguageShare]
+    """Tiếng Anh rồi tiếng Nhật khi `status = ok`; rỗng khi `not_enough_data`."""
+
+    @model_validator(mode="after")
+    def _nhat_quan(self) -> Self:
+        if self.level != "entry":
+            raise ValueError(f"level phải là 'entry', nhận {self.level!r}.")
+        if self.n > self.n_entry:
+            raise ValueError(f"n = {self.n} (tin đã đọc) không được vượt n_entry = {self.n_entry} (tin entry của vai trò).")
+        if self.status == "not_enough_data":
+            if self.languages:
+                raise ValueError("status = not_enough_data thì languages phải rỗng.")
+            return self
+        if [lang.language for lang in self.languages] != list(LANGUAGES):
+            raise ValueError(f"status = ok thì languages phải là {list(LANGUAGES)} theo thứ tự.")
+        for lang in self.languages:
+            counts = tuple(b.count for b in lang.buckets())
+            if sum(counts) != self.n:
+                raise ValueError(f"{lang.language}: ba số đếm cộng {sum(counts)}, phải bằng n = {self.n}.")
+            want = share_values(apportion_percent(counts))
+            for name, bucket, expected in zip(("required", "plus", "absent"), lang.buckets(), want, strict=True):
+                stat = bucket.share
+                if stat.kind is not MeasureKind.LANGUAGE_SHARE:
+                    raise ValueError(f"{lang.language}.{name}.share phải là language_share, nhận {stat.kind}.")
+                if stat.cell_id != self.cell_id:
+                    raise ValueError(f"{lang.language}.{name}.share.cell_id phải là {self.cell_id!r}.")
+                if stat.display is not DisplayState.SHOWN or stat.value != expected:
+                    raise ValueError(f"{lang.language}.{name}.share phải là {expected} (chia phần trăm nguyên, display shown).")
+        return self
+
+    def check_against_meta(self, meta: Meta) -> list[str]:
+        """Trạng thái và `n` cần ngưỡng và ô nên chỉ kiểm được cùng `meta` (gọi bởi `Envelope`)."""
+        cell = meta.cells.get(self.cell_id)
+        if cell is None:
+            return []  # thiếu ô là lỗi của Envelope, không báo thêm ở đây
+        loi: list[str] = []
+        if cell.n != self.n_entry:
+            loi.append(f"data.n_entry phải bằng meta.cells[{self.cell_id!r}].n")
+        if cell.n_by_measure.get(LANGUAGE_SCANNED) != self.n:
+            loi.append(f"data.n phải bằng meta.cells[{self.cell_id!r}].n_by_measure.{LANGUAGE_SCANNED}")
+        enough = self.n >= meta.thresholds.min_sample
+        if enough != (self.status == "ok"):
+            loi.append("data.status phải là ok đúng khi n đạt meta.thresholds.min_sample")
         return loi

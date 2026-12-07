@@ -7,6 +7,7 @@ Mỗi phép chọn nguồn riêng qua biến môi trường, mặc định `fake
 - `HAIDO_MARKET_SOURCE_SKILL_RATES` cho `GET /api/v1/skill-rates` (bản thật: #27);
 - `HAIDO_MARKET_SOURCE_NEWCOMER_ROLES` cho `GET /api/v1/newcomer-roles` (bản thật: #145, #146);
 - `HAIDO_MARKET_SOURCE_LEARNING_PATH` cho `GET /api/v1/learning-path` (bản thật: #216);
+- `GET /api/v1/language-shares` (#175, US-A6 #115) đọc cùng nguồn với `skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`): không thêm biến mới;
 - `HAIDO_MARKET_SOURCE_SKILL_ROLES` cho `GET /api/v1/skill-roles` (bản thật: #168);
 - `HAIDO_MARKET_SOURCE_POSTING_CHECK` cho `GET /api/v1/posting-check` (bản thật: #234, `skill_rates` của cùng ô qua
   `posting_match.build_match`). `CheckUnavailable` (503 `check_unavailable`) còn trong route cho nguồn tương lai chưa nối số; `stat` không ném nữa.
@@ -33,6 +34,7 @@ from haido_api.schemas.learning_path import AdvisorRoadmapData, LearningPathData
 from haido_api.schemas.market import (
     CityDetailData,
     CitySharesData,
+    LanguageSharesData,
     MarketOverviewData,
     NewcomerRolesData,
     SkillRatesData,
@@ -547,6 +549,26 @@ def get_posting_check(
     return source.posting_check(
         role=role, level=level, have=parse_have(have), skills=_posting_skills(skills), facts=facts
     )
+
+
+@router.get(
+    "/language-shares",
+    response_model=Envelope[LanguageSharesData],
+    summary="Tin entry-level yêu cầu tiếng Anh hay tiếng Nhật: bắt buộc, điểm cộng, không nhắc",
+)
+def get_language_shares(
+    role: Annotated[RoleCode, Query(description="Mã vai trò của `config/rules.toml` (như `city-detail`), snake_case.")],
+    source: Annotated[MarketReadModel, Depends(_source_for("skill_rates"))],
+) -> Envelope[LanguageSharesData]:
+    """Với mỗi ngôn ngữ (tiếng Anh, tiếng Nhật): số tin entry-level (Intern/Fresher/Junior) của vai trò yêu cầu, ghi là điểm cộng
+    hoặc không nhắc (US-A6 #115). Tin nêu ngôn ngữ là lợi thế hay ưu tiên nằm ở `plus`, không ở `required`.
+
+    Cỡ mẫu là `data.n` (= `meta.cells[data.cell_id].n_by_measure.language_scanned`, số tin đã quét ngoại ngữ). Dưới
+    `meta.thresholds.min_sample` thì `data.status = not_enough_data`, `languages` rỗng: màn ghi "Chưa đủ dữ liệu (n/min_sample)".
+    Từ đủ mẫu, ba tỷ trọng của mỗi ngôn ngữ cộng đúng 1,0 (chia phần trăm nguyên theo phần dư lớn nhất). Đọc cùng nguồn với `skill-rates`
+    (biến `HAIDO_MARKET_SOURCE_SKILL_RATES`): hồ sơ kỹ năng là màn dùng nó.
+    """
+    return source.language_shares(role=role)
 
 
 @router.get(

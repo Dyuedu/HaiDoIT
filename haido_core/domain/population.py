@@ -46,6 +46,9 @@ class CountedPosting:
     skills: frozenset[str] | None = None
     """Mã kỹ năng tin nhắc ít nhất một lần (#101). `None` là chưa quét (dữ kiện cũ); `frozenset()` là đã quét mà không
     thấy mã nào. Phép đếm không đọc trường này; `skill_rates` đọc."""
+    languages: tuple[tuple[str, str], ...] | None = None
+    """Ngoại ngữ của tin (#176): `(mã ngôn ngữ, required|plus|absent)` xếp theo mã. `None` là chưa quét (dữ kiện cũ, hoặc tin
+    không có JD); phép đếm không đọc trường này, `language_shares` đọc."""
     work_model: str = UNSTATED_WORK
     """Kiểu làm việc của tin đại diện (#164): remote, hybrid, onsite, unstated. Tin không ghi là unstated, không phải onsite.
     `aggregate` đếm riêng từng kiểu bằng chính phép đếm này."""

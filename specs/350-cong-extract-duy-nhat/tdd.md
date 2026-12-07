@@ -86,3 +86,9 @@ Lý do: #232 dùng cổng này cho tin dán. Sửa `haido_core/extract/gate.py` 
 ## Đợt 2026-12-07
 
 Thêm schema CV và ledger #108 trong cổng thực thi. Phản hồi trace cũ giữ hợp đồng. Đọc specs/108-cong-va-ngan-sach-mo-hinh và specs/197-mo-hinh-doc-cv.
+
+## Đợt 2026-12-07 (#115, review fixes)
+
+Lý do sửa: #115 sửa file mà issue này từng đụng: `config/rules.toml` (`config_version` thành `2026-12-07.1`); `docs/api/openapi.json` (thêm route và schema `language-shares`); `haido_api/routes/market.py` (thêm route `/language-shares`). Hành vi và AC của issue này không đổi.
+
+Test riêng của issue này (file do issue này thêm) không đổi, nên đợt này không có RED hay GREEN riêng của issue này. Các test đó chỉ được chạy lại trong lần chạy toàn bộ cuối đợt và xanh (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).
