@@ -61,6 +61,8 @@ job_posting_facts = sa.Table(
     sa.Column("city", sa.Text()),  # #285: nơi làm việc của bộ phân loại
     sa.Column("work_model", sa.Text()),  # #164: remote | hybrid | onsite | unstated; NULL ở dữ kiện cũ
     sa.Column("vocab_version", sa.Text()),  # #101: phiên bản từ vựng đã quét `skills`; NULL ở dữ kiện cũ
+    # #176: {"english": "plus", "japanese": "required"}; NULL ở dữ kiện cũ và ở tin không có JD. Không chứa chữ nào của JD (AD-11).
+    sa.Column("languages", JSONB()),
 )
 
 job_observations = sa.Table(
@@ -140,4 +142,17 @@ stat_skill_rates = sa.Table(
     sa.Column("vocab_version", sa.Text(), nullable=False),
     sa.Index("ix_stat_skill_rates_snapshot_skill", "snapshot_id", "skill"),
     # #101: khóa ô là khóa ngoại tới stat_cells (migration 0009); nhóm core/common/rare không lưu.
+)
+
+stat_language_shares = sa.Table(
+    "stat_language_shares",
+    metadata,
+    sa.Column("snapshot_id", sa.Date(), sa.ForeignKey("haido.snapshots.snapshot_id"), primary_key=True),
+    sa.Column("role", sa.Text(), primary_key=True),
+    sa.Column("language", sa.Text(), primary_key=True),
+    sa.Column("n_required", sa.Integer(), nullable=False),
+    sa.Column("n_plus", sa.Integer(), nullable=False),
+    sa.Column("n_scanned", sa.Integer(), nullable=False),
+    sa.Column("config_version", sa.Text(), nullable=False),
+    # #177: ô entry toàn quốc, số năm `any`. "Không nhắc" = n_scanned - n_required - n_plus, không lưu. Migration 0012.
 )

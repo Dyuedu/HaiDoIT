@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-17
 
-**Status**: Implemented, chờ merge. #102 (2026-11-19) đổi nguồn θ của FR-003: từ `config/rules.toml` sang `snapshots.theta_version` và `config/theta.toml`. 2026-11-25 (#217): `learningPathHref` nhận `skill` tùy chọn, hành vi không đổi. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
+**Status**: Implemented, chờ merge. #102 (2026-11-19) đổi nguồn θ của FR-003: từ `config/rules.toml` sang `snapshots.theta_version` và `config/theta.toml`. 2026-11-25 (#217): `learningPathHref` nhận `skill` tùy chọn, hành vi không đổi. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi. Đợt 2026-12-07 (#115, review fixes): #115 sửa 5 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); đổi 1 file test riêng của issue này; hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#151](https://github.com/Dyuedu/HaiDoIT/issues/151) — Return real skill rates for a role and level. Phục vụ story #111 (US-A2). Đọc #101 (bảng), #103 (ràng buộc lớp đọc), #106 (phép 2).
 

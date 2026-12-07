@@ -19,6 +19,7 @@ TABLES = {
     "stat_city_shares",
     "stat_sources",
     "stat_skill_rates",  # #101
+    "stat_language_shares",  # #177
 }
 
 
@@ -84,6 +85,7 @@ def test_ad4_cot_dung_thiet_ke_va_khong_co_cot_van_ban_jd(pg_engine: Engine) -> 
         "city",  # #285: nhãn nơi làm việc
         "vocab_version",  # #101: phiên bản từ vựng đã quét kỹ năng
         "work_model",  # #164: kiểu làm việc của bộ phân loại
+        "languages",  # #176: nhãn ngoại ngữ (mã ngôn ngữ và mức), không phải văn bản JD
     }  # fmt: skip
     assert _columns(pg_engine, "job_observations") == {"posting_id", "snapshot_id", "pipeline_run_id"}
     assert _columns(pg_engine, "stat_job_lifecycle") == {

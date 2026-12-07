@@ -65,6 +65,7 @@ from sqlalchemy import Connection, Engine
 
 from haido_api.city_detail import build_city_detail
 from haido_api.city_detail_read import read_city_cells
+from haido_api.language_shares import build_language_shares
 from haido_api.market_overview import OverviewCounts, build_market_overview
 from haido_api.market_source import UnknownCell, UnknownSkill
 from haido_api.posting_match import build_match
@@ -73,6 +74,7 @@ from haido_api.schemas.market import (
     CityDetailData,
     CityShareRow,
     CitySharesData,
+    LanguageSharesData,
     MarketOverviewData,
     NewcomerRoleRow,
     NewcomerRolesData,
@@ -104,6 +106,7 @@ from haido_core.db.tables import (
     snapshots,
     stat_cells,
     stat_city_shares,
+    stat_language_shares,
     stat_skill_rates,
     stat_sources,
 )
@@ -119,6 +122,7 @@ from haido_core.domain.envelope import (
     Stat,
     Thresholds,
 )
+from haido_core.domain.languages import LANGUAGES
 from haido_core.domain.registry import (
     CellChoice,
     CellKey,
@@ -580,6 +584,54 @@ class StatMarket:
         )
         return Envelope[PostingCheckData](data=data, meta=rates.meta)
 
+    def language_shares(self, *, role: str) -> Envelope[LanguageSharesData]:
+        """Ngoại ngữ entry-level của một vai trò (#175): đọc `stat_language_shares` và `stat_cells` của snapshot đã công bố mới nhất có hàng
+        ngoại ngữ. Không đọc bảng tin (AD-7); chia phần trăm ở `build_language_shares`."""
+        with self._db().connect() as conn:
+            latest = _latest_with_language_shares(conn)
+            if latest is None:
+                raise UnknownCell("Chưa có snapshot nào đã công bố có số liệu ngoại ngữ.", snapshot_date=None)
+            day: date = latest.snapshot_id
+            thresholds = self._thresholds(latest)
+            counts = _language_rows(conn, day, role)
+            entry = _national_cells(conn, day, ENTRY).get(role)
+            sources = _sources(conn, day)
+        if set(counts) != set(LANGUAGES):
+            raise UnknownCell("Snapshot đã chọn không có số liệu ngoại ngữ cho vai trò đã chọn.", snapshot_date=day)
+        if entry is None:
+            raise RuntimeError(f"stat_cells của snapshot {day.isoformat()} thiếu ô entry của vai trò {role}.")
+        scanned = {n_scanned for _, _, n_scanned in counts.values()}
+        if len(scanned) != 1:
+            raise RuntimeError(
+                f"stat_language_shares của snapshot {day.isoformat()} sai: vai trò {role} có n_scanned khác nhau giữa các ngôn ngữ."
+            )
+        n_scanned = scanned.pop()
+        if n_scanned > entry[0]:
+            raise RuntimeError(
+                f"stat_language_shares của snapshot {day.isoformat()} sai: vai trò {role} có n_scanned = {n_scanned} "
+                f"lớn hơn {entry[0]} tin entry-level của ô."
+            )
+        data, cell = build_language_shares(
+            role=role,
+            cell_n=entry[0],
+            seniority_mix=entry[1],
+            scanned=n_scanned,
+            counts={code: (required, plus) for code, (required, plus, _) in counts.items()},
+            min_sample=self._rules.min_sample,
+        )
+        meta = Meta(
+            snapshot_date=day,
+            snapshot_status=SnapshotStatus(latest.status),
+            sources=sources,
+            sources_failed=list(latest.sources_failed),
+            thresholds=thresholds,
+            coverage_notes=[
+                CoverageNote(code=n.code, text=n.text.replace("{n}", str(len(sources)))) for n in self._rules.coverage_notes
+            ],
+            cells={data.cell_id: cell},
+        )
+        return Envelope[LanguageSharesData](data=data, meta=meta)
+
     def skill_roles(self, *, skill: str) -> Envelope[SkillRolesData]:
         rules = self._rules
         levels = rules.level_groups.get(ENTRY)
@@ -769,6 +821,25 @@ def _latest_with_skill_rates(conn: Connection) -> Any:
         .limit(1)
     )
     return conn.execute(stmt).one_or_none()
+
+
+def _latest_with_language_shares(conn: Connection) -> Any:
+    has_rows = sa.exists().where(stat_language_shares.c.snapshot_id == snapshots.c.snapshot_id)
+    has_sources = sa.exists().where(stat_sources.c.snapshot_id == snapshots.c.snapshot_id)
+    stmt = (
+        sa.select(snapshots.c.snapshot_id, snapshots.c.status, snapshots.c.sources_failed, snapshots.c.theta_version)
+        .where(snapshots.c.status.in_(READABLE), has_rows, has_sources)
+        .order_by(snapshots.c.snapshot_id.desc())
+        .limit(1)
+    )
+    return conn.execute(stmt).one_or_none()
+
+
+def _language_rows(conn: Connection, day: date, role: str) -> dict[str, tuple[int, int, int]]:
+    """`{ngôn ngữ: (n_required, n_plus, n_scanned)}` của vai trò, như `aggregate` đã ghi."""
+    t = stat_language_shares
+    stmt = sa.select(t.c.language, t.c.n_required, t.c.n_plus, t.c.n_scanned).where(t.c.snapshot_id == day, t.c.role == role)
+    return {r.language: (r.n_required, r.n_plus, r.n_scanned) for r in conn.execute(stmt)}
 
 
 def _skill_cell_stats(conn: Connection, day: date, role: str) -> dict[str, CellStats]:

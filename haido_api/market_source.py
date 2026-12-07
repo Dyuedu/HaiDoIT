@@ -13,6 +13,7 @@ from haido_api.schemas.learning_path import LearningPathData
 from haido_api.schemas.market import (
     CityDetailData,
     CitySharesData,
+    LanguageSharesData,
     MarketOverviewData,
     NewcomerRolesData,
     SkillRatesData,
@@ -94,6 +95,17 @@ class MarketReadModel(Protocol):
 
         Raises:
             UnknownCell: không có ô nào, kể cả sau khi quay về.
+        """
+        ...
+
+    def language_shares(self, *, role: str) -> Envelope[LanguageSharesData]:
+        """Tỷ trọng tin entry-level yêu cầu, ghi là điểm cộng, hoặc không nhắc tiếng Anh và tiếng Nhật của `role` (#175, US-A6 #115).
+
+        Ô cố định là `vn.<role>.entry` (nhóm `entry`). Đủ mẫu (`n_scanned >= min_sample`) thì ba tỷ trọng mỗi ngôn ngữ cộng đúng 1,0;
+        dưới ngưỡng là `status = not_enough_data`, không có tỷ trọng. `role` là mã của `config/rules.toml` (route đã kiểm).
+
+        Raises:
+            UnknownCell: chưa có snapshot nào đọc được có số ngoại ngữ cho `role`.
         """
         ...
 

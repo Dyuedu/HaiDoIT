@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-05
 
-**Status**: Đã làm xong, chờ merge. Đã sửa theo review 2026-12-05 (kiểm lúc nạp đầy đủ, từ vựng thật, URL, test không ghim danh sách vai trò).
+**Status**: Đã làm xong, chờ merge. Đã sửa theo review 2026-12-05 (kiểm lúc nạp đầy đủ, từ vựng thật, URL, test không ghim danh sách vai trò). Đợt 2026-12-07 (#115, review fixes): #115 sửa 6 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#371](https://github.com/Dyuedu/HaiDoIT/issues/371) — DEC-14: learning-path content no longer needs a lecturer review. Quyết định của người dùng ngày 2026-12-05. #96 đóng vì đã bị thay thế.
 

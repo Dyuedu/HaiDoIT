@@ -36,7 +36,7 @@ kỹ năng). Giao diện dựng trên dữ liệu giả hôm nay chạy được
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
 | `value` | số thực hoặc `null` | Chưa làm tròn. Tỷ lệ, tỷ trọng là 0–1; giao diện tự làm tròn khi hiển thị, đúng một lần |
-| `kind` | `composition_share` · `skill_rate` · `percentile` · `level_share` · `work_model_share` | Loại thước đo |
+| `kind` | `composition_share` · `skill_rate` · `percentile` · `level_share` · `work_model_share` · `language_share` | Loại thước đo |
 | `display` | `shown` · `low_sample_shown` · `null_data` | Cách hiển thị, xem bảng dưới |
 | `cell_id` | chuỗi | Mã ô, opaque. Chỉ dùng để tra `meta.cells` |
 
@@ -65,7 +65,7 @@ kỹ năng). Giao diện dựng trên dữ liệu giả hôm nay chạy được
 | `n` | Số tin của ô |
 | `fallback_label` | Câu giải thích khi số lấy từ ô rộng hơn ô người dùng chọn; `null` nếu không quay về |
 | `seniority_mix` | Số tin theo cấp bậc chi tiết, ví dụ `{"intern": 13, "fresher": 7, "junior": 32}` |
-| `n_by_measure` | Số tin có giá trị của từng thước đo: `skill_count`, `experience_years`, `salary`, `work_model_stated` (#180). `skill_count` (số tin đã quét kỹ năng, `n_scanned` của #101) là cỡ mẫu của mọi `Stat` `kind = skill_rate`: `display` của chúng khớp `suppression_for` trên `skill_count`, thiếu khóa thì trên `n`. `work_model_stated` (số tin có ghi kiểu làm việc, `remote + hybrid + onsite`, nhỏ hơn hoặc bằng `n`) là cỡ mẫu của mọi `Stat` `kind = work_model_share`: `display` của chúng khớp `suppression_for` trên `work_model_stated`; khi `work_model.status = measured`, ô `work_model.cell_id` bắt buộc có khóa này (Envelope và web đều kiểm). Loại khác (`composition_share`, `level_share`, `percentile`) xét `n` |
+| `n_by_measure` | Số tin có giá trị của từng thước đo: `skill_count`, `experience_years`, `salary`, `work_model_stated` (#180). `skill_count` (số tin đã quét kỹ năng, `n_scanned` của #101) là cỡ mẫu của mọi `Stat` `kind = skill_rate`: `display` của chúng khớp `suppression_for` trên `skill_count`, thiếu khóa thì trên `n`. `work_model_stated` (số tin có ghi kiểu làm việc, `remote + hybrid + onsite`, nhỏ hơn hoặc bằng `n`) là cỡ mẫu của mọi `Stat` `kind = work_model_share`: `display` của chúng khớp `suppression_for` trên `work_model_stated`; khi `work_model.status = measured`, ô `work_model.cell_id` bắt buộc có khóa này (Envelope và web đều kiểm). `language_scanned` (số tin entry-level đã quét ngoại ngữ, nhỏ hơn hoặc bằng `n`, #175) là cỡ mẫu của mọi `Stat` `kind = language_share`: `display` của chúng khớp `suppression_for` trên `language_scanned`. Loại khác (`composition_share`, `level_share`, `percentile`) xét `n` |
 | `insufficient_by_measure` | `true` khi thước đo đó dưới ngưỡng. Phân vị lương xét `n_by_measure.salary`, không xét `n` |
 
 Mã vai trò, cấp bậc, thành phố, nhóm kỹ năng hiện là chuỗi tạm (`ai_ml`, `entry`, `ha_noi`, `core`…);
@@ -615,6 +615,40 @@ Mỗi phép chọn nguồn riêng qua biến môi trường, mặc định `fake
 Tên nguồn không có trong `IMPLEMENTATIONS` (`haido_api/routes/market.py`) thì app không khởi động.
 Thêm bản thật: cài `MarketReadModel` (`haido_api/market_source.py`), thêm một mục vào `IMPLEMENTATIONS`,
 rồi đặt biến môi trường. Route và schema không đổi.
+
+## `GET /api/v1/language-shares?role=` (US-A6 #115, #175)
+
+Tin entry-level (Intern, Fresher, Junior) của một vai trò yêu cầu tiếng Anh hay tiếng Nhật, ghi là điểm cộng, hay không nhắc. Đọc cùng nguồn
+với `skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`; bản giả đọc `language_shares` của `fake_market.json`, bản thật đọc `stat_language_shares`).
+`role` là mã của `config/rules.toml`; mã lạ là 422.
+
+```json
+{
+  "data": {
+    "role": "backend", "level": "entry", "cell_id": "vn.backend.entry", "status": "ok", "n": 52, "n_entry": 52,
+    "languages": [
+      { "language": "english",
+        "required": { "count": 21, "share": { "value": 0.4, "kind": "language_share", "display": "shown", "cell_id": "vn.backend.entry" } },
+        "plus":     { "count": 13, "share": { "value": 0.25, "…": "…" } },
+        "absent":   { "count": 18, "share": { "value": 0.35, "…": "…" } } },
+      { "language": "japanese", "…": "…" }
+    ]
+  },
+  "meta": { "cells": { "vn.backend.entry": { "n": 52, "n_by_measure": { "language_scanned": 52 }, "insufficient_by_measure": { "language_scanned": false } } }, "…": "…" }
+}
+```
+
+- `data.n` là số cụm đã quét ngoại ngữ (có văn bản JD và nhãn ngoại ngữ của luật hiện hành), mẫu số của mọi tỷ trọng. Nó là `Ordinal` (như
+  `LanguageBucket.count`) và bằng `meta.cells[cell_id].n_by_measure.language_scanned`; `Envelope` kiểm hai số khớp nhau.
+- `data.n_entry` là số tin entry-level của vai trò (`meta.cells[cell_id].n`, `Envelope` kiểm hai số khớp), kể cả tin chưa đọc được ngoại ngữ;
+  `n <= n_entry`. Cổng 30 tính trên `n`, không phải `n_entry`. Khi `n < n_entry` màn ghi "Đọc được n/n_entry tin entry", cả khi đủ mẫu lẫn khi chưa đủ.
+- Số ngoại ngữ lấy từ snapshot đã công bố mới nhất có hàng `stat_language_shares`, có thể cũ hơn snapshot của `skill-rates`; `meta.snapshot_date`
+  luôn là ngày của snapshot ngoại ngữ và màn in đúng ngày đó (quyết định ở `specs/115-ngoai-ngu-theo-vai-tro/spec.md`).
+- `status = ok` khi `n >= meta.thresholds.min_sample`. Dưới ngưỡng là `status = not_enough_data`, `languages` rỗng, không tỷ trọng nào; màn ghi
+  "Chưa đủ dữ liệu (n/min_sample)".
+- Ba tỷ trọng của một ngôn ngữ cộng đúng 1,0. Máy chủ chia phần trăm nguyên theo phần dư lớn nhất (`apportion_percent`, hòa thì thứ tự bắt buộc,
+  điểm cộng, không nhắc), rồi `share_values` đặt `value = phần trăm / 100`, chỉnh phần lớn nhất vài ulp khi cộng số thực lệch 1,0 (42 bộ trong 5151). Web chỉ in.
+- Tin nêu ngôn ngữ là điểm cộng nằm ở `plus`, không ở `required`; một lượt nhắc bắt buộc ở bất kỳ đâu trong tin thì cả tin là `required`.
 
 ## Sinh lại `openapi.json`
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: Implemented, chờ merge.
+**Status**: Implemented, chờ merge. Đợt 2026-12-07 (#115, review fixes): #115 sửa 1 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); đổi 1 file test riêng của issue này; hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#154](https://github.com/Dyuedu/HaiDoIT/issues/154) — Test the skill profile. Phục vụ story #111 (US-A2).
 

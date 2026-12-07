@@ -39,3 +39,5 @@ web/tests/fr37-newcomer-list.test.tsx          # mới
 ## Ghi chú 2026-11-13 (#148)
 
 `web/tests/fr37-newcomer-list.test.tsx` thêm test: thứ tự DOM `null_data` sau `shown`, số tin giảm nghiêm ngặt, `role=all`, và DEC-6 mở rộng sang mọi tiêu đề, đoạn văn, liên kết (thay test cũ chỉ đọc `insight-sentence`). Mã web của #147 không đổi. Không AC nào của #147 đổi. Khung "Nguồn và lưu ý" còn ngoài test DEC-6 (câu hỏi mở ở #132).
+
+> Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `web/lib/city-shares.ts` (thêm `language_share` vào `MeasureKind`). Test riêng của issue này (file do issue này thêm) không đổi. Danh sách file và task của kế hoạch này không đổi.

@@ -5,6 +5,9 @@ import backendEntryHave from "../fixtures/skill-rates-backend.entry-have.json";
 import backendEntry from "../fixtures/skill-rates-backend.entry.json";
 import backendIntern from "../fixtures/skill-rates-backend.intern.json";
 import dataEngineerEntry from "../fixtures/skill-rates-data_engineer.entry.json";
+import languagesBackend from "../fixtures/language-shares-backend.json";
+import languagesFrontend from "../fixtures/language-shares-frontend.json";
+import languagesMobile from "../fixtures/language-shares-mobile.json";
 import frontendEntry from "../fixtures/skill-rates-frontend.entry.json";
 import { jsonResponse } from "./fetch";
 
@@ -17,6 +20,13 @@ export const SKILL_RATES = {
   "backend|intern": backendIntern,
   "data_engineer|entry": dataEngineerEntry,
   "frontend|entry": frontendEntry,
+} as const;
+
+/** Response của API giả cho `language-shares`, theo vai trò (#178): backend đủ mẫu, frontend dưới 30, mobile đúng 30. Vai trò khác: 404. */
+export const LANGUAGE_SHARES = {
+  backend: languagesBackend,
+  frontend: languagesFrontend,
+  mobile: languagesMobile,
 } as const;
 
 export const SKILLS = skills;
@@ -37,6 +47,8 @@ export interface ApiCall {
 export interface RouteOptions {
   /** Thay reply của `skill-rates`. Mặc định: fixture theo `role|level`, có `have` thì bản `-have`; không có thì 404. */
   skillRates?: (params: Record<string, string>) => Reply;
+  /** Thay reply của `language-shares`. Mặc định: fixture theo `role`; vai trò khác thì 404 `unknown_cell`. */
+  languageShares?: (params: Record<string, string>) => Reply;
   /** Reply của `role-for-title`. Mặc định: 404. */
   roleForTitle?: (title: string) => Reply;
   /** Reply của `skills`. Mặc định: `fixtures/skills.json`. */
@@ -57,6 +69,11 @@ export function skillRatesWithHave(key: keyof typeof SKILL_RATES, have: readonly
   return body;
 }
 
+function defaultLanguageShares(params: Record<string, string>): Response {
+  const body = LANGUAGE_SHARES[params.role as keyof typeof LANGUAGE_SHARES];
+  return body ? jsonResponse(200, body) : jsonResponse(404, UNKNOWN_CELL);
+}
+
 function defaultSkillRates(params: Record<string, string>): Response {
   const have = (params.have ?? "").split(",").filter(Boolean);
   const key = `${params.role}|${params.level}` as keyof typeof SKILL_RATES;
@@ -65,7 +82,7 @@ function defaultSkillRates(params: Record<string, string>): Response {
 }
 
 /**
- * Thay `fetch` toàn cục cho màn hồ sơ kỹ năng: `/api/v1/skills`, `/api/v1/skill-rates`, `/api/v1/role-for-title`.
+ * Thay `fetch` toàn cục cho màn hồ sơ kỹ năng: `/api/v1/skills`, `/api/v1/skill-rates`, `/api/v1/language-shares`, `/api/v1/role-for-title`.
  * Trả hàm `calls()` liệt kê các lần gọi theo thứ tự.
  */
 export function routeSkillProfile(options: RouteOptions = {}) {
@@ -79,6 +96,8 @@ export function routeSkillProfile(options: RouteOptions = {}) {
         return options.skills ? options.skills() : jsonResponse(200, SKILLS);
       case "/api/v1/skill-rates":
         return options.skillRates ? options.skillRates(params) : defaultSkillRates(params);
+      case "/api/v1/language-shares":
+        return options.languageShares ? options.languageShares(params) : defaultLanguageShares(params);
       case "/api/v1/role-for-title":
         return options.roleForTitle
           ? options.roleForTitle(params.title ?? "")

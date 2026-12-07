@@ -3,7 +3,7 @@
 Nguồn là bảng của scraper (cầu nối C-11), đọc qua `SourceReader` để test thuần không cần DB.
 Từ #283 mỗi dữ kiện được phân loại ngay ở đây, lúc mô tả JD còn trong bộ nhớ (phép 1 và phép 6, luật ở
 `config/classify.toml`): kho chỉ nhận nhãn vai trò, chức danh con, cấp, mã kỹ năng có số lượt, số năm đã giải và
-phiên bản luật và phiên bản từ vựng. Tin còn trong cửa sổ mà dữ kiện mới nhất mang nhãn của luật khác, hoặc kỹ năng quét
+phiên bản luật và phiên bản từ vựng, và (#176) nhãn ngoại ngữ `languages` (bắt buộc, điểm cộng hay không nhắc; không có chữ nào của JD). Tin còn trong cửa sổ mà dữ kiện mới nhất mang nhãn của luật khác, hoặc kỹ năng quét
 bằng từ vựng khác (#101), được phân loại và quét lại tại S.
 Đích là schema `haido`. Mọi hàng của một lần chạy ghi trong một transaction; S đã `published`
 hoặc `partial` thì từ chối và không ghi gì. Chạy lại cho S đang `open` không sinh hàng trùng.
@@ -21,6 +21,7 @@ from haido_core.db import snapshot_store
 from haido_core.db.scraper_source import SourceFactsRow, SourceSnapshot
 from haido_core.db.snapshot_store import FactVersion, RunValues
 from haido_core.domain.classify import ClassifyConfig, RuleClassifier
+from haido_core.domain.languages import classify_languages
 from haido_core.domain.mapping import VocabularyMapper
 from haido_core.domain.posting_text import (
     address_text,
@@ -73,12 +74,13 @@ class PlannedFact:
     city: str | None = None
     vocab_version: str | None = None
     work_model: str | None = None
+    languages: tuple[tuple[str, str], ...] | None = None
 
     def version(self) -> FactVersion:
         return FactVersion(
             self.title, self.company, self.location_text, self.experience_level, self.job_level, self.years_min,
             self.role, self.branch, self.seniority, self.skills, self.classify_version, self.city,
-            self.vocab_version, self.work_model,
+            self.vocab_version, self.work_model, self.languages,
         )
 
 
@@ -105,10 +107,14 @@ class FactLabeler:
             )
         )
         assert isinstance(result, Classification)
+        # #176: ngoại ngữ đọc trên mục yêu cầu (không có quyền lợi), chỉ khi tin có văn bản JD; không có thì NULL (chưa quét).
+        languages = (
+            tuple(sorted(classify_languages(body, self.cfg.languages).items())) if row.text and row.text.strip() else None
+        )
         return PlannedFact(
             source, row.job_url, row.title, row.company, row.location, row.experience_level, row.job_level, years,
             result.role, result.branch, result.seniority, skills, self.cfg.version, result.city, self.vocab.version,
-            result.work_model,
+            result.work_model, languages,
         )
 
 

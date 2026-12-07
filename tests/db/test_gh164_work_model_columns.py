@@ -25,7 +25,7 @@ def _columns(engine: Engine, table: str) -> dict[str, tuple[str, str, str | None
 
 def test_gh164_migration_0011_noi_tiep_0010_va_la_head_duy_nhat() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == ["0011_haido_work_model"]
+    assert script.get_heads() == ["0012_haido_language_shares"]  # #176 nối 0012
     revision = script.get_revision("0011_haido_work_model")
     assert revision is not None and revision.down_revision == "0010_haido_snapshot_theta"
 

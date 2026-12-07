@@ -26,6 +26,7 @@ REAL = {
     "/api/v1/city-detail",  # #181: chi tiết một thành phố, đọc stat_cells
     "/api/v1/market-overview",  # #328: đọc cùng nguồn với newcomer-roles
     "/api/v1/posting-check",  # #234: `skill_rates` của cùng ô qua build_match
+    "/api/v1/language-shares",  # #175: đọc stat_language_shares, cùng nguồn với skill-rates
 }
 NOT_READY_ROLE = next(role for role in sorted(RULES.roles) if role not in load_paths())  # vai trò chưa có nội dung lộ trình
 
@@ -53,6 +54,13 @@ def _seed(engine: Engine) -> None:
     _cell(engine, "all", "all", 100, 0, {}, scope="ha_noi")  # #181: ô thành phố × mọi vai trò
     _cell(engine, "all", "entry", 30, 0, {}, scope="ha_noi")
     with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO haido.stat_language_shares (snapshot_id, role, language, n_required, n_plus, n_scanned, config_version) "
+                "VALUES (:d, 'backend', 'english', 20, 10, 60, 'v'), (:d, 'backend', 'japanese', 2, 3, 60, 'v')"
+            ),
+            {"d": S},
+        )  # #175: ô entry của backend có n = 80 (vòng lặp load_paths ở trên)
         conn.execute(
             text(
                 "INSERT INTO haido.stat_city_shares (snapshot_id, role, seniority, years, city, share) "

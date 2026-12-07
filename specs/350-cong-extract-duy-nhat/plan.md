@@ -37,3 +37,5 @@ Spec cũ có file bị đụng: `cv-advisor-roadmap` (`advisor.py`, `schemas/lea
 `docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md` trỏ `epics.md` sang tag `archive/bmad`. Xem `specs/369-gon-goc-repo/`.
 
 - Đợt #232 (2026-12-06): `haido_core/extract/gate.py`, `config/extract.toml`, `haido_api/rate_limit.py` thêm `output_schema`, bảng `[posting_read]` và bộ đếm tin dán; xem `specs/232-doc-tin-mo-hinh/plan.md`.
+
+> Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `config/rules.toml` (`config_version` thành `2026-12-07.1`); `docs/api/openapi.json` (thêm route và schema `language-shares`); `haido_api/routes/market.py` (thêm route `/language-shares`). Test riêng của issue này (file do issue này thêm) không đổi. Danh sách file và task của kế hoạch này không đổi.

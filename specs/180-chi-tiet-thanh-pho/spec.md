@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Implemented, chờ review và merge.
+**Status**: Implemented, chờ review và merge. Đợt 2026-12-07 (#115, review fixes): #115 sửa 12 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#180](https://github.com/Dyuedu/HaiDoIT/issues/180) — Agree the city-detail response shape and add fake data. Phục vụ story #116 (màn "Thành phố": cơ cấu vai trò, tỷ lệ entry-level, tỷ lệ remote/hybrid). Số thật là #181 (xem `specs/181-chi-tiet-thanh-pho-that/`); màn là #182.
 

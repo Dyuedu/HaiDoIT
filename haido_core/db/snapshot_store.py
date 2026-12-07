@@ -23,10 +23,12 @@ from haido_core.db.tables import (
     stat_cells,
     stat_city_shares,
     stat_job_lifecycle,
+    stat_language_shares,
     stat_skill_rates,
     stat_sources,
 )
 from haido_core.domain.aggregate import CellRow, ShareRow
+from haido_core.domain.language_shares import LanguageShareRow
 from haido_core.domain.skill_rates import SkillRateRow
 
 
@@ -54,6 +56,8 @@ class FactVersion:
     """Phiên bản từ vựng đã quét `skills` lúc ingest (#101). `None` ở dữ kiện cũ; `None` luôn được coi là khác."""
     work_model: str | None = None
     """Kiểu làm việc của bộ phân loại (#164): remote, hybrid, onsite, unstated. `None` ở dữ kiện cũ."""
+    languages: tuple[tuple[str, str], ...] | None = None
+    """Ngoại ngữ của tin (#176): `(mã ngôn ngữ, required|plus|absent)` xếp theo mã. `None` ở dữ kiện cũ và ở tin không có JD."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,7 +147,7 @@ def facts_at(conn: Connection, day: date) -> dict[int, FactVersion]:
         sa.select(
             t.c.posting_id, t.c.title, t.c.company, t.c.location_text, t.c.experience_level, t.c.job_level,
             t.c.years_min, t.c.role, t.c.branch, t.c.seniority, t.c.skills, t.c.classify_version, t.c.city,
-            t.c.vocab_version, t.c.work_model,
+            t.c.vocab_version, t.c.work_model, t.c.languages,
         )
         .where(t.c.snapshot_id <= day)
         .ext(distinct_on(t.c.posting_id))
@@ -151,7 +155,7 @@ def facts_at(conn: Connection, day: date) -> dict[int, FactVersion]:
     )
     return {r.posting_id: FactVersion(r.title, r.company, r.location_text, r.experience_level, r.job_level,
                                       r.years_min, r.role, r.branch, r.seniority, _skills_tuple(r.skills),
-                                      r.classify_version, r.city, r.vocab_version, r.work_model)
+                                      r.classify_version, r.city, r.vocab_version, r.work_model, _languages_tuple(r.languages))
             for r in conn.execute(stmt)}  # fmt: skip
 
 
@@ -161,6 +165,14 @@ def _skills_tuple(raw: object) -> tuple[tuple[str, int], ...] | None:
     if not isinstance(raw, dict):
         raise TypeError(f"job_posting_facts.skills phải là object, nhận {type(raw).__name__}.")
     return tuple(sorted((str(k), int(v)) for k, v in raw.items()))
+
+
+def _languages_tuple(raw: object) -> tuple[tuple[str, str], ...] | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise TypeError(f"job_posting_facts.languages phải là object, nhận {type(raw).__name__}.")
+    return tuple(sorted((str(k), str(v)) for k, v in raw.items()))
 
 
 def stale_in_window(
@@ -238,6 +250,7 @@ def insert_facts(conn: Connection, day: date, rows: Sequence[tuple[int, FactVers
                 "city": f.city,
                 "vocab_version": f.vocab_version,
                 "work_model": f.work_model,
+                "languages": None if f.languages is None else dict(f.languages),
             }
             for posting_id, f in rows
         ],
@@ -361,9 +374,11 @@ def replace_stats(
     skill_rates: Sequence[SkillRateRow],
     *,
     theta_version: str,
+    language_shares: Sequence[LanguageShareRow] = (),
 ) -> None:
-    """Ghi lại `stat_cells`, `stat_city_shares`, `stat_sources` và `stat_skill_rates` của S (bảng dẫn xuất, chỉ ghi
-    khi S còn `open`). `stat_skill_rates` có khóa ngoại tới `stat_cells`: xóa trước, ghi sau.
+    """Ghi lại `stat_cells`, `stat_city_shares`, `stat_sources`, `stat_skill_rates` và `stat_language_shares` của S (bảng dẫn
+    xuất, chỉ ghi khi S còn `open`). `stat_skill_rates` có khóa ngoại tới `stat_cells`: xóa trước, ghi sau.
+    `stat_language_shares` (#177) thuộc cùng transaction; hàng có `n_scanned` vượt `n` của ô entry cùng vai trò bị từ chối.
 
     `theta_version` (#102) là phiên bản θ của lần tính này, ghi vào `snapshots.theta_version`: API nhóm kỹ năng của S
     bằng θ đó, không bằng θ hiện hành.
@@ -379,6 +394,13 @@ def replace_stats(
             raise ValueError(
                 f"Tỷ lệ kỹ năng của ô ({r.role}, {r.seniority}): n_scanned {r.n_scanned} vượt n của ô ({n})."
             )
+    entry_n = {c.role: c.n for c in cells if c.scope == "vn" and c.years == "any" and c.seniority == "entry"}
+    for row in language_shares:
+        n = entry_n.get(row.role)
+        if n is None or row.n_scanned > n:
+            raise ValueError(
+                f"Tỷ trọng ngoại ngữ của vai trò {row.role}: n_scanned {row.n_scanned} vượt n của ô entry ({n})."
+            )
     updated = conn.execute(
         sa.update(snapshots)
         .where(snapshots.c.snapshot_id == day, snapshots.c.status == "open")
@@ -387,6 +409,7 @@ def replace_stats(
     if updated.rowcount != 1:
         raise ValueError(f"Snapshot {day.isoformat()} không có hoặc không còn open; không ghi bảng dẫn xuất và phiên bản θ.")
     conn.execute(sa.delete(stat_skill_rates).where(stat_skill_rates.c.snapshot_id == day))
+    conn.execute(sa.delete(stat_language_shares).where(stat_language_shares.c.snapshot_id == day))
     conn.execute(sa.delete(stat_cells).where(stat_cells.c.snapshot_id == day))
     conn.execute(sa.delete(stat_city_shares).where(stat_city_shares.c.snapshot_id == day))
     conn.execute(sa.delete(stat_sources).where(stat_sources.c.snapshot_id == day))
@@ -413,6 +436,22 @@ def replace_stats(
                     "unstated_n": c.unstated_n,
                 }
                 for c in cells
+            ],
+        )
+    if language_shares:
+        conn.execute(
+            sa.insert(stat_language_shares),
+            [
+                {
+                    "snapshot_id": day,
+                    "role": r.role,
+                    "language": r.language,
+                    "n_required": r.n_required,
+                    "n_plus": r.n_plus,
+                    "n_scanned": r.n_scanned,
+                    "config_version": config_version,
+                }
+                for r in language_shares
             ],
         )
     if skill_rates:
