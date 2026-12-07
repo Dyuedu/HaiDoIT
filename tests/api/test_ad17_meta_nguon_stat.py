@@ -39,14 +39,15 @@ def _stat_client(engine: Engine) -> TestClient:
 
 def _seed(engine: Engine) -> None:
     _snapshot(engine)
-    _cell(engine, "ai_ml", "entry", 80, 60, {"python": 40, "sql": 10})
-    if NOT_READY_ROLE != "ai_ml":  # vai trò mẫu `not_ready` phải có ô đủ số để route trả 200
-        _cell(engine, NOT_READY_ROLE, "entry", 80, 60, {"python": 40, "sql": 10})
-        _cell(engine, NOT_READY_ROLE, "all", 300, 250, {"python": 200, "sql": 60})  # ô entry không được nhiều tin hơn ô mọi cấp
-    for role, content in load_paths().items():  # vai trò có nội dung: đủ số cho mọi nút
-        _cell(engine, role, "entry", 80, 60, dict.fromkeys(content.nodes, 30))
-        _cell(engine, role, "all", 300, 250, dict.fromkeys(content.nodes, 100))
-    _cell(engine, "ai_ml", "all", 300, 250, {"python": 200, "sql": 60})
+    paths = load_paths()
+    entry = {role: dict.fromkeys(content.nodes, 30) for role, content in paths.items()}
+    all_levels = {role: dict.fromkeys(content.nodes, 100) for role, content in paths.items()}
+    for role in {"ai_ml", NOT_READY_ROLE}:
+        entry.setdefault(role, {}).update(python=40, sql=10)
+        all_levels.setdefault(role, {}).update(python=200, sql=60)
+    for role, counts in entry.items():
+        _cell(engine, role, "entry", 80, 60, counts)
+        _cell(engine, role, "all", 300, 250, all_levels[role])
     _cell(engine, "backend", "junior", 80, 60, {"java": 36, "sql": 12})  # #234: posting-check
     _cell(engine, "all", "all", 5000, 4000, {"python": 2000, "sql": 900})  # mọi vai trò, mọi cấp: `mentioned` của skill-roles
     _cell(engine, "ai_ml", "all", 100, 0, {}, scope="ha_noi")

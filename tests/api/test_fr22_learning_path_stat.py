@@ -67,9 +67,9 @@ def _good(engine: Engine) -> None:
 
 def test_fr22_ac2_vai_tro_khong_co_noi_dung_hay_khong_co_tin_van_la_not_ready(pg_engine: Engine) -> None:
     _good(pg_engine)
-    body = _ok(_client(pg_engine, CONTENT), role="frontend")
+    body = _ok(_client(pg_engine, CONTENT), role="other")
     assert body["data"]["status"] == "not_ready"
-    assert body["meta"]["cells"]["vn.frontend.entry"]["n"] == 0
+    assert body["meta"]["cells"]["vn.other.entry"]["n"] == 0
 
 
 def test_fr22_ac2_mac_dinh_dung_noi_dung_cua_repo(pg_engine: Engine) -> None:

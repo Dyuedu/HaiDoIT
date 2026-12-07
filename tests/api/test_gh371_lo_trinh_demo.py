@@ -114,11 +114,11 @@ def test_ad22_have_chi_doi_co_va_so_dem(pg_engine: Engine) -> None:
 
 def test_fr22_vai_tro_chua_co_do_thi_la_not_ready_kem_so_tin_entry(pg_engine: Engine) -> None:
     _snapshot(pg_engine)
-    _cell(pg_engine, "frontend", "entry", 16, 16, {"html": 12})
-    _cell(pg_engine, "frontend", "all", 100, 90, {"html": 60})
-    body = _get(pg_engine, role="frontend")
+    _cell(pg_engine, "other", "entry", 16, 16, {"html": 12})
+    _cell(pg_engine, "other", "all", 100, 90, {"html": 60})
+    body = _get(pg_engine, role="other")
     assert body["data"]["status"] == "not_ready" and body["data"]["stages"] == []
-    assert body["meta"]["cells"]["vn.frontend.entry"]["n"] == 16
+    assert body["meta"]["cells"]["vn.other.entry"]["n"] == 16
     assert "draft_path" not in {n["code"] for n in body["meta"]["coverage_notes"]}
 
 
@@ -165,7 +165,8 @@ def test_fr22_do_thi_hop_le(role: str) -> None:
     topics = [Topic(t["title"], t["choose_one"], tuple(t["skills"])) for t in raw["topics"]]
     stages = topic_stages(topics, GRAPH[role])
     assert sum(len(s.skills) for s in stages) == len(GRAPH[role]) == len(raw["skills"])
-    assert any(s.choose_one for s in stages)
+    assert [s.choose_one for s in stages] == [t.choose_one for t in topics]
+    assert all(len(s.skills) >= 2 for s in stages if s.choose_one)
     assert set(GRAPH[role]) <= {s.code for s in load_seed_skills()}
 
 

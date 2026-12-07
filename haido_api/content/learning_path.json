@@ -1,5 +1,5 @@
 {
-  "_note": "Nội dung lộ trình học (#216), đọc bởi haido_api/stat_path.py. Không có bước giảng viên rà soát (DEC-14, #371): vai trò có trong file này là hiện ngay. Nội dung được rà soát trong PR và được kiểm tự động lúc nạp: mã kỹ năng nằm trong từ vựng, lời dẫn không rỗng, mỗi kỹ năng có một tài liệu miễn phí (title, url https), kỹ năng của chủ đề đều có nút, đồ thị khớp thứ tự chủ đề. Nhóm tự soạn, không chép từ roadmap.sh. Kỹ năng: mọi kỹ năng core hoặc common của ô tỷ lệ vai trò đó ở snapshot 2026-11-25; mã lấy từ haido_core/vocab/skills_seed.json. `topics` theo thứ tự học, kỹ năng cần học trước (`requires`) luôn ở chủ đề trước; `choose_one` là các lựa chọn thay nhau. Lời dẫn không có chữ số ngoài tên công nghệ (FR-23) và không nói bao nhiêu tin đòi nó.",
+  "_note": "Nội dung lộ trình học (#216), đọc bởi haido_api/stat_path.py. Không có bước giảng viên rà soát (DEC-14, #371): vai trò có trong file này là hiện ngay. Nội dung được rà soát trong PR và được kiểm tự động lúc nạp: mã kỹ năng nằm trong từ vựng, lời dẫn không rỗng, mỗi kỹ năng có một tài liệu miễn phí (title, url https), kỹ năng của chủ đề đều có nút, đồ thị khớp thứ tự chủ đề. Nhóm tự soạn, không chép từ roadmap.sh. Kỹ năng: mọi kỹ năng core hoặc common của ô tỷ lệ vai trò đó ở snapshot 2026-11-25; mã lấy từ haido_core/vocab/skills_seed.json. `topics` theo thứ tự học, kỹ năng cần học trước (`requires`) luôn ở chủ đề trước; `choose_one` là các lựa chọn thay nhau. Lời dẫn không có chữ số ngoài tên công nghệ (FR-23) và không nói bao nhiêu tin đòi nó. Các vai trò bổ sung chọn kỹ năng tiêu biểu cho người mới, trình bày cùng kế hoạch thực hành theo vai trò ở web/lib/study-guides.json.",
   "roles": {
     "backend": {
       "topics": [
@@ -1375,6 +1375,1857 @@
           "resource": {
             "title": "Cẩm nang làm việc nhóm (Atlassian)",
             "url": "https://www.atlassian.com/team-playbook"
+          }
+        }
+      ]
+    },
+    "qa": {
+      "topics": [
+        {
+          "title": "Thiết kế ca kiểm thử",
+          "choose_one": false,
+          "skills": [
+            "software_testing",
+            "test_design",
+            "manual_testing",
+            "analytical_thinking"
+          ]
+        },
+        {
+          "title": "Kiểm thử API và dữ liệu",
+          "choose_one": false,
+          "skills": [
+            "api_testing",
+            "postman",
+            "sql"
+          ]
+        },
+        {
+          "title": "Tự động hóa hồi quy",
+          "choose_one": false,
+          "skills": [
+            "automation_testing",
+            "regression",
+            "playwright"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "software_testing",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Phân tích yêu cầu và chọn ca kiểm thử đại diện cho rủi ro.",
+          "resource": {
+            "title": "ISTQB Foundation Level và syllabus",
+            "url": "https://www.istqb.org/certifications/certified-tester-foundation-level/"
+          }
+        },
+        {
+          "skill": "test_design",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Thiết kế ca kiểm thử từ yêu cầu; biết chia lớp tương đương và giá trị biên.",
+          "resource": {
+            "title": "Test case (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Test_case"
+          }
+        },
+        {
+          "skill": "manual_testing",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Phân tích yêu cầu và chọn ca kiểm thử đại diện cho rủi ro.",
+          "resource": {
+            "title": "ISTQB Foundation Level và syllabus",
+            "url": "https://www.istqb.org/certifications/certified-tester-foundation-level/"
+          }
+        },
+        {
+          "skill": "analytical_thinking",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Tách vấn đề thành phần nhỏ, xem bằng chứng rồi mới kết luận.",
+          "resource": {
+            "title": "Tư duy phản biện (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Critical_thinking"
+          }
+        },
+        {
+          "skill": "api_testing",
+          "requires": [
+            "test_design"
+          ],
+          "foundation": false,
+          "blurb": "Kiểm tra hợp đồng HTTP, JSON và trạng thái trong cơ sở dữ liệu.",
+          "resource": {
+            "title": "Postman Quick Start",
+            "url": "https://learning.postman.com/docs/getting-started/quick-start/"
+          }
+        },
+        {
+          "skill": "postman",
+          "requires": [
+            "test_design"
+          ],
+          "foundation": false,
+          "blurb": "Kiểm tra hợp đồng HTTP, JSON và trạng thái trong cơ sở dữ liệu.",
+          "resource": {
+            "title": "Postman Quick Start",
+            "url": "https://learning.postman.com/docs/getting-started/quick-start/"
+          }
+        },
+        {
+          "skill": "sql",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Ngôn ngữ truy vấn dữ liệu; bắt đầu từ SELECT, JOIN và nhóm dữ liệu.",
+          "resource": {
+            "title": "Hướng dẫn SQL của PostgreSQL",
+            "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+          }
+        },
+        {
+          "skill": "automation_testing",
+          "requires": [
+            "manual_testing"
+          ],
+          "foundation": false,
+          "blurb": "Tự động hóa luồng ổn định và chẩn đoán lỗi dựa trên trace.",
+          "resource": {
+            "title": "Playwright Getting Started",
+            "url": "https://playwright.dev/docs/intro"
+          }
+        },
+        {
+          "skill": "regression",
+          "requires": [
+            "test_design"
+          ],
+          "foundation": false,
+          "blurb": "Tự động hóa luồng ổn định và chẩn đoán lỗi dựa trên trace.",
+          "resource": {
+            "title": "Playwright Getting Started",
+            "url": "https://playwright.dev/docs/intro"
+          }
+        },
+        {
+          "skill": "playwright",
+          "requires": [
+            "manual_testing"
+          ],
+          "foundation": false,
+          "blurb": "Tự động hóa luồng ổn định và chẩn đoán lỗi dựa trên trace.",
+          "resource": {
+            "title": "Playwright Getting Started",
+            "url": "https://playwright.dev/docs/intro"
+          }
+        }
+      ]
+    },
+    "fullstack": {
+      "topics": [
+        {
+          "title": "Giao diện và cộng tác",
+          "choose_one": false,
+          "skills": [
+            "git",
+            "html",
+            "css",
+            "javascript",
+            "typescript",
+            "react",
+            "vue"
+          ]
+        },
+        {
+          "title": "API và cơ sở dữ liệu",
+          "choose_one": false,
+          "skills": [
+            "nodejs",
+            "rest_api",
+            "databases",
+            "sql",
+            "postgresql",
+            "oop"
+          ]
+        },
+        {
+          "title": "Kiểm thử và bàn giao",
+          "choose_one": false,
+          "skills": [
+            "code_review",
+            "docker",
+            "ci_cd"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "git",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Quản lý phiên bản cho mã xử lý dữ liệu và làm việc nhóm.",
+          "resource": {
+            "title": "Sách Pro Git",
+            "url": "https://git-scm.com/book/en/v2"
+          }
+        },
+        {
+          "skill": "html",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Cấu trúc của trang web; backend cũng cần đọc được trang mà API của mình phục vụ.",
+          "resource": {
+            "title": "Học HTML (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content"
+          }
+        },
+        {
+          "skill": "css",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Cách trình bày trang web; nắm bộ chọn, bố cục và kích thước đáp ứng.",
+          "resource": {
+            "title": "Học CSS (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics"
+          }
+        },
+        {
+          "skill": "javascript",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Ngôn ngữ chạy trong trình duyệt và trên máy chủ; chọn hướng này thì học tiếp Node.js.",
+          "resource": {
+            "title": "Hướng dẫn JavaScript (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+          }
+        },
+        {
+          "skill": "typescript",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Dựng giao diện từ dữ liệu, sử dụng component và quản lý phiên bản.",
+          "resource": {
+            "title": "Full Stack Open, phần giao diện",
+            "url": "https://fullstackopen.com/en/part1"
+          }
+        },
+        {
+          "skill": "react",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Thư viện dựng giao diện bằng thành phần; hiểu trạng thái và luồng dữ liệu để làm việc với nhóm giao diện.",
+          "resource": {
+            "title": "Học React",
+            "url": "https://react.dev/learn"
+          }
+        },
+        {
+          "skill": "vue",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Framework giao diện gọn nhẹ; hiểu thành phần và dữ liệu phản ứng để sửa được màn quản trị.",
+          "resource": {
+            "title": "Giới thiệu Vue.js",
+            "url": "https://vuejs.org/guide/introduction.html"
+          }
+        },
+        {
+          "skill": "nodejs",
+          "requires": [
+            "javascript"
+          ],
+          "foundation": false,
+          "blurb": "Chạy JavaScript phía máy chủ; hiểu vòng lặp sự kiện và xử lý bất đồng bộ.",
+          "resource": {
+            "title": "Làm quen với Node.js",
+            "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs"
+          }
+        },
+        {
+          "skill": "rest_api",
+          "requires": [
+            "javascript"
+          ],
+          "foundation": true,
+          "blurb": "Cách các dịch vụ và giao diện nói chuyện với nhau; nắm phương thức HTTP, mã trạng thái và định dạng JSON.",
+          "resource": {
+            "title": "Tổng quan HTTP (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+          }
+        },
+        {
+          "skill": "databases",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Cách dữ liệu được lưu, liên kết và bảo toàn; hiểu khóa, chỉ mục và giao dịch.",
+          "resource": {
+            "title": "Cơ sở dữ liệu (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Database"
+          }
+        },
+        {
+          "skill": "sql",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Ngôn ngữ truy vấn dữ liệu; bắt đầu từ SELECT, JOIN và nhóm dữ liệu.",
+          "resource": {
+            "title": "Hướng dẫn SQL của PostgreSQL",
+            "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+          }
+        },
+        {
+          "skill": "postgresql",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Cơ sở dữ liệu quan hệ mã nguồn mở, nhiều kiểu dữ liệu; học sau khi đã quen SQL cơ bản.",
+          "resource": {
+            "title": "Hướng dẫn PostgreSQL",
+            "url": "https://www.postgresql.org/docs/current/tutorial.html"
+          }
+        },
+        {
+          "skill": "oop",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Cách tổ chức mã thành đối tượng; đóng gói, kế thừa và đa hình giúp đọc được mã của framework.",
+          "resource": {
+            "title": "Lập trình hướng đối tượng (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects/Object-oriented_programming"
+          }
+        },
+        {
+          "skill": "code_review",
+          "requires": [
+            "git"
+          ],
+          "foundation": false,
+          "blurb": "Đọc và góp ý mã của nhau; học cách nêu vấn đề rõ ràng và sửa theo góp ý.",
+          "resource": {
+            "title": "Cách review mã của Google",
+            "url": "https://google.github.io/eng-practices/review/"
+          }
+        },
+        {
+          "skill": "docker",
+          "requires": [
+            "rest_api"
+          ],
+          "foundation": false,
+          "blurb": "Đóng gói các bước xử lý để chạy giống nhau ở mọi môi trường.",
+          "resource": {
+            "title": "Docker: Get started",
+            "url": "https://docs.docker.com/get-started/"
+          }
+        },
+        {
+          "skill": "ci_cd",
+          "requires": [
+            "git"
+          ],
+          "foundation": false,
+          "blurb": "Tự động kiểm thử và triển khai các bước xử lý dữ liệu.",
+          "resource": {
+            "title": "Tài liệu GitHub Actions",
+            "url": "https://docs.github.com/en/actions"
+          }
+        }
+      ]
+    },
+    "frontend": {
+      "topics": [
+        {
+          "title": "Nền tảng giao diện web",
+          "choose_one": false,
+          "skills": [
+            "html",
+            "css",
+            "responsive"
+          ]
+        },
+        {
+          "title": "Tương tác và dữ liệu",
+          "choose_one": false,
+          "skills": [
+            "javascript",
+            "typescript",
+            "react",
+            "rest_api"
+          ]
+        },
+        {
+          "title": "Kiểm thử giao diện",
+          "choose_one": false,
+          "skills": [
+            "git",
+            "unit_testing",
+            "playwright"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "html",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Cấu trúc của trang web; backend cũng cần đọc được trang mà API của mình phục vụ.",
+          "resource": {
+            "title": "Học HTML (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content"
+          }
+        },
+        {
+          "skill": "css",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Cách trình bày trang web; nắm bộ chọn, bố cục và kích thước đáp ứng.",
+          "resource": {
+            "title": "Học CSS (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics"
+          }
+        },
+        {
+          "skill": "responsive",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Tạo trang có cấu trúc ngữ nghĩa và bố cục thích ứng.",
+          "resource": {
+            "title": "MDN Learn Web Development",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development"
+          }
+        },
+        {
+          "skill": "javascript",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Ngôn ngữ chạy trong trình duyệt và trên máy chủ; chọn hướng này thì học tiếp Node.js.",
+          "resource": {
+            "title": "Hướng dẫn JavaScript (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+          }
+        },
+        {
+          "skill": "typescript",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Xử lý sự kiện, state và dữ liệu bất đồng bộ.",
+          "resource": {
+            "title": "React Learn",
+            "url": "https://react.dev/learn"
+          }
+        },
+        {
+          "skill": "react",
+          "requires": [
+            "html"
+          ],
+          "foundation": false,
+          "blurb": "Thư viện dựng giao diện bằng thành phần; hiểu trạng thái và luồng dữ liệu để làm việc với nhóm giao diện.",
+          "resource": {
+            "title": "Học React",
+            "url": "https://react.dev/learn"
+          }
+        },
+        {
+          "skill": "rest_api",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Cách các dịch vụ và giao diện nói chuyện với nhau; nắm phương thức HTTP, mã trạng thái và định dạng JSON.",
+          "resource": {
+            "title": "Tổng quan HTTP (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+          }
+        },
+        {
+          "skill": "git",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Quản lý phiên bản cho mã xử lý dữ liệu và làm việc nhóm.",
+          "resource": {
+            "title": "Sách Pro Git",
+            "url": "https://git-scm.com/book/en/v2"
+          }
+        },
+        {
+          "skill": "unit_testing",
+          "requires": [
+            "javascript"
+          ],
+          "foundation": false,
+          "blurb": "Kiểm từng phần mã tự động để sửa mà không sợ hỏng; bắt đầu từ hàm thuần rồi tới lớp có phụ thuộc.",
+          "resource": {
+            "title": "Kiểm thử đơn vị (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Unit_testing"
+          }
+        },
+        {
+          "skill": "playwright",
+          "requires": [
+            "html"
+          ],
+          "foundation": false,
+          "blurb": "Bảo vệ luồng người dùng chính trước khi phát hành.",
+          "resource": {
+            "title": "Playwright Writing Tests",
+            "url": "https://playwright.dev/docs/writing-tests"
+          }
+        }
+      ]
+    },
+    "mobile": {
+      "topics": [
+        {
+          "title": "Giao diện và điều hướng",
+          "choose_one": false,
+          "skills": [
+            "dart",
+            "flutter",
+            "android"
+          ]
+        },
+        {
+          "title": "State và kết nối API",
+          "choose_one": false,
+          "skills": [
+            "rest_api",
+            "json",
+            "mvvm"
+          ]
+        },
+        {
+          "title": "Kiểm thử và đóng gói",
+          "choose_one": false,
+          "skills": [
+            "git",
+            "unit_testing"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "dart",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Dựng màn hình mobile và chuyển màn có tham số.",
+          "resource": {
+            "title": "Flutter Learning Path",
+            "url": "https://docs.flutter.dev/learn/pathway"
+          }
+        },
+        {
+          "skill": "flutter",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Dựng màn hình mobile và chuyển màn có tham số.",
+          "resource": {
+            "title": "Flutter Learning Path",
+            "url": "https://docs.flutter.dev/learn/pathway"
+          }
+        },
+        {
+          "skill": "android",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Dựng màn hình mobile và chuyển màn có tham số.",
+          "resource": {
+            "title": "Flutter Learning Path",
+            "url": "https://docs.flutter.dev/learn/pathway"
+          }
+        },
+        {
+          "skill": "rest_api",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Cách các dịch vụ và giao diện nói chuyện với nhau; nắm phương thức HTTP, mã trạng thái và định dạng JSON.",
+          "resource": {
+            "title": "Tổng quan HTTP (MDN)",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+          }
+        },
+        {
+          "skill": "json",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Mô hình hóa state và đưa dữ liệu mạng lên giao diện.",
+          "resource": {
+            "title": "Flutter Networking Cookbook",
+            "url": "https://docs.flutter.dev/cookbook/networking/fetch-data"
+          }
+        },
+        {
+          "skill": "mvvm",
+          "requires": [
+            "flutter"
+          ],
+          "foundation": false,
+          "blurb": "Mô hình hóa state và đưa dữ liệu mạng lên giao diện.",
+          "resource": {
+            "title": "Flutter Networking Cookbook",
+            "url": "https://docs.flutter.dev/cookbook/networking/fetch-data"
+          }
+        },
+        {
+          "skill": "git",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Quản lý phiên bản cho mã xử lý dữ liệu và làm việc nhóm.",
+          "resource": {
+            "title": "Sách Pro Git",
+            "url": "https://git-scm.com/book/en/v2"
+          }
+        },
+        {
+          "skill": "unit_testing",
+          "requires": [
+            "flutter"
+          ],
+          "foundation": false,
+          "blurb": "Kiểm từng phần mã tự động để sửa mà không sợ hỏng; bắt đầu từ hàm thuần rồi tới lớp có phụ thuộc.",
+          "resource": {
+            "title": "Kiểm thử đơn vị (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Unit_testing"
+          }
+        }
+      ]
+    },
+    "it_infra": {
+      "topics": [
+        {
+          "title": "Máy chủ và mạng",
+          "choose_one": false,
+          "skills": [
+            "linux",
+            "windows_server",
+            "networking"
+          ]
+        },
+        {
+          "title": "Vận hành và truy cập",
+          "choose_one": false,
+          "skills": [
+            "system_administration",
+            "virtualization",
+            "backup"
+          ]
+        },
+        {
+          "title": "Giám sát và xử lý sự cố",
+          "choose_one": false,
+          "skills": [
+            "zabbix",
+            "troubleshooting",
+            "incident_response"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "linux",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Máy chủ dữ liệu và công cụ dòng lệnh chạy trên Linux; là nền để học container và đám mây.",
+          "resource": {
+            "title": "Dòng lệnh Linux cho người mới (Ubuntu)",
+            "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
+          }
+        },
+        {
+          "skill": "windows_server",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Đọc trạng thái dịch vụ và phân biệt lỗi DNS, kết nối, ứng dụng.",
+          "resource": {
+            "title": "Ubuntu Server Documentation",
+            "url": "https://documentation.ubuntu.com/server/"
+          }
+        },
+        {
+          "skill": "networking",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Đọc trạng thái dịch vụ và phân biệt lỗi DNS, kết nối, ứng dụng.",
+          "resource": {
+            "title": "Ubuntu Server Documentation",
+            "url": "https://documentation.ubuntu.com/server/"
+          }
+        },
+        {
+          "skill": "system_administration",
+          "requires": [
+            "linux"
+          ],
+          "foundation": false,
+          "blurb": "Quản lý quyền, cấu hình và khôi phục dịch vụ từ bản sao.",
+          "resource": {
+            "title": "Microsoft Learn Windows Server",
+            "url": "https://learn.microsoft.com/en-us/windows-server/"
+          }
+        },
+        {
+          "skill": "virtualization",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Quản lý quyền, cấu hình và khôi phục dịch vụ từ bản sao.",
+          "resource": {
+            "title": "Microsoft Learn Windows Server",
+            "url": "https://learn.microsoft.com/en-us/windows-server/"
+          }
+        },
+        {
+          "skill": "backup",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Sao lưu và thử khôi phục dữ liệu; bản sao chưa thử khôi phục thì chưa chắc dùng được.",
+          "resource": {
+            "title": "Sao lưu và khôi phục PostgreSQL",
+            "url": "https://www.postgresql.org/docs/current/backup.html"
+          }
+        },
+        {
+          "skill": "zabbix",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Phát hiện dịch vụ gián đoạn và ghi lại quá trình phục hồi.",
+          "resource": {
+            "title": "Zabbix Documentation: Quickstart",
+            "url": "https://www.zabbix.com/documentation/7.0/en/manual/quickstart"
+          }
+        },
+        {
+          "skill": "troubleshooting",
+          "requires": [
+            "networking"
+          ],
+          "foundation": false,
+          "blurb": "Lần theo nhật ký và số đo để tìm chỗ hỏng của quy trình dữ liệu.",
+          "resource": {
+            "title": "Xử lý sự cố (sách SRE của Google)",
+            "url": "https://sre.google/sre-book/effective-troubleshooting/"
+          }
+        },
+        {
+          "skill": "incident_response",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Phát hiện dịch vụ gián đoạn và ghi lại quá trình phục hồi.",
+          "resource": {
+            "title": "Zabbix Documentation: Quickstart",
+            "url": "https://www.zabbix.com/documentation/7.0/en/manual/quickstart"
+          }
+        }
+      ]
+    },
+    "devops": {
+      "topics": [
+        {
+          "title": "Linux và tự động hóa",
+          "choose_one": false,
+          "skills": [
+            "linux",
+            "git",
+            "bash"
+          ]
+        },
+        {
+          "title": "Container và pipeline",
+          "choose_one": false,
+          "skills": [
+            "docker",
+            "ci_cd",
+            "github_actions"
+          ]
+        },
+        {
+          "title": "Triển khai và giám sát",
+          "choose_one": false,
+          "skills": [
+            "kubernetes",
+            "observability",
+            "prometheus"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "linux",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Máy chủ dữ liệu và công cụ dòng lệnh chạy trên Linux; là nền để học container và đám mây.",
+          "resource": {
+            "title": "Dòng lệnh Linux cho người mới (Ubuntu)",
+            "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
+          }
+        },
+        {
+          "skill": "git",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Quản lý phiên bản cho mã xử lý dữ liệu và làm việc nhóm.",
+          "resource": {
+            "title": "Sách Pro Git",
+            "url": "https://git-scm.com/book/en/v2"
+          }
+        },
+        {
+          "skill": "bash",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Thao tác máy chủ và tự động hóa công việc có thể truy vết.",
+          "resource": {
+            "title": "Ubuntu Command Line Tutorial",
+            "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
+          }
+        },
+        {
+          "skill": "docker",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Đóng gói các bước xử lý để chạy giống nhau ở mọi môi trường.",
+          "resource": {
+            "title": "Docker: Get started",
+            "url": "https://docs.docker.com/get-started/"
+          }
+        },
+        {
+          "skill": "ci_cd",
+          "requires": [
+            "git"
+          ],
+          "foundation": false,
+          "blurb": "Tự động kiểm thử và triển khai các bước xử lý dữ liệu.",
+          "resource": {
+            "title": "Tài liệu GitHub Actions",
+            "url": "https://docs.github.com/en/actions"
+          }
+        },
+        {
+          "skill": "github_actions",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Đóng gói ứng dụng và xác thực bản build trước khi phát hành.",
+          "resource": {
+            "title": "GitHub Actions Documentation",
+            "url": "https://docs.github.com/en/actions"
+          }
+        },
+        {
+          "skill": "kubernetes",
+          "requires": [
+            "docker"
+          ],
+          "foundation": false,
+          "blurb": "Điều phối nhiều container trên nhiều máy; học sau khi đóng gói được ứng dụng bằng Docker.",
+          "resource": {
+            "title": "Học Kubernetes cơ bản",
+            "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+          }
+        },
+        {
+          "skill": "observability",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Theo dõi trạng thái workload và diễn tập quay về bản ổn định.",
+          "resource": {
+            "title": "Kubernetes Basics",
+            "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+          }
+        },
+        {
+          "skill": "prometheus",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Theo dõi trạng thái workload và diễn tập quay về bản ổn định.",
+          "resource": {
+            "title": "Kubernetes Basics",
+            "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+          }
+        }
+      ]
+    },
+    "data_analyst": {
+      "topics": [
+        {
+          "title": "Làm sạch và truy vấn",
+          "choose_one": false,
+          "skills": [
+            "sql",
+            "excel",
+            "data_analysis"
+          ]
+        },
+        {
+          "title": "Phân tích và trực quan",
+          "choose_one": false,
+          "skills": [
+            "statistics",
+            "power_bi",
+            "business_intelligence"
+          ]
+        },
+        {
+          "title": "Trình bày phát hiện",
+          "choose_one": false,
+          "skills": [
+            "presentation",
+            "communication",
+            "analytical_thinking"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "sql",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Ngôn ngữ truy vấn dữ liệu; bắt đầu từ SELECT, JOIN và nhóm dữ liệu.",
+          "resource": {
+            "title": "Hướng dẫn SQL của PostgreSQL",
+            "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+          }
+        },
+        {
+          "skill": "excel",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Đọc dữ liệu, nhận biết hàng trùng và thống nhất chỉ số.",
+          "resource": {
+            "title": "PostgreSQL Tutorial",
+            "url": "https://www.postgresql.org/docs/current/tutorial.html"
+          }
+        },
+        {
+          "skill": "data_analysis",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Đọc số liệu để trả lời câu hỏi; biết làm sạch, gom nhóm và trình bày kết quả.",
+          "resource": {
+            "title": "Phân tích dữ liệu (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Data_analysis"
+          }
+        },
+        {
+          "skill": "statistics",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Chọn biểu đồ và chỉ số phù hợp với câu hỏi kinh doanh.",
+          "resource": {
+            "title": "Microsoft Learn Power BI",
+            "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/"
+          }
+        },
+        {
+          "skill": "power_bi",
+          "requires": [
+            "data_analysis"
+          ],
+          "foundation": false,
+          "blurb": "Chọn biểu đồ và chỉ số phù hợp với câu hỏi kinh doanh.",
+          "resource": {
+            "title": "Microsoft Learn Power BI",
+            "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/"
+          }
+        },
+        {
+          "skill": "business_intelligence",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Chọn biểu đồ và chỉ số phù hợp với câu hỏi kinh doanh.",
+          "resource": {
+            "title": "Microsoft Learn Power BI",
+            "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/"
+          }
+        },
+        {
+          "skill": "presentation",
+          "requires": [
+            "data_analysis"
+          ],
+          "foundation": false,
+          "blurb": "Viết kết luận có bằng chứng và nêu giới hạn dữ liệu.",
+          "resource": {
+            "title": "Microsoft Learn: Design Power BI reports",
+            "url": "https://learn.microsoft.com/en-us/training/modules/power-bi-effective-reports/"
+          }
+        },
+        {
+          "skill": "communication",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Trình bày vấn đề ngắn gọn cho đồng đội và khách hàng, bằng lời nói và bằng văn bản.",
+          "resource": {
+            "title": "Viết tài liệu kỹ thuật (Google)",
+            "url": "https://developers.google.com/tech-writing"
+          }
+        },
+        {
+          "skill": "analytical_thinking",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Tách vấn đề thành phần nhỏ, xem bằng chứng rồi mới kết luận.",
+          "resource": {
+            "title": "Tư duy phản biện (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Critical_thinking"
+          }
+        }
+      ]
+    },
+    "data_scientist": {
+      "topics": [
+        {
+          "title": "Python và khảo sát dữ liệu",
+          "choose_one": false,
+          "skills": [
+            "python",
+            "pandas",
+            "statistics"
+          ]
+        },
+        {
+          "title": "Mô hình và đánh giá",
+          "choose_one": false,
+          "skills": [
+            "machine_learning",
+            "scikit_learn",
+            "feature_engineering"
+          ]
+        },
+        {
+          "title": "Thí nghiệm và báo cáo",
+          "choose_one": false,
+          "skills": [
+            "data_science",
+            "ab_testing",
+            "presentation"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "python",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Ngôn ngữ để viết các bước xử lý dữ liệu; bắt đầu từ kiểu dữ liệu, hàm và tệp.",
+          "resource": {
+            "title": "Hướng dẫn Python",
+            "url": "https://docs.python.org/3/tutorial/"
+          }
+        },
+        {
+          "skill": "pandas",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Khảo sát biến, dữ liệu thiếu và sự khác biệt giữa các nhóm.",
+          "resource": {
+            "title": "pandas Getting Started",
+            "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/"
+          }
+        },
+        {
+          "skill": "statistics",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Khảo sát biến, dữ liệu thiếu và sự khác biệt giữa các nhóm.",
+          "resource": {
+            "title": "pandas Getting Started",
+            "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/"
+          }
+        },
+        {
+          "skill": "machine_learning",
+          "requires": [
+            "statistics"
+          ],
+          "foundation": false,
+          "blurb": "Hiểu dữ liệu huấn luyện và đặc trưng để chuẩn bị dữ liệu cho nhóm mô hình.",
+          "resource": {
+            "title": "Khóa học máy học (Google)",
+            "url": "https://developers.google.com/machine-learning/crash-course"
+          }
+        },
+        {
+          "skill": "scikit_learn",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Chọn baseline, tránh rò rỉ dữ liệu và đo chất lượng dự đoán.",
+          "resource": {
+            "title": "scikit-learn Getting Started",
+            "url": "https://scikit-learn.org/stable/getting_started.html"
+          }
+        },
+        {
+          "skill": "feature_engineering",
+          "requires": [
+            "pandas"
+          ],
+          "foundation": false,
+          "blurb": "Chọn baseline, tránh rò rỉ dữ liệu và đo chất lượng dự đoán.",
+          "resource": {
+            "title": "scikit-learn Getting Started",
+            "url": "https://scikit-learn.org/stable/getting_started.html"
+          }
+        },
+        {
+          "skill": "data_science",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Trình bày kết quả mô hình hoặc thí nghiệm với độ không chắc chắn.",
+          "resource": {
+            "title": "OpenStax Introductory Statistics",
+            "url": "https://openstax.org/details/books/introductory-statistics-2e"
+          }
+        },
+        {
+          "skill": "ab_testing",
+          "requires": [
+            "statistics"
+          ],
+          "foundation": false,
+          "blurb": "Trình bày kết quả mô hình hoặc thí nghiệm với độ không chắc chắn.",
+          "resource": {
+            "title": "OpenStax Introductory Statistics",
+            "url": "https://openstax.org/details/books/introductory-statistics-2e"
+          }
+        },
+        {
+          "skill": "presentation",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Trình bày kết quả mô hình hoặc thí nghiệm với độ không chắc chắn.",
+          "resource": {
+            "title": "OpenStax Introductory Statistics",
+            "url": "https://openstax.org/details/books/introductory-statistics-2e"
+          }
+        }
+      ]
+    },
+    "ai_ml": {
+      "topics": [
+        {
+          "title": "Dữ liệu và baseline",
+          "choose_one": false,
+          "skills": [
+            "python",
+            "machine_learning",
+            "scikit_learn"
+          ]
+        },
+        {
+          "title": "Huấn luyện mô hình",
+          "choose_one": false,
+          "skills": [
+            "deep_learning",
+            "pytorch",
+            "nlp"
+          ]
+        },
+        {
+          "title": "Đưa mô hình vào ứng dụng",
+          "choose_one": false,
+          "skills": [
+            "mlops",
+            "fastapi",
+            "docker"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "python",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Ngôn ngữ để viết các bước xử lý dữ liệu; bắt đầu từ kiểu dữ liệu, hàm và tệp.",
+          "resource": {
+            "title": "Hướng dẫn Python",
+            "url": "https://docs.python.org/3/tutorial/"
+          }
+        },
+        {
+          "skill": "machine_learning",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Hiểu dữ liệu huấn luyện và đặc trưng để chuẩn bị dữ liệu cho nhóm mô hình.",
+          "resource": {
+            "title": "Khóa học máy học (Google)",
+            "url": "https://developers.google.com/machine-learning/crash-course"
+          }
+        },
+        {
+          "skill": "scikit_learn",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Tạo baseline lặp lại được trước khi tăng độ phức tạp.",
+          "resource": {
+            "title": "Google Machine Learning Crash Course",
+            "url": "https://developers.google.com/machine-learning/crash-course"
+          }
+        },
+        {
+          "skill": "deep_learning",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Xây vòng huấn luyện, đánh giá và lưu mô hình.",
+          "resource": {
+            "title": "PyTorch Learn the Basics",
+            "url": "https://pytorch.org/tutorials/beginner/basics/intro.html"
+          }
+        },
+        {
+          "skill": "pytorch",
+          "requires": [
+            "python"
+          ],
+          "foundation": false,
+          "blurb": "Xây vòng huấn luyện, đánh giá và lưu mô hình.",
+          "resource": {
+            "title": "PyTorch Learn the Basics",
+            "url": "https://pytorch.org/tutorials/beginner/basics/intro.html"
+          }
+        },
+        {
+          "skill": "nlp",
+          "requires": [
+            "machine_learning"
+          ],
+          "foundation": false,
+          "blurb": "Xây vòng huấn luyện, đánh giá và lưu mô hình.",
+          "resource": {
+            "title": "PyTorch Learn the Basics",
+            "url": "https://pytorch.org/tutorials/beginner/basics/intro.html"
+          }
+        },
+        {
+          "skill": "mlops",
+          "requires": [
+            "machine_learning"
+          ],
+          "foundation": false,
+          "blurb": "Cung cấp API dự đoán và kiểm tra chất lượng đầu vào.",
+          "resource": {
+            "title": "FastAPI Tutorial",
+            "url": "https://fastapi.tiangolo.com/tutorial/"
+          }
+        },
+        {
+          "skill": "fastapi",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Cung cấp API dự đoán và kiểm tra chất lượng đầu vào.",
+          "resource": {
+            "title": "FastAPI Tutorial",
+            "url": "https://fastapi.tiangolo.com/tutorial/"
+          }
+        },
+        {
+          "skill": "docker",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Đóng gói các bước xử lý để chạy giống nhau ở mọi môi trường.",
+          "resource": {
+            "title": "Docker: Get started",
+            "url": "https://docs.docker.com/get-started/"
+          }
+        }
+      ]
+    },
+    "embedded": {
+      "topics": [
+        {
+          "title": "C và tài nguyên thiết bị",
+          "choose_one": false,
+          "skills": [
+            "c",
+            "cpp",
+            "memory_management"
+          ]
+        },
+        {
+          "title": "Vi điều khiển và ngoại vi",
+          "choose_one": false,
+          "skills": [
+            "embedded",
+            "mcu",
+            "firmware"
+          ]
+        },
+        {
+          "title": "Tác vụ và gỡ lỗi",
+          "choose_one": false,
+          "skills": [
+            "rtos",
+            "debugging",
+            "protocols_hw"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "c",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Viết chương trình dùng vùng nhớ và thao tác bit an toàn.",
+          "resource": {
+            "title": "Beej Guide to C Programming",
+            "url": "https://beej.us/guide/bgc/"
+          }
+        },
+        {
+          "skill": "cpp",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Viết chương trình dùng vùng nhớ và thao tác bit an toàn.",
+          "resource": {
+            "title": "Beej Guide to C Programming",
+            "url": "https://beej.us/guide/bgc/"
+          }
+        },
+        {
+          "skill": "memory_management",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Viết chương trình dùng vùng nhớ và thao tác bit an toàn.",
+          "resource": {
+            "title": "Beej Guide to C Programming",
+            "url": "https://beej.us/guide/bgc/"
+          }
+        },
+        {
+          "skill": "embedded",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Điều khiển chân số và đọc đầu vào trên vi điều khiển.",
+          "resource": {
+            "title": "Arduino Built-in Examples",
+            "url": "https://docs.arduino.cc/built-in-examples/"
+          }
+        },
+        {
+          "skill": "mcu",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Điều khiển chân số và đọc đầu vào trên vi điều khiển.",
+          "resource": {
+            "title": "Arduino Built-in Examples",
+            "url": "https://docs.arduino.cc/built-in-examples/"
+          }
+        },
+        {
+          "skill": "firmware",
+          "requires": [
+            "c"
+          ],
+          "foundation": true,
+          "blurb": "Điều khiển chân số và đọc đầu vào trên vi điều khiển.",
+          "resource": {
+            "title": "Arduino Built-in Examples",
+            "url": "https://docs.arduino.cc/built-in-examples/"
+          }
+        },
+        {
+          "skill": "rtos",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Tách công việc định kỳ và kiểm chứng giao tiếp thiết bị.",
+          "resource": {
+            "title": "Zephyr Getting Started",
+            "url": "https://docs.zephyrproject.org/latest/develop/getting_started/index.html"
+          }
+        },
+        {
+          "skill": "debugging",
+          "requires": [
+            "firmware"
+          ],
+          "foundation": false,
+          "blurb": "Tách công việc định kỳ và kiểm chứng giao tiếp thiết bị.",
+          "resource": {
+            "title": "Zephyr Getting Started",
+            "url": "https://docs.zephyrproject.org/latest/develop/getting_started/index.html"
+          }
+        },
+        {
+          "skill": "protocols_hw",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Tách công việc định kỳ và kiểm chứng giao tiếp thiết bị.",
+          "resource": {
+            "title": "Zephyr Getting Started",
+            "url": "https://docs.zephyrproject.org/latest/develop/getting_started/index.html"
+          }
+        }
+      ]
+    },
+    "security": {
+      "topics": [
+        {
+          "title": "Nền tảng và kiểm soát truy cập",
+          "choose_one": false,
+          "skills": [
+            "networking",
+            "linux",
+            "iam"
+          ]
+        },
+        {
+          "title": "Thiết kế và kiểm tra bảo mật",
+          "choose_one": false,
+          "skills": [
+            "cybersecurity",
+            "owasp",
+            "risk_management"
+          ]
+        },
+        {
+          "title": "Phân tích cảnh báo và sự cố",
+          "choose_one": false,
+          "skills": [
+            "siem",
+            "incident_response",
+            "technical_writing"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "networking",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Nhận biết ranh giới tin cậy và quyền cần thiết của dịch vụ.",
+          "resource": {
+            "title": "Microsoft Learn Security Fundamentals",
+            "url": "https://learn.microsoft.com/en-us/training/paths/describe-concepts-of-security-compliance-identity/"
+          }
+        },
+        {
+          "skill": "linux",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Máy chủ dữ liệu và công cụ dòng lệnh chạy trên Linux; là nền để học container và đám mây.",
+          "resource": {
+            "title": "Dòng lệnh Linux cho người mới (Ubuntu)",
+            "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
+          }
+        },
+        {
+          "skill": "iam",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Nhận biết ranh giới tin cậy và quyền cần thiết của dịch vụ.",
+          "resource": {
+            "title": "Microsoft Learn Security Fundamentals",
+            "url": "https://learn.microsoft.com/en-us/training/paths/describe-concepts-of-security-compliance-identity/"
+          }
+        },
+        {
+          "skill": "cybersecurity",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Bảo vệ dữ liệu: phân quyền, mã hóa và giữ bí mật kết nối.",
+          "resource": {
+            "title": "Các rủi ro hàng đầu của OWASP",
+            "url": "https://owasp.org/www-project-top-ten/"
+          }
+        },
+        {
+          "skill": "owasp",
+          "requires": [
+            "networking"
+          ],
+          "foundation": false,
+          "blurb": "Đọc rủi ro từ yêu cầu và đề xuất biện pháp phòng vệ.",
+          "resource": {
+            "title": "OWASP ASVS",
+            "url": "https://owasp.org/www-project-application-security-verification-standard/"
+          }
+        },
+        {
+          "skill": "risk_management",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Đọc rủi ro từ yêu cầu và đề xuất biện pháp phòng vệ.",
+          "resource": {
+            "title": "OWASP ASVS",
+            "url": "https://owasp.org/www-project-application-security-verification-standard/"
+          }
+        },
+        {
+          "skill": "siem",
+          "requires": [
+            "linux"
+          ],
+          "foundation": false,
+          "blurb": "Phân loại cảnh báo và bàn giao bằng chứng mà không lộ dữ liệu.",
+          "resource": {
+            "title": "NIST Incident Response Recommendations",
+            "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+          }
+        },
+        {
+          "skill": "incident_response",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Phân loại cảnh báo và bàn giao bằng chứng mà không lộ dữ liệu.",
+          "resource": {
+            "title": "NIST Incident Response Recommendations",
+            "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+          }
+        },
+        {
+          "skill": "technical_writing",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Phân loại cảnh báo và bàn giao bằng chứng mà không lộ dữ liệu.",
+          "resource": {
+            "title": "NIST Incident Response Recommendations",
+            "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+          }
+        }
+      ]
+    },
+    "ba_po_pm": {
+      "topics": [
+        {
+          "title": "Khảo sát và viết yêu cầu",
+          "choose_one": false,
+          "skills": [
+            "business_analysis",
+            "stakeholder_management",
+            "ba_docs"
+          ]
+        },
+        {
+          "title": "Mô hình hóa và ưu tiên",
+          "choose_one": false,
+          "skills": [
+            "bpmn_uml",
+            "product_management",
+            "agile"
+          ]
+        },
+        {
+          "title": "Xác nhận và bàn giao",
+          "choose_one": false,
+          "skills": [
+            "uat",
+            "project_management",
+            "communication"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "business_analysis",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Hiểu yêu cầu nghiệp vụ trước khi viết mã; biết hỏi, ghi lại và xác nhận lại với người dùng.",
+          "resource": {
+            "title": "Phân tích nghiệp vụ (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Business_analysis"
+          }
+        },
+        {
+          "skill": "stakeholder_management",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Chuyển nhu cầu của các bên liên quan thành phạm vi có thể kiểm.",
+          "resource": {
+            "title": "Atlassian User Stories",
+            "url": "https://www.atlassian.com/agile/project-management/user-stories"
+          }
+        },
+        {
+          "skill": "ba_docs",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Chuyển nhu cầu của các bên liên quan thành phạm vi có thể kiểm.",
+          "resource": {
+            "title": "Atlassian User Stories",
+            "url": "https://www.atlassian.com/agile/project-management/user-stories"
+          }
+        },
+        {
+          "skill": "bpmn_uml",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Diễn tả quy trình và sắp xếp phần việc theo giá trị.",
+          "resource": {
+            "title": "Scrum Guide",
+            "url": "https://scrumguides.org/scrum-guide.html"
+          }
+        },
+        {
+          "skill": "product_management",
+          "requires": [
+            "business_analysis"
+          ],
+          "foundation": false,
+          "blurb": "Diễn tả quy trình và sắp xếp phần việc theo giá trị.",
+          "resource": {
+            "title": "Scrum Guide",
+            "url": "https://scrumguides.org/scrum-guide.html"
+          }
+        },
+        {
+          "skill": "agile",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Diễn tả quy trình và sắp xếp phần việc theo giá trị.",
+          "resource": {
+            "title": "Scrum Guide",
+            "url": "https://scrumguides.org/scrum-guide.html"
+          }
+        },
+        {
+          "skill": "uat",
+          "requires": [
+            "ba_docs"
+          ],
+          "foundation": false,
+          "blurb": "Chuẩn bị kiểm thử chấp nhận và thống nhất kết quả.",
+          "resource": {
+            "title": "ISTQB Foundation Level",
+            "url": "https://www.istqb.org/certifications/certified-tester-foundation-level/"
+          }
+        },
+        {
+          "skill": "project_management",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Chia việc, ước lượng và theo dõi tiến độ; giúp báo sớm khi việc có nguy cơ trễ.",
+          "resource": {
+            "title": "Hướng dẫn quản lý dự án (Atlassian)",
+            "url": "https://www.atlassian.com/work-management/project-management"
+          }
+        },
+        {
+          "skill": "communication",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Trình bày vấn đề ngắn gọn cho đồng đội và khách hàng, bằng lời nói và bằng văn bản.",
+          "resource": {
+            "title": "Viết tài liệu kỹ thuật (Google)",
+            "url": "https://developers.google.com/tech-writing"
+          }
+        }
+      ]
+    },
+    "ui_ux": {
+      "topics": [
+        {
+          "title": "Nghiên cứu và luồng người dùng",
+          "choose_one": false,
+          "skills": [
+            "ux_research",
+            "analytical_thinking"
+          ]
+        },
+        {
+          "title": "Thiết kế giao diện và prototype",
+          "choose_one": false,
+          "skills": [
+            "ui_design",
+            "figma",
+            "responsive"
+          ]
+        },
+        {
+          "title": "Kiểm thử và bàn giao",
+          "choose_one": false,
+          "skills": [
+            "integration_testing",
+            "communication"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "ux_research",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Xác định nhu cầu và mô tả đường đi của người dùng.",
+          "resource": {
+            "title": "GOV.UK User Research",
+            "url": "https://www.gov.uk/service-manual/user-research"
+          }
+        },
+        {
+          "skill": "analytical_thinking",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Tách vấn đề thành phần nhỏ, xem bằng chứng rồi mới kết luận.",
+          "resource": {
+            "title": "Tư duy phản biện (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Critical_thinking"
+          }
+        },
+        {
+          "skill": "ui_design",
+          "requires": [
+            "ux_research"
+          ],
+          "foundation": true,
+          "blurb": "Chuyển luồng thành giao diện nhất quán ở các kích cỡ màn.",
+          "resource": {
+            "title": "Figma Learn Design",
+            "url": "https://help.figma.com/hc/en-us/categories/360002051613-Get-started"
+          }
+        },
+        {
+          "skill": "figma",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Chuyển luồng thành giao diện nhất quán ở các kích cỡ màn.",
+          "resource": {
+            "title": "Figma Learn Design",
+            "url": "https://help.figma.com/hc/en-us/categories/360002051613-Get-started"
+          }
+        },
+        {
+          "skill": "responsive",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Chuyển luồng thành giao diện nhất quán ở các kích cỡ màn.",
+          "resource": {
+            "title": "Figma Learn Design",
+            "url": "https://help.figma.com/hc/en-us/categories/360002051613-Get-started"
+          }
+        },
+        {
+          "skill": "integration_testing",
+          "requires": [
+            "ui_design"
+          ],
+          "foundation": false,
+          "blurb": "Kiểm tra khả năng sử dụng và giải thích quyết định thiết kế.",
+          "resource": {
+            "title": "GOV.UK Usability Testing",
+            "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing"
+          }
+        },
+        {
+          "skill": "communication",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Trình bày vấn đề ngắn gọn cho đồng đội và khách hàng, bằng lời nói và bằng văn bản.",
+          "resource": {
+            "title": "Viết tài liệu kỹ thuật (Google)",
+            "url": "https://developers.google.com/tech-writing"
+          }
+        }
+      ]
+    },
+    "game": {
+      "topics": [
+        {
+          "title": "Cơ chế chơi và prototype",
+          "choose_one": false,
+          "skills": [
+            "game_design",
+            "game_development"
+          ]
+        },
+        {
+          "title": "Lập trình và màn chơi",
+          "choose_one": false,
+          "skills": [
+            "unity",
+            "csharp",
+            "debugging"
+          ]
+        },
+        {
+          "title": "Kiểm thử và phát hành",
+          "choose_one": false,
+          "skills": [
+            "git",
+            "unit_testing",
+            "performance_optimization"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skill": "game_design",
+          "requires": [],
+          "foundation": true,
+          "blurb": "Xác định vòng chơi, luật thắng thua và phản hồi người chơi.",
+          "resource": {
+            "title": "Unity Learn Game Development",
+            "url": "https://learn.unity.com/"
+          }
+        },
+        {
+          "skill": "game_development",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Xác định vòng chơi, luật thắng thua và phản hồi người chơi.",
+          "resource": {
+            "title": "Unity Learn Game Development",
+            "url": "https://learn.unity.com/"
+          }
+        },
+        {
+          "skill": "unity",
+          "requires": [
+            "game_design"
+          ],
+          "foundation": true,
+          "blurb": "Kết nối điều khiển, vật lý, trạng thái và giao diện.",
+          "resource": {
+            "title": "Unity Junior Programmer Pathway",
+            "url": "https://learn.unity.com/pathway/junior-programmer"
+          }
+        },
+        {
+          "skill": "csharp",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Ngôn ngữ của hệ sinh thái .NET; nắm kiểu dữ liệu, lớp và xử lý bất đồng bộ.",
+          "resource": {
+            "title": "Tài liệu C# của Microsoft",
+            "url": "https://learn.microsoft.com/en-us/dotnet/csharp/"
+          }
+        },
+        {
+          "skill": "debugging",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Kết nối điều khiển, vật lý, trạng thái và giao diện.",
+          "resource": {
+            "title": "Unity Junior Programmer Pathway",
+            "url": "https://learn.unity.com/pathway/junior-programmer"
+          }
+        },
+        {
+          "skill": "git",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Quản lý phiên bản cho mã xử lý dữ liệu và làm việc nhóm.",
+          "resource": {
+            "title": "Sách Pro Git",
+            "url": "https://git-scm.com/book/en/v2"
+          }
+        },
+        {
+          "skill": "unit_testing",
+          "requires": [],
+          "foundation": false,
+          "blurb": "Kiểm từng phần mã tự động để sửa mà không sợ hỏng; bắt đầu từ hàm thuần rồi tới lớp có phụ thuộc.",
+          "resource": {
+            "title": "Kiểm thử đơn vị (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Unit_testing"
+          }
+        },
+        {
+          "skill": "performance_optimization",
+          "requires": [
+            "unity"
+          ],
+          "foundation": false,
+          "blurb": "Đo rồi mới tối ưu quy trình dữ liệu: chia phần, chỉ đọc cột cần, tránh xáo trộn thừa.",
+          "resource": {
+            "title": "Tối ưu hiệu năng (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Program_optimization"
           }
         }
       ]

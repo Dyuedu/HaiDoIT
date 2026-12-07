@@ -43,6 +43,7 @@ import { PathGraph } from "./path-graph";
 import { pathNodeId } from "./path-node";
 import { RoleCompare } from "./role-compare";
 import { SkillPanel } from "./skill-panel";
+import { StudyGuide } from "./study-guide";
 
 const LOADING = "Đang tải lộ trình…";
 const UNREADABLE = "Không đọc được số liệu. Thử lại sau.";
@@ -574,6 +575,7 @@ export function LearningPathScreen({
             {result === null ? LOADING : ""}
           </p>
         )}
+        {role && <StudyGuide key={role} role={role} />}
         {content}
       </div>
 

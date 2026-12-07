@@ -384,10 +384,11 @@ describe("fr22 #217 — chọn vai trò", () => {
 });
 
 describe("fr22 #217 — chưa có lộ trình và lỗi", () => {
-  it("fr22: not_ready nói lộ trình đang biên soạn và đưa tới hồ sơ kỹ năng", async () => {
+  it("fr22: not_ready hiển thị kế hoạch học và đưa tới hồ sơ kỹ năng", async () => {
     routeLearningPath();
     await open({ role: "ai_ml" });
-    await screen.findByText("Lộ trình học có thứ tự cho vai trò này đang được biên soạn.");
+    await screen.findByText("Chưa có đồ thị kỹ năng theo số liệu tuyển dụng cho lựa chọn này.");
+    expect(screen.getByRole("region", { name: "Kế hoạch học và thực hành" })).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Các chặng của lộ trình học" })).toBeNull();
     expect(screen.getByRole("link", { name: /hồ sơ kỹ năng/i }).getAttribute("href")).toBe("/ho-so-ky-nang?role=ai_ml&level=entry");
   });

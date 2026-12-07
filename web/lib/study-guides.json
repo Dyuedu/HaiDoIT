@@ -1,0 +1,670 @@
+{
+  "backend": [
+    {
+      "title": "HTTP và thiết kế API",
+      "goal": "Mô hình hóa tài nguyên, mã trạng thái, phân trang và lỗi API",
+      "learn": "Đọc phần HTTP methods, status codes và cấu trúc request",
+      "lab": "Viết API quản lý công việc với tạo, đọc, sửa, xóa và phân trang",
+      "done": "Client phân biệt được yêu cầu sai, bản ghi không tồn tại và kết quả thành công",
+      "resources": [
+        {
+          "title": "MDN HTTP",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP"
+        }
+      ]
+    },
+    {
+      "title": "Mô hình dữ liệu và giao dịch",
+      "goal": "Thiết kế khóa, ràng buộc, truy vấn và giao dịch",
+      "learn": "Học join, constraint, index và transaction trong PostgreSQL",
+      "lab": "Thêm bảng người dùng và công việc, viết migration và truy vấn danh sách theo người dùng",
+      "done": "Migration chạy từ cơ sở dữ liệu trống và giao dịch lỗi không để lại bản ghi dở",
+      "resources": [
+        {
+          "title": "PostgreSQL Tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        }
+      ]
+    },
+    {
+      "title": "Kiểm thử và phát hành",
+      "goal": "Kiểm chứng nghiệp vụ và chạy dịch vụ với môi trường tái lập được",
+      "learn": "Học cách tổ chức test, cấu hình container và health check",
+      "lab": "Viết test cho nghiệp vụ chính, đóng gói API và database bằng Compose",
+      "done": "Người khác khởi động được dự án từ README và test phát hiện một hồi quy cố ý",
+      "resources": [
+        {
+          "title": "Docker Get Started",
+          "url": "https://docs.docker.com/get-started/"
+        }
+      ]
+    }
+  ],
+  "data_engineer": [
+    {
+      "title": "SQL và nạp dữ liệu",
+      "goal": "Đọc nguồn có cấu trúc và xác định khóa, phạm vi dữ liệu theo ngày",
+      "learn": "Học join, phép nhóm, xử lý tệp và kiểm tra schema",
+      "lab": "Nạp dữ liệu tuyển dụng mẫu theo ngày và ghi riêng các dòng sai schema",
+      "done": "Đối chiếu được số dòng đã đọc, hợp lệ và bị loại",
+      "resources": [
+        {
+          "title": "PostgreSQL Tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        }
+      ]
+    },
+    {
+      "title": "Xử lý batch và Parquet",
+      "goal": "Chuẩn hóa schema, xử lý trùng và ghi dữ liệu phân vùng",
+      "learn": "Học DataFrame, đọc ghi Parquet, khóa tự nhiên và phân vùng",
+      "lab": "Dùng PySpark chuẩn hóa dữ liệu và đếm tin theo vai trò, địa phương",
+      "done": "Chạy lại cùng ngày cho kết quả nhất quán và không lặp bản ghi",
+      "resources": [
+        {
+          "title": "Spark SQL Programming Guide",
+          "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+        }
+      ]
+    },
+    {
+      "title": "Điều phối và nạp bù",
+      "goal": "Lập lịch tác vụ phụ thuộc và khôi phục ngày xử lý lỗi",
+      "learn": "Học DAG, retry, logical date và backfill",
+      "lab": "Tách nạp, xử lý và kiểm tra thành DAG rồi nạp bù một ngày thiếu",
+      "done": "Lịch sử Airflow cho thấy bước lỗi và kết quả nạp bù đối chiếu được bằng SQL",
+      "resources": [
+        {
+          "title": "Airflow Backfill",
+          "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html"
+        },
+        {
+          "title": "dbt Data Tests",
+          "url": "https://docs.getdbt.com/docs/build/data-tests"
+        }
+      ]
+    }
+  ],
+  "qa": [
+    {
+      "title": "Thiết kế ca kiểm thử",
+      "goal": "Phân tích yêu cầu và chọn ca kiểm thử đại diện cho rủi ro",
+      "learn": "Học phân vùng tương đương, giá trị biên, checklist và báo lỗi",
+      "lab": "Viết ca cho biểu mẫu đăng ký rồi tái hiện một lỗi với dữ liệu và bước rõ ràng",
+      "done": "Mỗi ca có tiền điều kiện, dữ liệu, kết quả mong đợi và liên kết yêu cầu",
+      "resources": [
+        {
+          "title": "ISTQB Foundation Level và syllabus",
+          "url": "https://www.istqb.org/certifications/certified-tester-foundation-level/"
+        }
+      ]
+    },
+    {
+      "title": "Kiểm thử API và dữ liệu",
+      "goal": "Kiểm tra hợp đồng HTTP, JSON và trạng thái trong cơ sở dữ liệu",
+      "learn": "Học request, response, biến môi trường, assertions và truy vấn đối chiếu",
+      "lab": "Tạo Postman collection kiểm tra thành công, thiếu dữ liệu và sai kiểu",
+      "done": "Collection chạy lại được và chỉ rõ ca nào vi phạm hợp đồng API",
+      "resources": [
+        {
+          "title": "Postman Quick Start",
+          "url": "https://learning.postman.com/docs/getting-started/quick-start/"
+        },
+        {
+          "title": "MDN HTTP",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP"
+        }
+      ]
+    },
+    {
+      "title": "Tự động hóa hồi quy",
+      "goal": "Tự động hóa luồng ổn định và chẩn đoán lỗi dựa trên trace",
+      "learn": "Học locator, assertion, fixture và trace",
+      "lab": "Tự động hóa luồng đăng nhập và một luồng nghiệp vụ rồi đưa vào CI",
+      "done": "Một thay đổi cố ý làm test đỏ và trace chỉ ra bước hỏng",
+      "resources": [
+        {
+          "title": "Playwright Getting Started",
+          "url": "https://playwright.dev/docs/intro"
+        }
+      ]
+    }
+  ],
+  "fullstack": [
+    {
+      "title": "Giao diện và cộng tác",
+      "goal": "Dựng giao diện từ dữ liệu, sử dụng component và quản lý phiên bản",
+      "learn": "Học HTML ngữ nghĩa, CSS linh hoạt, JavaScript và chọn React hoặc Vue",
+      "lab": "Tạo màn danh sách và form có trạng thái trống, đang tải và lỗi",
+      "done": "Màn hình dùng được trên điện thoại và thao tác được bằng bàn phím",
+      "resources": [
+        {
+          "title": "Full Stack Open, phần giao diện",
+          "url": "https://fullstackopen.com/en/part1"
+        }
+      ]
+    },
+    {
+      "title": "API và cơ sở dữ liệu",
+      "goal": "Thiết kế REST API và lưu dữ liệu có ràng buộc",
+      "learn": "Học routing, xác thực dữ liệu, quan hệ bảng và truy vấn",
+      "lab": "Nối giao diện với API CRUD và lưu dữ liệu qua migration PostgreSQL",
+      "done": "Tạo sửa xóa đi hết từ UI tới database, ca sai dữ liệu trả lỗi rõ",
+      "resources": [
+        {
+          "title": "Full Stack Open, phần server",
+          "url": "https://fullstackopen.com/en/part3"
+        },
+        {
+          "title": "PostgreSQL Tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        }
+      ]
+    },
+    {
+      "title": "Kiểm thử và bàn giao",
+      "goal": "Kiểm tra luồng xuyên lớp và bàn giao ứng dụng có thể chạy lại",
+      "learn": "Học test tích hợp, review thay đổi, biến môi trường và Compose",
+      "lab": "Thêm script test và Compose cho frontend, backend và database",
+      "done": "Clone sạch chạy được theo README và test bắt được lỗi của luồng chính",
+      "resources": [
+        {
+          "title": "Docker Compose Quickstart",
+          "url": "https://docs.docker.com/compose/gettingstarted/"
+        }
+      ]
+    }
+  ],
+  "frontend": [
+    {
+      "title": "Nền tảng giao diện web",
+      "goal": "Tạo trang có cấu trúc ngữ nghĩa và bố cục thích ứng",
+      "learn": "Học HTML, CSS box model, Flexbox, Grid và media query",
+      "lab": "Dựng trang danh sách sản phẩm theo thiết kế trên màn hình hẹp và rộng",
+      "done": "Không có cuộn ngang ngoài dự kiến và thứ tự tab theo nội dung",
+      "resources": [
+        {
+          "title": "MDN Learn Web Development",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development"
+        }
+      ]
+    },
+    {
+      "title": "Tương tác và dữ liệu",
+      "goal": "Xử lý sự kiện, state và dữ liệu bất đồng bộ",
+      "learn": "Học component, props, state, form và xử lý lỗi fetch",
+      "lab": "Thêm bộ lọc, truy vấn API và trạng thái loading, empty, error",
+      "done": "Luồng tìm kiếm và lỗi mạng hiển thị đúng, không ghi đè kết quả mới",
+      "resources": [
+        {
+          "title": "React Learn",
+          "url": "https://react.dev/learn"
+        }
+      ]
+    },
+    {
+      "title": "Kiểm thử giao diện",
+      "goal": "Bảo vệ luồng người dùng chính trước khi phát hành",
+      "learn": "Học assertion, locator theo vai trò và đọc trace",
+      "lab": "Viết test từ trang danh sách đến gửi form thành công",
+      "done": "Test chạy qua với dữ liệu mẫu và thất bại khi nút gửi hỏng",
+      "resources": [
+        {
+          "title": "Playwright Writing Tests",
+          "url": "https://playwright.dev/docs/writing-tests"
+        }
+      ]
+    }
+  ],
+  "mobile": [
+    {
+      "title": "Giao diện và điều hướng",
+      "goal": "Dựng màn hình mobile và chuyển màn có tham số",
+      "learn": "Học widget, constraints, form và Navigator",
+      "lab": "Tạo danh sách, màn chi tiết và form thêm mục có xác thực",
+      "done": "Chạy được trên emulator và form không tràn khi bàn phím mở",
+      "resources": [
+        {
+          "title": "Flutter Learning Path",
+          "url": "https://docs.flutter.dev/learn/pathway"
+        }
+      ]
+    },
+    {
+      "title": "State và kết nối API",
+      "goal": "Mô hình hóa state và đưa dữ liệu mạng lên giao diện",
+      "learn": "Học dữ liệu JSON, trạng thái tải, thành công và lỗi",
+      "lab": "Tải danh sách từ API và thêm thao tác thử lại khi mạng lỗi",
+      "done": "Kiểm chứng màn hình hiển thị đúng với phản hồi rỗng và mất mạng",
+      "resources": [
+        {
+          "title": "Flutter Networking Cookbook",
+          "url": "https://docs.flutter.dev/cookbook/networking/fetch-data"
+        }
+      ]
+    },
+    {
+      "title": "Kiểm thử và đóng gói",
+      "goal": "Kiểm tra hành vi widget và chuẩn bị bản demo Android",
+      "learn": "Học widget test, giả lập repository và build phát hành",
+      "lab": "Viết widget test cho form rồi build APK từ cấu hình demo",
+      "done": "Cài APK lên emulator và thực hiện được luồng chính theo README",
+      "resources": [
+        {
+          "title": "Flutter Widget Testing",
+          "url": "https://docs.flutter.dev/cookbook/testing/widget/introduction"
+        }
+      ]
+    }
+  ],
+  "it_infra": [
+    {
+      "title": "Máy chủ và mạng",
+      "goal": "Đọc trạng thái dịch vụ và phân biệt lỗi DNS, kết nối, ứng dụng",
+      "learn": "Học TCP/IP, DNS, SSH, log và quản lý dịch vụ",
+      "lab": "Dựng máy ảo Ubuntu và chẩn đoán dịch vụ truy cập qua hostname",
+      "done": "Xác định được lỗi theo tầng và lưu lệnh cùng kết quả kiểm tra",
+      "resources": [
+        {
+          "title": "Ubuntu Server Documentation",
+          "url": "https://documentation.ubuntu.com/server/"
+        }
+      ]
+    },
+    {
+      "title": "Vận hành và truy cập",
+      "goal": "Quản lý quyền, cấu hình và khôi phục dịch vụ từ bản sao",
+      "learn": "Học tài khoản, quyền tối thiểu, snapshot và restore",
+      "lab": "Cấu hình quyền cho dịch vụ và khôi phục một tệp cấu hình đã sửa lỗi",
+      "done": "Tài khoản thường bị từ chối thao tác quản trị và bản khôi phục chạy được",
+      "resources": [
+        {
+          "title": "Microsoft Learn Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/"
+        }
+      ]
+    },
+    {
+      "title": "Giám sát và xử lý sự cố",
+      "goal": "Phát hiện dịch vụ gián đoạn và ghi lại quá trình phục hồi",
+      "learn": "Học health check, cảnh báo, log và timeline sự cố",
+      "lab": "Giám sát dịch vụ trong lab, dừng dịch vụ rồi khôi phục và viết báo cáo",
+      "done": "Có cảnh báo, thời điểm hồi phục và bước kiểm tra sau khắc phục",
+      "resources": [
+        {
+          "title": "Zabbix Documentation: Quickstart",
+          "url": "https://www.zabbix.com/documentation/7.0/en/manual/quickstart"
+        }
+      ]
+    }
+  ],
+  "devops": [
+    {
+      "title": "Linux và tự động hóa",
+      "goal": "Thao tác máy chủ và tự động hóa công việc có thể truy vết",
+      "learn": "Học tệp, quyền, biến môi trường, exit status và Git",
+      "lab": "Viết script kiểm tra dịch vụ, ghi log và trả mã lỗi phù hợp",
+      "done": "Script chạy lặp lại ổn định và báo lỗi khi cấu hình thiếu",
+      "resources": [
+        {
+          "title": "Ubuntu Command Line Tutorial",
+          "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
+        }
+      ]
+    },
+    {
+      "title": "Container và pipeline",
+      "goal": "Đóng gói ứng dụng và xác thực bản build trước khi phát hành",
+      "learn": "Học Dockerfile, Compose, workflow, artifact và secret",
+      "lab": "Tạo workflow lint, test, build image cho ứng dụng mẫu",
+      "done": "PR lỗi bị chặn ở bước test và image truy vết được về commit",
+      "resources": [
+        {
+          "title": "GitHub Actions Documentation",
+          "url": "https://docs.github.com/en/actions"
+        }
+      ]
+    },
+    {
+      "title": "Triển khai và giám sát",
+      "goal": "Theo dõi trạng thái workload và diễn tập quay về bản ổn định",
+      "learn": "Học Deployment, Service, readiness và metrics",
+      "lab": "Triển khai ứng dụng trên cluster local rồi thử phiên bản có health check lỗi",
+      "done": "Rollout báo lỗi và bản ổn định phục vụ lại sau thao tác rollback",
+      "resources": [
+        {
+          "title": "Kubernetes Basics",
+          "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+        }
+      ]
+    }
+  ],
+  "data_analyst": [
+    {
+      "title": "Làm sạch và truy vấn",
+      "goal": "Đọc dữ liệu, nhận biết hàng trùng và thống nhất chỉ số",
+      "learn": "Học lọc, join, nhóm và giá trị thiếu",
+      "lab": "Làm sạch bảng giao dịch rồi tính doanh thu theo tháng bằng SQL",
+      "done": "Số dòng trước và sau xử lý được đối chiếu, truy vấn có giải thích grain",
+      "resources": [
+        {
+          "title": "PostgreSQL Tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        }
+      ]
+    },
+    {
+      "title": "Phân tích và trực quan",
+      "goal": "Chọn biểu đồ và chỉ số phù hợp với câu hỏi kinh doanh",
+      "learn": "Học mô hình quan hệ, bộ lọc và cách chia nhóm khi so sánh",
+      "lab": "Tạo dashboard theo tháng, sản phẩm và khu vực",
+      "done": "Một câu hỏi kinh doanh có thể trả lời từ dashboard và đối chiếu bằng SQL",
+      "resources": [
+        {
+          "title": "Microsoft Learn Power BI",
+          "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/"
+        }
+      ]
+    },
+    {
+      "title": "Trình bày phát hiện",
+      "goal": "Viết kết luận có bằng chứng và nêu giới hạn dữ liệu",
+      "learn": "Học chú thích biểu đồ, mốc so sánh và cách trình bày kết quả",
+      "lab": "Viết báo cáo ngắn cho một thay đổi doanh thu bất thường",
+      "done": "Báo cáo nêu kết luận, dữ liệu hỗ trợ và điều chưa thể khẳng định",
+      "resources": [
+        {
+          "title": "Microsoft Learn: Design Power BI reports",
+          "url": "https://learn.microsoft.com/en-us/training/modules/power-bi-effective-reports/"
+        }
+      ]
+    }
+  ],
+  "data_scientist": [
+    {
+      "title": "Python và khảo sát dữ liệu",
+      "goal": "Khảo sát biến, dữ liệu thiếu và sự khác biệt giữa các nhóm",
+      "learn": "Học DataFrame, thống kê mô tả và chia mẫu",
+      "lab": "Tạo notebook khảo sát một bộ dữ liệu nhu cầu mua hàng",
+      "done": "Notebook chạy lại được và giải thích cách xử lý mỗi nhóm dữ liệu thiếu",
+      "resources": [
+        {
+          "title": "pandas Getting Started",
+          "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/"
+        }
+      ]
+    },
+    {
+      "title": "Mô hình và đánh giá",
+      "goal": "Chọn baseline, tránh rò rỉ dữ liệu và đo chất lượng dự đoán",
+      "learn": "Học train test split, pipeline tiền xử lý và metrics",
+      "lab": "So sánh baseline với hồi quy logistic trên cùng tập kiểm tra",
+      "done": "Chỉ số được tính trên tập giữ riêng và so sánh được với baseline",
+      "resources": [
+        {
+          "title": "scikit-learn Getting Started",
+          "url": "https://scikit-learn.org/stable/getting_started.html"
+        }
+      ]
+    },
+    {
+      "title": "Thí nghiệm và báo cáo",
+      "goal": "Trình bày kết quả mô hình hoặc thí nghiệm với độ không chắc chắn",
+      "learn": "Học giả thuyết, sai số, phân tích lỗi và kiểm tra thiên lệch",
+      "lab": "Viết báo cáo kết quả kèm phân tích lỗi theo phân nhóm",
+      "done": "Người đọc biết mức cải thiện, nhóm lỗi chính và giới hạn diễn giải",
+      "resources": [
+        {
+          "title": "OpenStax Introductory Statistics",
+          "url": "https://openstax.org/details/books/introductory-statistics-2e"
+        }
+      ]
+    }
+  ],
+  "ai_ml": [
+    {
+      "title": "Dữ liệu và baseline",
+      "goal": "Tạo baseline lặp lại được trước khi tăng độ phức tạp",
+      "learn": "Học chia tập, chỉ số và lưu cấu hình huấn luyện",
+      "lab": "Huấn luyện bộ phân loại văn bản và lưu kết quả theo lần chạy",
+      "done": "Một lần chạy mới với cùng dữ liệu tạo kết quả đối chiếu được",
+      "resources": [
+        {
+          "title": "Google Machine Learning Crash Course",
+          "url": "https://developers.google.com/machine-learning/crash-course"
+        }
+      ]
+    },
+    {
+      "title": "Huấn luyện mô hình",
+      "goal": "Xây vòng huấn luyện, đánh giá và lưu mô hình",
+      "learn": "Học tensor, dataset, optimizer và validation",
+      "lab": "Huấn luyện mô hình nhỏ rồi so sánh với baseline theo từng nhóm nhãn",
+      "done": "Có biểu đồ loss và ví dụ lỗi kèm nhận định vì sao mô hình nhầm",
+      "resources": [
+        {
+          "title": "PyTorch Learn the Basics",
+          "url": "https://pytorch.org/tutorials/beginner/basics/intro.html"
+        }
+      ]
+    },
+    {
+      "title": "Đưa mô hình vào ứng dụng",
+      "goal": "Cung cấp API dự đoán và kiểm tra chất lượng đầu vào",
+      "learn": "Học thiết kế endpoint, ghi phiên bản mô hình và kiểm thử dữ liệu",
+      "lab": "Đóng gói mô hình và phục vụ dự đoán qua HTTP",
+      "done": "Đầu vào sai bị từ chối rõ ràng và mỗi dự đoán gắn với phiên bản đã dùng",
+      "resources": [
+        {
+          "title": "FastAPI Tutorial",
+          "url": "https://fastapi.tiangolo.com/tutorial/"
+        }
+      ]
+    }
+  ],
+  "embedded": [
+    {
+      "title": "C và tài nguyên thiết bị",
+      "goal": "Viết chương trình dùng vùng nhớ và thao tác bit an toàn",
+      "learn": "Học kiểu dữ liệu, con trỏ, mảng và bitmask",
+      "lab": "Viết module mô phỏng thanh ghi có hàm đặt, xóa, đọc cờ",
+      "done": "Test xác nhận cờ thay đổi đúng và cờ khác được giữ nguyên",
+      "resources": [
+        {
+          "title": "Beej Guide to C Programming",
+          "url": "https://beej.us/guide/bgc/"
+        }
+      ]
+    },
+    {
+      "title": "Vi điều khiển và ngoại vi",
+      "goal": "Điều khiển chân số và đọc đầu vào trên vi điều khiển",
+      "learn": "Học GPIO, timer, polling và ngắt",
+      "lab": "Viết firmware nút bấm điều khiển LED có chống dội",
+      "done": "Nút bấm chỉ đổi trạng thái một lần cho mỗi lần nhấn và có cách đo kiểm",
+      "resources": [
+        {
+          "title": "Arduino Built-in Examples",
+          "url": "https://docs.arduino.cc/built-in-examples/"
+        }
+      ]
+    },
+    {
+      "title": "Tác vụ và gỡ lỗi",
+      "goal": "Tách công việc định kỳ và kiểm chứng giao tiếp thiết bị",
+      "learn": "Học task, queue, timeout và log UART",
+      "lab": "Đọc cảm biến giả lập rồi gửi bản ghi định kỳ qua UART",
+      "done": "Mất một lần đọc không làm treo firmware và log xác định được nhịp lỗi",
+      "resources": [
+        {
+          "title": "Zephyr Getting Started",
+          "url": "https://docs.zephyrproject.org/latest/develop/getting_started/index.html"
+        }
+      ]
+    }
+  ],
+  "security": [
+    {
+      "title": "Nền tảng và kiểm soát truy cập",
+      "goal": "Nhận biết ranh giới tin cậy và quyền cần thiết của dịch vụ",
+      "learn": "Học TCP/IP, tài khoản, phân quyền và log xác thực",
+      "lab": "Dựng dịch vụ nội bộ trong lab và kiểm tra ma trận quyền cho từng tài khoản",
+      "done": "Tài khoản chỉ truy cập tài nguyên được giao, ca bị từ chối có log",
+      "resources": [
+        {
+          "title": "Microsoft Learn Security Fundamentals",
+          "url": "https://learn.microsoft.com/en-us/training/paths/describe-concepts-of-security-compliance-identity/"
+        }
+      ]
+    },
+    {
+      "title": "Thiết kế và kiểm tra bảo mật",
+      "goal": "Đọc rủi ro từ yêu cầu và đề xuất biện pháp phòng vệ",
+      "learn": "Học threat modeling, kiểm tra đầu vào và dữ liệu cần bảo vệ",
+      "lab": "Lập mô hình rủi ro cho ứng dụng mẫu và viết test kiểm soát quyền",
+      "done": "Mỗi rủi ro có biện pháp, kiểm tra và bằng chứng quan sát được",
+      "resources": [
+        {
+          "title": "OWASP ASVS",
+          "url": "https://owasp.org/www-project-application-security-verification-standard/"
+        }
+      ]
+    },
+    {
+      "title": "Phân tích cảnh báo và sự cố",
+      "goal": "Phân loại cảnh báo và bàn giao bằng chứng mà không lộ dữ liệu",
+      "learn": "Học log, timeline, mức độ ưu tiên và lưu giữ bằng chứng",
+      "lab": "Dùng log giả lập để phân biệt đăng nhập bình thường và bất thường",
+      "done": "Báo cáo có thời điểm, nguồn log, phạm vi và hành động xử lý",
+      "resources": [
+        {
+          "title": "NIST Incident Response Recommendations",
+          "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ]
+    }
+  ],
+  "ba_po_pm": [
+    {
+      "title": "Khảo sát và viết yêu cầu",
+      "goal": "Chuyển nhu cầu của các bên liên quan thành phạm vi có thể kiểm",
+      "learn": "Học phỏng vấn, xác định người dùng, user story và tiêu chí chấp nhận",
+      "lab": "Viết backlog cho luồng đặt lịch từ một bản mô tả vấn đề",
+      "done": "Mỗi story có người dùng, kết quả mong muốn và tiêu chí kiểm thử",
+      "resources": [
+        {
+          "title": "Atlassian User Stories",
+          "url": "https://www.atlassian.com/agile/project-management/user-stories"
+        }
+      ]
+    },
+    {
+      "title": "Mô hình hóa và ưu tiên",
+      "goal": "Diễn tả quy trình và sắp xếp phần việc theo giá trị",
+      "learn": "Học sơ đồ luồng, backlog, mục tiêu sản phẩm và ưu tiên",
+      "lab": "Vẽ quy trình hiện tại, quy trình đề xuất và giải thích thứ tự backlog",
+      "done": "Nhóm có thể chỉ ra phần triển khai đầu tiên và cách đo kết quả",
+      "resources": [
+        {
+          "title": "Scrum Guide",
+          "url": "https://scrumguides.org/scrum-guide.html"
+        }
+      ]
+    },
+    {
+      "title": "Xác nhận và bàn giao",
+      "goal": "Chuẩn bị kiểm thử chấp nhận và thống nhất kết quả",
+      "learn": "Học kịch bản UAT, theo dõi thay đổi và cập nhật rủi ro",
+      "lab": "Tạo bộ UAT cho luồng chính rồi ghi biên bản nghiệm thu mẫu",
+      "done": "Mỗi tiêu chí có ca xác nhận và lỗi chưa đạt có người xử lý",
+      "resources": [
+        {
+          "title": "ISTQB Foundation Level",
+          "url": "https://www.istqb.org/certifications/certified-tester-foundation-level/"
+        }
+      ]
+    }
+  ],
+  "ui_ux": [
+    {
+      "title": "Nghiên cứu và luồng người dùng",
+      "goal": "Xác định nhu cầu và mô tả đường đi của người dùng",
+      "learn": "Học phỏng vấn, tổng hợp vấn đề và sơ đồ luồng",
+      "lab": "Quan sát người dùng thực hiện một tác vụ rồi vẽ luồng cải tiến",
+      "done": "Luồng mới xử lý điểm vướng đã quan sát và có giả thuyết kiểm tra",
+      "resources": [
+        {
+          "title": "GOV.UK User Research",
+          "url": "https://www.gov.uk/service-manual/user-research"
+        }
+      ]
+    },
+    {
+      "title": "Thiết kế giao diện và prototype",
+      "goal": "Chuyển luồng thành giao diện nhất quán ở các kích cỡ màn",
+      "learn": "Học component, layout, trạng thái và tạo liên kết prototype",
+      "lab": "Dựng prototype cho luồng đặt lịch với trạng thái lỗi và màn hẹp",
+      "done": "Có thể bấm hết luồng và component dùng chung cập nhật nhất quán",
+      "resources": [
+        {
+          "title": "Figma Learn Design",
+          "url": "https://help.figma.com/hc/en-us/categories/360002051613-Get-started"
+        }
+      ]
+    },
+    {
+      "title": "Kiểm thử và bàn giao",
+      "goal": "Kiểm tra khả năng sử dụng và giải thích quyết định thiết kế",
+      "learn": "Học kịch bản thử, khả năng tiếp cận và ghi chú bàn giao",
+      "lab": "Chạy thử một tác vụ, ghi điểm vướng rồi sửa prototype",
+      "done": "Có bằng chứng trước và sau sửa cùng ghi chú để developer triển khai",
+      "resources": [
+        {
+          "title": "GOV.UK Usability Testing",
+          "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing"
+        }
+      ]
+    }
+  ],
+  "game": [
+    {
+      "title": "Cơ chế chơi và prototype",
+      "goal": "Xác định vòng chơi, luật thắng thua và phản hồi người chơi",
+      "learn": "Học game loop, điều khiển và vòng phản hồi",
+      "lab": "Tạo prototype thu thập vật phẩm theo luật thắng thua đơn giản",
+      "done": "Người chơi mới hiểu mục tiêu và có thể bắt đầu lại sau khi thua",
+      "resources": [
+        {
+          "title": "Unity Learn Game Development",
+          "url": "https://learn.unity.com/"
+        }
+      ]
+    },
+    {
+      "title": "Lập trình và màn chơi",
+      "goal": "Kết nối điều khiển, vật lý, trạng thái và giao diện",
+      "learn": "Học Scene, GameObject, component, va chạm và prefab",
+      "lab": "Xây màn chơi có vật cản, tính điểm và màn hình kết thúc",
+      "done": "Va chạm và tính điểm hoạt động nhất quán khi chơi lại",
+      "resources": [
+        {
+          "title": "Unity Junior Programmer Pathway",
+          "url": "https://learn.unity.com/pathway/junior-programmer"
+        }
+      ]
+    },
+    {
+      "title": "Kiểm thử và phát hành",
+      "goal": "Chẩn đoán vấn đề khi chơi và đóng gói bản demo",
+      "learn": "Học ghi log, đo hiệu năng và cấu hình build",
+      "lab": "Đo một đoạn chơi chậm rồi sửa và xuất bản build",
+      "done": "Có bản chạy độc lập và ghi lại số đo trước sau của vấn đề đã sửa",
+      "resources": [
+        {
+          "title": "Unity Profiler",
+          "url": "https://docs.unity3d.com/Manual/Profiler.html"
+        }
+      ]
+    }
+  ]
+}
