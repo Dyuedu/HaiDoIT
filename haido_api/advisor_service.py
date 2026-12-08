@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 from asyncio import to_thread, wait_for
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
+from time import perf_counter
 from typing import Any, Literal
 
 from fastapi import Request
@@ -45,7 +47,19 @@ from haido_core.vocab.skills import (
     load_seed_skills,
 )
 
+logger = logging.getLogger(__name__)
+
 _CONSENT_TRUE = frozenset({"true", "1", "yes", "on"})
+
+# Hạn tổng của một lần chạy CV từ lúc bắt đầu đọc tệp tới khi có kết quả (#203).
+RUN_BUDGET_SECONDS = 15.0
+# Thời gian giữ lại sau lần chờ mô hình cho bước dự phòng và đối chiếu (#203).
+POST_MODEL_RESERVE_SECONDS = 1.0
+
+
+def model_wait_seconds(*, elapsed: float, cfg_timeout: float) -> float:
+    """Thời gian còn được chờ mô hình: không quá cấu hình, và cộng phần đã chạy cùng phần giữ lại không vượt hạn tổng (#203)."""
+    return max(0.0, min(cfg_timeout, RUN_BUDGET_SECONDS - POST_MODEL_RESERVE_SECONDS - elapsed))
 
 _ROLE_LABELS: dict[str, str] = {
     "embedded": "Nhúng",
@@ -185,6 +199,7 @@ async def build_advisor_roadmap(
     skill_rates_source: MarketReadModel,
     on_stage: Callable[[AdvisorStage], None] | None = None,
 ) -> Envelope[AdvisorRoadmapData]:
+    started = perf_counter()
     cv, role, level, extra_have = upload.cv, upload.role, upload.level, upload.have
     if on_stage is not None:
         on_stage("reading")
@@ -242,7 +257,7 @@ async def build_advisor_roadmap(
                 config=llm_cfg,
                 llm_caller=_default_llm_caller(llm_cfg),
             ),
-            timeout=llm_cfg.timeout_seconds,
+            timeout=model_wait_seconds(elapsed=perf_counter() - started, cfg_timeout=llm_cfg.timeout_seconds),
         )
     except TimeoutError:
         plan = await to_thread(generate_advisor_roadmap, advisor_input, config=AdvisorLlmConfig(mode="offline"))
@@ -398,6 +413,10 @@ async def build_advisor_roadmap(
         for row in (entry_env.data.rows if entry_env is not None and entry_env.data.cell_id == requested_entry else [])
     ]
 
+    # Chỉ ghi số đo và chế độ sinh, không ghi chữ nào của CV (#203, #204).
+    logger.info(
+        "advisor_roadmap_elapsed_ms=%d mode=%s", round((perf_counter() - started) * 1000), plan.generation_mode
+    )
     return Envelope(
         data=AdvisorRoadmapData(
             path=path_data,
@@ -408,7 +427,14 @@ async def build_advisor_roadmap(
             advisor_summary=plan.advisor_summary,
             generation_mode=plan.generation_mode,
             extract=(
-                ExtractTrace(model=plan.model_id, prompt_version=plan.prompt_version, config_version=plan.config_version)
+                ExtractTrace(
+                    model=plan.model_id,
+                    prompt_version=plan.prompt_version,
+                    config_version=plan.config_version,
+                    vocab_version=plan.vocab_version,
+                    input_tokens=plan.input_tokens,
+                    output_tokens=plan.output_tokens,
+                )
                 if plan.generation_mode == "llm" and plan.model_id and plan.prompt_version and plan.config_version
                 else None
             ),

@@ -26,3 +26,11 @@ Lý do sửa: #211 mở lại vì AC2 (tên test phải có mã FR/AD) chưa đ�
 - `web/tests/fr19-skill-profile.test.tsx`: test bộ nhớ bị chặn thêm "FR-14 AD-23".
 
 Chỉ đổi tên nên không có RED. GREEN: `npx vitest run` bốn file trên → 74 passed.
+
+## Đợt 2026-12-08 (#196, #203, #204)
+
+Đợt này sửa file mà issue này từng đụng:
+
+- `web/tests/cv-gap-triage.test.tsx`: thêm test câu đồng ý, bảng `cv_gaps` và sao chép thành công (#204); hàm dựng envelope nhận thêm cờ `withGaps`, test cũ không đổi.
+
+Hành vi và AC của issue này không đổi, nên không có RED mới. RED/GREEN: `specs/196-doc-cv-phat-hien-scan/tdd.md`, `specs/203-tien-trinh-cv/tdd.md`, `specs/204-kiem-thu-cv-rieng-tu/tdd.md`.

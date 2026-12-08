@@ -14,7 +14,12 @@ import pytest
 
 from haido_api.fake_market import FakeMarket
 from haido_api.main import create_app
+from haido_api.posting_read import ModelPostingReader
 from haido_api.rate_limit import ADVISOR_LIMITER, SlidingWindowLimiter, client_ip
+from haido_core.extract import gate as gate_module
+from haido_core.extract.gate import ExtractGateConfig
+from haido_core.extract_budget import BudgetExhausted
+from haido_core.vocab.skills import seed_version
 
 
 def _docx_bytes(paragraphs: list[str]) -> bytes:
@@ -164,7 +169,15 @@ async def test_ket_qua_llm_ghi_model_prompt_va_phien_ban_config(monkeypatch: pyt
     from haido_core.extract.gate import load_gate_config
 
     cfg = load_gate_config()
-    assert trace == {"model": cfg.model, "prompt_version": cfg.prompt_version, "config_version": cfg.config_version}
+    # #108 AC6: thêm vocab_version và số token; llm_caller giả không có usage nên token là null.
+    assert trace == {
+        "model": cfg.model,
+        "prompt_version": cfg.prompt_version,
+        "config_version": cfg.config_version,
+        "vocab_version": seed_version(),
+        "input_tokens": None,
+        "output_tokens": None,
+    }
 
 
 @pytest.mark.anyio
@@ -184,3 +197,71 @@ def test_prod_khai_bao_proxy_tin_cay_cho_tran_theo_ip() -> None:
 def test_proxy_web_chuyen_tiep_x_forwarded_for() -> None:
     route = (ROOT / "web" / "app" / "api" / "[...path]" / "route.ts").read_text(encoding="utf-8")
     assert "x-forwarded-for" in route
+
+
+# ------------------------------------------------------------- #197, #108 AC5: hết ngân sách thì 429 ở cả hai đường
+
+
+def _exhausted(*_a: object, **_k: object) -> None:
+    raise BudgetExhausted("Đã hết ngân sách phân tích trong kỳ.")
+
+
+def _model_transport(calls: list[httpx.Request], text: str, usage: dict[str, int] | None = None) -> httpx.MockTransport:
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        body: dict[str, Any] = {"model": "claude-haiku-5-5", "stop_reason": "end_turn", "content": [{"type": "text", "text": text}]}
+        if usage is not None:
+            body["usage"] = usage
+        return httpx.Response(200, json=body)
+
+    return httpx.MockTransport(handler)
+
+
+@pytest.mark.anyio
+async def test_gh197_route_co_van_het_ngan_sach_tra_429(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[httpx.Request] = []
+    real = httpx.Client
+    monkeypatch.setattr(gate_module.httpx, "Client", lambda **kw: real(**{**kw, "transport": _model_transport(calls, "{}")}))
+    monkeypatch.setattr(gate_module, "reserve_usage", _exhausted)
+    monkeypatch.setenv("HAIDO_ADVISOR_MODE", "auto")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-khong-that")
+    resp = await _post(_app())
+    assert resp.status_code == 429, resp.text
+    assert resp.json()["error"]["code"] == "model_budget_exhausted"
+    assert calls == []
+
+
+POSTING_TEXT = (
+    "Công ty Alpha Soft tuyển Backend Developer (Junior). Yêu cầu: 1 năm kinh nghiệm Java, Spring Boot, SQL, Git; "
+    "biết Docker, MySQL là lợi thế; ưu tiên có Kafka, Linux và Quarkus. Lương 10-18 triệu. Gửi CV về hr@alphasoft.vn."
+)
+POSTING_CFG = ExtractGateConfig(model="claude-test-model", prompt_version="posting-read-test", config_version="cfg-test", api_key="sk-test-khong-that")
+POSTING_REPLY = json.loads((ROOT / "tests" / "fixtures" / "posting_injection.json").read_text(encoding="utf-8"))["base_reply"]
+
+
+def test_gh197_route_tin_dan_het_ngan_sach_tra_429(monkeypatch: pytest.MonkeyPatch) -> None:
+    from fastapi.testclient import TestClient
+
+    calls: list[httpx.Request] = []
+    monkeypatch.setattr(gate_module, "reserve_usage", _exhausted)
+    reader = ModelPostingReader(config=POSTING_CFG, transport=_model_transport(calls, json.dumps(POSTING_REPLY)))
+    resp = TestClient(create_app(posting_reader=reader), raise_server_exceptions=False).post("/api/v1/posting-reads", json={"text": POSTING_TEXT})
+    assert resp.status_code == 429, resp.text
+    assert resp.json()["error"]["code"] == "model_budget_exhausted"
+    assert calls == []
+
+
+def test_gh108_ket_qua_tin_dan_ghi_vocab_va_so_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(gate_module, "reserve_usage", lambda *_a, **_k: None)
+    usage = {"input_tokens": 900, "cache_read_input_tokens": 100, "output_tokens": 220}
+    reader = ModelPostingReader(config=POSTING_CFG, transport=_model_transport([], json.dumps(POSTING_REPLY), usage))
+    data = reader.read(POSTING_TEXT).data
+    assert (data.model_id, data.prompt_version, data.vocab_version) == ("claude-haiku-5-5", "posting-read-test", seed_version())
+    assert (data.input_tokens, data.output_tokens) == (1000, 220)
+
+
+def test_gh108_tin_dan_khong_goi_model_thi_token_la_null() -> None:
+    reader = ModelPostingReader(config=POSTING_CFG, llm_caller=lambda _s, _u: "{}")
+    data = reader.read("ngắn").data
+    assert data.reason == "too_short"
+    assert (data.input_tokens, data.output_tokens) == (None, None)

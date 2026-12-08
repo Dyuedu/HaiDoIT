@@ -229,6 +229,98 @@ describe("Hướng B — chọn cấp bậc và tạo lộ trình từ CV + LLM 
     await waitFor(() => expect(api.postCalls).toHaveLength(1));
     expect((await screen.findByRole("alert")).textContent).toContain("Word, Canva hoặc Overleaf");
   });
+
+  it("#196 CV scan: dưới thông báo có lời mời chọn tệp khác và đường tới danh sách kỹ năng tự chọn (#120)", async () => {
+    const user = userEvent.setup();
+    routeAdvisorApis({
+      postHandler: () =>
+        jsonResponse(422, {
+          error: { code: "cv_unreadable", message: "Không đọc được chữ từ tệp CV.", snapshot_date: null },
+        }),
+    });
+    await open({ role: "backend", level: "junior" });
+    await screen.findByRole("list", { name: "Các chặng của lộ trình học" });
+
+    await user.upload(
+      screen.getByLabelText(/Tệp CV/i) as HTMLInputElement,
+      new File(["%PDF-1.4\nCV"], "scan.pdf", { type: "application/pdf" }),
+    );
+    await user.click(screen.getByRole("checkbox", { name: /Tôi đồng ý gửi nội dung CV/i }));
+    await user.click(screen.getByRole("button", { name: "Tạo lộ trình từ CV" }));
+
+    const help = await screen.findByRole("region", { name: "Cách tiếp tục khi không đọc được CV" });
+    expect(help.textContent).toMatch(/Chọn tệp CV khác/);
+    const link = within(help).getByRole("link", { name: /Tự chọn kỹ năng/ });
+    expect(link.getAttribute("href")).toBe("/ho-so-ky-nang?role=backend&level=junior");
+
+    // Chọn tệp khác thì lời mời biến mất cùng thông báo lỗi.
+    await user.upload(
+      screen.getByLabelText(/Tệp CV/i) as HTMLInputElement,
+      new File(["%PDF-1.4\nCV khac"], "cv-khac.pdf", { type: "application/pdf" }),
+    );
+    expect(screen.queryByRole("region", { name: "Cách tiếp tục khi không đọc được CV" })).toBeNull();
+  });
+
+  it("#196 lỗi khác cv_unreadable thì không mời tự chọn kỹ năng", async () => {
+    const user = userEvent.setup();
+    routeAdvisorApis({
+      postHandler: () =>
+        jsonResponse(429, {
+          error: { code: "rate_limited", message: "Gửi quá nhiều lần, thử lại sau.", snapshot_date: null },
+        }),
+    });
+    await open({ role: "backend", level: "junior" });
+    await screen.findByRole("list", { name: "Các chặng của lộ trình học" });
+    await user.upload(
+      screen.getByLabelText(/Tệp CV/i) as HTMLInputElement,
+      new File(["%PDF-1.4\nCV"], "cv.pdf", { type: "application/pdf" }),
+    );
+    await user.click(screen.getByRole("checkbox", { name: /Tôi đồng ý gửi nội dung CV/i }));
+    await user.click(screen.getByRole("button", { name: "Tạo lộ trình từ CV" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Gửi quá nhiều lần");
+    expect(screen.queryByRole("region", { name: "Cách tiếp tục khi không đọc được CV" })).toBeNull();
+  });
+
+  it("#203 dòng tiến trình đổi theo từng bước stream gửi về", async () => {
+    const user = userEvent.setup();
+    const encoder = new TextEncoder();
+    let push: (chunk: string) => void = () => {};
+    let close: () => void = () => {};
+    routeAdvisorApis({
+      postHandler: () =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              push = (chunk) => controller.enqueue(encoder.encode(chunk));
+              close = () => controller.close();
+            },
+          }),
+          { headers: { "Content-Type": "text/event-stream" } },
+        ),
+    });
+    await open({ role: "backend", level: "junior" });
+    await screen.findByRole("list", { name: "Các chặng của lộ trình học" });
+    await user.upload(
+      screen.getByLabelText(/Tệp CV/i) as HTMLInputElement,
+      new File(["%PDF-1.4\nCV"], "cv.pdf", { type: "application/pdf" }),
+    );
+    await user.click(screen.getByRole("checkbox", { name: /Tôi đồng ý gửi nội dung CV/i }));
+    await user.click(screen.getByRole("button", { name: "Tạo lộ trình từ CV" }));
+
+    const status = () => screen.getByRole("status", { name: "Tiến trình phân tích CV" }).textContent;
+    for (const [stage, text] of [
+      ["reading", "Đang đọc tệp CV"],
+      ["extracting", "Đang nhận diện kỹ năng trong CV"],
+      ["comparing", "Đang đối chiếu với tin tuyển dụng"],
+    ] as const) {
+      push(`data: {"type":"stage","stage":"${stage}"}\n\n`);
+      await waitFor(() => expect(status()).toContain(text));
+    }
+    push(`data: ${JSON.stringify({ type: "result", body: makeAdvisorEnvelope({ role: "backend", level: "junior" }) })}\n\n`);
+    close();
+    await screen.findByRole("heading", { name: "Phân tích CV theo yêu cầu tuyển dụng" });
+    expect(screen.queryByRole("status", { name: "Tiến trình phân tích CV" })).toBeNull();
+  });
 });
 
 it("FR-12 #203 nhận tiến trình ngay khi mỗi khung stream đến", async () => {

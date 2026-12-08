@@ -182,8 +182,8 @@ class FakePostingReader:
         )
         return PostingReadResponse(data=data)
 
-    def _trace(self) -> dict[str, str]:
-        return {"model_id": self._model_id, "prompt_version": self._prompt_version, "vocab_version": seed_version()}
+    def _trace(self) -> dict[str, Any]:
+        return _trace_of(self._model_id, self._prompt_version)
 
     def _not_a_posting(self, reason: str) -> PostingReadResponse:
         return _not_a_posting(reason, self._trace())
@@ -540,7 +540,7 @@ class ModelPostingReader:
     (4) `years_min` chỉ nhận khi số đứng cạnh "năm/year/years/yrs"; lương chỉ nhận khi số đứng cạnh đơn vị tiền, tiền tệ khớp dấu hiệu
     trong chữ, có đủ tiền tệ và kỳ, min không quá max, nếu không thì `null`; `contacts` chỉ giữ kênh có trích dẫn thật hoặc từ khóa
     trong chữ; (5) cắt về trần bằng `truncate_read`, dựng `PostingReadData` ở chế độ strict; (6) tự điền `model_id`,
-    `prompt_version`, `vocab_version`. Kết quả sai hình không bao giờ được vá. Lỗi: hết giờ (hạn tổng `timeout_seconds` của cả lần
+    `prompt_version`, `vocab_version`, `input_tokens`, `output_tokens` (#108). Kết quả sai hình không bao giờ được vá. Lỗi: hết giờ (hạn tổng `timeout_seconds` của cả lần
     gọi, #238) 504 `read_timeout`; thiếu khóa, model không sẵn sàng, 401/429/5xx 503 `read_unavailable`; còn lại 502 `read_failed`.
     AD-11: không có trạng thái, không ghi log, không đưa chữ dán vào thông điệp lỗi.
     """
@@ -590,6 +590,7 @@ class ModelPostingReader:
         raw: Any = None
         cfg: ExtractGateConfig | None = None
         model_id = ""
+        tokens: tuple[int | None, int | None] = (None, None)
         try:
             cfg = self.gate_config()
             if not cfg.api_key and self._llm_caller is None:
@@ -598,6 +599,7 @@ class ModelPostingReader:
                 system, user = build_prompts(text)
                 reply = self._call_within_deadline(system, user, cfg)
                 model_id = reply.model
+                tokens = (reply.input_tokens, reply.output_tokens)
                 raw = json.loads(reply.text)
         except (BudgetExhausted, BudgetUnavailable):
             raise
@@ -616,7 +618,7 @@ class ModelPostingReader:
         if failure is not None:
             raise PostingReadRefused(*failure)
         assert cfg is not None
-        trace = _trace_of(model_id or cfg.model, cfg.prompt_version)
+        trace = _trace_of(model_id or cfg.model, cfg.prompt_version, *tokens)
         try:
             return _build_response(raw, text, trace)
         except (ValidationError, ValueError, TypeError, KeyError):
@@ -624,11 +626,18 @@ class ModelPostingReader:
         raise PostingReadRefused(502, "read_failed", "Kết quả của model không hợp lệ.")
 
 
-def _trace_of(model_id: str, prompt_version: str) -> dict[str, str]:
-    return {"model_id": model_id or "none", "prompt_version": prompt_version or "none", "vocab_version": seed_version()}
+def _trace_of(model_id: str, prompt_version: str, input_tokens: int | None = None, output_tokens: int | None = None) -> dict[str, Any]:
+    """Dấu vết của một lần đọc (#108 AC6): model, prompt, bộ từ vựng và số token cổng báo (`None` khi không gọi model)."""
+    return {
+        "model_id": model_id or "none",
+        "prompt_version": prompt_version or "none",
+        "vocab_version": seed_version(),
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+    }
 
 
-def _not_a_posting(reason: str, trace: Mapping[str, str]) -> PostingReadResponse:
+def _not_a_posting(reason: str, trace: Mapping[str, Any]) -> PostingReadResponse:
     data = PostingReadData(
         is_posting=False,
         reason=reason,  # type: ignore[arg-type]
@@ -656,7 +665,7 @@ def _none_if(value: Any, sentinel: Any) -> Any:
     return None if value == sentinel else value
 
 
-def _build_response(raw: Any, text: str, trace: Mapping[str, str]) -> PostingReadResponse:
+def _build_response(raw: Any, text: str, trace: Mapping[str, Any]) -> PostingReadResponse:
     """Kiểm kết quả của model rồi dựng response. Ném `ValueError` (hoặc `ValidationError`) khi sai hình; không vá."""
     raw = _prune_skills(raw)
     if not _conforms(raw, build_posting_schema(skill_enum=False)):

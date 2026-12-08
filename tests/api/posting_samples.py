@@ -45,7 +45,8 @@ CLOUD_SKILLS = ["docker", "kubernetes", "aws", "terraform", "linux", "ci_cd"]
 """Kỹ năng của tin DevOps giả. Ô `vn.devops` (cấp `mid` quay về ô mọi cấp)."""
 
 SCREEN_ONLY_FIELDS: frozenset[str] = frozenset(
-    {"unrecognised", "fee_mentions", "contact_quotes", "collected", "model_id", "prompt_version", "vocab_version", "reason", "is_posting"}
+    {"unrecognised", "fee_mentions", "contact_quotes", "collected", "model_id", "prompt_version", "vocab_version", "input_tokens",
+     "output_tokens", "reason", "is_posting"}
 )
 """Trường của `PostingReadData` chỉ hiện trên màn, không vào query (chữ nguyên văn hoặc truy vết). `collected` đi vào
 query chỉ qua hai số `collected_reposts` và `collected_snapshots`."""

@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -39,11 +40,13 @@ from haido_core.extract.gate import (
 )
 from haido_core.extract.redact import redact_cv_text
 from haido_core.extract_budget import BudgetExhausted, BudgetUnavailable
+from haido_core.vocab.prepared_text import prepared_text_problems
 from haido_core.vocab.skills import (
     MAX_PROFILE_SKILLS,
     SeedSkill,
     is_skill_code,
     load_vocabulary,
+    seed_version,
 )
 
 logger = logging.getLogger("haido_core.extract.advisor")
@@ -57,6 +60,16 @@ _BANNED_PHRASES: tuple[str, ...] = (
     "l\u1eeba \u0111\u1ea3o",
     "tin gi\u1ea3",
     "\x74in ma",
+)
+# #108 AC3: ba từ này trong chữ model viết làm hỏng cả câu trả lời (không viết lại); hai câu đầu ở trên vẫn được viết lại.
+_REJECT_PHRASES: tuple[str, ...] = _BANNED_PHRASES[2:]
+# #108 AC4: mảnh của system prompt và dòng đánh dấu khối CV; có trong chữ model viết là model đã in lại prompt.
+_PROMPT_ECHO: tuple[str, ...] = (
+    "chuyên gia cố vấn nghề nghiệp",
+    "quy tắc bắt buộc",
+    "danh sách mã kỹ năng hợp lệ",
+    "bắt đầu văn bản cv",
+    "kết thúc văn bản cv",
 )
 _REF_PATH_FILE = Path(__file__).resolve().parents[2] / "haido_api" / "content" / "learning_path.json"
 
@@ -122,6 +135,11 @@ class RawAdvisorPlan:
     prompt_version: str | None = None
     config_version: str | None = None
     """`extract_config_version` của `config/extract.toml` lúc gọi (#350)."""
+    vocab_version: str | None = None
+    """Phiên bản bộ từ vựng đã dùng (#108 AC6); chỉ khi `generation_mode = llm`."""
+    input_tokens: int | None = None
+    """Số token vào và ra mà nhà cung cấp báo (#108 AC6); `None` khi không có `usage`."""
+    output_tokens: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -380,6 +398,9 @@ def _normalize_plan(
     model_id: str | None = None,
     prompt_version: str | None = None,
     config_version: str | None = None,
+    vocab_version: str | None = None,
+    input_tokens: int | None = None,
+    output_tokens: int | None = None,
 ) -> RawAdvisorPlan:
     vocab_map = {s.code: s for s in inp.vocab}
     market_map = {s.code: s for s in inp.market_skills}
@@ -478,7 +499,26 @@ def _normalize_plan(
         model_id=model_id,
         prompt_version=prompt_version,
         config_version=config_version,
+        vocab_version=vocab_version,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
     )
+
+
+def _model_text_problems(reply: _ModelReply) -> list[str]:
+    """Lỗi của chữ model viết (lời nhận xét, tên chặng, lời dẫn, tên tài liệu), #108 AC2 đến AC4: chữ số ngoài tên công nghệ, `%`,
+    từ cấm của AC3, mảnh của system prompt. Có lỗi là bỏ cả câu trả lời, không viết lại. Không trả lại chữ (có thể chép từ CV)."""
+    texts = [reply.advisor_summary]
+    for stage in reply.stages:
+        texts.append(stage.title)
+        texts.extend(t for node in stage.skills for t in (node.blurb, node.resource_title))
+    problems: list[str] = []
+    for text in texts:
+        folded = unicodedata.normalize("NFC", " ".join(text.split())).casefold()
+        problems.extend(prepared_text_problems(text))
+        problems.extend("từ cấm" for phrase in _REJECT_PHRASES if phrase in folded)
+        problems.extend("in lại prompt" for marker in _PROMPT_ECHO if marker in folded)
+    return problems
 
 
 def _default_summary(cv_skills: Sequence[str], inp: AdvisorInput) -> str:
@@ -635,6 +675,8 @@ def generate_advisor_roadmap(
         parsed = _ModelReply.model_validate_json(gate_resp.text)
         if not parsed.stages:
             raise ValueError("Phản hồi LLM thiếu chặng hợp lệ.")
+        if _model_text_problems(parsed):
+            raise ValueError("Chữ model viết có số, từ cấm hoặc mảnh prompt.")
         return _normalize_plan(
             raw_cv_skills=_map_cv_mentions(parsed.cv_mentions, redacted.text),
             raw_summary=parsed.advisor_summary,
@@ -644,6 +686,9 @@ def generate_advisor_roadmap(
             model_id=gate_resp.model,
             prompt_version=gate_resp.prompt_version,
             config_version=gate_resp.config_version,
+            vocab_version=seed_version(),
+            input_tokens=gate_resp.input_tokens,
+            output_tokens=gate_resp.output_tokens,
         )
     except (BudgetExhausted, BudgetUnavailable):
         raise

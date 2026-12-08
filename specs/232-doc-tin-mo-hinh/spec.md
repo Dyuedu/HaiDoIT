@@ -70,3 +70,10 @@
 
 - Mọi test mới và cũ của `tests/api`, `tests/deploy`, `tests/core` xanh; `ruff` sạch; bộ cổng chạy PASS.
 - Bộ thử injection có 33 ca giả: 12 bị từ chối 502, 21 bị vô hiệu hóa (đợt "review fixes" thêm 12 ca); chạy với model thật là việc riêng sau deploy.
+
+
+## Đợt 2026-12-08 (#108, #197)
+
+Đợt này sửa file mà issue này từng đụng: `haido_core/extract/gate.py`: `GateResponse` thêm `input_tokens`, `output_tokens` lấy từ `usage` (mặc định `None`); `haido_api/posting_read.py`, `haido_api/schemas/posting.py`: dấu vết của `PostingReadData` thêm `input_tokens`, `output_tokens` (số token cổng báo, `null` khi không gọi model); fixture web `posting-read-*.json` và `docs/api/openapi.json` sinh lại. Hành vi và AC của issue này không đổi.
+
+Đợt 2026-12-08 (#108): `haido_api/routes/posting.py` để lỗi ngân sách model (`BudgetExhausted`, `BudgetUnavailable`) đi tới handler chung (429/503) thay vì 502 `read_failed`; `tests/api/posting_samples.py` thêm `input_tokens`, `output_tokens` vào trường chỉ hiện trên màn. Các lỗi khác của nguồn đọc vẫn là 502; AC của issue này không đổi.

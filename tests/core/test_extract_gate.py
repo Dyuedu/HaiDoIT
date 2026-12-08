@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 from pathlib import Path
@@ -198,3 +199,77 @@ def test_khong_co_code_nao_ngoai_gate_goi_provider_llm() -> None:
                 offenders.append(f"{py_file}: import SDK nhà cung cấp mô hình")
             offenders.extend(f"{py_file}: {marker}" for marker in _PROVIDER_MARKERS if marker in text)
     assert not offenders, "Gọi mô hình ngoài haido_core/extract/gate.py:\n" + "\n".join(offenders)
+
+
+
+_SKIP_PARTS = frozenset({"tests", "__pycache__", "data", "node_modules", "venv"})
+
+
+def _source_files(pkg: str) -> list[Path]:
+    """File .py chạy thật của một gói: bỏ test, dữ liệu và môi trường ảo cục bộ (`scraper/.venv` chứa chính SDK)."""
+    return [
+        py_file
+        for py_file in (ROOT / pkg).rglob("*.py")
+        if not any(p in _SKIP_PARTS or p.startswith(".") for p in py_file.relative_to(ROOT).parts[:-1])
+    ]
+
+
+def _runtime_files() -> list[Path]:
+    """File .py chạy thật (không phải test) của API, lõi và scraper."""
+    return [f for pkg in ("haido_core", "haido_api", "scraper") for f in _source_files(pkg)]
+
+
+def _uses_gate_call(tree: ast.AST) -> bool:
+    """Có dùng `call_claude_through_gate` ngoài câu import không (gọi thẳng hay truyền đi như `pool.submit(...)`)."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id == "call_claude_through_gate" and isinstance(node.ctx, ast.Load):
+            return True
+        if isinstance(node, ast.Attribute) and node.attr == "call_claude_through_gate":
+            return True
+    return False
+
+
+def test_gh108_cong_chi_duoc_goi_o_duong_cv_va_duong_tin_dan() -> None:
+    # AC1 #108: lúc người dùng gửi yêu cầu, mô hình chỉ được gọi ở đọc CV và đọc tin dán; đường thứ ba (batch) là scraper/extract.py.
+    gate = (ROOT / "haido_core" / "extract" / "gate.py").resolve()
+    callers = sorted(
+        py_file.relative_to(ROOT).as_posix()
+        for py_file in _runtime_files()
+        if py_file.resolve() != gate and _uses_gate_call(ast.parse(py_file.read_text(encoding="utf-8")))
+    )
+    assert callers == ["haido_api/posting_read.py", "haido_core/extract/advisor.py"]
+
+
+def test_gh108_scraper_chi_goi_provider_o_extract_batch() -> None:
+    # AC1 #108: đường batch là chỗ duy nhất trong scraper/ được dùng SDK nhà cung cấp mô hình.
+    allowed = (ROOT / "scraper" / "extract.py").resolve()
+    offenders: list[str] = []
+    for py_file in _source_files("scraper"):
+        if py_file.resolve() == allowed:
+            continue
+        text = py_file.read_text(encoding="utf-8")
+        if _SDK_IMPORT.search(text):
+            offenders.append(f"{py_file}: import SDK nhà cung cấp mô hình")
+        offenders.extend(f"{py_file}: {marker}" for marker in _PROVIDER_MARKERS if marker in text)
+    assert not offenders, "Gọi mô hình trong scraper/ ngoài scraper/extract.py:\n" + "\n".join(offenders)
+    assert _SDK_IMPORT.search(allowed.read_text(encoding="utf-8")), "scraper/extract.py không còn là đường batch?"
+
+
+def test_gh108_cong_tra_so_token_cua_lan_goi(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("haido_core.extract.gate.reserve_usage", lambda *_a, **_k: None)
+    reply = {
+        "model": "claude-test-model",
+        "stop_reason": "end_turn",
+        "usage": {"input_tokens": 100, "cache_creation_input_tokens": 5, "cache_read_input_tokens": 20, "output_tokens": 50},
+        "content": [{"type": "text", "text": "{}"}],
+    }
+    resp = call_claude_through_gate("sys", "usr", ExtractGateConfig(api_key="k"), transport=_transport({}, reply))
+    assert (resp.input_tokens, resp.output_tokens) == (125, 50)
+
+
+def test_gh108_cong_khong_co_usage_thi_token_la_none() -> None:
+    reply = {"model": "claude-test-model", "stop_reason": "end_turn", "content": [{"type": "text", "text": "{}"}]}
+    resp = call_claude_through_gate("sys", "usr", ExtractGateConfig(api_key="k"), transport=_transport({}, reply))
+    assert (resp.input_tokens, resp.output_tokens) == (None, None)
+    fake = call_claude_through_gate("sys", "usr", ExtractGateConfig(), llm_caller=lambda _s, _u: "{}")
+    assert (fake.input_tokens, fake.output_tokens) == (None, None)

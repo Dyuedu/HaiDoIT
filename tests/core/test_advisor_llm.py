@@ -1,12 +1,22 @@
 """TDD cho haido_core.extract.advisor: trích kỹ năng CV + tổng hợp lộ trình roadmap.sh từ JD và LLM."""
 
+import json
+import logging
+from dataclasses import replace
+
+import httpx
+import pytest
+
+from haido_core.extract import gate as gate_module
 from haido_core.extract.advisor import (
+    AdvisorGenerationError,
     AdvisorInput,
     AdvisorLlmConfig,
     MarketSkillContext,
     generate_advisor_roadmap,
 )
-from haido_core.vocab.skills import load_seed_skills
+from haido_core.extract_budget import BudgetExhausted
+from haido_core.vocab.skills import load_seed_skills, seed_version
 
 
 def _sample_market_skills() -> tuple[MarketSkillContext, ...]:
@@ -133,3 +143,142 @@ def test_advisor_llm_mock_hau_kiem_ma_ky_nang_chu_trinh_url_va_tu_cam() -> None:
     # Câu cấm bị lọc
     assert "đừng học" not in plan.stages[1].skills[1].blurb.casefold()
     assert "bỏ qua một kỹ năng" not in plan.stages[1].skills[1].blurb.casefold()
+
+
+# ------------------------------------------------------------------ #197: phản hồi sai schema bị loại, không vá
+
+
+def _reply(**over: object) -> str:
+    base: dict[str, object] = {
+        "cv_mentions": ["Java", "SQL"],
+        "advisor_summary": "CV đã có Java và SQL.",
+        "stages": [
+            {
+                "title": "Nền tảng",
+                "choose_one": False,
+                "skills": [
+                    {
+                        "skill": "java",
+                        "prerequisite_for": [],
+                        "blurb": "Ngôn ngữ chính.",
+                        "resource_title": "Dev.java",
+                        "resource_url": "https://dev.java/learn/",
+                    }
+                ],
+            }
+        ],
+    }
+    base.update(over)
+    return json.dumps(base, ensure_ascii=False)
+
+
+_BAD_SCHEMA = {
+    "not_json": "Đây là lộ trình: học Java rồi Spring Boot.",
+    "extra_key": _reply(debug=True),
+    "wrong_type": _reply(stages="java"),
+}
+
+
+def _llm_cfg(mode: str) -> AdvisorLlmConfig:
+    return AdvisorLlmConfig(mode=mode, model="claude-test-model", prompt_version="advisor-test", config_version="cfg-test")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("reply", list(_BAD_SCHEMA.values()), ids=list(_BAD_SCHEMA))
+def test_gh197_auto_bo_phan_hoi_sai_schema_va_khong_ghi_dau_vet_model(reply: str) -> None:
+    plan = generate_advisor_roadmap(_sample_input(), config=_llm_cfg("auto"), llm_caller=lambda _s, _u: reply)
+    assert plan.generation_mode == "market_fallback"
+    assert (plan.model_id, plan.prompt_version, plan.config_version) == (None, None, None)
+
+
+@pytest.mark.parametrize("reply", list(_BAD_SCHEMA.values()), ids=list(_BAD_SCHEMA))
+def test_gh197_llm_bo_phan_hoi_sai_schema_bang_loi(reply: str) -> None:
+    with pytest.raises(AdvisorGenerationError):
+        generate_advisor_roadmap(_sample_input(), config=_llm_cfg("llm"), llm_caller=lambda _s, _u: reply)
+
+
+def _no_network(monkeypatch: pytest.MonkeyPatch, calls: list[httpx.Request]) -> None:
+    """Mọi `httpx.Client` của cổng dùng transport giả: test không bao giờ ra mạng."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(200, json={"model": "claude-test-model", "stop_reason": "end_turn", "content": [{"type": "text", "text": _reply()}]})
+
+    real = httpx.Client
+    monkeypatch.setattr(gate_module.httpx, "Client", lambda **kw: real(**{**kw, "transport": httpx.MockTransport(handler)}))
+
+
+@pytest.mark.parametrize("mode", ["auto", "llm"])
+def test_gh197_duong_cv_qua_ngan_sach_cua_cong(monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+    calls: list[httpx.Request] = []
+    _no_network(monkeypatch, calls)
+
+    def exhausted(*_a: object, **_k: object) -> None:
+        raise BudgetExhausted("hết ngân sách")
+
+    monkeypatch.setattr(gate_module, "reserve_usage", exhausted)
+    cfg = replace(_llm_cfg(mode), api_key="sk-test-khong-that")
+    with pytest.raises(BudgetExhausted):
+        generate_advisor_roadmap(_sample_input(), config=cfg)
+    assert calls == []  # hết ngân sách thì không gửi yêu cầu nào
+
+
+def test_gh108_plan_ghi_vocab_va_token_tu_cong(monkeypatch: pytest.MonkeyPatch) -> None:
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "model": "claude-test-model",
+                "stop_reason": "end_turn",
+                "usage": {"input_tokens": 1200, "cache_read_input_tokens": 30, "output_tokens": 410},
+                "content": [{"type": "text", "text": _reply()}],
+            },
+        )
+
+    real = httpx.Client
+    monkeypatch.setattr(gate_module.httpx, "Client", lambda **kw: real(**{**kw, "transport": httpx.MockTransport(handler)}))
+    monkeypatch.setattr(gate_module, "reserve_usage", lambda *_a, **_k: None)
+    plan = generate_advisor_roadmap(_sample_input(), config=replace(_llm_cfg("llm"), api_key="sk-test-khong-that"))
+    assert plan.generation_mode == "llm"
+    assert (plan.vocab_version, plan.input_tokens, plan.output_tokens) == (seed_version(), 1230, 410)
+
+
+# ------------------------------------------------------- #108 AC2/AC3: chữ model viết không có số, không có từ cấm
+
+
+def test_gh108_so_ngoai_ten_cong_nghe_lam_hong_ca_phan_hoi() -> None:
+    reply = _reply(advisor_summary="Hơn 30 tin cần Python.")
+    assert generate_advisor_roadmap(_sample_input(), config=_llm_cfg("auto"), llm_caller=lambda _s, _u: reply).generation_mode == "market_fallback"
+    with pytest.raises(AdvisorGenerationError):
+        generate_advisor_roadmap(_sample_input(), config=_llm_cfg("llm"), llm_caller=lambda _s, _u: reply)
+
+
+def test_gh108_so_trong_ten_cong_nghe_duoc_giu() -> None:
+    reply = _reply(advisor_summary="CV đã có Java 17 và SQL.")
+    plan = generate_advisor_roadmap(_sample_input(), config=_llm_cfg("llm"), llm_caller=lambda _s, _u: reply)
+    assert plan.generation_mode == "llm"
+    assert "Java 17" in plan.advisor_summary
+
+
+@pytest.mark.parametrize("phrase", ["tin giả", "Lừa đảo", "\x74in ma"])
+def test_gh108_tu_cam_lam_hong_ca_phan_hoi_khong_bi_viet_lai(phrase: str) -> None:
+    reply = _reply(advisor_summary=f"Cẩn thận {phrase} khi ứng tuyển Java.")
+    plan = generate_advisor_roadmap(_sample_input(), config=_llm_cfg("auto"), llm_caller=lambda _s, _u: reply)
+    assert plan.generation_mode == "market_fallback"
+    with pytest.raises(AdvisorGenerationError):
+        generate_advisor_roadmap(_sample_input(), config=_llm_cfg("llm"), llm_caller=lambda _s, _u: reply)
+
+
+# --------------------------------------------------------------------- #108 AC6: log không giữ chữ CV
+
+
+SECRET = "ZXQ-CV-BI-MAT-4471"
+
+
+@pytest.mark.parametrize("reply", [_reply(), "không phải JSON"], ids=["llm", "fallback"])
+def test_gh108_log_khong_chua_chu_cv(caplog: pytest.LogCaptureFixture, reply: str) -> None:
+    caplog.set_level(logging.DEBUG)
+    inp = _sample_input(f"Kinh nghiệm Java, SQL. {SECRET} Nguyễn Văn A, a@example.com")
+    generate_advisor_roadmap(inp, config=_llm_cfg("auto"), llm_caller=lambda _s, _u: reply)
+    assert caplog.records  # có ghi log (đếm che định danh), nhưng không có chữ CV
+    assert SECRET not in caplog.text
+    assert "a@example.com" not in caplog.text

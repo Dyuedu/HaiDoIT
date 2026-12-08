@@ -29,6 +29,7 @@ from haido_api.schemas.posting import (
     PostingReadResponse,
 )
 from haido_core.config import load_rules
+from haido_core.extract_budget import BudgetExhausted, BudgetUnavailable
 
 logger = logging.getLogger("haido_api.posting")
 
@@ -155,7 +156,8 @@ def post_posting_read(
     """
     try:
         return reader.read(body.text)
-    except PostingReadRefused:
+    except (PostingReadRefused, BudgetExhausted, BudgetUnavailable):
+        # Hết hoặc chưa có ngân sách model (#108 AC5): để handler chung trả 429/503 `model_budget_*`; thông điệp không mang chữ tin.
         raise
     except Exception as exc:  # noqa: BLE001 - AD-11: mọi lỗi của nguồn đọc đều thành 502, không lỗi nào thoát lên máy chủ
         # AD-11: thông điệp của ngoại lệ (kể cả ValidationError) có thể mang chữ của tin: chỉ ghi tên kiểu, không đính vết gọi hàm.

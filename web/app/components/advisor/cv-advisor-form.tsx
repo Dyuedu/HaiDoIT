@@ -19,6 +19,7 @@ import { copyText } from "@/lib/clipboard";
 import type { GapDecision } from "@/lib/haido-keys";
 import { levelLabel, roleLabel } from "@/lib/labels";
 import type { LearningPathEnvelope } from "@/lib/learning-path";
+import { skillProfileHref } from "@/lib/newcomer-roles-view";
 import { getGapSnapshot, getServerGapSnapshot, saveGapDecisions, subscribeProfile } from "@/lib/profile-store";
 
 import { useEvaluation } from "./evaluation-trial";
@@ -72,6 +73,8 @@ export function CvAdvisorForm({
   const [stage, setStage] = useState<AdvisorStage | "uploading" | null>(null);
   const submitting = stage !== null;
   const [error, setError] = useState<string | null>(null);
+  // CV scan/không đọc được (#196): mời chọn tệp khác hoặc tự chọn kỹ năng ở hồ sơ kỹ năng (#120).
+  const [unreadable, setUnreadable] = useState(false);
   // Câu trả lời nằm trong hồ sơ trình duyệt (#200, #202), đọc qua store như hồ sơ kỹ năng.
   const decisions = useSyncExternalStore(subscribeProfile, getGapSnapshot, getServerGapSnapshot);
   const [cvCopy, setCvCopy] = useState<{ text: string; ok: boolean } | null>(null);
@@ -83,6 +86,7 @@ export function CvAdvisorForm({
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const picked = event.target.files?.[0] ?? null;
+    setUnreadable(false);
     if (!picked) {
       setFile(null);
       setError(null);
@@ -123,6 +127,7 @@ export function CvAdvisorForm({
     abortRef.current = controller;
 
     setError(null);
+    setUnreadable(false);
     setStage("uploading");
     try {
       const result = await postAdvisorRoadmap({
@@ -141,6 +146,7 @@ export function CvAdvisorForm({
         onSuccess(result.envelope);
       } else if (result.kind === "error") {
         setError(result.message);
+        setUnreadable(result.code === "cv_unreadable");
       } else {
         setError("Không nhận được lộ trình phản hồi hợp lệ từ máy chủ. Vui lòng thử lại sau.");
       }
@@ -327,6 +333,21 @@ export function CvAdvisorForm({
         <div role="alert" className="rounded-xl border border-amber-deep bg-notice p-3 text-body-md text-text">
           {error}
         </div>
+      )}
+
+      {error && unreadable && role && (
+        <section
+          aria-label="Cách tiếp tục khi không đọc được CV"
+          className="flex flex-col gap-1 text-body-md text-text-secondary"
+        >
+          <p className="m-0">Chọn tệp CV khác ở trên (PDF xuất từ Word, Canva, Overleaf hoặc tệp DOCX), hoặc:</p>
+          <Link
+            href={skillProfileHref(role, level)}
+            className="w-fit text-ui text-text underline underline-offset-4"
+          >
+            Tự chọn kỹ năng trong hồ sơ kỹ năng
+          </Link>
+        </section>
       )}
 
       {advisorData && (

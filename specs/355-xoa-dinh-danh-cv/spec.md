@@ -32,3 +32,16 @@ Cố vấn gửi văn bản CV (tối đa 12.000 ký tự) qua cổng extract t�
 ## Giới hạn đã biết
 
 Không xóa tên trường, công ty, dự án; người quen vẫn có thể nhận ra người viết từ các chi tiết đó. Họ tên chỉ bắt được ở dòng đầu (2–5 từ, không có chữ nghề) hoặc sau nhãn; tên đặt chỗ khác mà không có nhãn sẽ lọt.
+
+## Đợt 2026-12-08 (#196, #203, #204)
+
+Đợt này sửa file mà issue này từng đụng:
+
+- `web/app/components/advisor/cv-advisor-form.tsx`: khi lỗi là `cv_unreadable`, dưới thông báo có lời mời chọn tệp khác và link tới `/ho-so-ky-nang?role=&level=`.
+- `web/tests/advisor-cv-roadmap.test.tsx`: thêm test cho lời mời khi CV scan (#196) và dòng tiến trình theo từng khung stream (#203).
+
+Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#108, #197)
+
+Đợt này sửa file mà issue này từng đụng: `haido_core/extract/advisor.py`: câu trả lời của mô hình có chữ số ngoài tên công nghệ, `%`, từ cấm của #108 AC3 hoặc mảnh system prompt bị bỏ cả câu (auto rơi về bộ dựng thị trường, llm ném `AdvisorGenerationError`) thay vì được viết lại; `RawAdvisorPlan` thêm `vocab_version`, `input_tokens`, `output_tokens`. Hành vi và AC của issue này không đổi.

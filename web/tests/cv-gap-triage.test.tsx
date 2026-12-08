@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import AdvisoryPage from "@/app/co-van/page";
 import { ADVISOR_ROADMAP_URL, type AdvisorRoadmapEnvelope } from "@/lib/advisor-roadmap";
+import { formatPercent } from "@/lib/city-shares-view";
 import { readProfile, writeProfile } from "@/lib/haido-keys";
 
 import { jsonResponse } from "./helpers/fetch";
@@ -14,13 +15,30 @@ const CV_NAME = "ho-so-rieng-tu.pdf";
 const MISSING_CORE = ["java", "spring_boot", "kotlin", "rest_api", "unit_testing", "postgresql", "mysql"];
 const MISSING_COMMON = ["docker", "redis", "ci_cd"];
 
-function envelope(level: string): AdvisorRoadmapEnvelope {
+/** Dòng `cv_gaps` giả (#194, #204): tỷ trọng ở ô entry của vai trò, có cả "Trong CV" lẫn "Còn thiếu". */
+const GAP_ROWS: readonly { skill: string; status: "in_cv" | "missing"; value: number }[] = [
+  { skill: "java", status: "missing", value: 0.62 },
+  { skill: "sql", status: "in_cv", value: 0.48 },
+  { skill: "docker", status: "missing", value: 0.31 },
+];
+
+function envelope(level: string, withGaps = false): AdvisorRoadmapEnvelope {
   const base = pathWithHave("backend", ["sql", "git"]);
   base.data.level = level;
+  const sampleRate = base.data.stages[0].skills[0].rate;
   return {
     data: {
       path: base.data,
       cv_skills: ["sql", "git"],
+      ...(withGaps
+        ? {
+            cv_gaps: GAP_ROWS.map((row) => ({
+              skill: row.skill,
+              status: row.status,
+              rate: { ...sampleRate, display: "shown" as const, value: row.value, cell_id: base.data.entry_cell_id },
+            })),
+          }
+        : {}),
       missing_core_skills: MISSING_CORE,
       missing_common_skills: MISSING_COMMON,
       advisor_summary: "CV đã thể hiện SQL và Git.",
@@ -30,7 +48,7 @@ function envelope(level: string): AdvisorRoadmapEnvelope {
   };
 }
 
-function routeApis() {
+function routeApis(withGaps = false) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "http://localhost");
     if (url.pathname === "/api/v1/skills") {
@@ -55,7 +73,7 @@ function routeApis() {
     }
     if (url.pathname === ADVISOR_ROADMAP_URL) {
       const form = init?.body as FormData;
-      return jsonResponse(200, envelope(String(form.get("level") ?? "entry")));
+      return jsonResponse(200, envelope(String(form.get("level") ?? "entry"), withGaps));
     }
     throw new Error(`URL lạ: ${url.pathname}`);
   });
@@ -207,5 +225,56 @@ describe("US-B1 #119 (#200-#202) — trả lời từng kỹ năng thiếu, danh
     await user.click(screen.getByRole("button", { name: "Xác nhận xóa" }));
     await waitFor(() => expect(screen.queryByRole("region", { name: /Nên bổ sung ngay vào CV/ })).toBeNull());
     expect(window.localStorage.length).toBe(0);
+  });
+});
+
+describe("#204 kiểm từng AC của #119 trên màn Cố vấn", () => {
+  it("AC1: câu đồng ý nói CV đi ra dịch vụ ngoài, không lưu CV, và có link chính sách dữ liệu (#129)", async () => {
+    routeApis();
+    await openPage();
+    const consent = screen.getByRole("checkbox", { name: /Tôi đồng ý gửi nội dung CV/i });
+    const label = consent.closest("label")?.textContent ?? "";
+    expect(label).toContain("Không lưu CV");
+    expect(label).toMatch(/Anthropic/);
+    expect(screen.getByRole("link", { name: "Chính sách dữ liệu" }).getAttribute("href")).toBe("/chinh-sach-du-lieu");
+  });
+
+  it("AC2: bảng đối chiếu ghi từng kỹ năng là Trong CV hoặc Còn thiếu kèm tỷ trọng tin entry-level", async () => {
+    const user = userEvent.setup();
+    routeApis(true);
+    await openPage();
+    await uploadCv(user);
+
+    const table = within(screen.getByRole("region", { name: "Đối chiếu CV ở cấp mới vào nghề" })).getByRole("table");
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(GAP_ROWS.length);
+    rows.forEach((row, index) => {
+      const expected = GAP_ROWS[index];
+      const cells = within(row).getAllByRole("cell").map((cell) => cell.textContent);
+      expect(cells).toEqual([
+        expected.status === "in_cv" ? "Trong CV" : "Còn thiếu",
+        formatPercent(expected.value),
+      ]);
+    });
+    expect(within(rows[0]).getByRole("rowheader").textContent).toBe("Java");
+    // Chỉ kỹ năng còn thiếu mới cần trả lời (#200).
+    expect(screen.getAllByRole("group", { name: /^Trạng thái / })).toHaveLength(2);
+  });
+
+  it("AC4: sao chép danh sách bổ sung CV thành công thì nút đổi thành Đã sao chép", async () => {
+    const user = userEvent.setup();
+    routeApis();
+    await openPage();
+    await uploadCv(user);
+    await user.click(within(decisionGroup("Java")).getByRole("button", { name: "Đã biết, CV chưa ghi" }));
+
+    const writeText = vi.fn(async (_text: string) => {});
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    await user.click(screen.getByRole("button", { name: "Sao chép danh sách" }));
+
+    expect(writeText).toHaveBeenCalledWith("Java");
+    expect(await screen.findByRole("button", { name: "Đã sao chép" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Danh sách bổ sung CV" })).toBeNull();
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
   });
 });

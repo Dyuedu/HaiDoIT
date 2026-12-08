@@ -55,12 +55,15 @@ class ExtractGateConfig:
 
 @dataclass(frozen=True, slots=True)
 class GateResponse:
-    """Kết quả từ cổng gọi mô hình kèm dấu vết model, prompt_version và phiên bản config."""
+    """Kết quả từ cổng gọi mô hình kèm dấu vết model, prompt_version, phiên bản config và số token (#108 AC6)."""
 
     text: str
     model: str
     prompt_version: str
     config_version: str
+    input_tokens: int | None = None
+    """Token vào nhà cung cấp báo (gồm token ghi và đọc cache); `None` khi không có `usage` (kể cả `llm_caller` của test)."""
+    output_tokens: int | None = None
 
 
 LlmCaller = Callable[[str, str], str]
@@ -196,7 +199,10 @@ def call_claude_through_gate(
     input_tokens = usage.get("input_tokens")
     if isinstance(input_tokens, int):
         input_tokens += int(usage.get("cache_creation_input_tokens") or 0) + int(usage.get("cache_read_input_tokens") or 0)
-    complete_usage(reservation, input_tokens=input_tokens, output_tokens=usage.get("output_tokens"))
+    else:
+        input_tokens = None
+    output_tokens = usage.get("output_tokens") if isinstance(usage.get("output_tokens"), int) else None
+    complete_usage(reservation, input_tokens=input_tokens, output_tokens=output_tokens)
     if payload.get("stop_reason") == "refusal":
         raise GateRefusalError("Model từ chối yêu cầu.")
     blocks = payload.get("content", [])
@@ -206,6 +212,8 @@ def call_claude_through_gate(
         model=str(payload.get("model") or cfg.model),
         prompt_version=cfg.prompt_version,
         config_version=cfg.config_version,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
     )
 
 

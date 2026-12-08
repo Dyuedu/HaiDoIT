@@ -1,0 +1,6 @@
+# Research: Đọc CV và phát hiện scan (#196)
+
+- [pypdf `_page.py` tại 9a0fdd8](https://github.com/py-pdf/pypdf/blob/9a0fdd8f657cc20f121b10a515262ccc61b6b174/pypdf/_page.py): `extract_text` chỉ xử lý toán tử chữ, không giải mã ảnh, nên trang scan (chỉ có ảnh) đọc nhanh; chi phí tăng theo số trang. Lấy: đọc từng trang lười qua `reader.pages` và dừng ở trần trang. Không lấy: OCR, vì AC chỉ yêu cầu báo trong một giây chứ không yêu cầu đọc bản scan, và OCR không chạy kịp một giây.
+- [OpenResume tại 4f8255a](https://github.com/xitanggg/open-resume/tree/4f8255a2c763479837f69f1dccf2a3338730cd79) đọc CV bằng lớp chữ của pdf.js, không OCR. Lấy ý: CV không có lớp chữ thì báo và để người dùng tự nhập. Không lấy phần dựng CV và chấm điểm.
+- [Resume-Matcher tại 959e458](https://github.com/srbhr/Resume-Matcher/tree/959e4587dab33d7ff849d822b8182e11e7669dfc) chuyển PDF/DOCX sang chữ trước khi gọi mô hình. Lấy ý: đọc chữ là bước riêng, lỗi đọc được trả sớm trước khi gọi mô hình. Không lấy: lưu CV vào cơ sở dữ liệu (trái AD-11).
+- Đo cục bộ 2026-12-08 với pypdf của repo: PDF trắng 50/200/500 trang đọc hết lần lượt 0,014/0,013/0,032 giây. Trần 10 trang giữ thời gian bất kể tệp dài bao nhiêu (giới hạn 5 MB vẫn áp trước, #140).
