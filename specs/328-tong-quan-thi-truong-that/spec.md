@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-19
 
-**Status**: Implemented, chờ merge. Test Postgres chạy trên CI. Đợt 2026-12-07 (#115, review fixes): #115 sửa 8 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
+**Status**: Implemented, chờ merge. Test Postgres chạy trên CI. Đợt 2026-12-07 (#115, review fixes): #115 sửa 8 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 10 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#328](https://github.com/Dyuedu/HaiDoIT/issues/328) — Return the market overview from the published snapshot. Task phục vụ story #326.
 

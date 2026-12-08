@@ -59,3 +59,8 @@ RED và GREEN: `specs/217-man-lo-trinh/tdd.md` (`npx vitest run` → 432 passed)
 Lý do: #182 sửa web/app/components/map/map-3d.tsx, web/lib/city-shares-view.ts để thêm nút "Xem chi tiết" và panel chi tiết thành phố. Hành vi của câu chữ trên bản đồ; nhãn mẫu nhỏ tách thành `lowSampleNoteText`, chữ giữ nguyên không đổi; không AC nào của issue này đổi.
 
 - GREEN: `cd web && npx vitest run` → 46 file, 594 passed (không RED mới: không có hành vi cũ nào đổi).
+
+
+## Đợt 2026-12-08 (#117, web)
+
+Lý do sửa: #117 sửa file web mà issue này từng đụng: `web/lib/skill-profile-view.ts` (thêm trường `pairsHref` vào `SkillProfileLine` (dựng bằng `skillPairsHref(role, skill)`); `pathHref`, `learningPathHref` không đổi); `web/tests/fr18-fr19-us-a2-ac.test.tsx` (dòng 118 của AC7 FR-22: `getByRole("link", { name: /Spring Boot/ })` thành `{ name: /lộ trình/ }` (liên kết "Hay đi cùng Spring Boot" cũng chứa tên kỹ năng); vẫn kiểm `href` là `/co-van?role=backend&level=entry&skill=spring_boot`). Hành vi và AC của issue này không đổi. RED: bản test cũ (lấy từ `origin/main`) của hai file `fr22-mo-lo-trinh-tu-ky-nang.test.tsx` và `fr18-fr19-us-a2-ac.test.tsx` chạy trên code web mới: 3 test đỏ ("Found multiple elements with the role link" ở cả hai file; "expected <a> to be null" ở dòng đã tick của fr22), đo ngày 2026-12-08. GREEN: bản đã thu hẹp xanh; `cd web && npx vitest run` toàn bộ xanh (số liệu cuối ở `specs/117-ky-nang-di-cung/tdd.md`).

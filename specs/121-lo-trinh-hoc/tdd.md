@@ -25,3 +25,7 @@
 - Test của #380 còn kỳ vọng dạng cũ (`tests/api/test_advisor_learning_path_coverage.py`) đã sửa sang `resources`.
 - Mở thử mọi URL mới: Wikipedia qua API MediaWiki, còn lại GET một lần cộng tối đa một lần thử lại; các liên kết trả 404, 403 hoặc lỗi chứng chỉ được thay trước khi ghi vào file.
 - GREEN: `pytest tests/api` toàn bộ qua (gồm `test_fr23_blurbs.py` và cổng FR-24); `tests/steps tests/db`: 270 qua; phần còn lại của `tests/`: 1346 qua; Vitest 713 qua; `tsc --noEmit`, ESLint, `ruff check` sạch; `check_gates.py` 10 cổng qua.
+
+## Đợt 2026-12-08 (#117)
+
+Lý do sửa: #117 sửa file mà issue này từng đụng (file mã/tài liệu: `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/skill-pairs` và loại `pair_share`); `docs/api/openapi.json` (thêm route và schema `skill-pairs`); `haido_api/fake_market.py` (thêm `skill_pairs` của bản giả)). Hành vi và AC của issue này không đổi. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/117-ky-nang-di-cung/tdd.md`).

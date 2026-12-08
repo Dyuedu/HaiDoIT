@@ -54,3 +54,8 @@ Lý do: #329 thêm mục toàn cảnh thị trường lên đầu `/insights` (`
 Lý do: #330 thêm thanh vào danh sách người mới, lollipop vào danh sách kỹ năng theo vai trò, bảng số cho cả hai và biểu đồ cơ cấu cấp bậc (`web/lib/newcomer-roles-view.ts`, `skill-roles-view.ts`, `market-overview-view.ts`, các component trong `web/app/components/insights/`). Chữ, số, thứ tự và luật ẩn số không đổi. Bộ quét DEC-6 trong `web/tests/fr37-newcomer-list.test.tsx` miễn thêm `table` (bảng số là ô số theo thiết kế).
 
 - RED và GREEN: `specs/330-bieu-do-nguoi-moi-ky-nang/tdd.md` (`npx vitest run` → 373 passed).
+
+
+## Đợt 2026-12-08 (#117, web)
+
+Lý do sửa: #117 sửa file web mà issue này từng đụng: `web/tests/fr18-fr19-us-a2-ac.test.tsx` (dòng 118 của AC7 FR-22: `getByRole("link", { name: /Spring Boot/ })` thành `{ name: /lộ trình/ }` (liên kết "Hay đi cùng Spring Boot" cũng chứa tên kỹ năng); vẫn kiểm `href` là `/co-van?role=backend&level=entry&skill=spring_boot`). Hành vi và AC của issue này không đổi. RED: bản test cũ (lấy từ `origin/main`) của hai file `fr22-mo-lo-trinh-tu-ky-nang.test.tsx` và `fr18-fr19-us-a2-ac.test.tsx` chạy trên code web mới: 3 test đỏ ("Found multiple elements with the role link" ở cả hai file; "expected <a> to be null" ở dòng đã tick của fr22), đo ngày 2026-12-08. GREEN: bản đã thu hẹp xanh; `cd web && npx vitest run` toàn bộ xanh (số liệu cuối ở `specs/117-ky-nang-di-cung/tdd.md`).

@@ -39,6 +39,9 @@ Tỷ trọng ngoại ngữ (#177, US-A6 #115): mỗi vai trò có một hàng ch
 đếm trên đúng các cụm đã được đếm vào `n` của ô đó. Mẫu số `n_scanned` chỉ gồm cụm có ít nhất một thành viên (thấy trong cửa sổ) có
 `languages` khác NULL và cùng `classify_version` với luật hiện hành; xem `domain/language_shares.py`.
 
+Cặp kỹ năng (#185, US-A8 #117): mỗi vai trò đủ mẫu có các hàng thưa (`n_both >= 1`) ở `stat_skill_pairs`, cùng ô entry toàn quốc, cùng quy tắc hợp và mẫu số
+`n_scanned` với `stat_skill_rates`; vai trò có `n_scanned` dưới `min_sample` không có hàng; xem `domain/skill_pairs.py`.
+
 Mọi hàng của S ghi trong một transaction. Chạy lại cho S đang `open` ra cùng hàng; S đã
 `published` hoặc `partial` thì từ chối và không ghi gì.
 """
@@ -61,6 +64,7 @@ from haido_core.domain.language_shares import aggregate_language_shares
 from haido_core.domain.languages import ABSENT, LANGUAGES, PLUS, REQUIRED
 from haido_core.domain.population import CountedPosting, window_start
 from haido_core.domain.registry import UNSTATED_WORK, Classification, PostingFacts
+from haido_core.domain.skill_pairs import aggregate_skill_pairs
 from haido_core.domain.skill_rates import aggregate_skill_rates
 from haido_core.steps.common import SnapshotClosedError, StepError, parse_snapshot_id
 from haido_core.steps.removal import applicable_removals, lock_removals, note_applied
@@ -76,6 +80,7 @@ class AggregateResult:
     sources: tuple[str, ...]
     config_version: str
     language_shares: int = 0
+    skill_pairs: int = 0
 
 
 def _code(table: dict[str, str], kind: str, name: str, label: str) -> str:
@@ -265,6 +270,19 @@ def aggregate_snapshot(
             )
         except ValueError as exc:
             raise StepError(f"Không tính được tỷ trọng ngoại ngữ của snapshot {day.isoformat()}: {exc}") from exc
+        try:
+            skill_pairs = aggregate_skill_pairs(
+                day,
+                counted,
+                aggregate.cells,
+                skills=tuple(skill.code for skill in load_seed_skills()),
+                window_days=rules.window_days,
+                level_groups=rules.level_groups,
+                min_sample=rules.min_sample,
+                vocab_version=current_vocab,
+            )
+        except ValueError as exc:
+            raise StepError(f"Không tính được cặp kỹ năng của snapshot {day.isoformat()}: {exc}") from exc
         sources = sources_in_window(day, source_rows, window_days=rules.window_days)
         snapshot_store.replace_stats(
             conn,
@@ -276,9 +294,11 @@ def aggregate_snapshot(
             skill_rates,
             theta_version=rules.theta_version,
             language_shares=language_shares,
+            skill_pairs=skill_pairs,
         )
         note_applied(conn, day, through)
     return AggregateResult(
         day, len(aggregate.cells), len(aggregate.shares), len(skill_rates), sources, rules.config_version,
         len(language_shares),
+        len(skill_pairs),
     )

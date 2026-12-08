@@ -196,3 +196,7 @@ Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô t�
 Lý do sửa: #115 sửa file mà issue này từng đụng: `haido_api/stat_market.py` (thêm `language_shares` đọc `stat_language_shares`). Hành vi và AC của issue này không đổi.
 
 Test riêng của issue này (file do issue này thêm) không đổi, nên đợt này không có RED hay GREEN riêng của issue này. Các test đó chỉ được chạy lại trong lần chạy toàn bộ cuối đợt và xanh (số liệu ở `specs/115-ngoai-ngu-theo-vai-tro/tdd.md`).
+
+## Đợt 2026-12-08 (#117)
+
+Lý do sửa: #117 sửa file mà issue này từng đụng (file mã/tài liệu: `haido_api/stat_market.py` (thêm `skill_pairs` đọc `stat_skill_pairs`)). Hành vi và AC của issue này không đổi. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/117-ky-nang-di-cung/tdd.md`).

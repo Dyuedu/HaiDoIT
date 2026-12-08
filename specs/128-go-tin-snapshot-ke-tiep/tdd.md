@@ -13,3 +13,7 @@ Kiểm ghi yêu cầu, mốc 48 giờ và ngày áp dụng trên PostgreSQL đã
 RED: CI Python tại 692b7f2 báo ba lỗi so khớp schema và một lỗi kiểm tra dọn tag image. Sau khi nhập main, test head duy nhất cũng đỏ do migration ngoại ngữ và migration ngân sách là hai head riêng.
 
 GREEN: 65 test PostgreSQL qua, gồm schema, nâng và hạ migration. Revision 0016 hợp nhất hai lịch sử migration. Test schema vẫn kiểm đủ bảng PostgreSQL và đối chiếu các bảng đã đăng ký trong SQLAlchemy metadata. Test deploy kiểm tra thêm hai image crawler theo danh sách dọn tag hiện hành.
+
+## Đợt 2026-12-08 (#117)
+
+Lý do sửa: #117 sửa file mà issue này từng đụng (file mã/tài liệu: `haido_core/steps/aggregate.py` (gọi `aggregate_skill_pairs` và ghi `stat_skill_pairs`)). Hành vi và AC của issue này không đổi. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/117-ky-nang-di-cung/tdd.md`).

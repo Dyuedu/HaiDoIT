@@ -14,6 +14,7 @@ from haido_api.schemas.skills import SkillCode
 from haido_core.domain.display_policy import DisplayState, MeasureKind
 from haido_core.domain.envelope import (
     LANGUAGE_SCANNED,
+    SKILL_COUNT,
     WORK_MODEL_STATED,
     CellId,
     Meta,
@@ -728,6 +729,114 @@ class LanguageSharesData(BaseModel):
             loi.append(f"data.n_entry phải bằng meta.cells[{self.cell_id!r}].n")
         if cell.n_by_measure.get(LANGUAGE_SCANNED) != self.n:
             loi.append(f"data.n phải bằng meta.cells[{self.cell_id!r}].n_by_measure.{LANGUAGE_SCANNED}")
+        enough = self.n >= meta.thresholds.min_sample
+        if enough != (self.status == "ok"):
+            loi.append("data.status phải là ok đúng khi n đạt meta.thresholds.min_sample")
+        return loi
+
+
+PAIR_LIMIT = 10
+"""Số cặp tối đa của `GET /api/v1/skill-pairs` (US-A8 #117), sau khi lọc."""
+
+
+class SkillRef(BaseModel):
+    """Một kỹ năng của cặp: mã và tên hiển thị (#184)."""
+
+    model_config = _CONFIG
+
+    code: SkillCode
+    """Mã kỹ năng trong bộ từ vựng, snake_case."""
+
+    name: Annotated[str, Field(min_length=1)]
+    """Tên hiển thị tiếng Việt của bộ từ vựng (`name_vi`, cùng quy tắc với `GET /api/v1/skills`)."""
+
+
+class SkillPair(BaseModel):
+    """Một cặp kỹ năng cùng nằm trong tin entry-level của vai trò (#184)."""
+
+    model_config = _CONFIG
+
+    skills: Annotated[list[SkillRef], Field(min_length=2, max_length=2)]
+    """Hai kỹ năng khác nhau. Không lọc: theo thứ tự mã. Có lọc `skill`: kỹ năng đã lọc luôn đứng đầu."""
+
+    count: Ordinal
+    """Số cụm entry-level đã quét có cả hai kỹ năng (từ 1)."""
+
+    share: Stat
+    """`kind = pair_share`, `count / data.n`. Web chỉ in, không tính (AD-22)."""
+
+
+class SkillPairsData(BaseModel):
+    """`data` của `GET /api/v1/skill-pairs` (US-A8 #117, #184)."""
+
+    model_config = _CONFIG
+
+    role: str
+    """Vai trò đã chọn."""
+
+    level: str
+    """Cấp bậc: luôn `entry` (Intern, Fresher, Junior gộp một)."""
+
+    cell_id: CellId
+    """Ô entry toàn quốc `vn.<vai trò>.entry`; mọi `Stat` của response dùng ô này."""
+
+    status: Literal["ok", "not_enough_data"]
+    """`not_enough_data` khi `n` dưới `meta.thresholds.min_sample`: `pairs` rỗng, màn ghi "Chưa đủ dữ liệu (n/min_sample)"."""
+
+    n: Ordinal
+    """Số cụm entry-level đã quét kỹ năng: mẫu số của mọi tỷ trọng, cũng là `meta.cells[cell_id].n_by_measure.skill_count`."""
+
+    n_entry: Ordinal
+    """Số tin entry-level của vai trò (`meta.cells[cell_id].n`), kể cả tin chưa quét kỹ năng."""
+
+    skill: SkillRef | None
+    """Kỹ năng đã lọc (`?skill=`), `null` khi không lọc."""
+
+    pairs: Annotated[list[SkillPair], Field(max_length=PAIR_LIMIT)]
+    """Tối đa 10 cặp, theo số cụm giảm dần rồi `(skills[0].code, skills[1].code)` tăng dần; web không sắp xếp lại. Rỗng khi
+    `not_enough_data`, hoặc khi `ok` mà chưa thấy cặp nào (ví dụ kỹ năng đã lọc không đi cùng kỹ năng nào)."""
+
+    @model_validator(mode="after")
+    def _nhat_quan(self) -> Self:
+        if self.level != "entry":
+            raise ValueError(f"level phải là 'entry', nhận {self.level!r}.")
+        if self.n > self.n_entry:
+            raise ValueError(f"n = {self.n} (tin đã quét) không được vượt n_entry = {self.n_entry} (tin entry của vai trò).")
+        if self.status == "not_enough_data" and self.pairs:
+            raise ValueError("status = not_enough_data thì pairs phải rỗng.")
+        previous: tuple[int, str, str] | None = None
+        for pair in self.pairs:
+            first, second = pair.skills[0].code, pair.skills[1].code
+            if first == second:
+                raise ValueError(f"cặp ({first}, {second}) phải gồm hai kỹ năng khác nhau.")
+            if self.skill is None:
+                if first >= second:
+                    raise ValueError(f"cặp không lọc phải theo thứ tự mã, nhận ({first}, {second}).")
+            elif first != self.skill.code:
+                raise ValueError(f"lọc theo {self.skill.code!r} thì kỹ năng đó phải đứng đầu cặp, nhận {first!r}.")
+            if not 1 <= pair.count <= self.n:
+                raise ValueError(f"count = {pair.count} của cặp ({first}, {second}) phải từ 1 đến n = {self.n}.")
+            stat = pair.share
+            if stat.kind is not MeasureKind.PAIR_SHARE or stat.cell_id != self.cell_id:
+                raise ValueError(f"share của cặp ({first}, {second}) phải là pair_share của ô {self.cell_id!r}.")
+            if stat.display is not DisplayState.SHOWN or stat.value != pair.count / self.n:
+                raise ValueError(f"share của cặp ({first}, {second}) phải là count / n, display shown.")
+            key = (-pair.count, first, second)
+            if previous is not None and key < previous:
+                raise ValueError("pairs phải theo số cụm giảm dần rồi mã kỹ năng tăng dần.")
+            previous = key
+        return self
+
+    def check_against_meta(self, meta: Meta) -> list[str]:
+        """Trạng thái và `n` cần ngưỡng và ô nên chỉ kiểm được cùng `meta` (gọi bởi `Envelope`)."""
+        cell = meta.cells.get(self.cell_id)
+        if cell is None:
+            return []  # thiếu ô là lỗi của Envelope, không báo thêm ở đây
+        loi: list[str] = []
+        if cell.n != self.n_entry:
+            loi.append(f"data.n_entry phải bằng meta.cells[{self.cell_id!r}].n")
+        if cell.n_by_measure.get(SKILL_COUNT) != self.n:
+            loi.append(f"data.n phải bằng meta.cells[{self.cell_id!r}].n_by_measure.{SKILL_COUNT}")
         enough = self.n >= meta.thresholds.min_sample
         if enough != (self.status == "ok"):
             loi.append("data.status phải là ok đúng khi n đạt meta.thresholds.min_sample")

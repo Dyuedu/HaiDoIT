@@ -79,6 +79,7 @@ from haido_api.schemas.market import (
     NewcomerRoleRow,
     NewcomerRolesData,
     SkillLabel,
+    SkillPairsData,
     SkillRateRow,
     SkillRatesData,
     SkillRoleRow,
@@ -90,6 +91,7 @@ from haido_api.schemas.posting import (
     PostingMarket,
     PostingWarnings,
 )
+from haido_api.skill_pairs import build_skill_pairs
 from haido_api.stat_path import (
     RolePath,
     load_paths,
@@ -107,6 +109,7 @@ from haido_core.db.tables import (
     stat_cells,
     stat_city_shares,
     stat_language_shares,
+    stat_skill_pairs,
     stat_skill_rates,
     stat_sources,
 )
@@ -632,6 +635,61 @@ class StatMarket:
         )
         return Envelope[LanguageSharesData](data=data, meta=meta)
 
+    def skill_pairs(self, *, role: str, skill: str | None) -> Envelope[SkillPairsData]:
+        """Cặp kỹ năng entry-level của một vai trò (#184): đọc `stat_skill_pairs` và `stat_cells` của CÙNG snapshot với `skill_rates`
+        (`_latest_with_skill_rates`), để hai route không trộn hai snapshot. Không đọc bảng tin (AD-7); thứ tự, giới hạn và bộ lọc ở
+        `build_skill_pairs`. Vai trò dưới ngưỡng không có hàng: `n_scanned` lấy từ `stat_skill_rates` của ô entry (cùng mẫu số).
+        Snapshot chưa có hàng cặp nào mà có ô entry đủ mẫu là snapshot công bố trước migration 0017: 404 `unknown_cell`."""
+        with self._db().connect() as conn:
+            latest = _latest_with_skill_rates(conn)
+            if latest is None:
+                raise UnknownCell("Chưa có snapshot nào đã công bố có cặp kỹ năng.", snapshot_date=None)
+            day: date = latest.snapshot_id
+            if not _has_skill_pairs(conn, day) and _entry_has_enough(conn, day, self._rules.min_sample):
+                raise UnknownCell("Snapshot mới nhất chưa tính cặp kỹ năng.", snapshot_date=day)
+            thresholds = self._thresholds(latest)
+            rows = _pair_rows(conn, day, role)
+            entry = _national_cells(conn, day, ENTRY).get(role)
+            scanned_rows = _entry_scanned(conn, day, role)
+            sources = _sources(conn, day)
+        if entry is None:
+            raise UnknownCell("Snapshot đã chọn không có ô entry cho vai trò đã chọn.", snapshot_date=day)
+        scanned = {n_scanned for _, _, _, n_scanned in rows}
+        if len(scanned) > 1:
+            raise RuntimeError(f"stat_skill_pairs của snapshot {day.isoformat()} sai: vai trò {role} có n_scanned khác nhau giữa các cặp.")
+        if scanned and scanned != {scanned_rows}:
+            raise RuntimeError(
+                f"stat_skill_pairs của snapshot {day.isoformat()} sai: vai trò {role} có n_scanned = {next(iter(scanned))} "
+                f"khác {scanned_rows} của stat_skill_rates ở ô entry."
+            )
+        n_scanned = scanned_rows
+        if n_scanned > entry[0]:
+            raise RuntimeError(
+                f"stat_skill_pairs của snapshot {day.isoformat()} sai: vai trò {role} có n_scanned = {n_scanned} "
+                f"lớn hơn {entry[0]} tin entry-level của ô."
+            )
+        data, cell = build_skill_pairs(
+            role=role,
+            cell_n=entry[0],
+            seniority_mix=entry[1],
+            scanned=n_scanned,
+            pairs=[(a, b, n_both) for a, b, n_both, _ in rows],
+            skill=skill,
+            min_sample=self._rules.min_sample,
+        )
+        meta = Meta(
+            snapshot_date=day,
+            snapshot_status=SnapshotStatus(latest.status),
+            sources=sources,
+            sources_failed=list(latest.sources_failed),
+            thresholds=thresholds,
+            coverage_notes=[
+                CoverageNote(code=n.code, text=n.text.replace("{n}", str(len(sources)))) for n in self._rules.coverage_notes
+            ],
+            cells={data.cell_id: cell},
+        )
+        return Envelope[SkillPairsData](data=data, meta=meta)
+
     def skill_roles(self, *, skill: str) -> Envelope[SkillRolesData]:
         rules = self._rules
         levels = rules.level_groups.get(ENTRY)
@@ -833,6 +891,40 @@ def _latest_with_language_shares(conn: Connection) -> Any:
         .limit(1)
     )
     return conn.execute(stmt).one_or_none()
+
+
+def _has_skill_pairs(conn: Connection, day: date) -> bool:
+    """Snapshot có ít nhất một hàng `stat_skill_pairs` (vai trò nào cũng được)."""
+    return conn.execute(sa.select(sa.exists().where(stat_skill_pairs.c.snapshot_id == day))).scalar_one()
+
+
+def _entry_has_enough(conn: Connection, day: date, min_sample: int) -> bool:
+    """Có ô entry toàn quốc nào của snapshot với `n_scanned >= min_sample` (khi đó `aggregate` mới đã phải ghi cặp cho vai trò đó)."""
+    r = stat_skill_rates
+    where = (
+        r.c.snapshot_id == day, r.c.branch == ALL, r.c.seniority == ENTRY, r.c.years == ANY, r.c.scope == NATIONWIDE,
+        r.c.n_scanned >= min_sample,
+    )
+    return conn.execute(sa.select(sa.exists().where(*where))).scalar_one()
+
+
+def _pair_rows(conn: Connection, day: date, role: str) -> list[tuple[str, str, int, int]]:
+    """`[(skill_a, skill_b, n_both, n_scanned)]` của vai trò, như `aggregate` đã ghi (thưa)."""
+    t = stat_skill_pairs
+    stmt = sa.select(t.c.skill_a, t.c.skill_b, t.c.n_both, t.c.n_scanned).where(t.c.snapshot_id == day, t.c.role == role)
+    return [(r.skill_a, r.skill_b, r.n_both, r.n_scanned) for r in conn.execute(stmt)]
+
+
+def _entry_scanned(conn: Connection, day: date, role: str) -> int:
+    """`n_scanned` của `stat_skill_rates` ở ô entry toàn quốc của vai trò (mẫu số của cặp); 0 khi chưa có hàng. Mọi hàng của ô cùng giá trị
+    (#101), nên đọc một hàng, không tính gộp."""
+    r = stat_skill_rates
+    stmt = (
+        sa.select(r.c.n_scanned)
+        .where(r.c.snapshot_id == day, r.c.role == role, r.c.branch == ALL, r.c.seniority == ENTRY, r.c.years == ANY, r.c.scope == NATIONWIDE)
+        .limit(1)
+    )
+    return conn.execute(stmt).scalar_one_or_none() or 0
 
 
 def _language_rows(conn: Connection, day: date, role: str) -> dict[str, tuple[int, int, int]]:

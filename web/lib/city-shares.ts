@@ -15,7 +15,8 @@ export type MeasureKind =
   | "percentile"
   | "level_share"
   | "work_model_share"
-  | "language_share";
+  | "language_share"
+  | "pair_share";
 export type SnapshotStatus = "published" | "partial";
 
 /** Một con số kèm trạng thái hiển thị và ô đã sinh ra nó. */

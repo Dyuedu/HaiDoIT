@@ -24,11 +24,13 @@ from haido_core.db.tables import (
     stat_city_shares,
     stat_job_lifecycle,
     stat_language_shares,
+    stat_skill_pairs,
     stat_skill_rates,
     stat_sources,
 )
 from haido_core.domain.aggregate import CellRow, ShareRow
 from haido_core.domain.language_shares import LanguageShareRow
+from haido_core.domain.skill_pairs import SkillPairRow
 from haido_core.domain.skill_rates import SkillRateRow
 
 
@@ -375,10 +377,12 @@ def replace_stats(
     *,
     theta_version: str,
     language_shares: Sequence[LanguageShareRow] = (),
+    skill_pairs: Sequence[SkillPairRow] = (),
 ) -> None:
-    """Ghi lại `stat_cells`, `stat_city_shares`, `stat_sources`, `stat_skill_rates` và `stat_language_shares` của S (bảng dẫn
+    """Ghi lại `stat_cells`, `stat_city_shares`, `stat_sources`, `stat_skill_rates`, `stat_language_shares` và `stat_skill_pairs` của S (bảng dẫn
     xuất, chỉ ghi khi S còn `open`). `stat_skill_rates` có khóa ngoại tới `stat_cells`: xóa trước, ghi sau.
     `stat_language_shares` (#177) thuộc cùng transaction; hàng có `n_scanned` vượt `n` của ô entry cùng vai trò bị từ chối.
+    `stat_skill_pairs` (#185) cũng cùng transaction, cùng kiểm `n_scanned` so với `n` của ô entry.
 
     `theta_version` (#102) là phiên bản θ của lần tính này, ghi vào `snapshots.theta_version`: API nhóm kỹ năng của S
     bằng θ đó, không bằng θ hiện hành.
@@ -401,6 +405,10 @@ def replace_stats(
             raise ValueError(
                 f"Tỷ trọng ngoại ngữ của vai trò {row.role}: n_scanned {row.n_scanned} vượt n của ô entry ({n})."
             )
+    for pair in skill_pairs:
+        n = entry_n.get(pair.role)
+        if n is None or pair.n_scanned > n:
+            raise ValueError(f"Cặp kỹ năng của vai trò {pair.role}: n_scanned {pair.n_scanned} vượt n của ô entry ({n}).")
     updated = conn.execute(
         sa.update(snapshots)
         .where(snapshots.c.snapshot_id == day, snapshots.c.status == "open")
@@ -410,6 +418,7 @@ def replace_stats(
         raise ValueError(f"Snapshot {day.isoformat()} không có hoặc không còn open; không ghi bảng dẫn xuất và phiên bản θ.")
     conn.execute(sa.delete(stat_skill_rates).where(stat_skill_rates.c.snapshot_id == day))
     conn.execute(sa.delete(stat_language_shares).where(stat_language_shares.c.snapshot_id == day))
+    conn.execute(sa.delete(stat_skill_pairs).where(stat_skill_pairs.c.snapshot_id == day))
     conn.execute(sa.delete(stat_cells).where(stat_cells.c.snapshot_id == day))
     conn.execute(sa.delete(stat_city_shares).where(stat_city_shares.c.snapshot_id == day))
     conn.execute(sa.delete(stat_sources).where(stat_sources.c.snapshot_id == day))
@@ -452,6 +461,22 @@ def replace_stats(
                     "config_version": config_version,
                 }
                 for r in language_shares
+            ],
+        )
+    if skill_pairs:
+        conn.execute(
+            sa.insert(stat_skill_pairs),
+            [
+                {
+                    "snapshot_id": day,
+                    "role": r.role,
+                    "skill_a": r.skill_a,
+                    "skill_b": r.skill_b,
+                    "n_both": r.n_both,
+                    "n_scanned": r.n_scanned,
+                    "vocab_version": r.vocab_version,
+                }
+                for r in skill_pairs
             ],
         )
     if skill_rates:

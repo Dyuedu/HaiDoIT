@@ -59,3 +59,5 @@ Không có vi phạm.
 `deploy/compose.loadtest.yml` chỉ đổi dòng chú thích sang `tools/loadtest/README.md`; báo cáo đo tải dời sang `docs/reports/`, lệnh trong báo cáo dùng `tools/loadtest/k6`. Xem `specs/369-gon-goc-repo/`.
 
 > Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `haido_api/fake_market.py` (thêm `language_shares` cho bản giả); `haido_api/market_source.py` (thêm phương thức `language_shares` vào giao diện); `haido_api/stat_market.py` (thêm `language_shares` đọc `stat_language_shares`). Test riêng của issue này (file do issue này thêm) không đổi. Danh sách file và task của kế hoạch này không đổi.
+
+> Đợt 2026-12-08 (#117): #117 sửa các file mà issue này từng đụng (theo plan, tasks hoặc `git log`), chỉ thêm: file mã/tài liệu: `haido_api/fake_market.py` (thêm `skill_pairs` của bản giả); `haido_api/market_source.py` (thêm phương thức `skill_pairs` vào giao diện); `haido_api/stat_market.py` (thêm `skill_pairs` đọc `stat_skill_pairs`). Danh sách file và task của kế hoạch này không đổi.

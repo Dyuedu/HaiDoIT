@@ -1222,6 +1222,111 @@
         }
       }
     },
+    "/api/v1/skill-pairs": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Các cặp kỹ năng hay nằm cùng một tin entry-level của một vai trò",
+        "description": "Tối đa 10 cặp kỹ năng cùng nằm trong tin entry-level (Intern/Fresher/Junior) của vai trò, kèm tỷ trọng tin có cả hai (US-A8 #117).\n\nMẫu là các tin đã quét kỹ năng của ô `vn.<role>.entry`: `data.n` = `meta.cells[data.cell_id].n_by_measure.skill_count`. Dưới\n`meta.thresholds.min_sample` thì `data.status = not_enough_data`, `pairs` rỗng: màn ghi \"Chưa đủ dữ liệu (n/min_sample)\". `ok` mà `pairs`\nrỗng là hợp lệ (chưa thấy cặp nào). Cặp theo số cụm giảm dần rồi mã kỹ năng; có `skill` thì kỹ năng đó luôn là `skills[0]`. Mã kỹ năng\nkhông có trong bộ từ vựng: 404 `unknown_skill`. Đọc cùng nguồn với `skill-rates` (biến `HAIDO_MARKET_SOURCE_SKILL_RATES`).",
+        "operationId": "get_skill_pairs_api_v1_skill_pairs_get",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "embedded",
+                "ai_ml",
+                "data_scientist",
+                "data_engineer",
+                "data_analyst",
+                "qa",
+                "devops",
+                "security",
+                "it_infra",
+                "mobile",
+                "frontend",
+                "backend",
+                "fullstack",
+                "ba_po_pm",
+                "ui_ux",
+                "game",
+                "other"
+              ],
+              "type": "string",
+              "description": "Mã vai trò của `config/rules.toml` (như `language-shares`), snake_case.",
+              "title": "Role"
+            },
+            "description": "Mã vai trò của `config/rules.toml` (như `language-shares`), snake_case."
+          },
+          {
+            "name": "skill",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Mã kỹ năng trong bộ từ vựng (`GET /api/v1/skills`), tối đa 40 ký tự. Có thì chỉ trả cặp có kỹ năng này, và nó đứng đầu cặp.",
+              "title": "Skill"
+            },
+            "description": "Mã kỹ năng trong bộ từ vựng (`GET /api/v1/skills`), tối đa 40 ký tự. Có thì chỉ trả cặp có kỹ năng này, và nó đứng đầu cặp."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SkillPairsData_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không có ô thống kê cho tham số đã chọn (`unknown_cell`), hoặc mã kỹ năng không có trong bộ từ vựng (`unknown_skill`, chỉ ở `skill-roles`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Tham số truy vấn thiếu hoặc sai (`invalid_query`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi máy chủ (`internal_error`, `invalid_response`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/skill-roles": {
       "get": {
         "tags": [
@@ -2213,6 +2318,25 @@
         ],
         "title": "Envelope[PostingCheckData]"
       },
+      "Envelope_SkillPairsData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SkillPairsData",
+            "description": "Phần riêng của route. Mọi con số trong đây là một `Stat`."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta",
+            "description": "Ngữ cảnh của con số: snapshot, nguồn, ngưỡng, lưu ý độ phủ, và từng ô."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[SkillPairsData]"
+      },
       "Envelope_SkillRatesData_": {
         "properties": {
           "data": {
@@ -2756,7 +2880,8 @@
           "percentile",
           "level_share",
           "work_model_share",
-          "language_share"
+          "language_share",
+          "pair_share"
         ],
         "title": "MeasureKind",
         "description": "Loại thước đo của một con số."
@@ -4562,6 +4687,114 @@
         "title": "SkillLabel",
         "description": "Kỹ năng đã dùng, để màn ghi rõ nó khớp kỹ năng nào (AC 1 của #113)."
       },
+      "SkillPair": {
+        "properties": {
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillRef"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Skills",
+            "description": "Hai kỹ năng khác nhau. Không lọc: theo thứ tự mã. Có lọc `skill`: kỹ năng đã lọc luôn đứng đầu."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count",
+            "description": "Số cụm entry-level đã quét có cả hai kỹ năng (từ 1)."
+          },
+          "share": {
+            "$ref": "#/components/schemas/Stat",
+            "description": "`kind = pair_share`, `count / data.n`. Web chỉ in, không tính (AD-22)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skills",
+          "count",
+          "share"
+        ],
+        "title": "SkillPair",
+        "description": "Một cặp kỹ năng cùng nằm trong tin entry-level của vai trò (#184)."
+      },
+      "SkillPairsData": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "Vai trò đã chọn."
+          },
+          "level": {
+            "type": "string",
+            "title": "Level",
+            "description": "Cấp bậc: luôn `entry` (Intern, Fresher, Junior gộp một)."
+          },
+          "cell_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Cell Id",
+            "description": "Ô entry toàn quốc `vn.<vai trò>.entry`; mọi `Stat` của response dùng ô này."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_enough_data"
+            ],
+            "title": "Status",
+            "description": "`not_enough_data` khi `n` dưới `meta.thresholds.min_sample`: `pairs` rỗng, màn ghi \"Chưa đủ dữ liệu (n/min_sample)\"."
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N",
+            "description": "Số cụm entry-level đã quét kỹ năng: mẫu số của mọi tỷ trọng, cũng là `meta.cells[cell_id].n_by_measure.skill_count`."
+          },
+          "n_entry": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Entry",
+            "description": "Số tin entry-level của vai trò (`meta.cells[cell_id].n`), kể cả tin chưa quét kỹ năng."
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kỹ năng đã lọc (`?skill=`), `null` khi không lọc."
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/SkillPair"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Pairs",
+            "description": "Tối đa 10 cặp, theo số cụm giảm dần rồi `(skills[0].code, skills[1].code)` tăng dần; web không sắp xếp lại. Rỗng khi\n`not_enough_data`, hoặc khi `ok` mà chưa thấy cặp nào (ví dụ kỹ năng đã lọc không đi cùng kỹ năng nào)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "level",
+          "cell_id",
+          "status",
+          "n",
+          "n_entry",
+          "skill",
+          "pairs"
+        ],
+        "title": "SkillPairsData",
+        "description": "`data` của `GET /api/v1/skill-pairs` (US-A8 #117, #184)."
+      },
       "SkillRateRow": {
         "properties": {
           "skill": {
@@ -4665,6 +4898,31 @@
         ],
         "title": "SkillRatesData",
         "description": "`data` của `GET /api/v1/skill-rates`."
+      },
+      "SkillRef": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+            "title": "Code",
+            "description": "Mã kỹ năng trong bộ từ vựng, snake_case."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name",
+            "description": "Tên hiển thị tiếng Việt của bộ từ vựng (`name_vi`, cùng quy tắc với `GET /api/v1/skills`)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "SkillRef",
+        "description": "Một kỹ năng của cặp: mã và tên hiển thị (#184)."
       },
       "SkillRoleRow": {
         "properties": {

@@ -157,6 +157,19 @@ stat_skill_rates = sa.Table(
     # #101: khóa ô là khóa ngoại tới stat_cells (migration 0009); nhóm core/common/rare không lưu.
 )
 
+stat_skill_pairs = sa.Table(
+    "stat_skill_pairs",
+    metadata,
+    sa.Column("snapshot_id", sa.Date(), sa.ForeignKey("haido.snapshots.snapshot_id"), primary_key=True),
+    sa.Column("role", sa.Text(), primary_key=True),
+    sa.Column("skill_a", sa.Text(), primary_key=True),
+    sa.Column("skill_b", sa.Text(), primary_key=True),
+    sa.Column("n_both", sa.Integer(), nullable=False),
+    sa.Column("n_scanned", sa.Integer(), nullable=False),
+    sa.Column("vocab_version", sa.Text(), nullable=False),
+    # #185: ô entry toàn quốc, số năm `any`; thưa (n_both >= 1), skill_a < skill_b. Migration 0017.
+)
+
 stat_language_shares = sa.Table(
     "stat_language_shares",
     metadata,

@@ -49,9 +49,16 @@ export function SkillList({ lines, owned, onToggle }: SkillListProps) {
                 </Link>
               )}
             </div>
-            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pl-9 text-caption sm:justify-end sm:pl-0">
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-9 text-caption sm:justify-end sm:pl-0">
               <span className={line.shareShown ? "font-mono text-mono text-text" : "text-amber"}>{line.shareText}</span>
               {line.groupText && <span className="text-text-secondary">{line.groupText}</span>}
+              <Link
+                href={line.pairsHref}
+                aria-label={`Hay đi cùng ${line.name}`}
+                className="inline-flex min-h-target items-center rounded-md text-selected underline underline-offset-4"
+              >
+                Hay đi cùng
+              </Link>
             </span>
           </li>
         );

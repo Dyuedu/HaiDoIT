@@ -21,6 +21,7 @@ TABLES = {
     "stat_skill_rates",  # #101
     "removal_requests",  # #128
     "stat_language_shares",  # #177
+    "stat_skill_pairs",  # #185
 }
 
 # These tables are accessed through explicit SQL and are not registered in tables.metadata.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Implemented, chờ review và merge. Đợt 2026-12-07 (#115, review fixes): #115 sửa 11 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
+**Status**: Implemented, chờ review và merge. Đợt 2026-12-07 (#115, review fixes): #115 sửa 11 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 13 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117, web): #117 sửa 1 file web mà issue này từng đụng (chỉ thêm; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117, fixture web): #117 thêm bốn ca `skill-pairs` vào `tests/api/test_ad17_web_fixtures.py` (chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#181](https://github.com/Dyuedu/HaiDoIT/issues/181) — Return one city's role mix and work-model share. Phục vụ story #116. Hình response, bản giả và kiểm `Envelope` do #180 định (xem `specs/180-chi-tiet-thanh-pho/spec.md`); cột kiểu làm việc của `stat_cells` do #164 ghi.
 

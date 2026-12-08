@@ -1,0 +1,28 @@
+# Implementation Plan: Kỹ năng hay đi cùng nhau (#117)
+
+**Input**: `specs/117-ky-nang-di-cung/spec.md`
+
+## Tóm tắt
+
+`aggregate` đếm theo cụm cho ô entry toàn quốc của mỗi vai trò đủ mẫu, ghi `stat_skill_pairs` (thưa). API `GET /api/v1/skill-pairs?role=[&skill=]` đọc bảng này (hoặc dữ liệu giả) qua một hàm dựng chung, sắp theo số tin, cắt 10 cặp, đặt kỹ năng đã lọc đứng đầu. Web thêm trang `/ky-nang-di-cung` và hai liên kết vào màn Hồ sơ kỹ năng.
+
+## File code
+
+- Mới (Python): `haido_core/domain/skill_pairs.py`, `haido_core/db/migrations/versions/0017_haido_skill_pairs.py`, `haido_api/skill_pairs.py`.
+- Sửa (Python): `haido_core/domain/display_policy.py` (`PAIR_SHARE`), `haido_core/domain/envelope.py` (`pair_share` là loại tỷ lệ, mẫu `skill_count`), `haido_core/db/tables.py`, `haido_core/db/snapshot_store.py`, `haido_core/steps/aggregate.py`, `haido_api/schemas/market.py`, `haido_api/market_source.py`, `haido_api/fake_market.py`, `haido_api/stat_market.py` (`_has_skill_pairs`, `_entry_has_enough`, `_entry_scanned`), `haido_api/routes/market.py`, `haido_api/fixtures/fake_market.json`, `docs/api/openapi.json`, `docs/api/envelope-meta.md`.
+- Mới (web): `web/lib/skill-pairs.ts`, `web/lib/skill-pairs-view.ts`, `web/app/ky-nang-di-cung/page.tsx`, `web/app/components/skill-pairs/*`.
+- Sửa (web): `web/app/components/skill-profile/skill-list.tsx`, `web/app/components/skill-profile/skill-profile-screen.tsx`, `web/lib/skill-profile-view.ts`; đường `/api/*` của web nếu có danh sách đường cho phép.
+
+## File test
+
+- Mới (Python): `tests/domain/test_gh117_skill_pairs_domain.py`, `tests/db/test_gh117_skill_pairs_table.py`, `tests/steps/test_gh117_skill_pairs_steps.py`, `tests/api/test_gh117_skill_pairs.py`, `tests/api/test_gh117_skill_pairs_stat.py`, `tests/tools/test_gh117_ad7.py`.
+- Sửa (Python): các `tests/db/test_*` có assert head Alembic (thành `0017_haido_skill_pairs`), `tests/db/test_ad4_snapshot_schema.py` (thêm bảng), `tests/domain/test_ad17_display_policy.py`, `tests/api/test_ad17_routes.py`, `test_ad17_meta_nguon_stat.py`, `test_ad17_ordinal_allowlist.py`.
+- Mới (web): `web/tests/gh117-skill-pairs-view.test.ts`, `web/tests/gh117-skill-pairs-screen.test.tsx` và `web/tests/fixtures/skill-pairs-{backend,backend.sql,game.not-enough,data_analyst.none}.json` (sinh từ API giả; chi tiết ở mục "Web" của `tdd.md`).
+- Sửa (web, test cũ): `web/tests/fr22-mo-lo-trinh-tu-ky-nang.test.tsx` (#153) và `web/tests/fr18-fr19-us-a2-ac.test.tsx` (#154): thu hẹp truy vấn liên kết về liên kết lộ trình (`name: /lộ trình/`), vì mỗi dòng thêm liên kết "Hay đi cùng".
+- Sửa (Python, đợt 2026-12-08): `tests/api/test_ad17_web_fixtures.py` (ca `skill-pairs`), `tests/tools/test_gh117_ad7.py` (không MAX/MIN/SUM/AVG/COUNT ở đường đọc cặp).
+
+## Rủi ro
+
+- Số cặp là O(k²) trên mỗi cụm (k = số kỹ năng của cụm, vài chục): chấp nhận được ở quy mô hiện tại.
+- Đợt 2026-12-08: API cặp dùng đúng snapshot của `skill-rates` (không còn "snapshot có cặp mới nhất"); snapshot công bố trước 0017 mà có ô entry đủ mẫu cho 404 `unknown_cell` cho tới khi `aggregate` chạy lại. `_entry_scanned` đọc một cột (không MAX), `skill_pairs` so `n_scanned` của cặp với `stat_skill_rates`.
+- `tests/db` có nhiều assert head Alembic phải sửa mỗi lần thêm migration.

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { type Profile, PROFILE_VERSION } from "@/lib/haido-keys";
@@ -7,6 +8,7 @@ import { LEVEL_ENTRY_NOTE, LEVEL_OPTIONS, ROLE_OPTIONS, levelLabel, roleLabel } 
 import { type LanguageSharesResult, fetchLanguageShares, languageSharesUrl } from "@/lib/language-shares";
 import { buildLanguageSharesView } from "@/lib/language-shares-view";
 import { skillProfileHref } from "@/lib/newcomer-roles-view";
+import { skillPairsHref } from "@/lib/skill-pairs";
 import {
   getProfileSnapshot,
   getProfileStorageBlocked,
@@ -313,6 +315,12 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
             {languagesResult === null ? LOADING : ""}
           </p>
           {languagesContent}
+          <Link
+            href={skillPairsHref(role)}
+            className="inline-flex min-h-target items-center self-start rounded-md text-body-md text-selected underline underline-offset-4"
+          >
+            Xem kỹ năng hay đi cùng nhau
+          </Link>
         </section>
       )}
     </div>

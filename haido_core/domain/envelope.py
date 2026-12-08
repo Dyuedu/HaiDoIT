@@ -100,6 +100,7 @@ _RATIO_KINDS = frozenset(
         MeasureKind.LEVEL_SHARE,
         MeasureKind.WORK_MODEL_SHARE,
         MeasureKind.LANGUAGE_SHARE,
+        MeasureKind.PAIR_SHARE,
     }
 )
 
@@ -182,12 +183,12 @@ class CellMeta(BaseModel):
 def sample_n(kind: MeasureKind, n: int, n_by_measure: Mapping[str, int]) -> int:
     """Cỡ mẫu mà `suppression_for` dùng cho một con số `kind` của ô có `n` tin (#166).
 
-    `skill_rate` có mẫu số riêng là số tin đã quét kỹ năng (`n_by_measure[SKILL_COUNT]`); thiếu khóa thì dùng `n`. Mọi
+    `skill_rate` và `pair_share` (#184) có mẫu số riêng là số tin đã quét kỹ năng (`n_by_measure[SKILL_COUNT]`); thiếu khóa thì dùng `n`. Mọi
     loại khác (`composition_share`, `level_share`, `percentile`) dùng `n` của ô, đúng như trước. `work_model_share` (#180) dùng
     `n_by_measure[WORK_MODEL_STATED]`, thiếu khóa thì dùng `n`; `language_share` (#175) dùng `n_by_measure[LANGUAGE_SCANNED]`, thiếu
     khóa thì dùng `n`.
     """
-    if kind is MeasureKind.SKILL_RATE:
+    if kind in (MeasureKind.SKILL_RATE, MeasureKind.PAIR_SHARE):
         return n_by_measure.get(SKILL_COUNT, n)
     if kind is MeasureKind.WORK_MODEL_SHARE:
         return n_by_measure.get(WORK_MODEL_STATED, n)

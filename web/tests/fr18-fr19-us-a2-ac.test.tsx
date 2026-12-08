@@ -115,7 +115,7 @@ describe("US-A2 #111 — hồ sơ kỹ năng của một vai trò ở cấp củ
     routeSkillProfile();
     await openProfile({ role: "backend", level: "entry" });
     const list = await screen.findByRole("list", { name: PROFILE_LIST });
-    const link = within(rowOf(list, "Spring Boot")).getByRole("link", { name: /Spring Boot/ });
+    const link = within(rowOf(list, "Spring Boot")).getByRole("link", { name: /lộ trình/ });
     expect(link.getAttribute("href")).toBe("/co-van?role=backend&level=entry&skill=spring_boot");
   });
 

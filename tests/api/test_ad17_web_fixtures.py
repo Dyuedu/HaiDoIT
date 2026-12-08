@@ -219,3 +219,21 @@ def test_ad17_fixture_web_khop_response_language_shares(role: str) -> None:
     assert resp.status_code == 200, resp.text
     fixture = json.loads((WEB_FIXTURES / f"language-shares-{role}.json").read_text(encoding="utf-8"))
     assert resp.json() == fixture
+
+
+SKILL_PAIRS_CASES = [
+    ("backend", None, "skill-pairs-backend.json"),  # đủ mẫu, cắt 10 cặp
+    ("backend", "sql", "skill-pairs-backend.sql.json"),  # lọc theo kỹ năng, kỹ năng đó đứng đầu
+    ("game", None, "skill-pairs-game.not-enough.json"),  # 12/30, không có cặp
+    ("data_analyst", None, "skill-pairs-data_analyst.none.json"),  # đủ mẫu, ok và rỗng
+]
+
+
+@pytest.mark.parametrize(("role", "skill", "name"), SKILL_PAIRS_CASES)
+def test_ad17_fixture_web_khop_response_skill_pairs(role: str, skill: str | None, name: str) -> None:
+    """#117, #187: `skill-pairs-*.json` là response của `GET /api/v1/skill-pairs` của API giả (không viết tay)."""
+    params = {"role": role} if skill is None else {"role": role, "skill": skill}
+    resp = TestClient(app).get("/api/v1/skill-pairs", params=params)
+    assert resp.status_code == 200, resp.text
+    fixture = json.loads((WEB_FIXTURES / name).read_text(encoding="utf-8"))
+    assert resp.json() == fixture

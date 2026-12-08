@@ -33,6 +33,10 @@ class MeasureKind(StrEnum):
     """Tỷ trọng một mức ngoại ngữ (bắt buộc, điểm cộng, không nhắc) trong số tin entry-level của vai trò (#175). Cỡ mẫu là số
     tin đã quét ngoại ngữ (`n_by_measure["language_scanned"]`), không phải `n` của ô; dưới ngưỡng là `null_data`, không có tỷ trọng."""
 
+    PAIR_SHARE = "pair_share"
+    """Tỷ trọng tin entry-level của vai trò có cả hai kỹ năng của một cặp (#184). Cỡ mẫu là số tin đã quét kỹ năng
+    (`n_by_measure["skill_count"]`, cùng mẫu số với `skill_rate`), không phải `n` của ô; dưới ngưỡng là `null_data`."""
+
 
 class DisplayState(StrEnum):
     """Trạng thái hiển thị của một con số, do `suppression_for` quyết."""
