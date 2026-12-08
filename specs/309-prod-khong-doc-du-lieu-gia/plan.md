@@ -26,3 +26,5 @@ Python 3.13, pytest, PyYAML (đã có trong test deploy của #146, #166). Khôn
 **Cập nhật 2026-11-27 (#230)**: các file sau của issue này được #230 sửa thêm, hành vi không đổi: `deploy/compose.prod.yml`, `docs/api/envelope-meta.md`. Xem `specs/230-hinh-soi-tin/plan.md`.
 
 > Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/language-shares`); `haido_api/fixtures/fake_market.json` (thêm khối `language_shares`); `haido_api/routes/market.py` (thêm route `/language-shares`). Test riêng của issue này (file do issue này thêm) không đổi. Danh sách file và task của kế hoạch này không đổi.
+
+> Đợt 2026-12-08 (#117): #117 sửa các file mà issue này từng đụng (theo plan, tasks hoặc `git log`), chỉ thêm: file mã/tài liệu: `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/skill-pairs` và loại `pair_share`); `haido_api/fixtures/fake_market.json` (thêm khóa `skill_pairs` và cập nhật `_note`); `haido_api/routes/market.py` (thêm route `/skill-pairs`). Danh sách file và task của kế hoạch này không đổi.

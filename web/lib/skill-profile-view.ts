@@ -15,6 +15,7 @@ import {
   snapshotCaption,
 } from "./city-shares-view";
 import { levelLabel, roleLabel } from "./labels";
+import { skillPairsHref } from "./skill-pairs";
 import type { SkillGroup, SkillRatesEnvelope } from "./skill-rates";
 
 /** Đường dẫn Cố vấn: màn lộ trình học (#121, #217). */
@@ -50,6 +51,8 @@ export interface SkillProfileLine {
   groupText: string | null;
   /** Lộ trình học ở kỹ năng này (#153). */
   pathHref: string;
+  /** Các cặp có kỹ năng này (#117). */
+  pairsHref: string;
 }
 
 export interface SkillProfileView {
@@ -80,6 +83,7 @@ export function buildSkillProfileView(
       shareShown,
       groupText: shareShown && row.group ? GROUP_LABELS[row.group] : null,
       pathHref: learningPathHref(data.role, data.level, row.skill),
+      pairsHref: skillPairsHref(data.role, row.skill),
     };
   });
   return {

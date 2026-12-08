@@ -16,6 +16,7 @@ from haido_api.schemas.market import (
     LanguageSharesData,
     MarketOverviewData,
     NewcomerRolesData,
+    SkillPairsData,
     SkillRatesData,
     SkillRolesData,
 )
@@ -106,6 +107,17 @@ class MarketReadModel(Protocol):
 
         Raises:
             UnknownCell: chưa có snapshot nào đọc được có số ngoại ngữ cho `role`.
+        """
+        ...
+
+    def skill_pairs(self, *, role: str, skill: str | None) -> Envelope[SkillPairsData]:
+        """Cặp kỹ năng hay cùng nằm trong tin entry-level của `role` (#184, US-A8 #117), tối đa `PAIR_LIMIT` cặp.
+
+        Ô cố định là `vn.<role>.entry`. `skill` (mã trong từ vựng, route đã kiểm) lọc cặp có kỹ năng đó và đặt nó đứng đầu cặp. Dưới `min_sample`
+        (`n_scanned` của ô) là `status = not_enough_data`, không có cặp. Chỉ đọc bảng thống kê, không đọc bảng tin (AD-7).
+
+        Raises:
+            UnknownCell: chưa có snapshot nào đọc được có tỷ lệ kỹ năng, hoặc snapshot đó chưa tính cặp mà đã có ô entry đủ mẫu.
         """
         ...
 

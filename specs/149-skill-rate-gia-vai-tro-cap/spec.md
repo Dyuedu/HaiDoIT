@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: Implemented, chờ merge. Đợt 2026-12-07 (#115, review fixes): #115 sửa 10 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
+**Status**: Implemented, chờ merge. Đợt 2026-12-07 (#115, review fixes): #115 sửa 10 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 11 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117, fixture web): #117 thêm bốn ca `skill-pairs` vào `tests/api/test_ad17_web_fixtures.py` (chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#149](https://github.com/Dyuedu/HaiDoIT/issues/149) — Extend the fake skill-rate endpoint to role and level. Phục vụ story #111 (US-A2). Bản thật là #151 (GiapPhanQuang).
 

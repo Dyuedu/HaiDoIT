@@ -59,6 +59,7 @@ from haido_api.schemas.market import (
     NewcomerRoleRow,
     NewcomerRolesData,
     SkillLabel,
+    SkillPairsData,
     SkillRateRow,
     SkillRatesData,
     SkillRoleRow,
@@ -70,6 +71,8 @@ from haido_api.schemas.posting import (
     PostingMarket,
     PostingWarnings,
 )
+from haido_api.skill_pairs import build_skill_pairs
+from haido_api.skill_pairs import cell_id_for as pair_cell_id_for
 from haido_core.config import ALL_LEVELS, load_rules
 from haido_core.domain.display_policy import DisplayState, MeasureKind, suppression_for
 from haido_core.domain.envelope import (
@@ -115,6 +118,8 @@ class FakeMarket:
         self._skill_roles: dict[str, dict[str, Any]] = raw["skill_roles"]
         # Ngoại ngữ (#175): language_shares[vai trò] = {scanned, english: {required, plus}, japanese: {...}}; ô entry là `vn.<vai trò>.entry`.
         self._language_shares: dict[str, dict[str, Any]] = raw["language_shares"]
+        # Cặp kỹ năng (#184): skill_pairs[vai trò] = [{skills: [a, b] (a < b), count}]; mẫu số là n_by_measure.skill_count của ô `vn.<vai trò>.entry`.
+        self._skill_pairs: dict[str, list[dict[str, Any]]] = raw["skill_pairs"]
         # Chi tiết thành phố (#180): city_detail[thành phố][cấp[.y<N>]] là số đếm thô của các ô; thành phố khác là `unknown_cell`.
         self._city_detail: dict[str, dict[str, list[dict[str, Any]]]] = {
             k: v for k, v in raw["city_detail"].items() if not k.startswith("_")
@@ -392,6 +397,23 @@ class FakeMarket:
         )
         meta = self._meta([], {}).model_copy(update={"cells": {data.cell_id: cell_meta}})
         return Envelope[LanguageSharesData](data=data, meta=meta)
+
+    def skill_pairs(self, *, role: str, skill: str | None) -> Envelope[SkillPairsData]:
+        raw = self._skill_pairs.get(role)
+        cell = self._cells.get(pair_cell_id_for(role))
+        if raw is None or cell is None:
+            raise UnknownCell("Không có ô thống kê nào cho vai trò đã chọn.", snapshot_date=self._snapshot_date)
+        data, cell_meta = build_skill_pairs(
+            role=role,
+            cell_n=cell["n"],
+            seniority_mix=cell["seniority_mix"],
+            scanned=self._sample(pair_cell_id_for(role)),
+            pairs=[(p["skills"][0], p["skills"][1], p["count"]) for p in raw],
+            skill=skill,
+            min_sample=self._thresholds.min_sample,
+        )
+        meta = self._meta([], {}).model_copy(update={"cells": {data.cell_id: cell_meta}})
+        return Envelope[SkillPairsData](data=data, meta=meta)
 
     def skill_roles(self, *, skill: str) -> Envelope[SkillRolesData]:
         entry = self._skill_roles.get(skill)

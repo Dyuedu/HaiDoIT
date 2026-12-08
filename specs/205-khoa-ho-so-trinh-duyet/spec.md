@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-11
 
-**Status**: Implemented. Cập nhật 2026-11-13 theo #283: `skills_seed.json` có 225 mã (100 mã cũ giữ nguyên), `version` `seed-2026-11-13`, thêm `composites` và `scan_skip` cho bộ quét JD. Cập nhật 2026-11-23 theo #278: 265 mã (225 mã cũ giữ nguyên), `version` `seed-2026-11-23`. Mọi scenario của #205 vẫn đúng. Cập nhật 2026-12-02 theo #200: thêm khóa `haido:cv-gaps` vào danh sách khóa đóng (năm khóa). Đợt 2026-12-07 (#115, review fixes): #115 sửa 6 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
+**Status**: Implemented. Cập nhật 2026-11-13 theo #283: `skills_seed.json` có 225 mã (100 mã cũ giữ nguyên), `version` `seed-2026-11-13`, thêm `composites` và `scan_skip` cho bộ quét JD. Cập nhật 2026-11-23 theo #278: 265 mã (225 mã cũ giữ nguyên), `version` `seed-2026-11-23`. Mọi scenario của #205 vẫn đúng. Cập nhật 2026-12-02 theo #200: thêm khóa `haido:cv-gaps` vào danh sách khóa đóng (năm khóa). Đợt 2026-12-07 (#115, review fixes): #115 sửa 6 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 6 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117, fixture web): #117 thêm bốn ca `skill-pairs` vào `tests/api/test_ad17_web_fixtures.py` (chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#205](https://github.com/Dyuedu/HaiDoIT/issues/205) — The browser profile keys and the skill-code format are agreed, with a seed skill list, because #111, #121, #122, #123, and #124 all read the profile. Phục vụ story #120.
 

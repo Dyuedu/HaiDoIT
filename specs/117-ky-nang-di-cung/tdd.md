@@ -1,0 +1,121 @@
+# TDD: Kỹ năng hay đi cùng nhau (#117)
+
+## Lệnh test
+
+```bash
+export HAIDO_TEST_DATABASE_URL=postgresql+psycopg://<user>:<mật khẩu>@127.0.0.1:5433/haido_test   # cổng 5433, DB haido_test
+uv run pytest -q tests/domain/test_gh117_skill_pairs_domain.py tests/db/test_gh117_skill_pairs_table.py \
+  tests/steps/test_gh117_skill_pairs_steps.py tests/api/test_gh117_skill_pairs.py tests/api/test_gh117_skill_pairs_stat.py \
+  tests/tools/test_gh117_ad7.py
+```
+
+Chạy riêng từng nhóm: `tests/api`, `tests/steps tests/db`, phần còn lại (`--ignore` ba nhóm trên); không chạy hai pytest cùng lúc vì dùng chung `haido_test`.
+
+## Danh sách hành vi
+
+1. Quy tắc hợp: hai tin của một cụm góp kỹ năng cho cùng một cụm; cụm đếm một lần cho một cặp (`test_ad5_gh117_quy_tac_hop_*`).
+2. Mẫu số là cụm đã quét (cụm `None` không vào), bằng `n_scanned` của `skill_rates` ở cùng ô; chỉ mã trong từ vựng (`test_ad5_gh117_dem_cum_*`, `*_mau_so_bang_n_scanned_*`).
+3. Cặp có `a < b` theo điểm mã (`ab_testing` trước `abap`); lưu thưa (`n_both >= 1`); chỉ nhóm `entry`; vai trò `all` không có hàng.
+4. Vai trò có `n_scanned` dưới `min_sample` không có hàng; đúng 30 thì có; ngưỡng tính trên cụm đã quét, không trên `n` của ô (`test_ad17_gh117_*` ở domain).
+5. `n` của ô lệch số cụm đếm lại thì `ValueError`.
+6. Bảng `stat_skill_pairs`: cột, CHECK (thứ tự, thưa, `n_both <= n_scanned`), khóa chính, migration 0017 là head, hạ cấp và nâng lại.
+7. `aggregate` ghi bảng trong cùng transaction, chạy lại ra cùng hàng, publish giữ nguyên.
+8. API (giả và thật): thứ tự `count` giảm dần rồi mã; tối đa 10 cặp; lọc theo `skill` đặt kỹ năng đó đứng đầu và vẫn cắt 10; mã lạ 404 `unknown_skill`; vai trò lạ, `all`, mã sai khuôn 422; `not_enough_data` với `pairs = []`; `ok` rỗng; chưa có snapshot cặp 404 `unknown_cell`; snapshot `open` không đọc được; hàng hỏng `n_scanned > n` là 500.
+9. AD-17: mọi `Stat` là `pair_share` cùng ô, `display` khớp `suppression_for` trên `skill_count`; `meta.cells[...].n_by_measure.skill_count = data.n`.
+10. AD-7: API chỉ đọc `stat_*` (không đụng `job_*`), chỉ `stat_market.py` nhắc bảng, không `GROUP BY`/`COUNT`.
+11. Web: xem mục "Web".
+
+## RED (2026-12-08)
+
+Chạy thật, code chưa có.
+
+- Không cần Postgres, ba file: `tests/domain/test_gh117_skill_pairs.py` (khi đó chưa đổi tên), `tests/domain/test_ad17_display_policy.py`, `tests/api/test_gh117_skill_pairs.py`: **3 errors khi collection** (không có `haido_core.domain.skill_pairs`; không có `MeasureKind.PAIR_SHARE`; `KeyError: 'skill_pairs'` ở fixture).
+- Có Postgres (`tests/db`, `tests/steps/test_gh117_skill_pairs_steps.py`, `tests/api/test_gh117_skill_pairs_stat.py`, `test_ad17_meta_nguon_stat.py`, `test_ad17_routes.py`, `tests/tools/test_gh117_ad7.py`): **34 failed, 202 passed**. Đỏ vì: bảng `stat_skill_pairs` chưa có (4 test của `test_gh117_skill_pairs_table.py`, 10 của `test_gh117_skill_pairs_stat.py`, 3 của steps, 2 của `test_gh117_ad7.py`), head Alembic vẫn là `0016_merge_user_data_language` (các test head đã sửa thành 0017 trong `tests/db`), route `/api/v1/skill-pairs` chưa có (3 test `test_ad17_meta_nguon_stat.py`, 4 test `test_ad17_routes.py` gồm 3 mục `skill-pairs`). Năm dòng đầu của danh sách đỏ lúc đó bị cắt khỏi đầu ra; đã đo lại thật ở "Đợt 2026-12-08 sửa review" (mục RED trung thực): đó là các test head Alembic ở `tests/db`.
+- Sau khi có module và route (chưa sửa fixture khớp mọi nơi): `tests/api/test_gh117_skill_pairs.py` còn **1 failed** (route chấp nhận tham số lạ `level`; test sai quy ước, xem quyết định 10 của `spec.md`, đã bỏ assert đó) và **1 failed** (`c.code` trên dict, lỗi của test), `tests/tools/test_gh117_ad7.py` **1 failed** (docstring `market_source.py` nhắc tên bảng; đổi lời).
+- Sau khi nối đủ: `tests/api/test_gh117_skill_pairs_stat.py::test_ad17_gh117_gioi_han_10_cap` đỏ vì test chèn cặp sai thứ tự mã (CHECK chặn), `tests/db/test_ad4_snapshot_schema.py` **2 failed** (thiếu `stat_skill_pairs` trong tập bảng), `test_ad17_openapi_da_commit_khop_voi_code` **1 failed** (cần sinh lại `docs/api/openapi.json`). Đã sửa cả ba.
+
+## GREEN (2026-12-08)
+
+- Nhóm riêng của #117: xanh (xem bốn dòng dưới).
+- `tests/api`: **1543 passed**.
+- `tests/steps tests/db`: **277 passed**.
+- Phần còn lại (`tests` bỏ `api`, `steps`, `db`): lần đầu **1 failed, 1361 passed**: `tests/tools/test_gh342_loadtest_seed.py` đỏ vì CHECK `skill_a < skill_b` so theo locale của DB (`ab_testing` đứng sau `abap` trong Postgres, nhưng `sorted()` của Python cho `ab_testing` trước). Sửa: CHECK dùng `COLLATE "C"` (migration 0017, chưa phát hành), thêm ca `ab_testing`/`abap` vào `test_gh117_check_chan_hang_sai` và `test_ad5_gh117_thu_tu_a_b_la_thu_tu_diem_ma_khong_theo_locale`. Sau sửa: `tests/tools` **229 passed** cùng `tests/db/test_gh117_skill_pairs_table.py`.
+- `uv run ruff check haido_api haido_core tests`: All checks passed.
+- `tools/gates/check_gates.py --require AD-1 AD-17 AD-25 AD-2 AD-7 FR-25/31/47 AD-11 FR-22 FR-24`: 10 pass (lần đầu FR-25/31/47 đỏ vì chữ "tin giảm" trong docstring route khớp cụm cấm "tin giả"; đổi thành "số cụm giảm dần").
+- GREEN cuối cùng sau mọi sửa: sau mọi sửa chạy lại `tests/api` (1543 passed, trước khi đổi CHECK sang `COLLATE "C"`; API không đọc CHECK), rồi `tests/steps tests/db tests/tools tests/domain`: 1175 passed, 1 failed (`test_gh164_work_model_steps.py::test_gh164_aggregate_bon_so_cong_bang_n_va_null_la_unstated`, chạy riêng 8 passed, không lặp lại; chạy lại cả `tests/steps`: 174 passed). Phần còn lại ngoài các nhóm trên (`tests/core`, `tests/deploy`, file gốc) xanh trong lần chạy phần còn lại (1361 passed, ngoài test loadtest đã sửa). Không test nào bị bỏ qua (skipped 0).
+
+## Đợt sửa các issue cũ
+
+Mã và test dùng chung của các issue cũ (100 đến 371) được sửa chỉ để thêm: danh sách ở `plan.md` của từng issue, kèm một mục "Đợt 2026-12-08 (#117)" ở `tdd.md` của từng issue. Phần web (đợt sửa review) thêm mục "Đợt 2026-12-08 (#117, web)" cho 22 issue có thư mục `specs/` (102, 103, 106, 115, 144, 147, 151, 152, 153, 154, 163, 170, 180, 181, 206, 207, 210, 211, 217, 280, 285, 324), và mục "(#117, fixture web)" cho 13 issue. Hai test cũ thật sự bị sửa assertion: `fr22-mo-lo-trinh-tu-ky-nang` (#153) và `fr18-fr19-us-a2-ac` (#154); AC của các issue cũ không đổi.
+
+## Web
+
+Lệnh test: `cd web && npx vitest run tests/gh117` (toàn bộ: `npx vitest run`).
+
+## Danh sách hành vi
+View (`tests/gh117-skill-pairs-view.test.ts`, 12 test):
+- AC1: dòng "<A> + <B>", "46,1% tin có cả hai (41/89)", đúng thứ tự và số dòng của API (tối đa 10); heading "Kỹ năng hay đi cùng nhau"; dòng phụ "Trong 89 tin entry-level (Intern, Fresher, Junior) của Backend".
+- ad22: sửa share/count/thứ tự trong reply thì chữ đổi theo, không chia lại, không sắp xếp lại; share `null_data` in "Chưa đủ dữ liệu (41/89)".
+- AC2: `not_enough_data` -> "Chưa đủ dữ liệu (20/30)", không dòng nào.
+- AC3: lọc theo react -> heading "Kỹ năng hay đi cùng React", dòng chỉ ghi kỹ năng còn lại, `allPairsHref` bỏ `skill`, `backHref` về `/ho-so-ky-nang?role=backend`; không lọc thì không có `allPairsHref`.
+- ok + rỗng -> "Chưa thấy cặp nào trong dữ liệu hiện có.".
+- Không chữ nào trong view chứa cụm cấm của hợp đồng (4 fixture).
+- `skillPairsUrl`, `skillPairsHref`.
+- `fetchSkillPairs`: envelope đúng -> ok; `n_by_measure.skill_count` lệch `data.n` -> unreadable; dưới ngưỡng mà có cặp -> unreadable; lọc mà `skills[0]` khác kỹ năng lọc -> unreadable; lỗi `unknown_cell` -> error, `retryable: false`.
+
+Màn (`tests/gh117-skill-pairs-screen.test.tsx`, 13 test):
+- AC1 (danh sách, thứ tự, dòng phụ, link về hồ sơ, request `{role}`), ad22 (số trên màn là số API), nguồn/ngày/ghi chú meta, cụm cấm không xuất hiện trên màn.
+- AC2: `pairs-not-enough` "Chưa đủ dữ liệu (20/30)", không list, không `\d,\d%`.
+- AC3: `?skill=react` gọi API có `skill`, heading, dòng là kỹ năng còn lại, link "Xem mọi cặp của vai trò"; lọc không có cặp -> câu rỗng.
+- Vai trò lạ / thiếu: câu báo, link "Hồ sơ kỹ năng", không gọi API, không in mã lạ.
+- Lỗi mạng -> "Thử lại" -> tải lại (2 request); `unknown_cell` không có nút thử lại.
+- AC3 từ hồ sơ kỹ năng: mỗi dòng có link "Hay đi cùng" -> `/ky-nang-di-cung?role=backend&skill=java`, tick và "Xem lộ trình học" còn; link "Xem kỹ năng hay đi cùng nhau" -> `/ky-nang-di-cung?role=backend`.
+
+## RED (đã chạy thật)
+`npx vitest run tests/gh117` trước khi có code: 2 file fail, 0 test chạy (25 test được viết: 12 + 13). Lý do: `Failed to resolve import "@/lib/skill-pairs"` và `@/app/ky-nang-di-cung/page` (module chưa tồn tại). Lưu ý: RED ở mức không nạp được module, chưa phải từng assertion.
+
+## GREEN
+Sau khi thêm `lib/skill-pairs.ts`, `lib/skill-pairs-view.ts`, trang, màn, link ở hồ sơ kỹ năng: `npx vitest run tests/gh117` -> 2 file, 25/25 pass.
+
+## Đợt sửa test cũ (ghi rõ, không phải RED mới của #117)
+Thêm link "Hay đi cùng" vào mỗi dòng làm 3 assertion của `tests/fr22-mo-lo-trinh-tu-ky-nang.test.tsx` (#153) hỏng, vì chúng đòi dòng đã tick "không có link nào" và dòng chưa tick "đúng một link" (`queryByRole("link")` rộng). Chạy toàn bộ: 3 fail (2 test-case trên + 1 ở `fr18-fr19-us-a2-ac.test.tsx` do tên link bị gắn thêm chữ sr-only, đã bỏ chữ đó). AC của #153 (không có liên kết LỘ TRÌNH ở dòng đã tick) vẫn đúng; đã thu hẹp 3 assertion ở dòng 53, 64, 66 để chỉ xét link tên /lộ trình/. Sau đó toàn bộ: 58 file, 738/738 pass.
+
+## Kiểm toàn bộ (trong `web/`)
+- `npx vitest run`: 58 file, 738 test pass.
+- `npx tsc --noEmit`: sạch.
+- `npm run lint`: sạch.
+- `npm run build`: thành công, có route `/ky-nang-di-cung`.
+- `web/tsconfig.tsbuildinfo` đã revert.
+
+
+## Đợt 2026-12-08 sửa review
+
+Lệnh: như mục "Lệnh test" (Python), `cd web && npx vitest run` (web). Postgres `haido_test` cổng 5433.
+
+### Hành vi sửa và RED/GREEN
+
+1. **Cùng snapshot với `skill-rates`**: `skill_pairs` dùng `_latest_with_skill_rates`; có hàng cặp ở snapshot đó thì phục vụ; không có hàng nào mà có ô entry `n_scanned >= min_sample` thì 404 `unknown_cell`; không thì phục vụ. Test mới (hàng thật ở hai snapshot): `test_ad17_gh117_cung_snapshot_voi_skill_rates_khong_tron_hai_snapshot`, `..._snapshot_moi_nhat_chua_tinh_cap_va_co_o_du_mau_thi_404_...`, `..._khong_o_nao_du_mau_va_khong_cap_thi_phuc_vu_not_enough_data`.
+2. **`n_scanned` khớp `stat_skill_rates`**, `_entry_scanned` đọc một cột `.limit(1)` thay `MAX`: `test_ad17_gh117_n_scanned_cua_cap_lech_skill_rates_la_loi_may_chu`; `test_ad7_gh117_duong_doc_cap_khong_dung_max_min_sum_avg_count_hay_group_by` (AST từng hàm của đường đọc cặp).
+3. **Mã đã lưu ngoài từ vựng**: bỏ cặp, ghi cảnh báo, không 500: `test_ad17_gh117_ma_ky_nang_cu_ngoai_tu_vung_bi_bo_khong_lam_500`.
+4. **Web chọn kỹ năng khác mã lọc**: `ad17 gh117 ac3: lọc thì dòng ghi kỹ năng khác với kỹ năng lọc...`.
+5. **Tên truy cập** `Hay đi cùng <kỹ năng>`: assert `getByRole("link", { name: "Hay đi cùng Java" })` trong `ad17 gh117 ac3: mỗi dòng kỹ năng...`.
+6. **Fixture web sinh từ API giả**: `test_ad17_fixture_web_khop_response_skill_pairs` (4 ca); bốn file `skill-pairs-*.json` mới thay bốn file viết tay; test web đọc theo (không đủ dữ liệu: "Chưa đủ dữ liệu (12/30)").
+7. **Mã trong tên test**: mọi test gh117 (Python và web) mang `ad4`/`ad5`/`ad7`/`ad17`/`ad22`/`ad25`; spec không còn nhắc `web/tests/gh186-*`.
+
+RED thật (chạy trước khi sửa mã, Postgres thật):
+- Python: `tests/tools/test_gh117_ad7.py tests/api/test_gh117_skill_pairs_stat.py tests/api/test_gh117_skill_pairs.py tests/db/test_gh117_skill_pairs_table.py`: **6 failed, 28 passed**: một test AD-7 (`func.max` ở `_entry_scanned`), `n_scanned` lệch (được chấp nhận 200), cùng snapshot (rơi về snapshot cũ), 404 trước 0017 (phục vụ snapshot cũ), `not_enough_data` ở snapshot mới (trước đó 404), mã ngoài từ vựng (500). (Lần chạy đầu của bộ này có 5 failed vì regex AD-7 bị hỏng bởi `` trong script sinh file; đã sửa trước khi tính RED.)
+- Fixture: `tests/api/test_ad17_web_fixtures.py -k skill_pairs`: **4 failed** (chưa có file fixture khớp), sau khi sinh file: 53 passed.
+- Web: `npx vitest run tests/gh117`: **1 failed** (kỹ năng khác mã lọc: hàng hiện "SQL" thay vì kỹ năng kia khi `skills` đảo chỗ); khi bỏ tạm `aria-label` khỏi `skill-list.tsx`: **1 failed** (không có link tên "Hay đi cùng Java").
+- Test cũ chạy trên mã web mới: `fr22-mo-lo-trinh-tu-ky-nang` (bản `origin/main`) và `fr18-fr19-us-a2-ac` (bản `origin/main`): **3 failed, 12 passed** ("Found multiple elements with the role link"; "expected <a> to be null"), sau đó thu hẹp truy vấn về `name: /lộ trình/` (dòng 49, 53, 64, 66 của fr22; dòng 118 của fr18): xanh.
+
+### RED trung thực của test head Alembic
+
+Chép bản `origin/main` của 9 file test (`test_ad4_snapshot_schema`, `test_dat20_stat_tables`, `test_dat29_stat_skill_rates`, `test_fr33_stat_city_shares_level`, `test_fr33_stat_years`, `test_gh115_language_columns`, `test_gh164_work_model_columns`, `test_gh283_facts_labels`, `test_gh285_fact_city`) vào thư mục tạm ngoài cây và chạy với cây hiện tại (`PYTHONPATH=. uv run pytest <thư mục> -c pyproject.toml --rootdir . --import-mode=importlib`): **10 failed, 55 passed**. 8 test head Alembic đỏ vì `['0017_haido_skill_pairs'] == ['0016_merge_user_data_language']` sai; 2 test của `test_ad4_snapshot_schema` đỏ vì tập bảng thiếu `stat_skill_pairs`. Vậy 5 dòng bị cắt của lần RED đầu đúng là các test head này; các ghi chú ở 38 issue cũ (8 test head, "không test nào đỏ vì hành vi đổi") đúng nên không sửa lời.
+
+### GREEN
+
+- `tests/api`: **1552 passed** (128 s).
+- `uv run pytest -q tests/steps tests/db tests/tools tests/domain | tail -15` (chạy lại đúng lệnh này một lần): **1177 passed, 1 warning in 605,60 s**. `test_gh164_work_model_steps.py::test_gh164_aggregate_bon_so_cong_bang_n_va_null_la_unstated` không lỗi lại lần này, nên chưa tái hiện được lần đỏ trước (một lần đỏ, một lần xanh, chưa tìm ra nguyên nhân; không có traceback lần này).
+- Phần còn lại (`tests` bỏ `api`, `steps`, `db`, `tools`, `domain`): **464 passed** (81 s).
+- Web: `npx vitest run`: 58 file, **739 passed**; `npx tsc --noEmit` sạch; `npm run lint` sạch; `npm run build` thành công; `web/tsconfig.tsbuildinfo` đã revert.
+- `uv run ruff check haido_api haido_core tests`: All checks passed. `tools/gates/check_gates.py`: 10 gates, 10 pass. `docs/api/openapi.json`: sinh lại bằng `HAIDO_UPDATE_OPENAPI=1`, không đổi thêm ở đợt này.

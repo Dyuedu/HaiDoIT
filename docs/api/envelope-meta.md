@@ -36,7 +36,7 @@ kỹ năng). Giao diện dựng trên dữ liệu giả hôm nay chạy được
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
 | `value` | số thực hoặc `null` | Chưa làm tròn. Tỷ lệ, tỷ trọng là 0–1; giao diện tự làm tròn khi hiển thị, đúng một lần |
-| `kind` | `composition_share` · `skill_rate` · `percentile` · `level_share` · `work_model_share` · `language_share` | Loại thước đo |
+| `kind` | `composition_share` · `skill_rate` · `percentile` · `level_share` · `work_model_share` · `language_share` · `pair_share` | Loại thước đo |
 | `display` | `shown` · `low_sample_shown` · `null_data` | Cách hiển thị, xem bảng dưới |
 | `cell_id` | chuỗi | Mã ô, opaque. Chỉ dùng để tra `meta.cells` |
 
@@ -65,7 +65,7 @@ kỹ năng). Giao diện dựng trên dữ liệu giả hôm nay chạy được
 | `n` | Số tin của ô |
 | `fallback_label` | Câu giải thích khi số lấy từ ô rộng hơn ô người dùng chọn; `null` nếu không quay về |
 | `seniority_mix` | Số tin theo cấp bậc chi tiết, ví dụ `{"intern": 13, "fresher": 7, "junior": 32}` |
-| `n_by_measure` | Số tin có giá trị của từng thước đo: `skill_count`, `experience_years`, `salary`, `work_model_stated` (#180). `skill_count` (số tin đã quét kỹ năng, `n_scanned` của #101) là cỡ mẫu của mọi `Stat` `kind = skill_rate`: `display` của chúng khớp `suppression_for` trên `skill_count`, thiếu khóa thì trên `n`. `work_model_stated` (số tin có ghi kiểu làm việc, `remote + hybrid + onsite`, nhỏ hơn hoặc bằng `n`) là cỡ mẫu của mọi `Stat` `kind = work_model_share`: `display` của chúng khớp `suppression_for` trên `work_model_stated`; khi `work_model.status = measured`, ô `work_model.cell_id` bắt buộc có khóa này (Envelope và web đều kiểm). `language_scanned` (số tin entry-level đã quét ngoại ngữ, nhỏ hơn hoặc bằng `n`, #175) là cỡ mẫu của mọi `Stat` `kind = language_share`: `display` của chúng khớp `suppression_for` trên `language_scanned`. Loại khác (`composition_share`, `level_share`, `percentile`) xét `n` |
+| `n_by_measure` | Số tin có giá trị của từng thước đo: `skill_count`, `experience_years`, `salary`, `work_model_stated` (#180). `skill_count` (số tin đã quét kỹ năng, `n_scanned` của #101) là cỡ mẫu của mọi `Stat` `kind = skill_rate` và `kind = pair_share` (#184): `display` của chúng khớp `suppression_for` trên `skill_count`, thiếu khóa thì trên `n`. `work_model_stated` (số tin có ghi kiểu làm việc, `remote + hybrid + onsite`, nhỏ hơn hoặc bằng `n`) là cỡ mẫu của mọi `Stat` `kind = work_model_share`: `display` của chúng khớp `suppression_for` trên `work_model_stated`; khi `work_model.status = measured`, ô `work_model.cell_id` bắt buộc có khóa này (Envelope và web đều kiểm). `language_scanned` (số tin entry-level đã quét ngoại ngữ, nhỏ hơn hoặc bằng `n`, #175) là cỡ mẫu của mọi `Stat` `kind = language_share`: `display` của chúng khớp `suppression_for` trên `language_scanned`. Loại khác (`composition_share`, `level_share`, `percentile`) xét `n` |
 | `insufficient_by_measure` | `true` khi thước đo đó dưới ngưỡng. Phân vị lương xét `n_by_measure.salary`, không xét `n` |
 
 Mã vai trò, cấp bậc, thành phố, nhóm kỹ năng hiện là chuỗi tạm (`ai_ml`, `entry`, `ha_noi`, `core`…);
@@ -654,6 +654,39 @@ với `skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`; bản giả đọc `lang
 - Ba tỷ trọng của một ngôn ngữ cộng đúng 1,0. Máy chủ chia phần trăm nguyên theo phần dư lớn nhất (`apportion_percent`, hòa thì thứ tự bắt buộc,
   điểm cộng, không nhắc), rồi `share_values` đặt `value = phần trăm / 100`, chỉnh phần lớn nhất vài ulp khi cộng số thực lệch 1,0 (42 bộ trong 5151). Web chỉ in.
 - Tin nêu ngôn ngữ là điểm cộng nằm ở `plus`, không ở `required`; một lượt nhắc bắt buộc ở bất kỳ đâu trong tin thì cả tin là `required`.
+
+## `GET /api/v1/skill-pairs?role=[&skill=]` (US-A8 #117, #184)
+
+Các cặp kỹ năng hay nằm cùng một tin entry-level (Intern, Fresher, Junior) của một vai trò, kèm tỷ trọng tin có cả hai. Đọc cùng nguồn với
+`skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`; bản giả đọc `skill_pairs` của `fake_market.json`, bản thật đọc `stat_skill_pairs`). `role` là mã
+của `config/rules.toml` (không có `all`); mã lạ là 422. `skill` (tùy chọn) là mã trong bộ từ vựng; mã không có trong bộ là 404 `unknown_skill`.
+
+```json
+{
+  "data": {
+    "role": "backend", "level": "entry", "cell_id": "vn.backend.entry", "status": "ok", "n": 52, "n_entry": 52,
+    "skill": null,
+    "pairs": [
+      { "skills": [ { "code": "java", "name": "Java" }, { "code": "spring_boot", "name": "Spring Boot" } ],
+        "count": 26,
+        "share": { "value": 0.5, "kind": "pair_share", "display": "shown", "cell_id": "vn.backend.entry" } }
+    ]
+  },
+  "meta": { "cells": { "vn.backend.entry": { "n": 52, "n_by_measure": { "skill_count": 52 }, "insufficient_by_measure": { "skill_count": false } } }, "…": "…" }
+}
+```
+
+- `data.n` là số cụm entry-level đã quét kỹ năng, mẫu số của mọi tỷ trọng (`share.value = count / n`); `Ordinal`, bằng
+  `meta.cells[cell_id].n_by_measure.skill_count` và bằng `n_scanned` của `stat_skill_rates` ở ô entry cùng vai trò (cùng quy tắc hợp: một cụm có kỹ năng
+  khi bất kỳ tin nào của cụm nhắc). `data.n_entry` là `meta.cells[cell_id].n`; `Envelope` kiểm cả hai.
+- `pairs` tối đa 10 (`PAIR_LIMIT`), theo `count` giảm dần rồi `(skills[0].code, skills[1].code)` tăng dần; web không sắp xếp lại. Không lọc thì
+  `skills[0].code < skills[1].code`. Có `skill` thì chỉ trả cặp có kỹ năng đó và nó luôn là `skills[0]`; `data.skill` lặp lại kỹ năng đã lọc.
+- `status = ok` khi `n >= meta.thresholds.min_sample`; dưới ngưỡng là `not_enough_data`, `pairs` rỗng, không tỷ trọng nào, màn ghi
+  "Chưa đủ dữ liệu (n/min_sample)". `ok` mà `pairs` rỗng là hợp lệ (chưa thấy cặp nào, hoặc kỹ năng đã lọc không đi cùng kỹ năng nào).
+- Cùng snapshot với `skill-rates` (snapshot đọc được mới nhất có tỷ lệ kỹ năng), không trộn hai snapshot. Snapshot đó chưa có hàng cặp nào mà
+  có ô entry với `n_scanned >= min_sample` (công bố trước migration 0017): 404 `unknown_cell`. Không có ô nào đủ mẫu thì vẫn trả 200
+  (`not_enough_data` hoặc `ok` rỗng). Vai trò có hàng cặp mà `n_scanned` khác `stat_skill_rates` ở ô entry: lỗi máy chủ.
+- `skills[].name` là tên tiếng Việt của bộ từ vựng (`name_vi`).
 
 ## Sinh lại `openapi.json`
 

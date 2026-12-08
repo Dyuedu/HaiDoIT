@@ -27,6 +27,7 @@ REAL = {
     "/api/v1/market-overview",  # #328: đọc cùng nguồn với newcomer-roles
     "/api/v1/posting-check",  # #234: `skill_rates` của cùng ô qua build_match
     "/api/v1/language-shares",  # #175: đọc stat_language_shares, cùng nguồn với skill-rates
+    "/api/v1/skill-pairs",  # #184: đọc stat_skill_pairs, cùng nguồn với skill-rates
 }
 NOT_READY_ROLE = next(role for role in sorted(RULES.roles) if role not in load_paths())  # vai trò chưa có nội dung lộ trình
 
@@ -62,6 +63,13 @@ def _seed(engine: Engine) -> None:
             ),
             {"d": S},
         )  # #175: ô entry của backend có n = 80 (vòng lặp load_paths ở trên)
+        conn.execute(
+            text(
+                "INSERT INTO haido.stat_skill_pairs (snapshot_id, role, skill_a, skill_b, n_both, n_scanned, vocab_version) "
+                "VALUES (:d, 'backend', 'java', 'sql', 20, 60, 'v')"
+            ),
+            {"d": S},
+        )  # #184: cùng ô entry của backend
         conn.execute(
             text(
                 "INSERT INTO haido.stat_city_shares (snapshot_id, role, seniority, years, city, share) "

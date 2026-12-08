@@ -7,6 +7,7 @@ Mỗi phép chọn nguồn riêng qua biến môi trường, mặc định `fake
 - `HAIDO_MARKET_SOURCE_SKILL_RATES` cho `GET /api/v1/skill-rates` (bản thật: #27);
 - `HAIDO_MARKET_SOURCE_NEWCOMER_ROLES` cho `GET /api/v1/newcomer-roles` (bản thật: #145, #146);
 - `HAIDO_MARKET_SOURCE_LEARNING_PATH` cho `GET /api/v1/learning-path` (bản thật: #216);
+- `GET /api/v1/skill-pairs` (#184, US-A8 #117) đọc cùng nguồn với `skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`): không thêm biến mới;
 - `GET /api/v1/language-shares` (#175, US-A6 #115) đọc cùng nguồn với `skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`): không thêm biến mới;
 - `HAIDO_MARKET_SOURCE_SKILL_ROLES` cho `GET /api/v1/skill-roles` (bản thật: #168);
 - `HAIDO_MARKET_SOURCE_POSTING_CHECK` cho `GET /api/v1/posting-check` (bản thật: #234, `skill_rates` của cùng ô qua
@@ -37,6 +38,7 @@ from haido_api.schemas.market import (
     LanguageSharesData,
     MarketOverviewData,
     NewcomerRolesData,
+    SkillPairsData,
     SkillRatesData,
     SkillRolesData,
 )
@@ -569,6 +571,37 @@ def get_language_shares(
     (biến `HAIDO_MARKET_SOURCE_SKILL_RATES`): hồ sơ kỹ năng là màn dùng nó.
     """
     return source.language_shares(role=role)
+
+
+@router.get(
+    "/skill-pairs",
+    response_model=Envelope[SkillPairsData],
+    summary="Các cặp kỹ năng hay nằm cùng một tin entry-level của một vai trò",
+)
+def get_skill_pairs(
+    role: Annotated[RoleCode, Query(description="Mã vai trò của `config/rules.toml` (như `language-shares`), snake_case.")],
+    skill: Annotated[
+        str | None,
+        Query(
+            min_length=1,
+            max_length=MAX_SKILL_CODE_LEN,
+            pattern=SKILL_CODE_PATTERN,
+            description="Mã kỹ năng trong bộ từ vựng (`GET /api/v1/skills`), tối đa 40 ký tự. Có thì chỉ trả cặp có kỹ năng này, và nó đứng đầu cặp.",
+        ),
+    ] = None,
+    *,
+    source: Annotated[MarketReadModel, Depends(_source_for("skill_rates"))],
+) -> Envelope[SkillPairsData]:
+    """Tối đa 10 cặp kỹ năng cùng nằm trong tin entry-level (Intern/Fresher/Junior) của vai trò, kèm tỷ trọng tin có cả hai (US-A8 #117).
+
+    Mẫu là các tin đã quét kỹ năng của ô `vn.<role>.entry`: `data.n` = `meta.cells[data.cell_id].n_by_measure.skill_count`. Dưới
+    `meta.thresholds.min_sample` thì `data.status = not_enough_data`, `pairs` rỗng: màn ghi "Chưa đủ dữ liệu (n/min_sample)". `ok` mà `pairs`
+    rỗng là hợp lệ (chưa thấy cặp nào). Cặp theo số cụm giảm dần rồi mã kỹ năng; có `skill` thì kỹ năng đó luôn là `skills[0]`. Mã kỹ năng
+    không có trong bộ từ vựng: 404 `unknown_skill`. Đọc cùng nguồn với `skill-rates` (biến `HAIDO_MARKET_SOURCE_SKILL_RATES`).
+    """
+    if skill is not None and find_seed_skill(skill) is None:
+        raise UnknownSkill("Kỹ năng đã chọn không có trong bộ từ vựng.")
+    return source.skill_pairs(role=role, skill=skill)
 
 
 @router.get(

@@ -66,7 +66,7 @@ def _rate(
 
 def test_dat29_migration_0009_noi_tiep_0008_va_la_head_duy_nhat() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == ["0016_merge_user_data_language"]
+    assert script.get_heads() == ["0017_haido_skill_pairs"]
     revision = script.get_revision("0009_haido_skill_rates")
     assert revision is not None and revision.down_revision == "0008_haido_fact_city"
 

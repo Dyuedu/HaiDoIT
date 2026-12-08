@@ -13,6 +13,7 @@ DUOI_NGUONG = {
     MeasureKind.LEVEL_SHARE: DisplayState.NULL_DATA,
     MeasureKind.WORK_MODEL_SHARE: DisplayState.NULL_DATA,  # #180
     MeasureKind.LANGUAGE_SHARE: DisplayState.NULL_DATA,  # #175
+    MeasureKind.PAIR_SHARE: DisplayState.NULL_DATA,  # #184
 }
 
 

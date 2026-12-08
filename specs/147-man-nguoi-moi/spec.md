@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Implemented. 2026-11-16: trang giữ chỗ `/ho-so-ky-nang` được #152 thay bằng hồ sơ kỹ năng thật (FR-005); US2 scenario 2 không còn áp dụng. 2026-11-19 (#324): câu chữ trên màn viết lại bằng tiếng Việt dễ hiểu (bỏ nhãn `n = `, "snapshot"); số và hành vi không đổi. Đợt 2026-12-07 (#115, review fixes): #115 sửa 1 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
+**Status**: Implemented. 2026-11-16: trang giữ chỗ `/ho-so-ky-nang` được #152 thay bằng hồ sơ kỹ năng thật (FR-005); US2 scenario 2 không còn áp dụng. 2026-11-19 (#324): câu chữ trên màn viết lại bằng tiếng Việt dễ hiểu (bỏ nhãn `n = `, "snapshot"); số và hành vi không đổi. Đợt 2026-12-07 (#115, review fixes): #115 sửa 1 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117, web): #117 sửa 1 file web mà issue này từng đụng (chỉ thêm; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#147](https://github.com/Dyuedu/HaiDoIT/issues/147) — Show the newcomer list and open a role's skill profile. Phục vụ story #110 (US-A1). Hình dữ liệu của #144; số thật của #145, #146 (PR #290). Quy tắc câu không có số của DEC-6 (#132).
 

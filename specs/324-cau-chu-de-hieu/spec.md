@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-19
 
-**Status**: Implemented, chờ merge. 2026-11-25 (#217): `learningPathHref` nhận `skill` tùy chọn, hành vi không đổi.
+**Status**: Implemented, chờ merge. 2026-11-25 (#217): `learningPathHref` nhận `skill` tùy chọn, hành vi không đổi. Đợt 2026-12-08 (#117, web): #117 sửa 2 file web mà issue này từng đụng (chỉ thêm, và thu hẹp truy vấn liên kết ở test cũ; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#324](https://github.com/Dyuedu/HaiDoIT/issues/324) — Rewrite on-screen copy in plain Vietnamese. Task phục vụ #110, #111, #112, #113, #280.
 

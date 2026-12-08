@@ -46,11 +46,11 @@ describe("fr22 #153 — liên kết từ kỹ năng chưa có", () => {
     await openProfile({ role: "backend", level: "entry" });
     const list = await screen.findByRole("list", { name: /Kỹ năng theo tỷ lệ tin yêu cầu/ });
 
-    const spring = within(rowOf(list, "Spring Boot")).getByRole("link", { name: /Spring Boot/ });
+    const spring = within(rowOf(list, "Spring Boot")).getByRole("link", { name: /lộ trình/ });
     expect(spring.getAttribute("href")).toBe("/co-van?role=backend&level=entry&skill=spring_boot");
 
     const java = rowOf(list, "Java");
-    expect(within(java).queryByRole("link")).toBeNull();
+    expect(within(java).queryByRole("link", { name: /lộ trình/ })).toBeNull();
     expect(java.textContent).toContain("Đã có");
   });
 
@@ -61,9 +61,9 @@ describe("fr22 #153 — liên kết từ kỹ năng chưa có", () => {
     const list = await screen.findByRole("list", { name: /Kỹ năng theo tỷ lệ tin yêu cầu/ });
 
     await user.click(within(rowOf(list, "Spring Boot")).getByRole("checkbox"));
-    expect(within(rowOf(list, "Spring Boot")).queryByRole("link")).toBeNull();
+    expect(within(rowOf(list, "Spring Boot")).queryByRole("link", { name: /lộ trình/ })).toBeNull();
     await user.click(within(rowOf(list, "Spring Boot")).getByRole("checkbox"));
-    expect(within(rowOf(list, "Spring Boot")).getByRole("link")).toBeTruthy();
+    expect(within(rowOf(list, "Spring Boot")).getByRole("link", { name: /lộ trình/ })).toBeTruthy();
   });
 });
 

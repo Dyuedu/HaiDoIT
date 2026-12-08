@@ -1,0 +1,67 @@
+{
+  "data": {
+    "role": "data_analyst",
+    "level": "entry",
+    "cell_id": "vn.data_analyst.entry",
+    "status": "ok",
+    "n": 54,
+    "n_entry": 54,
+    "skill": null,
+    "pairs": []
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "vn.data_analyst.entry": {
+        "n": 54,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 10,
+          "fresher": 14,
+          "junior": 30
+        },
+        "n_by_measure": {
+          "skill_count": 54
+        },
+        "insufficient_by_measure": {
+          "skill_count": false
+        }
+      }
+    }
+  }
+}

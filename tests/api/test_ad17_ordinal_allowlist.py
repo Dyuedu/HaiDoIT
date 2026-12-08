@@ -45,6 +45,9 @@ ALLOWED = {
     # `meta.cells[...].n_by_measure.language_scanned`, và `Envelope` kiểm `data.n` khớp nó.
     "LanguageBucket.count",
     "LanguageSharesData.n",
+    "SkillPair.count",  # #184: số cụm có cả hai kỹ năng; `share` là Stat pair_share
+    "SkillPairsData.n",  # #184: số cụm đã quét kỹ năng, bằng `meta.cells[...].n_by_measure.skill_count`
+    "SkillPairsData.n_entry",  # #184: số tin entry của vai trò, bằng `meta.cells[...].n`
     "LanguageSharesData.n_entry",  # đợt review fixes 2026-12-07: số tin entry của vai trò, bằng `meta.cells[...].n`
 }
 
