@@ -271,14 +271,14 @@ def test_gh108_tu_cam_lam_hong_ca_phan_hoi_khong_bi_viet_lai(phrase: str) -> Non
 # --------------------------------------------------------------------- #108 AC6: log không giữ chữ CV
 
 
-SECRET = "ZXQ-CV-BI-MAT-4471"
+CV_CANARY = "chuoi-danh-dau-cv"
 
 
 @pytest.mark.parametrize("reply", [_reply(), "không phải JSON"], ids=["llm", "fallback"])
 def test_gh108_log_khong_chua_chu_cv(caplog: pytest.LogCaptureFixture, reply: str) -> None:
     caplog.set_level(logging.DEBUG)
-    inp = _sample_input(f"Kinh nghiệm Java, SQL. {SECRET} Nguyễn Văn A, a@example.com")
+    inp = _sample_input(f"Kinh nghiệm Java, SQL. {CV_CANARY} Nguyễn Văn A, a@example.com")
     generate_advisor_roadmap(inp, config=_llm_cfg("auto"), llm_caller=lambda _s, _u: reply)
     assert caplog.records  # có ghi log (đếm che định danh), nhưng không có chữ CV
-    assert SECRET not in caplog.text
+    assert CV_CANARY not in caplog.text
     assert "a@example.com" not in caplog.text
