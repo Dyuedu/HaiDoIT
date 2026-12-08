@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: Implemented. 2026-11-25 (#217): trang giữ chỗ được thay bằng màn lộ trình thật; AC của issue giữ nguyên. Đợt 2026-12-08 (#117, web): #117 sửa 5 file web mà issue này từng đụng (chỉ thêm, và thu hẹp truy vấn liên kết ở test cũ; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi.
+**Status**: Implemented. 2026-11-25 (#217): trang giữ chỗ được thay bằng màn lộ trình thật; AC của issue giữ nguyên. Đợt 2026-12-08 (#117, web): #117 sửa 5 file web mà issue này từng đụng (chỉ thêm, và thu hẹp truy vấn liên kết ở test cũ; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#118): #118 sửa 1 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#153](https://github.com/Dyuedu/HaiDoIT/issues/153) — Open the learning path from a missing skill. Phục vụ story #111 (US-A2), AC 7. Màn lộ trình (#121, các task #213–#219) đã dời sang Sprint 4 trong lần re-plan 16/11.
 

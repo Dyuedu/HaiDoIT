@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Implemented, chờ merge. Cập nhật 2026-11-13 theo #148: thêm cạnh biên entry > n (xem Edge Cases). Không AC nào đổi; phạm vi của AC "Every role is present" được ghi rõ là khi dữ liệu nhất quán (quyết định 2026-11-13). Đợt 2026-12-07 (#115, review fixes): #115 sửa 6 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 5 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
+**Status**: Implemented, chờ merge. Cập nhật 2026-11-13 theo #148: thêm cạnh biên entry > n (xem Edge Cases). Không AC nào đổi; phạm vi của AC "Every role is present" được ghi rõ là khi dữ liệu nhất quán (quyết định 2026-11-13). Đợt 2026-12-07 (#115, review fixes): #115 sửa 6 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 5 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#118): #118 sửa 4 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#146](https://github.com/Dyuedu/HaiDoIT/issues/146) — Return each role's entry-level count, share, and n. Phục vụ story #110 (US-A1). Dùng phép đọc của #145 (`specs/145-doc-so-tin-entry/`), hình response của #144 (`specs/144-hinh-nguoi-moi/`).
 

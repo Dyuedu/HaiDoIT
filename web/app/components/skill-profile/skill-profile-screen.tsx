@@ -8,6 +8,7 @@ import { LEVEL_ENTRY_NOTE, LEVEL_OPTIONS, ROLE_OPTIONS, levelLabel, roleLabel } 
 import { type LanguageSharesResult, fetchLanguageShares, languageSharesUrl } from "@/lib/language-shares";
 import { buildLanguageSharesView } from "@/lib/language-shares-view";
 import { skillProfileHref } from "@/lib/newcomer-roles-view";
+import { levelLadderHref } from "@/lib/level-ladder";
 import { skillPairsHref } from "@/lib/skill-pairs";
 import {
   getProfileSnapshot,
@@ -320,6 +321,12 @@ export function SkillProfileScreen({ initialRole, initialLevel, unknownRole }: S
             className="inline-flex min-h-target items-center self-start rounded-md text-body-md text-selected underline underline-offset-4"
           >
             Xem kỹ năng hay đi cùng nhau
+          </Link>
+          <Link
+            href={levelLadderHref(role)}
+            className="inline-flex min-h-target items-center self-start rounded-md text-body-md text-selected underline underline-offset-4"
+          >
+            Xem từ Intern lên Lead
           </Link>
         </section>
       )}

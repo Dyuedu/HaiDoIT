@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: Implemented, chờ merge. Đợt 2026-12-07 (#115, review fixes): #115 sửa 1 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); đổi 1 file test riêng của issue này; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117, web): #117 sửa 5 file web mà issue này từng đụng (chỉ thêm, và thu hẹp truy vấn liên kết ở test cũ; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi.
+**Status**: Implemented, chờ merge. Đợt 2026-12-07 (#115, review fixes): #115 sửa 1 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); đổi 1 file test riêng của issue này; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117, web): #117 sửa 5 file web mà issue này từng đụng (chỉ thêm, và thu hẹp truy vấn liên kết ở test cũ; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#118): #118 sửa 1 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#206](https://github.com/Dyuedu/HaiDoIT/issues/206) — Store the skill profile in the browser. Serves #120; trong re-plan 16/11 dùng cho #111 AC 6 (kỹ năng đã lưu được tick). Khóa và module của #205 (`web/lib/haido-keys.ts`, AD-23).
 

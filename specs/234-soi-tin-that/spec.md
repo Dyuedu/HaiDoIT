@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-05
 
-**Status**: Implemented, chờ merge (lát 1 của story #124). Đợt 2026-12-07 (#115, review fixes): #115 sửa 5 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 5 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
+**Status**: Implemented, chờ merge (lát 1 của story #124). Đợt 2026-12-07 (#115, review fixes): #115 sửa 5 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 5 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#118): #118 sửa 5 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issues [#234](https://github.com/Dyuedu/HaiDoIT/issues/234) (Mark pasted skills as had or lacked) và [#235](https://github.com/Dyuedu/HaiDoIT/issues/235) (List the matched skills to put first in the CV), cùng phần mức khớp của AC2 trong [#139](https://github.com/Dyuedu/HaiDoIT/issues/139). Phục vụ story #124 (Soi tin).
 

@@ -841,3 +841,123 @@ class SkillPairsData(BaseModel):
         if enough != (self.status == "ok"):
             loi.append("data.status phải là ok đúng khi n đạt meta.thresholds.min_sample")
         return loi
+
+
+RISE_LIMIT = 5
+"""Số kỹ năng tăng tỷ lệ tối đa của một bước trên `GET /api/v1/level-ladder` (US-A9 #118)."""
+
+
+class LadderLevel(BaseModel):
+    """Một cấp của thang: số tin và số tin đã quét kỹ năng (#188, #189)."""
+
+    model_config = _CONFIG
+
+    level: str
+    """Mã cấp thô của `[labels.level]`: intern, fresher, junior, mid, senior, lead."""
+
+    count: Ordinal
+    """Số tin của vai trò ở cấp này, toàn quốc (`seniority_mix` của ô mọi cấp); 0 khi cấp không có tin. Là số đếm, không bị ẩn dưới ngưỡng."""
+
+    cell_id: CellId
+    """Ô `vn.<vai trò>.<cấp>`: `meta.cells[cell_id].n = count`."""
+
+    n_scanned: Ordinal
+    """Số tin đã quét kỹ năng của ô cấp này (`meta.cells[cell_id].n_by_measure.skill_count`); 0 khi chưa có hàng tỷ lệ."""
+
+
+class LadderSkill(BaseModel):
+    """Một kỹ năng có tỷ lệ tăng giữa hai cấp (#190)."""
+
+    model_config = _CONFIG
+
+    skill: SkillRef
+    """Mã và tên hiển thị."""
+
+    lower: Stat
+    """Tỷ lệ ở cấp dưới (`kind = skill_rate`, ô của cấp dưới). Web chỉ in, không tính hiệu (AD-22)."""
+
+    upper: Stat
+    """Tỷ lệ ở cấp trên (`kind = skill_rate`, ô của cấp trên), lớn hơn `lower`."""
+
+
+class LadderStep(BaseModel):
+    """Một bước giữa hai cấp liền kề (#190)."""
+
+    model_config = _CONFIG
+
+    lower: str
+    """Cấp dưới của bước."""
+
+    upper: str
+    """Cấp trên của bước, liền sau `lower` trong thang."""
+
+    status: Literal["ok", "not_enough_data"]
+    """`ok` khi cả hai cấp có `n_scanned >= meta.thresholds.min_sample`; không thì `not_enough_data` và `skills` rỗng."""
+
+    skills: Annotated[list[LadderSkill], Field(max_length=RISE_LIMIT)]
+    """Tối đa 5 kỹ năng có tỷ lệ ở cấp trên lớn hơn cấp dưới, theo mức tăng giảm dần, rồi tỷ lệ cấp trên giảm dần, rồi mã tăng dần.
+    Web không sắp xếp lại. Rỗng khi `not_enough_data`, hoặc khi `ok` mà không kỹ năng nào tăng."""
+
+
+class LevelLadderData(BaseModel):
+    """`data` của `GET /api/v1/level-ladder` (US-A9 #118, #188)."""
+
+    model_config = _CONFIG
+
+    role: str
+    """Vai trò đã chọn."""
+
+    cell_id: CellId
+    """Ô toàn quốc mọi cấp của vai trò (`vn.<vai trò>`); `meta.cells[cell_id].n = n_total`."""
+
+    n_total: Ordinal
+    """Số tin của vai trò ở mọi cấp, toàn quốc."""
+
+    levels: Annotated[list[LadderLevel], Field(min_length=2)]
+    """Các cấp từ Intern đến Lead theo thứ tự của thang (sáu cấp của `[labels.level]` trừ `unknown`)."""
+
+    steps: Annotated[list[LadderStep], Field(min_length=1)]
+    """Mỗi bước nối hai cấp liền kề, theo thứ tự của thang: số bước = số cấp - 1."""
+
+    @model_validator(mode="after")
+    def _nhat_quan(self) -> Self:
+        codes = [lv.level for lv in self.levels]
+        if len(set(codes)) != len(codes):
+            raise ValueError("levels có cấp lặp.")
+        if len(self.steps) != len(codes) - 1:
+            raise ValueError(f"cần {len(codes) - 1} bước cho {len(codes)} cấp, nhận {len(self.steps)}.")
+        for step, lower, upper in zip(self.steps, codes, codes[1:], strict=False):
+            if (step.lower, step.upper) != (lower, upper):
+                raise ValueError(f"steps phải nối hai cấp liền kề theo thứ tự, nhận {step.lower}->{step.upper}, cần {lower}->{upper}.")
+            for item in step.skills:
+                if item.lower.kind is not MeasureKind.SKILL_RATE or item.upper.kind is not MeasureKind.SKILL_RATE:
+                    raise ValueError(f"tỷ lệ của {item.skill.code} phải là skill_rate.")
+                if item.lower.cell_id != self.levels[codes.index(lower)].cell_id or item.upper.cell_id != self.levels[codes.index(upper)].cell_id:
+                    raise ValueError(f"tỷ lệ của {item.skill.code} phải thuộc ô của hai cấp của bước.")
+                if item.lower.value is None or item.upper.value is None or not item.upper.value > item.lower.value:
+                    raise ValueError(f"kỹ năng {item.skill.code} chỉ được vào bước khi tỷ lệ cấp trên lớn hơn cấp dưới.")
+            if step.status == "not_enough_data" and step.skills:
+                raise ValueError("status = not_enough_data thì skills phải rỗng.")
+        return self
+
+    def check_against_meta(self, meta: Meta) -> list[str]:
+        """Số đếm và trạng thái của bước cần ô và ngưỡng nên chỉ kiểm được cùng `meta` (gọi bởi `Envelope`)."""
+        loi: list[str] = []
+        root = meta.cells.get(self.cell_id)
+        if root is not None and root.n != self.n_total:
+            loi.append(f"data.n_total phải bằng meta.cells[{self.cell_id!r}].n")
+        scanned: dict[str, int] = {}
+        for lv in self.levels:
+            cell = meta.cells.get(lv.cell_id)
+            if cell is None:
+                continue
+            if cell.n != lv.count:
+                loi.append(f"levels[{lv.level}].count phải bằng meta.cells[{lv.cell_id!r}].n")
+            if cell.n_by_measure.get(SKILL_COUNT) != lv.n_scanned:
+                loi.append(f"levels[{lv.level}].n_scanned phải bằng meta.cells[{lv.cell_id!r}].n_by_measure.{SKILL_COUNT}")
+            scanned[lv.level] = lv.n_scanned
+        for step in self.steps:
+            enough = scanned.get(step.lower, 0) >= meta.thresholds.min_sample and scanned.get(step.upper, 0) >= meta.thresholds.min_sample
+            if enough != (step.status == "ok"):
+                loi.append(f"steps[{step.lower}->{step.upper}].status phải là ok đúng khi cả hai cấp đạt meta.thresholds.min_sample")
+        return loi

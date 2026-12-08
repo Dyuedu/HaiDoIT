@@ -6746,5 +6746,108 @@
     "game": [
       {"skills": ["csharp", "unity"], "count": 7}
     ]
+  },
+  "level_ladder": {
+    "_note": "US-A9 (#188): level_ladder[vai trò][cấp] = {n_scanned, n_with{kỹ năng: số tin nhắc}}. Số tin của cấp là seniority_mix của ô `vn.<vai trò>`; tỷ lệ = n_with / n_scanned. Cấp thiếu = chưa quét tin nào (0). Vai trò không có mục ở đây coi như chưa quét cấp nào (mọi bước not_enough_data).",
+    "backend": {
+      "intern": {
+        "n_scanned": 13,
+        "n_with": {
+          "java": 5,
+          "sql": 4,
+          "git": 3
+        }
+      },
+      "fresher": {
+        "n_scanned": 7,
+        "n_with": {
+          "java": 3,
+          "sql": 2
+        }
+      },
+      "junior": {
+        "n_scanned": 32,
+        "n_with": {
+          "java": 21,
+          "sql": 19,
+          "spring_boot": 16,
+          "git": 14,
+          "rest_api": 11,
+          "postgresql": 10,
+          "nodejs": 8,
+          "docker": 7,
+          "mysql": 6,
+          "microservices": 5,
+          "ci_cd": 4,
+          "unit_testing": 4,
+          "redis": 2,
+          "kafka": 2,
+          "linux": 2,
+          "aws": 2,
+          "kubernetes": 1
+        }
+      },
+      "mid": {
+        "n_scanned": 60,
+        "n_with": {
+          "java": 40,
+          "sql": 38,
+          "spring_boot": 36,
+          "git": 30,
+          "rest_api": 30,
+          "docker": 30,
+          "microservices": 27,
+          "postgresql": 24,
+          "ci_cd": 22,
+          "linux": 20,
+          "redis": 18,
+          "kubernetes": 18,
+          "kafka": 15,
+          "aws": 15,
+          "unit_testing": 12,
+          "nodejs": 10,
+          "mysql": 9
+        }
+      },
+      "senior": {
+        "n_scanned": 38,
+        "n_with": {
+          "java": 27,
+          "spring_boot": 26,
+          "docker": 25,
+          "microservices": 27,
+          "rest_api": 22,
+          "sql": 22,
+          "kafka": 20,
+          "kubernetes": 20,
+          "git": 16,
+          "aws": 14,
+          "postgresql": 12,
+          "redis": 12,
+          "linux": 12,
+          "ci_cd": 12,
+          "unit_testing": 5,
+          "mysql": 4,
+          "nodejs": 3
+        }
+      }
+    },
+    "data_engineer": {
+      "junior": {
+        "n_scanned": 4,
+        "n_with": {
+          "sql": 3,
+          "python": 3
+        }
+      },
+      "senior": {
+        "n_scanned": 18,
+        "n_with": {
+          "sql": 15,
+          "python": 14,
+          "kafka": 6
+        }
+      }
+    }
   }
 }

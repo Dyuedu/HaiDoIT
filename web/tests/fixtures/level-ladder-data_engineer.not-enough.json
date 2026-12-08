@@ -1,0 +1,205 @@
+{
+  "data": {
+    "role": "data_engineer",
+    "cell_id": "vn.data_engineer",
+    "n_total": 22,
+    "levels": [
+      {
+        "level": "intern",
+        "count": 0,
+        "cell_id": "vn.data_engineer.intern",
+        "n_scanned": 0
+      },
+      {
+        "level": "fresher",
+        "count": 0,
+        "cell_id": "vn.data_engineer.fresher",
+        "n_scanned": 0
+      },
+      {
+        "level": "junior",
+        "count": 4,
+        "cell_id": "vn.data_engineer.junior",
+        "n_scanned": 4
+      },
+      {
+        "level": "mid",
+        "count": 0,
+        "cell_id": "vn.data_engineer.mid",
+        "n_scanned": 0
+      },
+      {
+        "level": "senior",
+        "count": 18,
+        "cell_id": "vn.data_engineer.senior",
+        "n_scanned": 18
+      },
+      {
+        "level": "lead",
+        "count": 0,
+        "cell_id": "vn.data_engineer.lead",
+        "n_scanned": 0
+      }
+    ],
+    "steps": [
+      {
+        "lower": "intern",
+        "upper": "fresher",
+        "status": "not_enough_data",
+        "skills": []
+      },
+      {
+        "lower": "fresher",
+        "upper": "junior",
+        "status": "not_enough_data",
+        "skills": []
+      },
+      {
+        "lower": "junior",
+        "upper": "mid",
+        "status": "not_enough_data",
+        "skills": []
+      },
+      {
+        "lower": "mid",
+        "upper": "senior",
+        "status": "not_enough_data",
+        "skills": []
+      },
+      {
+        "lower": "senior",
+        "upper": "lead",
+        "status": "not_enough_data",
+        "skills": []
+      }
+    ]
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "vn.data_engineer": {
+        "n": 22,
+        "fallback_label": null,
+        "seniority_mix": {
+          "junior": 4,
+          "senior": 18
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "vn.data_engineer.intern": {
+        "n": 0,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 0
+        },
+        "n_by_measure": {
+          "skill_count": 0
+        },
+        "insufficient_by_measure": {
+          "skill_count": true
+        }
+      },
+      "vn.data_engineer.fresher": {
+        "n": 0,
+        "fallback_label": null,
+        "seniority_mix": {
+          "fresher": 0
+        },
+        "n_by_measure": {
+          "skill_count": 0
+        },
+        "insufficient_by_measure": {
+          "skill_count": true
+        }
+      },
+      "vn.data_engineer.junior": {
+        "n": 4,
+        "fallback_label": null,
+        "seniority_mix": {
+          "junior": 4
+        },
+        "n_by_measure": {
+          "skill_count": 4
+        },
+        "insufficient_by_measure": {
+          "skill_count": true
+        }
+      },
+      "vn.data_engineer.mid": {
+        "n": 0,
+        "fallback_label": null,
+        "seniority_mix": {
+          "mid": 0
+        },
+        "n_by_measure": {
+          "skill_count": 0
+        },
+        "insufficient_by_measure": {
+          "skill_count": true
+        }
+      },
+      "vn.data_engineer.senior": {
+        "n": 18,
+        "fallback_label": null,
+        "seniority_mix": {
+          "senior": 18
+        },
+        "n_by_measure": {
+          "skill_count": 18
+        },
+        "insufficient_by_measure": {
+          "skill_count": true
+        }
+      },
+      "vn.data_engineer.lead": {
+        "n": 0,
+        "fallback_label": null,
+        "seniority_mix": {
+          "lead": 0
+        },
+        "n_by_measure": {
+          "skill_count": 0
+        },
+        "insufficient_by_measure": {
+          "skill_count": true
+        }
+      }
+    }
+  }
+}

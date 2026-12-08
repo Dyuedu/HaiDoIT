@@ -152,3 +152,7 @@ Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ
 ## Đợt 2026-12-08 (#117)
 
 Lý do sửa: #117 sửa file mà issue này từng đụng (file mã/tài liệu: `docs/api/openapi.json` (thêm route và schema `skill-pairs`); `haido_api/fixtures/fake_market.json` (thêm khóa `skill_pairs` và cập nhật `_note`)). Hành vi và AC của issue này không đổi. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/117-ky-nang-di-cung/tdd.md`).
+
+## Đợt 2026-12-08 (#118)
+
+Lý do sửa: #118 sửa file mà issue này từng đụng: `docs/api/openapi.json` (thêm route và schema `level-ladder`); `haido_api/fixtures/fake_market.json` (thêm khóa `level_ladder`). Hành vi và AC của issue này không đổi; test riêng của issue này không đổi nên không có RED riêng. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/118-bac-thang-cap-bac/tdd.md`).

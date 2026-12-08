@@ -84,3 +84,5 @@ Hành vi: nội dung hợp lệ dùng nguyên; nội dung sai thì dự phòng v
 RED (chạy thật 2026-12-07): 20 errors (toàn bộ file mới `tests/core/test_gh121_advisor_resources.py`, lỗi ở fixture vì `_curated_domains` chưa có; yếu hơn lỗi theo từng ca) và 2 failed ở `test_advisor_roadmap.py` (hai ca `not_on_path` luồng CV, đỏ vì tính theo kế hoạch đã tỉa). Các test cũ của file `test_advisor_llm.py` và `test_gh350_cong_extract.py` vẫn xanh.
 
 GREEN: bốn file trên xanh; toàn bộ: `uv run pytest -q tests/api` 1461 passed, `--ignore=tests/api` 1616 passed; số liệu đầy đủ ở `specs/371-noi-dung-lo-trinh/tdd.md`.
+
+> Đợt 2026-12-08 (#118): #118 sửa các file mà issue này từng đụng (theo plan, tasks hoặc `git log`): `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/level-ladder`); `docs/api/openapi.json` (thêm route và schema `level-ladder`); `tests/api/test_ad17_routes.py` (thêm `/api/v1/level-ladder` vào danh sách route và yêu cầu AD-17). Hành vi và AC của issue này không đổi; test riêng của issue này không đổi nên không có RED riêng. Danh sách file và task không đổi. Số liệu ở `specs/118-bac-thang-cap-bac/tdd.md`.

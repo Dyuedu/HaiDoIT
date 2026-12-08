@@ -688,6 +688,46 @@ của `config/rules.toml` (không có `all`); mã lạ là 422. `skill` (tùy ch
   (`not_enough_data` hoặc `ok` rỗng). Vai trò có hàng cặp mà `n_scanned` khác `stat_skill_rates` ở ô entry: lỗi máy chủ.
 - `skills[].name` là tên tiếng Việt của bộ từ vựng (`name_vi`).
 
+## `GET /api/v1/level-ladder?role=` (US-A9 #118, #188 đến #190)
+
+Một vai trò thay đổi thế nào từ Intern đến Lead: số tin mỗi cấp và, ở mỗi bước giữa hai cấp liền kề, các kỹ năng có tỷ lệ tăng. Đọc cùng nguồn với
+`skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`; bản giả đọc `level_ladder` và `cells` của `fake_market.json`, bản thật đọc `stat_cells` và `stat_skill_rates`).
+`role` là mã của `config/rules.toml`; `all` và mã lạ là 422. Không có snapshot đọc được có tỷ lệ kỹ năng: 404 `unknown_cell`. Không có bảng hay migration mới.
+
+```json
+{
+  "data": {
+    "role": "backend", "cell_id": "vn.backend", "n_total": 157,
+    "levels": [
+      { "level": "intern", "count": 13, "cell_id": "vn.backend.intern", "n_scanned": 13 },
+      { "level": "mid", "count": 65, "cell_id": "vn.backend.mid", "n_scanned": 60 }
+    ],
+    "steps": [
+      { "lower": "intern", "upper": "fresher", "status": "not_enough_data", "skills": [] },
+      { "lower": "junior", "upper": "mid", "status": "ok",
+        "skills": [ { "skill": { "code": "docker", "name": "Docker" },
+                      "lower": { "value": 0.21875, "kind": "skill_rate", "display": "shown", "cell_id": "vn.backend.junior" },
+                      "upper": { "value": 0.5, "kind": "skill_rate", "display": "shown", "cell_id": "vn.backend.mid" } } ] }
+    ]
+  },
+  "meta": { "cells": { "vn.backend": { "n": 157, "…": "…" }, "vn.backend.mid": { "n": 65, "n_by_measure": { "skill_count": 60 }, "insufficient_by_measure": { "skill_count": false } } }, "…": "…" }
+}
+```
+
+(Ví dụ rút gọn: thật có sáu cấp theo thứ tự `[labels.level]` trừ `unknown` và năm bước.)
+
+- `levels[].count` là số tin của cấp, lấy từ `seniority_mix` của ô toàn quốc mọi cấp (`vn.<vai trò>`, mọi số năm, nhánh `all`); cấp không có trong `seniority_mix` là 0.
+  Đây là số đếm (`Ordinal`), không bị ẩn dưới ngưỡng; `Envelope` kiểm `count = meta.cells[cell_id].n`. `n_total` là `n` của ô mọi cấp, kể cả tin chưa ghi cấp.
+- `levels[].n_scanned` là số tin đã quét kỹ năng của ô cấp thô `(vai trò, cấp)` ở `stat_skill_rates`, bằng `meta.cells[cell_id].n_by_measure.skill_count`; 0 khi ô chưa có hàng tỷ lệ.
+  Mọi hàng của một ô phải cùng `n_scanned` (#101), khác nhau là lỗi máy chủ; `n_scanned > count` cũng là lỗi máy chủ.
+- `steps[].status = ok` khi `n_scanned` của CẢ HAI cấp đạt `meta.thresholds.min_sample` (29 là chưa đủ, 30 là đủ); không thì `not_enough_data`, `skills` rỗng, màn ghi
+  "Chưa đủ dữ liệu (X/30)" cho từng cấp dưới ngưỡng bằng `levels[].n_scanned`.
+- `skills` của bước `ok`: kỹ năng có tỷ lệ cấp trên lớn hơn cấp dưới, theo mức tăng giảm dần, rồi tỷ lệ cấp trên giảm dần, rồi mã tăng dần; tối đa 5 (`RISE_LIMIT`).
+  Máy chủ chọn và xếp bằng hiệu hai tỷ lệ đã lưu nhưng KHÔNG trả hiệu; response chỉ có hai `Stat` `skill_rate` (`lower`, `upper`) của hai ô cấp. Web chỉ in hai tỷ lệ, không tính, không sắp xếp lại (AD-22).
+  Kỹ năng thiếu hàng ở cấp dưới có tỷ lệ 0 ở đó. `ok` mà `skills` rỗng là hợp lệ (không kỹ năng nào tăng). Mã đã lưu mà bộ từ vựng hiện hành không còn thì bị bỏ trước khi xếp hạng và cắt.
+- Cùng snapshot với `skill-rates` (snapshot đọc được mới nhất có tỷ lệ kỹ năng), không trộn hai snapshot.
+- Không có lương theo cấp (AC4 của #118 chờ quy tắc của #136) và không có trường nào về thời gian hay xác suất lên cấp (AC5).
+
 ## Sinh lại `openapi.json`
 
 `tests/api/test_ad17_routes.py` so file đã commit với `app.openapi()` và đỏ khi hai bên lệch. Sau khi
