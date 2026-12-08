@@ -31,3 +31,7 @@ Web: lần chạy đầu `Failed to resolve import "@/app/components/soi-tin/war
 - `tests/api/test_fr28_posting_check.py` và `test_fr30_fr31_posting_ready_shapes.py` có 3 test đỏ ở thời điểm chạy, do `fake_market.py` (#125, người khác) đã trả `market` `ready`; không liên quan file của lát này.
 
 - Đợt 2026-12-08 (#124 AC4): ghép vào màn Soi tin; `warnings` của `posting-check` dựng bằng `posting_warnings.build_warnings` ở cả nguồn giả và `stat`; mục chờ "đang hoàn thiện" bỏ khỏi `posting-view.ts`. Xem `specs/124-soi-tin-chi-xem-so-sanh/`.
+
+- Đợt 2026-12-08 (#387, #388, #389): #388 đổi cách trình bày: dấu hiệu kích hoạt đứng đầu, chi tiết có gộp một dòng mở được, dấu hiệu không kích hoạt / chưa đánh giá được gộp một dòng; `WarningView.unrated` thay bằng `others`, thêm `missing`, `present`. AC1 (mỗi mục vẫn đánh dấu Có / Không có / Chưa rõ) và AC5 vẫn đúng; test web sửa theo hình mới.
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_api/stat_market.py` (`StatMarket.posting_check` đọc `stat_posting_distributions` cho mục `market` và D1, D3); `haido_api/fake_market.py` (`build_warnings` của bản giả nhận `market=market_sign_inputs(...)` (D1, D3 đánh giá được)). D1, D3 nay nhận số của ô (P90, P75 số kỹ năng, P25 lương qua `haido_api/posting_market_signs.py`) ở cả hai nguồn, đúng như quy tắc "thiếu số của ô thì `not_enough_data`" (quy tắc không đổi; chỉ là số của ô đã có). Ở nguồn `stat`, D3 vẫn `not_enough_data` khi ô chưa có 30 tin có lương (kho chưa lưu lương). Xem `specs/125-so-sanh-thi-truong/`.

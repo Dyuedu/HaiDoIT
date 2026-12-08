@@ -18,3 +18,7 @@
 ## Ngoài phạm vi
 - Ghép tin dán với tin đã thu thập trên nguồn thật (#246, phép 7): nguồn thật luôn `collected = null`, màn nói trung tính.
 - Số phân bố của ô trên nguồn `stat` cho `market` (#125): còn `not_ready` tới khi bước tổng hợp ghi phân bố.
+
+- Đợt 2026-12-08 (#387, #388, #389): màn Soi tin thêm khối "Tóm tắt" đầu kết quả (#389, hiện cùng phần so sánh: có hồ sơ thì hiện ngay, không hồ sơ thì sau "Chỉ xem so sánh" — AC4 không đổi), mục "Kỹ năng còn thiếu" có link lộ trình (#387), dấu hiệu đã kích hoạt đứng đầu (#388). `tests/api/test_gh239_soi_tin_ac.py` thêm một test web vào AC7.
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_api/stat_market.py` (`StatMarket.posting_check` đọc `stat_posting_distributions` cho mục `market` và D1, D3); `haido_api/fake_market.py` (`build_warnings` của bản giả nhận `market=market_sign_inputs(...)` (D1, D3 đánh giá được)). Hành vi và AC của issue này không đổi. Xem `specs/125-so-sanh-thi-truong/`.

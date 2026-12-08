@@ -55,3 +55,7 @@ Bước trả số của màn người mới (#146) cần số tin entry-level v
 ## Assumptions
 
 - Ô `entry` luôn có cho mọi vai trò × snapshot từ migration 0005 (#163); `aggregate` ghi hàng `vn` cho mọi vai trò và mọi cấp lọc kể cả khi n = 0.
+
+- Đợt 2026-12-08 (#387, #388, #389): sửa `config/rules.toml`, `docs/api/envelope-meta.md` cho phần `posting-check` (#387, #388, #389: `next_steps`, `summary`, bảng `[posting_summary]`); hành vi và AC của issue này không đổi.
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_api/stat_market.py` (`StatMarket.posting_check` đọc `stat_posting_distributions` cho mục `market` và D1, D3). Hành vi và AC của issue này không đổi. Xem `specs/125-so-sanh-thi-truong/`.

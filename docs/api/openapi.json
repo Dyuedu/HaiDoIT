@@ -3701,6 +3701,34 @@
           },
           "warnings": {
             "$ref": "#/components/schemas/PostingWarnings"
+          },
+          "next_steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Steps",
+            "description": "Kỹ năng hồ sơ thiếu thành việc tiếp theo (#387): core trước, rồi common, rồi specific; trong nhóm tỷ lệ giảm dần (thứ tự của\n`match.skills`, máy chủ quyết, AD-22). Rỗng khi không có hồ sơ. Route `posting-check` luôn gắn (`haido_api.posting_summary`);\n`null` chỉ ở bản nguồn trả trước khi gắn."
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PostingSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tóm tắt đầu kết quả (#389). Route `posting-check` luôn gắn; `null` chỉ ở bản nguồn trả trước khi gắn."
           }
         },
         "additionalProperties": false,
@@ -4710,6 +4738,115 @@
         ],
         "title": "PostingSkillMention",
         "description": "Một kỹ năng của bộ từ vựng mà tin nhắc."
+      },
+      "PostingSummary": {
+        "properties": {
+          "skills": {
+            "type": "string",
+            "enum": [
+              "compared",
+              "no_profile",
+              "not_enough_data",
+              "no_skills"
+            ],
+            "title": "Skills",
+            "description": "`compared`: có hồ sơ và `match` `ready`, có `core_had` trên `core_total`. `no_profile`: không có hồ sơ. `not_enough_data`: ô chưa\nđủ mẫu để chia nhóm. `no_skills`: tin không nêu kỹ năng nào đã biết."
+          },
+          "core_had": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Core Had",
+            "description": "Số kỹ năng cốt lõi của tin mà hồ sơ có (bằng `match.groups[core].had`); chỉ có khi `compared`."
+          },
+          "core_total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Core Total",
+            "description": "Số kỹ năng cốt lõi của tin (bằng `match.groups[core].total`); chỉ có khi `compared`."
+          },
+          "demand": {
+            "type": "string",
+            "enum": [
+              "higher",
+              "similar",
+              "lower",
+              "not_enough_data",
+              "not_ready"
+            ],
+            "title": "Demand",
+            "description": "Mức đòi hỏi so với tin tương tự, từ phân vị số năm và số kỹ năng của `market` và ngưỡng `[posting_summary]` của\n`config/rules.toml`: `higher` khi một thước đã so từ ngưỡng cao trở lên; `lower` khi mọi thước đã so từ ngưỡng thấp trở xuống;\n`similar` ở giữa; `not_enough_data` khi không thước nào so được; `not_ready` khi `market` chưa sẵn sàng."
+          },
+          "pay": {
+            "type": "string",
+            "enum": [
+              "below",
+              "within",
+              "above",
+              "not_enough_data",
+              "not_stated",
+              "not_numeric",
+              "not_ready"
+            ],
+            "title": "Pay",
+            "description": "Vị trí lương: `market.salary.position` khi `compared`, nếu không là `market.salary.state`; `not_ready` khi `market` chưa sẵn sàng."
+          },
+          "signs": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "not_ready"
+            ],
+            "title": "Signs",
+            "description": "Theo `warnings.status`."
+          },
+          "signs_triggered": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signs Triggered",
+            "description": "Số dấu hiệu `triggered` của `warnings.signs`; `null` khi `warnings` `not_ready`."
+          },
+          "config_version": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Config Version",
+            "description": "Phiên bản `config/rules.toml` đã cho ngưỡng (AD-10)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skills",
+          "core_had",
+          "core_total",
+          "demand",
+          "pay",
+          "signs",
+          "signs_triggered",
+          "config_version"
+        ],
+        "title": "PostingSummary",
+        "description": "Tóm tắt đầu kết quả Soi tin (#389). Mọi phán đoán là cờ của máy chủ (AD-22), dựng bởi `haido_api.posting_summary` từ chính\n`match`, `market`, `warnings` của response; web chỉ đặt câu theo mã và in số đếm trong ô dữ liệu (DEC-6)."
       },
       "PostingWarningSign": {
         "properties": {

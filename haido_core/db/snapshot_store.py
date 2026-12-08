@@ -24,12 +24,14 @@ from haido_core.db.tables import (
     stat_city_shares,
     stat_job_lifecycle,
     stat_language_shares,
+    stat_posting_distributions,
     stat_skill_pairs,
     stat_skill_rates,
     stat_sources,
 )
 from haido_core.domain.aggregate import CellRow, ShareRow
 from haido_core.domain.language_shares import LanguageShareRow
+from haido_core.domain.posting_distributions import SKILL_COUNT, PostingDistributionRow
 from haido_core.domain.skill_pairs import SkillPairRow
 from haido_core.domain.skill_rates import SkillRateRow
 
@@ -378,11 +380,14 @@ def replace_stats(
     theta_version: str,
     language_shares: Sequence[LanguageShareRow] = (),
     skill_pairs: Sequence[SkillPairRow] = (),
+    posting_distributions: Sequence[PostingDistributionRow] = (),
 ) -> None:
-    """Ghi lại `stat_cells`, `stat_city_shares`, `stat_sources`, `stat_skill_rates`, `stat_language_shares` và `stat_skill_pairs` của S (bảng dẫn
+    """Ghi lại `stat_cells`, `stat_city_shares`, `stat_sources`, `stat_skill_rates`, `stat_language_shares`, `stat_skill_pairs` và `stat_posting_distributions` của S (bảng dẫn
     xuất, chỉ ghi khi S còn `open`). `stat_skill_rates` có khóa ngoại tới `stat_cells`: xóa trước, ghi sau.
     `stat_language_shares` (#177) thuộc cùng transaction; hàng có `n_scanned` vượt `n` của ô entry cùng vai trò bị từ chối.
     `stat_skill_pairs` (#185) cũng cùng transaction, cùng kiểm `n_scanned` so với `n` của ô entry.
+    `stat_posting_distributions` (#125) có khóa ngoại tới `stat_cells` như `stat_skill_rates`; tổng mỗi thước của một ô không được
+    vượt `n` của ô, và tổng `skill_count` phải bằng `n_scanned` của tỷ lệ kỹ năng cùng ô (API kiểm lại khi đọc).
 
     `theta_version` (#102) là phiên bản θ của lần tính này, ghi vào `snapshots.theta_version`: API nhóm kỹ năng của S
     bằng θ đó, không bằng θ hiện hành.
@@ -409,6 +414,20 @@ def replace_stats(
         n = entry_n.get(pair.role)
         if n is None or pair.n_scanned > n:
             raise ValueError(f"Cặp kỹ năng của vai trò {pair.role}: n_scanned {pair.n_scanned} vượt n của ô entry ({n}).")
+    totals: dict[tuple[str, str, str, str, str], int] = {}
+    for d in posting_distributions:
+        key = (d.role, d.seniority, d.years, d.scope, d.measure)
+        totals[key] = totals.get(key, 0) + d.n
+    scanned = {(r.role, r.seniority, r.years, r.scope): r.n_scanned for r in skill_rates}
+    for (role, seniority, years, scope, measure), total in totals.items():
+        n = cell_n.get((role, seniority, years, scope))
+        if n is None or total > n:
+            raise ValueError(f"Phân bố {measure} của ô ({role}, {seniority}): {total} cụm vượt n của ô ({n}).")
+        if measure == SKILL_COUNT and total != scanned.get((role, seniority, years, scope), total):
+            raise ValueError(
+                f"Phân bố số kỹ năng của ô ({role}, {seniority}) có {total} cụm, nhưng tỷ lệ kỹ năng ghi n_scanned "
+                f"{scanned[(role, seniority, years, scope)]}."
+            )
     updated = conn.execute(
         sa.update(snapshots)
         .where(snapshots.c.snapshot_id == day, snapshots.c.status == "open")
@@ -417,6 +436,7 @@ def replace_stats(
     if updated.rowcount != 1:
         raise ValueError(f"Snapshot {day.isoformat()} không có hoặc không còn open; không ghi bảng dẫn xuất và phiên bản θ.")
     conn.execute(sa.delete(stat_skill_rates).where(stat_skill_rates.c.snapshot_id == day))
+    conn.execute(sa.delete(stat_posting_distributions).where(stat_posting_distributions.c.snapshot_id == day))
     conn.execute(sa.delete(stat_language_shares).where(stat_language_shares.c.snapshot_id == day))
     conn.execute(sa.delete(stat_skill_pairs).where(stat_skill_pairs.c.snapshot_id == day))
     conn.execute(sa.delete(stat_cells).where(stat_cells.c.snapshot_id == day))
@@ -497,6 +517,24 @@ def replace_stats(
                     "vocab_version": r.vocab_version,
                 }
                 for r in skill_rates
+            ],
+        )
+    if posting_distributions:
+        conn.execute(
+            sa.insert(stat_posting_distributions),
+            [
+                {
+                    "snapshot_id": day,
+                    "role": d.role,
+                    "branch": ALL,
+                    "seniority": d.seniority,
+                    "years": d.years,
+                    "scope": d.scope,
+                    "measure": d.measure,
+                    "value": d.value,
+                    "n": d.n,
+                }
+                for d in posting_distributions
             ],
         )
     if shares:

@@ -25,6 +25,7 @@ API_MODEL = "tests/api/test_gh232_model_reader.py"
 API_AD11 = "tests/api/test_ad11_posting_read.py"
 WEB_SCREEN = "web/tests/gh233-gh236-gh237-soi-tin-screen.test.tsx"
 WEB_VIEW = "web/tests/gh237-soi-tin-view.test.ts"
+WEB_RESULT = "web/tests/gh387-gh388-gh389-soi-tin-result.test.tsx"
 
 PENDING_PROD: dict[int, str] = {
     1: '"within 15 seconds" chưa được đo: chờ lần đo trên prod của #238 (specs/232-doc-tin-mo-hinh/tdd.md, mục "Đo trên prod"). '
@@ -131,7 +132,12 @@ COVERAGE: tuple[Ac, ...] = (
             (API_MODEL, "test_ad11_loi_cua_cong_khong_mang_chu_dan_o_thong_diep_log_hay_response"),
             (API_MODEL, "test_ad11_nguon_model_khong_giu_trang_thai_ve_chu_dan"),
         ),
-        ((WEB_SCREEN, "AC1: có ô dán, bộ đếm, dòng không được lưu và nút Soi tin"), (WEB_SCREEN, "AC4: không có câu khuyên nộp hay không nộp trong bất kỳ chữ nào của màn")),
+        (
+            (WEB_SCREEN, "AC1: có ô dán, bộ đếm, dòng không được lưu và nút Soi tin"),
+            (WEB_SCREEN, "AC4: không có câu khuyên nộp hay không nộp trong bất kỳ chữ nào của màn"),
+            # #389 (2026-12-08): khối tóm tắt đầu kết quả cũng không nói có nên nộp hay không.
+            (WEB_RESULT, "AC4: câu không có chữ số ngoài ô dữ liệu, không nói có nên nộp hay không"),
+        ),
     ),
 )
 

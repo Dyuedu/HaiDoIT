@@ -48,3 +48,5 @@ Người dùng prod không bao giờ thấy số của fixture giả. Phép chư
 - **SC-001**: Sau deploy, `GET /api/v1/skill-rates?role=ai_ml&level=entry` và `GET /api/v1/learning-path?role=backend&level=entry` trên prod trả 404 `unknown_cell`, `snapshot_date = null`.
 
   Cập nhật 2026-11-17 (#151): `skill-rates` giờ trả số thật của `stat_skill_rates`; riêng `learning-path` vẫn 404 tới #216. 2026-11-25 (#216): `learning-path` trả 200 `not_ready` tới khi có lộ trình đã rà soát (#96).
+
+- Đợt 2026-12-08 (#387, #388, #389): sửa `haido_api/routes/market.py`, `docs/api/envelope-meta.md` cho phần `posting-check` (#387, #388, #389: `next_steps`, `summary`, bảng `[posting_summary]`); hành vi và AC của issue này không đổi.

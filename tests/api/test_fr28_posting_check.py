@@ -38,7 +38,8 @@ def test_fr28_hinh_envelope_va_ba_muc(client: TestClient) -> None:
     body = _get(client, have=csv(HAVE_16_OF_18))
     Envelope[PostingCheckData].model_validate(body)
     data = body["data"]
-    assert set(data) == {"role", "level", "branch", "cell_id", "has_profile", "match", "market", "warnings"}
+    # #387, #389 (2026-12-08): route gắn thêm `next_steps` và `summary`.
+    assert set(data) == {"role", "level", "branch", "cell_id", "has_profile", "match", "market", "warnings", "next_steps", "summary"}
     assert data["branch"] is None
     assert data["cell_id"] == "vn.backend.junior"
     assert data["cell_id"] in body["meta"]["cells"]

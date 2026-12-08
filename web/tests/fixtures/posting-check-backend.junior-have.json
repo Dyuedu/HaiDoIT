@@ -208,6 +208,20 @@
       "collected_match": null,
       "salary_note": null,
       "disclaimer": null
+    },
+    "next_steps": [
+      "kafka",
+      "linux"
+    ],
+    "summary": {
+      "skills": "compared",
+      "core_had": 4,
+      "core_total": 4,
+      "demand": "similar",
+      "pay": "not_stated",
+      "signs": "not_ready",
+      "signs_triggered": null,
+      "config_version": "2026-12-07.1"
     }
   },
   "meta": {

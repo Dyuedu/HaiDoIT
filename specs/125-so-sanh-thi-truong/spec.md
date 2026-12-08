@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Implemented ở API giả và web (2026-12-08). AC1, AC2, AC4, AC5 xong. AC3: phần "khi đủ mẫu thì so với khoảng giữa" làm theo đề xuất DEC-10 đã ghi trong schema của #230 (P25 đến P75, từ 30 tin có lương), nhưng #136 vẫn mở; phần "chưa đủ dữ liệu (X/30 tin ghi lương)" xong. Nguồn `stat` (production) vẫn trả `market.status = not_ready` vì bảng `stat_*` chưa có phân bố số năm, số kỹ năng, lương của ô (xem Clarifications).
+**Status**: Implemented ở API giả và web (2026-12-08). AC1, AC2, AC4, AC5 xong. AC3: phần "khi đủ mẫu thì so với khoảng giữa" làm theo đề xuất DEC-10 đã ghi trong schema của #230 (P25 đến P75, từ 30 tin có lương), nhưng #136 vẫn mở; phần "chưa đủ dữ liệu (X/30 tin ghi lương)" xong. Nguồn `stat` (production) vẫn trả `market.status = not_ready` vì bảng `stat_*` chưa có phân bố số năm, số kỹ năng, lương của ô (xem Clarifications). Đợt 2026-12-08 (nguồn `stat`): bảng `stat_posting_distributions` (migration 0018) do bước `aggregate` ghi; `StatMarket.posting_check` đọc thành `MarketSample` rồi gọi `build_market`, nên `market` ở production là `ready` từ snapshot đầu tiên được tổng hợp sau khi deploy. Lương của nguồn `stat` luôn "chưa đủ dữ liệu (0/30 tin ghi lương)" tới khi kho lưu lương của tin (xem Đợt 2026-12-08 nguồn stat).
 
 **Input**: GitHub issue [#125](https://github.com/Dyuedu/HaiDoIT/issues/125) (story US-D2) và các task [#240](https://github.com/Dyuedu/HaiDoIT/issues/240) (số năm và số kỹ năng), [#241](https://github.com/Dyuedu/HaiDoIT/issues/241) (lương theo quy tắc lương), [#242](https://github.com/Dyuedu/HaiDoIT/issues/242) (câu "không phải kết luận"), [#243](https://github.com/Dyuedu/HaiDoIT/issues/243) (kiểm thử).
 
@@ -76,3 +76,29 @@ Người mới dán một tin tuyển dụng và muốn biết yêu cầu của 
 - **DEC-6**: câu không có chữ số ngoài ô dữ liệu. **FR-25/31/47**: không có từ cấm.
 
 - Đợt 2026-12-08 (#124 AC4): ghép vào màn Soi tin; `warnings` của `posting-check` dựng bằng `posting_warnings.build_warnings` ở cả nguồn giả và `stat`; mục chờ "đang hoàn thiện" bỏ khỏi `posting-view.ts`. Xem `specs/124-soi-tin-chi-xem-so-sanh/`.
+
+- Đợt 2026-12-08 (#387, #388, #389): `summary.demand`/`summary.pay` (#389) đọc `market` (phân vị số năm, số kỹ năng; `salary.position`) ở máy chủ; hình `market` không đổi. Các test đổi `market` hợp lệ trong `test_fr30_fr31_posting_ready_shapes.py` bỏ `summary` trước khi kiểm.
+
+## Đợt 2026-12-08: nguồn `stat` (#240, #241, T014)
+
+**Vì sao**: production trả `market.status = not_ready` vì không bảng `stat_*` nào có phân bố của ô; API không được tổng hợp trên `job_*` (AD-7).
+
+**Quyết định của đợt**
+
+10. **Bảng** `stat_posting_distributions` (migration `0018_haido_posting_distributions`): khóa ô của `stat_cells` (khóa ngoại, như `stat_skill_rates`) + `measure` + `value`, cột `n` (số cụm). `measure` là khóa của `n_by_measure`: `experience_years`, `skill_count`, `salary` (VND một tháng). Hàng thưa (`n >= 1`). Bảng dẫn xuất của snapshot: `replace_stats` xóa rồi ghi lại cùng transaction; `publish` không chép gì (snapshot chốt thì không ghi nữa); không có bước xóa snapshot cũ.
+11. **Bước tổng hợp** tính phân bố bằng hàm thuần `haido_core/domain/posting_distributions.py` (`aggregate_posting_distributions`) với cùng dân số, cùng ô (toàn quốc, số năm `any`, `all` / nhóm / cấp thô) và cùng quy tắc hợp như `skill_rates`: số năm là số nhỏ nhất đã ghi của tin khớp ô trong cụm; số kỹ năng là số mã khác nhau trong hợp kỹ năng của cụm đã quét, nên tổng phân bố số kỹ năng bằng `n_scanned` của ô (`replace_stats` từ chối nếu lệch).
+12. **Lương chưa có hàng**: `job_posting_facts` không lưu lương của tin (lương chỉ có ở bảng scraper và bị bỏ ở bước ingest), nên bước tổng hợp không có gì để quy đổi. API đọc tổng 0: `salary.state = not_enough_data` và màn ghi "chưa đủ dữ liệu (0/30 tin ghi lương)" (AC3 vẫn đúng: dưới 30 tin có lương). Khi ingest lưu lương (việc mới, cần issue) thì chỉ thêm nguồn giá trị vào hàm domain; CHECK của bảng đã cho phép `salary`.
+13. **API**: `StatMarket.posting_check` đọc phân bố của đúng ô và snapshot mà `match` dùng (sau khi quay về), dựng `MarketSample`, đặt `meta.cells[ô].n_by_measure` = tổng từng thước (X của "X/30") cùng `insufficient_by_measure`, rồi gọi `build_market` như bản giả. Snapshot không có hàng phân bố nào (tính trước 0018) thì `market = not_ready`; ô không có hàng ở snapshot đã tính thì tổng 0. Tổng số kỹ năng lệch `n_scanned` là dữ liệu hỏng (500).
+14. **Tỷ giá**: nguồn `stat` chưa có tỷ giá của snapshot (#104 còn mở). Tin ghi lương USD thì `market = not_ready` (không đoán tỷ giá, không 500); `build_market` hiện ném `ValueError` khi thiếu tỷ giá, và hình `not_enough_data` bắt buộc có `converted`, nên không có trạng thái đúng hơn mà không sửa `posting_match.py` (ngoài phạm vi đợt này, đã báo).
+15. **D1, D3 của #126** đọc số của cùng phân bố: `haido_api/posting_market_signs.py` (`market_sign_inputs`: P90, P75 số kỹ năng và P25 lương bằng phép 5 kiểu 7, dưới ngưỡng thì `null_data`; lương trần quy đổi bằng `convert_salary`) dùng chung cho nguồn giả và nguồn `stat`.
+
+**Acceptance Scenarios (nguồn `stat`)**
+
+1. **Given** snapshot có `stat_posting_distributions` của ô `vn.backend.junior` (30 tin ghi số năm: 10 × 0, 10 × 1, 10 × 2; 60 tin đã quét), **When** tin yêu cầu 1 năm, **Then** `years` là phân vị 50 có khoảng tin cậy, `meta.cells[...].n_by_measure = {skill_count: 60, experience_years: 30, salary: 0}`.
+2. **Given** 29 tin ghi số năm, **Then** `years.state = not_enough_data` và X = 29.
+3. **Given** tin ghi lương VND và ô chưa có hàng lương, **Then** `salary.state = not_enough_data` kèm lương quy đổi; có 30 hàng lương thì so với P25–P75.
+4. **Given** cấp không có ô, **Then** đọc phân bố của ô mọi cấp, cùng nhãn quay về với `match`.
+5. **Given** snapshot tính trước 0018, **Then** `market = not_ready`. **Given** tin ghi lương USD, **Then** `market = not_ready` (chưa có tỷ giá).
+6. **Given** ô đủ tin, **Then** D1 (và D3 khi đủ tin có lương) được đánh giá ở cả hai nguồn.
+
+Test: `tests/domain/test_gh125_posting_distributions.py`, `tests/db/test_gh125_stat_posting_distributions_table.py`, `tests/steps/test_gh125_posting_distributions_step.py`, `tests/api/test_gh125_so_sanh_thi_truong_stat.py`, `tests/api/test_gh125_market_signs.py`.

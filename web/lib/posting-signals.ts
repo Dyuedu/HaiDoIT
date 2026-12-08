@@ -3,7 +3,7 @@
  * của bước một → những gì màn hiện.
  *
  * Không tự so, không tự tính (AD-22): có hay không, kích hoạt hay không, khớp hay không là của máy chủ
- * (`haido_api/posting_warnings.py`). Ở đây chỉ đặt câu theo mã. Câu không có chữ số (DEC-6); số chỉ nằm trong ô dữ liệu (`cells`).
+ * (`haido_api/posting_warnings.py`). Ở đây chỉ đặt câu theo mã và chia nhóm theo cờ đó (#388: kích hoạt, gộp phần còn lại, gộp chi tiết có). Câu không có chữ số (DEC-6); số chỉ nằm trong ô dữ liệu (`cells`).
  * Trích dẫn nguyên văn (`fee_mentions`, `contact_quotes`) và site, ngày, link của tin khớp chỉ đến từ response bước một và không bao giờ
  * đi lên bước hai. Không câu nào kết luận về tin; không dùng các cụm FR-31 cấm (test và cổng FR-25/31/47 giữ).
  */
@@ -59,11 +59,20 @@ export interface SignLine {
   action: string;
 }
 
-export interface UnratedLine {
+/** Một dấu hiệu không kích hoạt hoặc chưa đánh giá được, nằm trong dòng gộp mở ra được (#388). */
+export interface OtherSignLine {
   code: PostingSignCode;
   label: string;
   title: string;
+  status: "not_triggered" | "not_evaluable";
+  /** Một câu không có chữ số. */
   text: string;
+}
+
+/** Một dòng gộp mở ra được: `text` là dòng tóm tắt (không có chữ số), `items` là các mục bên trong. */
+export interface FoldedLines<T> {
+  text: string;
+  items: T[];
 }
 
 export type CollectedView =
@@ -75,7 +84,12 @@ export interface WarningView {
   signs: SignLine[];
   /** Câu khi không có dấu hiệu nào kích hoạt; `null` khi có. */
   noSignsText: string | null;
-  unrated: UnratedLine[];
+  /** Dấu hiệu không kích hoạt hoặc chưa đánh giá được, gộp một dòng (#388 AC3); `null` khi cả bảy đều kích hoạt. */
+  others: FoldedLines<OtherSignLine> | null;
+  /** Chi tiết thường có mà tin không có hoặc chưa rõ: vẫn liệt kê từng mục (#388 AC2). */
+  missing: ChecklistLine[];
+  /** Chi tiết tin có, gộp một dòng mở ra được (#388 AC2); `null` khi không mục nào có. */
+  present: FoldedLines<ChecklistLine> | null;
   collected: CollectedView;
   salaryNote: string | null;
   disclaimer: string;
@@ -113,6 +127,17 @@ const ACTIONS: Readonly<Record<string, string>> = {
 const UNRATED_TEXT: Readonly<Record<string, string>> = {
   not_enough_data: "Chưa đánh giá được: dữ liệu của vai trò và cấp bậc này chưa đủ mẫu.",
   no_numeric_salary: "Chưa đánh giá được: tin không ghi lương bằng số.",
+  not_in_data: "Chưa đánh giá được: tin chưa có trong dữ liệu đã thu thập.",
+};
+const NOT_TRIGGERED_TEXT = "Không kích hoạt.";
+export const OTHERS_TEXT = "Các dấu hiệu còn lại không kích hoạt hoặc chưa đánh giá được";
+
+/** Tên ngắn của từng chi tiết thường có, cho dòng gộp "Tin có: ...". */
+const PRESENT_NAMES: Readonly<Record<PostingChecklistItem["code"], string>> = {
+  company_named: "tên công ty",
+  salary_stated: "lương bằng số",
+  duties_described: "mô tả công việc",
+  title_matches_level: "chức danh khớp cấp bậc",
 };
 
 const MARK: Readonly<Record<"true" | "false" | "null", ChecklistLine["markText"]>> = {
@@ -232,20 +257,30 @@ export function buildWarningView(check: PostingCheckData, read: PostingReadData)
   const warnings = check.warnings;
   if (warnings.status !== "ready") return null;
   const signs = warnings.signs.map((s) => signLine(s, read)).filter((s): s is SignLine => s !== null);
-  const unrated: UnratedLine[] = warnings.signs
-    .filter((s) => s.status === "not_evaluable" && s.reason !== null && s.reason !== "not_in_data")
-    .map((s) => ({ code: s.code, label: signLabel(s.code), title: SIGN_TITLES[s.code], text: UNRATED_TEXT[s.reason as string] ?? "" }));
+  const others: OtherSignLine[] = warnings.signs
+    .filter((s) => s.status !== "triggered")
+    .map((s) => ({
+      code: s.code,
+      label: signLabel(s.code),
+      title: SIGN_TITLES[s.code],
+      status: s.status as OtherSignLine["status"],
+      text: s.status === "not_triggered" ? NOT_TRIGGERED_TEXT : (UNRATED_TEXT[s.reason ?? ""] ?? "Chưa đánh giá được."),
+    }));
+  const checklist: ChecklistLine[] = warnings.checklist.map((item) => ({
+    code: item.code,
+    present: item.present,
+    markText: MARK[String(item.present) as "true" | "false" | "null"],
+    fact: checklistFact(item, check, read),
+    check: CHECK_YOURSELF,
+  }));
+  const present = checklist.filter((c) => c.present === true);
   return {
-    checklist: warnings.checklist.map((item) => ({
-      code: item.code,
-      present: item.present,
-      markText: MARK[String(item.present) as "true" | "false" | "null"],
-      fact: checklistFact(item, check, read),
-      check: CHECK_YOURSELF,
-    })),
+    checklist,
     signs,
     noSignsText: signs.length === 0 ? NO_SIGNS_TEXT : null,
-    unrated,
+    others: others.length > 0 ? { text: OTHERS_TEXT, items: others } : null,
+    missing: checklist.filter((c) => c.present !== true),
+    present: present.length > 0 ? { text: `Tin có: ${present.map((c) => PRESENT_NAMES[c.code]).join(", ")}`, items: present } : null,
     collected: collectedView(check, read),
     salaryNote: warnings.salary_note === "salary_not_stated" ? SALARY_NOTE_TEXT : null,
     disclaimer: SIGNS_DISCLAIMER,

@@ -99,6 +99,17 @@ export interface CheckFooter {
   disclaimer: string;
 }
 
+export interface NextStepLine {
+  code: string;
+  name: string;
+  /** "Cốt lõi", "Phổ biến", "Riêng công ty"; `null` khi ô chưa đủ mẫu để chia nhóm. */
+  groupLabel: string | null;
+  /** "50% tin nhắc", hoặc "chưa đủ dữ liệu". */
+  rateText: string;
+  /** Lộ trình học của vai trò và cấp của tin, mở ở kỹ năng này: `/co-van?role=&level=&skill=` (#217, #153). */
+  href: string;
+}
+
 export interface CheckView {
   hasProfile: boolean;
   /** Nhãn quay về ô rộng hơn (`meta.cells[cell_id].fallback_label`), hoặc `null`. */
@@ -111,6 +122,8 @@ export interface CheckView {
   sections: SkillSection[];
   /** Tên các kỹ năng nên đặt đầu CV. */
   cvFirst: string[];
+  /** Kỹ năng hồ sơ thiếu, đúng thứ tự `data.next_steps` của máy chủ (#387); rỗng khi không có hồ sơ. */
+  nextSteps: NextStepLine[];
   pending: PendingSection[];
   footer: CheckFooter;
 }
@@ -133,6 +146,30 @@ const NO_SKILLS_NOTICE = "Tin này không nêu kỹ năng nào đã biết, nên
 /** Mục `market` (#125) và `warnings` (#126) giờ là component riêng (MarketComparison, WarningChecklist), tự hiện "đang hoàn thiện"
  * khi chưa `ready`; danh sách mục chờ để trống. */
 const PENDING: readonly PendingSection[] = [];
+
+/** Link lộ trình học của vai trò và cấp đang xem, mở ở một kỹ năng (trang `/co-van`, #217; tham số `skill` của #153). */
+export function learningPathHref(role: string, level: string, skill: string): string {
+  return `/co-van?${new URLSearchParams({ role, level, skill }).toString()}`;
+}
+
+function nextStepsOf(envelope: PostingCheckEnvelope): NextStepLine[] {
+  const { data } = envelope;
+  if (!data.has_profile) return [];
+  const byCode = new Map(data.match.skills.map((s) => [s.skill.code, s]));
+  const lines: NextStepLine[] = [];
+  for (const code of data.next_steps ?? []) {
+    const skill = byCode.get(code);
+    if (!skill) continue;
+    lines.push({
+      code,
+      name: skill.skill.name_vi,
+      groupLabel: skill.group === null ? null : GROUP_LABELS[skill.group],
+      rateText: rateText(skill),
+      href: learningPathHref(data.role, data.level, code),
+    });
+  }
+  return lines;
+}
 
 export function buildCheckView(envelope: PostingCheckEnvelope): CheckView {
   const { data, meta } = envelope;
@@ -162,6 +199,7 @@ export function buildCheckView(envelope: PostingCheckEnvelope): CheckView {
     })),
     sections,
     cvFirst: match.cv_first.map((code) => byCode.get(code) ?? code),
+    nextSteps: nextStepsOf(envelope),
     pending: PENDING.map((p) => ({ ...p })),
     footer: {
       nText: cell ? formatCount(cell.n) : "",

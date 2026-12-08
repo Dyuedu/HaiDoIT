@@ -22,3 +22,5 @@ Given CV, Soi tin hoặc batch, When chuẩn bị gửi mô hình, Then ngân s�
 
 
 **Đợt 2026-12-08 (#125):** #125 sửa `haido_api/schemas/posting.py` (chỉ docstring của `PostingMarket`), `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.
+
+- Đợt 2026-12-08 (#387, #388, #389): chỉ `schemas/posting.py` thêm kiểu cho bước hai (#387, #389); phần đọc tin và ngân sách mô hình không đổi.

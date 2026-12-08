@@ -49,6 +49,7 @@ NOT_READY_MARKET = {"status": "not_ready", "cell_id": None, "years": None, "skil
 def test_fr30_market_not_ready_la_null_het_ke_ca_cell_id() -> None:
     # Đợt 2026-12-08 (#125): bản giả đã `ready`; hình `not_ready` (nguồn `stat` còn dùng) vẫn hợp lệ và không thêm trường nào.
     body = TestClient(app).get("/api/v1/posting-check", params={"role": "backend", "level": "junior", "skills": "java"}).json()
+    body["data"]["summary"] = None  # #389: tóm tắt dựng từ market/warnings; test này chỉ kiểm hình nên bỏ tóm tắt (bản nguồn trước khi route gắn)
     body["data"]["market"] = dict(NOT_READY_MARKET)
     assert _validate(body).data.market.model_dump() == NOT_READY_MARKET
 
@@ -83,6 +84,7 @@ def test_fr30_mau_so_x_tren_30_lay_tu_o_cua_market_va_dem_dung_tung_thuoc_do() -
 
 def test_fr30_market_cell_id_co_the_khac_cell_id_cua_match() -> None:
     body = ready_example("sparse")
+    body["data"]["summary"] = None  # #389: tóm tắt dựng từ market/warnings; test này chỉ kiểm hình nên bỏ tóm tắt (bản nguồn trước khi route gắn)
     body["data"]["market"] = _market_on(body, "vn.backend")
     body["meta"]["cells"]["vn.backend"] = ready_example("full")["meta"]["cells"]["vn.backend"]
     assert body["data"]["market"]["cell_id"] != body["data"]["cell_id"]
@@ -194,6 +196,7 @@ def test_fr30_luong_co_bon_trang_thai_va_khong_con_not_comparable() -> None:
 
 def test_fr30_not_numeric_va_not_enough_data_hop_le() -> None:
     body = ready_example("sparse")
+    body["data"]["summary"] = None  # #389: tóm tắt dựng từ market/warnings; test này chỉ kiểm hình nên bỏ tóm tắt (bản nguồn trước khi route gắn)
     body["data"]["market"]["salary"] = {
         "state": "not_numeric", "position": None, "low": None, "high": None, "converted": None, "note": None
     }
@@ -353,6 +356,7 @@ def test_fr30_market_ready_mang_cau_so_sanh_khong_phai_phan_quyet(name: str) -> 
 
 def test_fr31_d2_khong_danh_gia_duoc_khi_o_chua_du_mau_la_hop_le_vi_nhom_ky_nang_chi_co_o_n_tu_30() -> None:
     body = ready_example("sparse")
+    body["data"]["summary"] = None  # #389: tóm tắt dựng từ market/warnings; test này chỉ kiểm hình nên bỏ tóm tắt (bản nguồn trước khi route gắn)
     sign = _sign_at(body, "d2_specific_heavy")
     sign.update(status="not_evaluable", reason="not_enough_data", fact=None, action=None)
     _validate(body)

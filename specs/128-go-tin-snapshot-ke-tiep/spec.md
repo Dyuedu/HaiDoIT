@@ -9,3 +9,5 @@ Status: In progress
 Ghi thời điểm nhận và phản hồi; kiểm mốc 48 giờ. Loại URL đã duyệt khỏi đầu vào tổng hợp và từ chối publish nếu nhận thay đổi sau tổng hợp. Snapshot đã chốt bất biến.
 
 Đợt 2026-12-08 (#117): #117 sửa các file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_core/steps/aggregate.py` (bước `aggregate` ghi thêm phân bố số năm và số kỹ năng của ô). Hành vi và AC của issue này không đổi. Xem `specs/125-so-sanh-thi-truong/`.

@@ -77,3 +77,5 @@
 Đợt này sửa file mà issue này từng đụng: `haido_core/extract/gate.py`: `GateResponse` thêm `input_tokens`, `output_tokens` lấy từ `usage` (mặc định `None`); `haido_api/posting_read.py`, `haido_api/schemas/posting.py`: dấu vết của `PostingReadData` thêm `input_tokens`, `output_tokens` (số token cổng báo, `null` khi không gọi model); fixture web `posting-read-*.json` và `docs/api/openapi.json` sinh lại. Hành vi và AC của issue này không đổi.
 
 Đợt 2026-12-08 (#108): `haido_api/routes/posting.py` để lỗi ngân sách model (`BudgetExhausted`, `BudgetUnavailable`) đi tới handler chung (429/503) thay vì 502 `read_failed`; `tests/api/posting_samples.py` thêm `input_tokens`, `output_tokens` vào trường chỉ hiện trên màn. Các lỗi khác của nguồn đọc vẫn là 502; AC của issue này không đổi.
+
+- Đợt 2026-12-08 (#387, #388, #389): chỉ `schemas/posting.py` thêm kiểu cho bước hai (#387, #389); bước đọc tin không đổi.

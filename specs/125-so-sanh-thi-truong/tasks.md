@@ -26,4 +26,15 @@ Task test đứng trước task code.
 - [x] T011 Code web: `web/lib/market-comparison-view.ts`, `web/app/components/soi-tin/market-comparison.tsx`
 - [x] T012 Sinh lại fixture web và `docs/api/openapi.json`; sửa test cũ giả định `not_ready`
 - [ ] T013 Nối `MarketComparison` vào `soi-tin-screen.tsx` (người điều phối)
-- [ ] T014 Nguồn `stat`: bảng phân bố của bước tổng hợp + đọc trong `StatMarket.posting_check` (việc DE, ngoài phạm vi đợt này)
+- [x] T014 Nguồn `stat`: bảng phân bố của bước tổng hợp + đọc trong `StatMarket.posting_check` (đợt 2026-12-08, xem dưới)
+
+## Đợt 2026-12-08: nguồn `stat`
+
+- [x] T015 Test: `tests/domain/test_gh125_posting_distributions.py` (phân bố, hợp trong cụm, tổng bằng `n_scanned`, cửa sổ, thưa, tất định)
+- [x] T016 Test: `tests/db/test_gh125_stat_posting_distributions_table.py` (cột, CHECK, khóa ngoại, hạ cấp, một head)
+- [x] T017 Test: `tests/steps/test_gh125_posting_distributions_step.py` (bước ghi, chạy lại, publish giữ nguyên)
+- [x] T018 Test: `tests/api/test_gh125_so_sanh_thi_truong_stat.py`, `tests/api/test_gh125_market_signs.py`
+- [x] T019 Code: `haido_core/domain/posting_distributions.py`, migration 0018, `tables.py`, `snapshot_store.replace_stats`, `steps/aggregate.py`
+- [x] T020 Code: `haido_api/posting_market_signs.py`, `haido_api/stat_market.py`, đối số `market=` ở `haido_api/fake_market.py`
+- [ ] T021 Lương ở nguồn `stat`: ingest lưu lương của tin (cột mới ở `job_posting_facts`) rồi thêm thước `salary` vào hàm domain; cần issue mới. Tỷ giá của snapshot vẫn chờ #104.
+- [ ] T022 Sinh lại fixture web `web/tests/fixtures/posting-check-*.json` nếu D1/D3 của bản giả đổi (người sở hữu `web/`)

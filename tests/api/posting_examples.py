@@ -19,6 +19,9 @@ from fastapi.testclient import TestClient
 from posting_samples import HAVE_16_OF_18, POSTING_SKILLS, csv
 
 from haido_api.main import app
+from haido_api.posting_summary import attach
+from haido_api.schemas.posting import PostingCheckData
+from haido_core.domain.envelope import Envelope
 
 NAMES = ("full", "sparse")
 
@@ -153,4 +156,6 @@ def ready_example(name: str) -> dict[str, Any]:
     assert body["data"]["cell_id"] == cell
     body["data"]["market"] = full_market(cell) if name == "full" else sparse_market(cell)
     body["data"]["warnings"] = full_warnings(cell) if name == "full" else sparse_warnings(cell)
-    return body
+    # #387, #389 (2026-12-08): `summary` và `next_steps` dựng lại từ hai mục viết tay, như route làm sau khi nguồn trả.
+    body["data"]["summary"] = None
+    return attach(Envelope[PostingCheckData].model_validate(body)).model_dump(mode="json")

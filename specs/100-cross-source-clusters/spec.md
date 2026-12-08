@@ -86,3 +86,7 @@ Thành phố, cấp bậc và vai trò của cụm lấy từ một tin đại d
 - Hạng nguồn do cấu hình quyết. Bản đầu: itviec, topdev, vietnamworks, careerlink, itnavi, topcv, momo, zalo. Nguồn đứng trước là đại diện khi hòa các tiêu chí sau.
 - Gộp theo khóa áp dụng cả hai tin cùng nguồn. Phép `match_postings` vẫn phân biệt phạm vi trong nguồn và chéo nguồn.
 - Issue GitHub #100 là spec sản phẩm. Thư mục này là SDD để implement.
+
+- Đợt 2026-12-08 (#387, #388, #389): sửa `config/rules.toml` cho phần `posting-check` (#387, #388, #389: `next_steps`, `summary`, bảng `[posting_summary]`); hành vi và AC của issue này không đổi.
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_core/db/tables.py` (thêm bảng `stat_posting_distributions`); `haido_core/db/snapshot_store.py` (`replace_stats` nhận thêm `posting_distributions` (xóa, kiểm tổng, ghi cùng transaction)); `haido_core/steps/aggregate.py` (bước `aggregate` ghi thêm phân bố số năm và số kỹ năng của ô); `tests/db/test_dat20_stat_tables.py` (head Alembic 0017 → 0018). Hành vi và AC của issue này không đổi. Xem `specs/125-so-sanh-thi-truong/`.

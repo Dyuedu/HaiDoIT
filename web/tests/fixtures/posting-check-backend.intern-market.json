@@ -210,6 +210,17 @@
       "collected_match": null,
       "salary_note": null,
       "disclaimer": null
+    },
+    "next_steps": [],
+    "summary": {
+      "skills": "no_profile",
+      "core_had": null,
+      "core_total": null,
+      "demand": "similar",
+      "pay": "above",
+      "signs": "not_ready",
+      "signs_triggered": null,
+      "config_version": "2026-12-07.1"
     }
   },
   "meta": {

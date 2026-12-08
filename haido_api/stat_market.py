@@ -48,8 +48,13 @@ lại từ bảng tin, không đọc bảng của scraper (AD-5, cổng AD-7). C
 - Soi tin dán (#230, #234): lấy `skill_rates` của cùng ô (cùng snapshot, θ, nguồn) rồi đưa qua `haido_api.posting_match.build_match`,
   cùng hàm với bản giả, nên cùng quy ước nhóm. Cấp không có ô quay về ô mọi cấp (phép 2) bằng chính `skill_rates`, cùng nhãn như màn hồ
   sơ kỹ năng; kỹ năng dưới θ_common lấy tỷ lệ thật của ô (`raw_rates`). Vai trò không có ô nào là `UnknownCell` (404), không bao giờ
-  500. `market` và `warnings` vẫn `not_ready` (#125, #126). `CheckUnavailable` vẫn còn trong `market_source` cho route, nhưng bản thật
-  không ném nữa.
+  500. `CheckUnavailable` vẫn còn trong `market_source` cho route, nhưng bản thật không ném nữa.
+- So với tin tương tự (#125, #240, #241): `stat_posting_distributions` của cùng snapshot và cùng ô với `match` (sau khi quay về) thành
+  `MarketSample`, rồi qua `posting_match.build_market`, cùng hàm với bản giả. `meta.cells[ô].n_by_measure` thêm `experience_years` và
+  `salary` là tổng phân bố (X của "X/30"); tổng `skill_count` phải bằng `n_scanned` của tỷ lệ kỹ năng, lệch là dữ liệu hỏng (500).
+  Snapshot không có hàng phân bố nào (tính trước migration 0018) thì `market` là `not_ready`; ô không có hàng ở snapshot đã tính thì
+  tổng 0 (`not_enough_data`). Nguồn chưa có tỷ giá của snapshot (#104), nên tin ghi lương USD cho `market` `not_ready` thay vì đoán tỷ giá.
+  D1, D3 của `warnings` (#126) đọc số của cùng phân bố qua `posting_market_signs.market_sign_inputs`, cùng hàm với bản giả.
 - Lộ trình học (#216): cùng snapshot đọc được như tỷ lệ kỹ năng. Vai trò có trong
   `content/learning_path.json` (không còn bước giảng viên rà soát, DEC-14, #371) lấy ô, tỷ lệ và nhóm từ chính `skill_rates`, nên bằng `/skill-rates`; vai trò khác là
   `not_ready` ở mọi cấp, kèm ô entry. Phần ghép ở `haido_api/stat_path.py`.
@@ -69,8 +74,9 @@ from haido_api.language_shares import build_language_shares
 from haido_api.level_ladder import build_level_ladder, ladder_levels
 from haido_api.market_overview import OverviewCounts, build_market_overview
 from haido_api.market_source import UnknownCell, UnknownSkill
-from haido_api.posting_match import build_match
-from haido_api.posting_warnings import build_warnings
+from haido_api.posting_market_signs import market_sign_inputs
+from haido_api.posting_match import MarketSample, build_market, build_match
+from haido_api.posting_warnings import MarketSignInputs, build_warnings
 from haido_api.schemas.learning_path import LearningPathData
 from haido_api.schemas.market import (
     CityDetailData,
@@ -111,6 +117,7 @@ from haido_core.db.tables import (
     stat_cells,
     stat_city_shares,
     stat_language_shares,
+    stat_posting_distributions,
     stat_skill_pairs,
     stat_skill_rates,
     stat_sources,
@@ -151,6 +158,9 @@ ANY = "any"
 ENTRY = "entry"
 SKILL_SAMPLE_NOUN = "tin đọc được kỹ năng"  # `n_scanned` không phải `n` của ô: nhãn phải nói đúng con số nào
 UNKNOWN_LEVEL = "unknown"
+MARKET_YEARS = "experience_years"  # khóa `n_by_measure` và `measure` của `stat_posting_distributions` (#125)
+MARKET_SALARY = "salary"
+_MARKET_NOT_READY = PostingMarket(status="not_ready", cell_id=None, years=None, skill_count=None, salary=None, note=None)
 
 
 class StatMarket:
@@ -568,26 +578,69 @@ class StatMarket:
     ) -> Envelope[PostingCheckData]:
         # `skill_rates` đã tự quay về ô mọi cấp (phép 2, `CellSelector`) kèm nhãn của nó: soi tin dùng đúng ô và nhãn đó, như hồ sơ kỹ năng.
         rates = self.skill_rates(role=role, level=level)  # UnknownCell (404) khi vai trò không có ô nào
-        chosen_level = rates.data.cell_id.removeprefix(f"{NATIONWIDE}.{role}").removeprefix(".") or ALL
+        cell_id = rates.data.cell_id
+        day = rates.meta.snapshot_date
+        chosen_level = cell_id.removeprefix(f"{NATIONWIDE}.{role}").removeprefix(".") or ALL
         with self._db().connect() as conn:
             # Tỷ lệ mọi kỹ năng của cùng ô: kỹ năng dưới θ_common không có dòng trong `rates` nhưng vẫn có tỷ lệ thật (review #234).
-            raw_rates = {skill: rate for skill, _, rate in _skill_rate_rows(conn, rates.meta.snapshot_date, role, chosen_level)}
+            raw_rates = {skill: rate for skill, _, rate in _skill_rate_rows(conn, day, role, chosen_level)}
+            histograms = _distribution_rows(conn, day, role, chosen_level) if _has_distributions(conn, day) else None
         match = build_match(
             rates.data, list(skills), have, dict(self._rules.posting_match_weights), self._rules.config_version, raw_rates
         )
+        meta = rates.meta
+        market = _MARKET_NOT_READY
+        signs: MarketSignInputs | None = None
+        fx = None  # #104: chưa có tỷ giá của snapshot
+        usd_without_fx = facts.salary is not None and facts.salary.currency == "usd" and fx is None
+        if histograms is not None and not usd_without_fx:
+            sample = MarketSample(
+                experience_years=histograms.get(MARKET_YEARS, {}),
+                skill_count=histograms.get(SKILL_COUNT, {}),
+                salary_vnd_month=histograms.get(MARKET_SALARY, {}),
+            )
+            min_sample = self._rules.min_sample
+            cell = meta.cells[cell_id]
+            scanned = cell.n_by_measure[SKILL_COUNT]
+            n_by = {
+                SKILL_COUNT: sum(sample.skill_count.values()),
+                MARKET_YEARS: sum(sample.experience_years.values()),
+                MARKET_SALARY: sum(sample.salary_vnd_month.values()),
+            }
+            if n_by[SKILL_COUNT] != scanned:
+                raise RuntimeError(
+                    f"stat_posting_distributions của snapshot {day.isoformat()} sai: ô {cell_id} có {n_by[SKILL_COUNT]} tin trong phân bố số "
+                    f"kỹ năng, nhưng tỷ lệ kỹ năng ghi {scanned} tin đã quét."
+                )
+            cell = cell.model_copy(
+                update={"n_by_measure": n_by, "insufficient_by_measure": {m: n < min_sample for m, n in n_by.items()}}
+            )
+            meta = meta.model_copy(update={"cells": {**meta.cells, cell_id: cell}})
+            market = build_market(  # #125: cùng ô (và nhãn quay về) với `match`, cùng hàm với bản giả
+                cell_id=cell_id,
+                cell=cell,
+                sample=sample,
+                facts=facts,
+                posting_skills=list(skills),
+                snapshot_date=day,
+                min_sample=min_sample,
+                ci_below_n=self._rules.posting_ci_below_n,
+                fx=fx,
+            )
+            signs = market_sign_inputs(sample, cell_id=cell_id, min_sample=min_sample, facts=facts, fx=fx)
         data = PostingCheckData(
             role=role,
             branch=facts.branch,
             level=level,
-            cell_id=rates.data.cell_id,
+            cell_id=cell_id,
             has_profile=bool(have),
             match=match,
-            market=PostingMarket(status="not_ready", cell_id=None, years=None, skill_count=None, salary=None, note=None),  # #125
-warnings=build_warnings(  # #126: #244–#246 (D1, D3 chờ số của ô: not_enough_data)
-                facts, level=level, match=match, level_groups=self._rules.level_groups
+            market=market,
+            warnings=build_warnings(  # #126: #244–#246; D1, D3 đọc số của cùng ô với `market` (#125)
+                facts, level=level, match=match, level_groups=self._rules.level_groups, market=signs
             ),
         )
-        return Envelope[PostingCheckData](data=data, meta=rates.meta)
+        return Envelope[PostingCheckData](data=data, meta=meta)
 
     def language_shares(self, *, role: str) -> Envelope[LanguageSharesData]:
         """Ngoại ngữ entry-level của một vai trò (#175): đọc `stat_language_shares` và `stat_cells` của snapshot đã công bố mới nhất có hàng
@@ -937,6 +990,23 @@ def _latest_with_language_shares(conn: Connection) -> Any:
         .limit(1)
     )
     return conn.execute(stmt).one_or_none()
+
+
+def _has_distributions(conn: Connection, day: date) -> bool:
+    """Snapshot đã tính phân bố của ô (#125): có ít nhất một hàng `stat_posting_distributions` (ô nào cũng được)."""
+    return conn.execute(sa.select(sa.exists().where(stat_posting_distributions.c.snapshot_id == day))).scalar_one()
+
+
+def _distribution_rows(conn: Connection, day: date, role: str, level: str) -> dict[str, dict[float, int]]:
+    """`{thước đo: {giá trị: số tin}}` của ô toàn quốc (nhánh `all`, mọi số năm) như `aggregate` đã ghi (#125). Chỉ đọc theo khóa."""
+    t = stat_posting_distributions
+    stmt = sa.select(t.c.measure, t.c.value, t.c.n).where(
+        t.c.snapshot_id == day, t.c.role == role, t.c.branch == ALL, t.c.seniority == level, t.c.years == ANY, t.c.scope == NATIONWIDE
+    )
+    out: dict[str, dict[float, int]] = {}
+    for r in conn.execute(stmt):
+        out.setdefault(r.measure, {})[float(r.value)] = r.n
+    return out
 
 
 def _has_skill_pairs(conn: Connection, day: date) -> bool:

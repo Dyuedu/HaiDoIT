@@ -115,3 +115,7 @@ Bản đồ đếm ba thành phố, mọi nơi khác là "Khác" hoặc "không 
 - **SC-001**: Trên snapshot 12/11 của bản sao, tỷ lệ tin IT không xác định nơi giảm (ghi số trước/sau).
 - **SC-002**: Số hàng `stat_*` mỗi snapshot của bản sao không quá 3 lần số hiện tại (5832 ô, 4860 tỷ trọng); ghi đủ mọi nơi sẽ là khoảng 6 lần.
 - **SC-003**: Mọi test Python và web, lint, build xanh; 360px không cuộn ngang.
+
+- Đợt 2026-12-08 (#387, #388, #389): sửa `config/rules.toml` cho phần `posting-check` (#387, #388, #389: `next_steps`, `summary`, bảng `[posting_summary]`); hành vi và AC của issue này không đổi.
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_core/db/tables.py` (thêm bảng `stat_posting_distributions`); `haido_core/db/snapshot_store.py` (`replace_stats` nhận thêm `posting_distributions` (xóa, kiểm tổng, ghi cùng transaction)); `haido_core/steps/aggregate.py` (bước `aggregate` ghi thêm phân bố số năm và số kỹ năng của ô); `tests/db/test_ad4_snapshot_schema.py` (thêm bảng vào danh sách); `tests/db/test_dat20_stat_tables.py` (head Alembic 0017 → 0018); `tests/db/test_fr33_stat_city_shares_level.py` (head Alembic 0017 → 0018); `tests/db/test_fr33_stat_years.py` (head Alembic 0017 → 0018); `tests/db/test_gh283_facts_labels.py` (head Alembic 0017 → 0018); `tests/db/test_gh285_fact_city.py` (head Alembic 0017 → 0018). Hành vi và AC của issue này không đổi. Xem `specs/125-so-sanh-thi-truong/`.

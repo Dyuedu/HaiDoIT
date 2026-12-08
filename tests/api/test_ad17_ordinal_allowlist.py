@@ -52,6 +52,10 @@ ALLOWED = {
     "LadderLevel.n_scanned",  # #188: số tin đã quét kỹ năng của cấp, bằng `meta.cells[...].n_by_measure.skill_count`
     "LevelLadderData.n_total",  # #188: số tin của vai trò ở mọi cấp, bằng `meta.cells[...].n`
     "LanguageSharesData.n_entry",  # đợt review fixes 2026-12-07: số tin entry của vai trò, bằng `meta.cells[...].n`
+    # #389: tóm tắt đầu kết quả Soi tin, chép số đếm của chính response (`match.groups[core]`, số dấu hiệu `triggered`).
+    "PostingSummary.core_had",
+    "PostingSummary.core_total",
+    "PostingSummary.signs_triggered",
 }
 
 

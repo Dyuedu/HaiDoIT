@@ -40,7 +40,7 @@ def _row(engine: Engine, a: str, b: str, both: int, scanned: int) -> None:
 
 def test_ad25_gh117_migration_0017_noi_tiep_0016_va_la_head_duy_nhat() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == [REVISION]
+    assert len(script.get_heads()) == 1  # head mới hơn của issue sau (0018, #125) nối tiếp 0017
     revision = script.get_revision(REVISION)
     assert revision is not None and revision.down_revision == "0016_merge_user_data_language"
 

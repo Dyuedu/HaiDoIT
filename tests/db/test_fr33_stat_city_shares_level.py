@@ -52,7 +52,7 @@ def _share(engine: Engine, *, seniority: str | None = "all", city: str = "ha_noi
 
 def test_fr33_migration_0005_noi_tiep_0004_va_la_head_duy_nhat() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == ["0017_haido_skill_pairs"]
+    assert script.get_heads() == ["0018_haido_posting_distributions"]
     revision = script.get_revision("0005_haido_city_share_level")
     assert revision is not None and revision.down_revision == "0004_haido_stat_sources"
 

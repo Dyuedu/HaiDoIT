@@ -13,6 +13,8 @@ interface MatchResultProps {
   onDismissPanel: () => void;
   /** So với thị trường (#125) và dấu hiệu cần kiểm (#126): hiện khi có hồ sơ hoặc đã bấm "Chỉ xem so sánh" (#124 AC4). */
   extra?: React.ReactNode;
+  /** Khối tóm tắt (#389): khối đầu tiên của kết quả, hiện cùng lúc với `extra` (nó tóm tắt cả so sánh và dấu hiệu). */
+  summary?: React.ReactNode;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -25,11 +27,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 /** Kết quả khớp (#237): mức khớp và đếm theo nhóm, từng kỹ năng, đầu CV, hai mục đang hoàn thiện, chân trang. */
-export function MatchResult({ view, dismissedPanel, onDismissPanel, extra }: MatchResultProps) {
+export function MatchResult({ view, dismissedPanel, onDismissPanel, extra, summary }: MatchResultProps) {
   const showPanel = !view.hasProfile && !dismissedPanel;
   const showPending = view.hasProfile || dismissedPanel;
   return (
     <div className="flex flex-col gap-4">
+      {showPending && summary}
+
       {view.notice && <p className="m-0 text-body-md text-text-secondary">{view.notice}</p>}
 
       {view.level !== null && (
@@ -73,6 +77,38 @@ export function MatchResult({ view, dismissedPanel, onDismissPanel, extra }: Mat
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {view.nextSteps.length > 0 && (
+        <section aria-labelledby="next-steps-title" className="flex flex-col gap-2 rounded-xl border border-border bg-panel p-panel">
+          <h2 id="next-steps-title" className="m-0 text-ui text-text">
+            Kỹ năng còn thiếu
+          </h2>
+          <p className="m-0 text-caption text-text-secondary">
+            Xếp theo mức thị trường cần: cốt lõi trước, rồi phổ biến, rồi riêng công ty. Mỗi kỹ năng mở lộ trình học của vai trò và cấp bậc này.
+          </p>
+          <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
+            {view.nextSteps.map((step) => (
+              <li
+                key={step.code}
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-border-row px-3 py-2 text-body-md text-text"
+              >
+                <span className="flex flex-wrap items-baseline gap-2">
+                  <span>{step.name}</span>
+                  {step.groupLabel && <span className={CHIP}>{step.groupLabel}</span>}
+                  <span className="font-mono text-footer text-text-muted">{step.rateText}</span>
+                </span>
+                <Link
+                  href={step.href}
+                  aria-label={`Lộ trình học ${step.name}`}
+                  className="inline-flex min-h-target items-center text-ui text-text-secondary underline underline-offset-2 hover:text-link-hover"
+                >
+                  Lộ trình học
+                </Link>
+              </li>
+            ))}
+          </ol>
         </section>
       )}
 

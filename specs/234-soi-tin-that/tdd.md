@@ -124,3 +124,7 @@ Lý do: cổng FR-22 mở rộng sang tín hiệu và câu nhận định, `defe
 Lý do: #125 sửa `haido_api/posting_match.py` (thêm `build_market`; `build_match` không đổi), `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Không thêm test cho issue này. RED: không có (không đổi hành vi của issue này). GREEN: `uv run --frozen pytest -q tests` 2881 passed, 541 skipped (test Postgres bỏ qua vì không có DB); `check_gates.py` 10 pass.
 
 - Đợt 2026-12-08 (#124 AC4): ghép vào màn Soi tin; `warnings` của `posting-check` dựng bằng `posting_warnings.build_warnings` ở cả nguồn giả và `stat`; mục chờ "đang hoàn thiện" bỏ khỏi `posting-view.ts`. Xem `specs/124-soi-tin-chi-xem-so-sanh/`.
+
+- Đợt 2026-12-08 (#387, #388, #389): route `posting-check` gắn `next_steps` và `summary` sau khi nguồn trả (#387, #389), nên nguồn `stat` cũng có mà không sửa `stat_market.py`.
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_api/stat_market.py` (`StatMarket.posting_check` đọc `stat_posting_distributions` cho mục `market` và D1, D3). Câu "`market` vẫn `not_ready`" của đợt #234 chỉ còn đúng với snapshot tính trước 0018 (test `test_gh234_market_va_warnings_van_not_ready` không có hàng phân bố nên vẫn xanh); AC của #234 (mục `match`) không đổi. Xem `specs/125-so-sanh-thi-truong/`.

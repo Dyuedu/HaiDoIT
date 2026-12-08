@@ -125,8 +125,9 @@ def test_ad22_su_kien_chua_doi_ket_qua_o_230(client: TestClient) -> None:
     plain, facts = plain_resp.json(), facts_resp.json()
     # Đợt 2026-12-08 (#125, #126): `market` đọc số năm và `warnings` đọc các sự kiện của tin nên được phép đổi; mục `match` và
     # mọi mục khác vẫn như cũ (sự kiện không đổi mức khớp).
+    # Đợt 2026-12-08 (#389): `summary` tóm tắt `market` và `warnings` nên đổi theo hai mục đó.
     for d in (plain["data"], facts["data"]):
-        d.pop("market"), d.pop("warnings")
+        d.pop("market"), d.pop("warnings"), d.pop("summary")
     assert plain == facts
 
 

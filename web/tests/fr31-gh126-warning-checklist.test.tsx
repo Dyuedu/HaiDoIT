@@ -51,7 +51,9 @@ function sentences(v: WarningView): string[] {
   return [
     ...v.checklist.flatMap((c) => [c.fact, c.check]),
     ...v.signs.flatMap((s) => [s.title, s.action]),
-    ...v.unrated.map((u) => u.text),
+    ...(v.others?.items.map((u) => u.text) ?? []), // #388: `unrated` thành dòng gộp `others`
+    v.others?.text ?? "",
+    v.present?.text ?? "",
     v.collected.text,
     v.noSignsText ?? "",
     v.salaryNote ?? "",
@@ -130,7 +132,10 @@ describe("FR-31 #245 AC2: phí và kênh chat cá nhân là dấu hiệu, kèm t
   it("dấu hiệu không kích hoạt không hiện thẻ; không đánh giá được có dòng riêng", () => {
     const v = view(sparse, readBackend);
     expect(v.signs.map((s) => s.code)).toEqual(["d2_specific_heavy"]);
-    expect(v.unrated.map((u) => u.code)).toEqual(["d3_high_req_low_pay"]); // D4 not_in_data nằm ở mục tin đã thu thập
+    // Đợt 2026-12-08 (#388): dấu hiệu không kích hoạt và không đánh giá được gộp vào một dòng mở ra được, mỗi cái một câu riêng;
+    // D4 `not_in_data` nay cũng nằm trong dòng gộp (vẫn có câu trung tính ở mục tin đã thu thập).
+    const unrated = v.others?.items.filter((u) => u.status === "not_evaluable").map((u) => u.code);
+    expect(unrated).toEqual(["d3_high_req_low_pay", "d4_reposted"]);
     expect(v.salaryNote).toBe(SALARY_NOTE_TEXT);
   });
 });

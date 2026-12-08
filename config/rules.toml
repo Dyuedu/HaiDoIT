@@ -73,6 +73,13 @@ max_body_bytes = 131072
 [posting_market]
 ci_below_n = 100
 
+# Tóm tắt đầu kết quả Soi tin (#389, AD-22): "mức đòi hỏi so với tin tương tự" từ phân vị số năm và số kỹ năng của tin trong ô.
+# Một thước đã so từ demand_high_percentile trở lên là "cao hơn"; mọi thước đã so từ demand_low_percentile trở xuống là "thấp hơn";
+# ở giữa là "tương đương". Thước chưa đủ mẫu hoặc tin không ghi thì không tính. Đọc bởi haido_api/posting_summary.py.
+[posting_summary]
+demand_high_percentile = 75
+demand_low_percentile = 25
+
 [sources]
 # Nguồn thu tự động hằng ngày (đúng AUTO_SOURCES của scraper/ingest.py).
 # Nguồn ngoài danh sách này chạy tay, lượt chạy ghi mode = "manual". topcv vào lượt đêm từ #302.

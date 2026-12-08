@@ -1,5 +1,5 @@
 import type { PostingCheckData, PostingReadData } from "@/lib/posting";
-import { type FactCell, buildWarningView } from "@/lib/posting-signals";
+import { type ChecklistLine, type FactCell, buildWarningView } from "@/lib/posting-signals";
 
 interface WarningChecklistProps {
   /** `envelope.data` của `GET /api/v1/posting-check` (bước hai): `warnings` và `level`. */
@@ -31,8 +31,24 @@ function Cells({ cells }: { cells: FactCell[] }) {
   );
 }
 
+const SUMMARY =
+  "min-h-target cursor-pointer py-2 text-body-md text-text-secondary marker:text-text-muted focus-visible:outline-2 focus-visible:outline-selected";
+
+function ChecklistItem({ item }: { item: ChecklistLine }) {
+  return (
+    <li className="flex flex-col gap-0.5 text-body-md text-text">
+      <span className="flex items-baseline gap-2">
+        <span className="rounded-md border border-border-chip px-2 py-0.5 text-caption text-text-secondary">{item.markText}</span>
+        <span>{item.fact}</span>
+      </span>
+      <span className="text-caption text-text-muted">{item.check}</span>
+    </li>
+  );
+}
+
 /**
- * Mục "Dấu hiệu cần kiểm" của Soi tin (#126): bốn chi tiết thường có, các dấu hiệu đã kích hoạt kèm trích dẫn, tin đã thu thập, câu
+ * Mục "Dấu hiệu cần kiểm" của Soi tin (#126, #388): dấu hiệu đã kích hoạt đứng đầu kèm trích dẫn; dấu hiệu không kích hoạt hoặc chưa
+ * đánh giá được gộp một dòng mở ra được; chi tiết thường có mà tin thiếu vẫn liệt kê, chi tiết tin có gộp một dòng; tin đã thu thập; câu
  * cố định của FR-31. Chỉ vẽ bản nhìn của `buildWarningView`; `warnings` còn `not_ready` thì không vẽ gì.
  */
 export function WarningChecklist({ check, read }: WarningChecklistProps) {
@@ -40,21 +56,6 @@ export function WarningChecklist({ check, read }: WarningChecklistProps) {
   if (view === null) return null;
   return (
     <div className="flex flex-col gap-4">
-      <Section title="Chi tiết thường có">
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {view.checklist.map((item) => (
-            <li key={item.code} className="flex flex-col gap-0.5 text-body-md text-text">
-              <span className="flex items-baseline gap-2">
-                <span className="rounded-md border border-border-chip px-2 py-0.5 text-caption text-text-secondary">{item.markText}</span>
-                <span>{item.fact}</span>
-              </span>
-              <span className="text-caption text-text-muted">{item.check}</span>
-            </li>
-          ))}
-        </ul>
-        {view.salaryNote && <p className="m-0 text-caption text-text-secondary">{view.salaryNote}</p>}
-      </Section>
-
       <Section title="Dấu hiệu cần tự kiểm">
         {view.noSignsText && <p className="m-0 text-body-md text-text-secondary">{view.noSignsText}</p>}
         {view.signs.map((sign) => (
@@ -80,16 +81,40 @@ export function WarningChecklist({ check, read }: WarningChecklistProps) {
             <p className="m-0 text-caption text-text-secondary">{sign.action}</p>
           </article>
         ))}
-        {view.unrated.length > 0 && (
-          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-caption text-text-muted">
-            {view.unrated.map((u) => (
-              <li key={u.code}>
-                <span className="font-mono">{u.label}</span> {u.title}. {u.text}
-              </li>
+        {view.others && (
+          <details className="rounded-lg border border-border-row px-3">
+            <summary className={SUMMARY}>{view.others.text}</summary>
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 pb-2 text-caption text-text-muted">
+              {view.others.items.map((o) => (
+                <li key={o.code} data-status={o.status}>
+                  <span className="font-mono">{o.label}</span> {o.title}. {o.text}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <p className="m-0 text-caption text-text-secondary">{view.disclaimer}</p>
+      </Section>
+
+      <Section title="Chi tiết thường có">
+        {view.missing.length > 0 && (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {view.missing.map((item) => (
+              <ChecklistItem key={item.code} item={item} />
             ))}
           </ul>
         )}
-        <p className="m-0 text-caption text-text-secondary">{view.disclaimer}</p>
+        {view.present && (
+          <details className="rounded-lg border border-border-row px-3">
+            <summary className={SUMMARY}>{view.present.text}</summary>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 pb-2">
+              {view.present.items.map((item) => (
+                <ChecklistItem key={item.code} item={item} />
+              ))}
+            </ul>
+          </details>
+        )}
+        {view.salaryNote && <p className="m-0 text-caption text-text-secondary">{view.salaryNote}</p>}
       </Section>
 
       <Section title="Tin đã thu thập">

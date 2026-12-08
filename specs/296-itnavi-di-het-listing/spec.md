@@ -95,3 +95,5 @@ Nguyên nhân ở `crawlers/itnavi.py`: trang đầu tiên không có id mới l
 
 - Thẻ tổng số "485 Việc làm" ở `div.js-tab__show h1` của mọi trang listing (kiểm ngày 15/11, trang 1 và 30).
 - #88 sẽ chép crawler sang `haido_core/crawl` và mang bản sửa theo.
+
+- Đợt 2026-12-08 (#387, #388, #389): sửa `config/rules.toml` cho phần `posting-check` (#387, #388, #389: `next_steps`, `summary`, bảng `[posting_summary]`); hành vi và AC của issue này không đổi.

@@ -85,3 +85,5 @@ Người bảo trì đổi `StatMarket.newcomer_roles`, `newcomer-roles-view.ts`
 6. **Ghi lại thông báo của `RuntimeError` ở `haido_api/errors.py`** (đợt 2, ngoài #148): chưa được log. `errors.py` dùng chung cho mọi route; client đã nhận 500 `internal_error` chung, không lộ gì. Làm riêng.
 7. **Dòng `Status` của `spec.md` các issue khác** (#144-#147, #163, #280): hành vi không đổi nên không sửa ở #148.
 8. **Hành vi bảo vệ entry > n** (G5) do người dùng quyết riêng; đợt 2 không đụng `haido_api/stat_market.py`.
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_api/stat_market.py` (`StatMarket.posting_check` đọc `stat_posting_distributions` cho mục `market` và D1, D3). Hành vi và AC của issue này không đổi. Xem `specs/125-so-sanh-thi-truong/`.

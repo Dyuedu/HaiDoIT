@@ -416,6 +416,20 @@ export interface PostingWarnings {
   disclaimer: "signs_are_hints" | null;
 }
 
+/** Tóm tắt đầu kết quả (#389). Mọi phán đoán là cờ của máy chủ (AD-22); web chỉ đặt câu theo mã và in số đếm. */
+export interface PostingSummary {
+  skills: "compared" | "no_profile" | "not_enough_data" | "no_skills";
+  /** Cốt lõi hồ sơ có / cốt lõi của tin; chỉ có khi `skills = compared`. */
+  core_had: number | null;
+  core_total: number | null;
+  demand: "higher" | "similar" | "lower" | "not_enough_data" | "not_ready";
+  pay: "below" | "within" | "above" | "not_enough_data" | "not_stated" | "not_numeric" | "not_ready";
+  signs: "ready" | "not_ready";
+  /** Số dấu hiệu đã kích hoạt; `null` khi `signs = not_ready`. */
+  signs_triggered: number | null;
+  config_version: string;
+}
+
 export interface PostingCheckData {
   role: string;
   /** Nhánh đã gửi lên, lặp lại nguyên mã. */
@@ -427,6 +441,10 @@ export interface PostingCheckData {
   match: PostingMatch;
   market: PostingMarket;
   warnings: PostingWarnings;
+  /** Mã kỹ năng hồ sơ thiếu, theo thứ tự máy chủ (#387): core, common, specific, rồi tỷ lệ giảm dần. Rỗng khi không có hồ sơ. */
+  next_steps?: string[] | null;
+  /** Tóm tắt đầu kết quả (#389). Route luôn gắn; `null` hoặc vắng thì màn bỏ khối tóm tắt. */
+  summary?: PostingSummary | null;
 }
 
 export interface PostingCheckEnvelope {
@@ -684,6 +702,28 @@ function isWarnings(warnings: unknown): boolean {
   return !isRecord(fact) || (fact.reposts === collected.repost_count && fact.snapshots_seen === collected.snapshots_seen);
 }
 
+const SUMMARY_SKILLS: readonly string[] = ["compared", "no_profile", "not_enough_data", "no_skills"];
+const SUMMARY_DEMAND: readonly string[] = ["higher", "similar", "lower", "not_enough_data", "not_ready"];
+const SUMMARY_PAY: readonly string[] = ["below", "within", "above", "not_enough_data", "not_stated", "not_numeric", "not_ready"];
+
+function isSummary(summary: unknown): boolean {
+  if (summary === undefined || summary === null) return true;
+  if (!isRecord(summary) || !isNonEmptyString(summary.config_version)) return false;
+  const { skills, core_had: had, core_total: total, demand, pay, signs, signs_triggered: triggered } = summary;
+  if (typeof skills !== "string" || !SUMMARY_SKILLS.includes(skills)) return false;
+  if (typeof demand !== "string" || !SUMMARY_DEMAND.includes(demand)) return false;
+  if (typeof pay !== "string" || !SUMMARY_PAY.includes(pay)) return false;
+  const counted = skills === "compared" ? isCount(had) && isCount(total) && had <= total : had === null && total === null;
+  if (!counted) return false;
+  if (signs === "ready") return isCount(triggered) && triggered <= POSTING_SIGN_CODES.length;
+  return signs === "not_ready" && triggered === null;
+}
+
+function isNextSteps(steps: unknown, codes: ReadonlySet<string>): boolean {
+  if (steps === undefined || steps === null) return true;
+  return isStringArray(steps) && new Set(steps).size === steps.length && steps.every((code) => codes.has(code));
+}
+
 /**
  * Kiểm phần hợp đồng của bước hai mà màn đọc, gồm cả hình `ready` của `market` và `warnings` đã chốt trong schema: màn không trắng khi
  * #240 và #244 nối số thật. Web chỉ kiểm hình và tính nhất quán của chính response; không tính lại trạng thái từ cỡ mẫu (máy chủ làm).
@@ -713,6 +753,7 @@ export function isPostingCheckEnvelope(body: unknown): body is PostingCheckEnvel
     if (!isHiddenOrShownRate(row.rate, cellId)) return false;
   }
   if (!match.cv_first.every((code) => codes.has(code))) return false;
+  if (!isNextSteps(data.next_steps, codes) || !isSummary(data.summary)) return false;
   if (match.status === "ready" ? match.groups.length !== 3 : match.groups.length !== 0) return false;
   for (const g of match.groups) {
     if (!isRecord(g) || !isCount(g.total) || !(g.had === null ? !data.has_profile : isCount(g.had) && g.had <= g.total)) return false;

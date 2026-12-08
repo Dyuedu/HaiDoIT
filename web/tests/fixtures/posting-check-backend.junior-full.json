@@ -232,8 +232,8 @@
       "signs": [
         {
           "code": "d1_wide_skills",
-          "status": "not_evaluable",
-          "reason": "not_enough_data",
+          "status": "not_triggered",
+          "reason": null,
           "fact": null,
           "action": null,
           "source_field": null
@@ -295,6 +295,17 @@
       "collected_match": null,
       "salary_note": null,
       "disclaimer": "signs_are_hints"
+    },
+    "next_steps": [],
+    "summary": {
+      "skills": "no_profile",
+      "core_had": null,
+      "core_total": null,
+      "demand": "similar",
+      "pay": "not_enough_data",
+      "signs": "ready",
+      "signs_triggered": 1,
+      "config_version": "2026-12-07.1"
     }
   },
   "meta": {

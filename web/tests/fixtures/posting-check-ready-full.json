@@ -164,7 +164,6 @@
     "market": {
       "status": "ready",
       "cell_id": "vn.backend",
-      "note": "comparisons_not_verdict",
       "years": {
         "state": "compared",
         "percentile": {
@@ -212,7 +211,8 @@
           }
         },
         "note": null
-      }
+      },
+      "note": "comparisons_not_verdict"
     },
     "warnings": {
       "status": "ready",
@@ -338,6 +338,20 @@
       },
       "salary_note": null,
       "disclaimer": "signs_are_hints"
+    },
+    "next_steps": [
+      "linux",
+      "kafka"
+    ],
+    "summary": {
+      "skills": "compared",
+      "core_had": 5,
+      "core_total": 5,
+      "demand": "higher",
+      "pay": "below",
+      "signs": "ready",
+      "signs_triggered": 6,
+      "config_version": "2026-12-07.1"
     }
   },
   "meta": {

@@ -17,3 +17,5 @@ GREEN: 65 test PostgreSQL qua, gồm schema, nâng và hạ migration. Revision 
 ## Đợt 2026-12-08 (#117)
 
 Lý do sửa: #117 sửa file mà issue này từng đụng (file mã/tài liệu: `haido_core/steps/aggregate.py` (gọi `aggregate_skill_pairs` và ghi `stat_skill_pairs`)). Hành vi và AC của issue này không đổi. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/117-ky-nang-di-cung/tdd.md`).
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_core/steps/aggregate.py` (bước `aggregate` ghi thêm phân bố số năm và số kỹ năng của ô). Hành vi và AC của issue này không đổi. Xem `specs/125-so-sanh-thi-truong/`.

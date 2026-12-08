@@ -83,3 +83,7 @@
 - Cỡ mẫu theo vai trò đọc từ hàng của chính kỹ năng đang xem; `aggregate` ghi cùng `n_scanned` ở mọi hàng của một ô (#101), nên đủ.
 - Bản giả và web không đổi.
 - Quyết định của #166 "stat luôn 404 đến #168" là trạng thái chuyển tiếp; nay thay bằng số thật (xem `specs/166-*` đợt 2026-11-17).
+
+- Đợt 2026-12-08 (#387, #388, #389): sửa `config/rules.toml`, `docs/api/envelope-meta.md` cho phần `posting-check` (#387, #388, #389: `next_steps`, `summary`, bảng `[posting_summary]`); hành vi và AC của issue này không đổi.
+
+- Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_api/stat_market.py` (`StatMarket.posting_check` đọc `stat_posting_distributions` cho mục `market` và D1, D3). Hành vi và AC của issue này không đổi. Xem `specs/125-so-sanh-thi-truong/`.

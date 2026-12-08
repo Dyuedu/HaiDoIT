@@ -17,6 +17,7 @@ import { getProfileSnapshot, getServerProfileSnapshot, subscribeProfile } from "
 import { MarketComparison } from "./market-comparison";
 import { MatchResult } from "./match-result";
 import { PasteForm } from "./paste-form";
+import { ResultSummary } from "./result-summary";
 import { RoleLevelBar } from "./role-level-bar";
 import { WarningChecklist } from "./warning-checklist";
 
@@ -147,6 +148,7 @@ export function SoiTinScreen() {
               view={check.view}
               dismissedPanel={dismissedPanel}
               onDismissPanel={() => setDismissedPanel(true)}
+              summary={<ResultSummary envelope={check.envelope} />}
               extra={
                 <>
                   <MarketComparison envelope={check.envelope} />

@@ -1004,6 +1004,84 @@ class PostingWarnings(BaseModel):
         return self
 
 
+DemandCode = Literal["higher", "similar", "lower", "not_enough_data", "not_ready"]
+PayCode = Literal["below", "within", "above", "not_enough_data", "not_stated", "not_numeric", "not_ready"]
+SkillsSummaryState = Literal["compared", "no_profile", "not_enough_data", "no_skills"]
+
+
+class PostingSummary(BaseModel):
+    """Tóm tắt đầu kết quả Soi tin (#389). Mọi phán đoán là cờ của máy chủ (AD-22), dựng bởi `haido_api.posting_summary` từ chính
+    `match`, `market`, `warnings` của response; web chỉ đặt câu theo mã và in số đếm trong ô dữ liệu (DEC-6)."""
+
+    model_config = _CONFIG
+
+    skills: SkillsSummaryState
+    """`compared`: có hồ sơ và `match` `ready`, có `core_had` trên `core_total`. `no_profile`: không có hồ sơ. `not_enough_data`: ô chưa
+    đủ mẫu để chia nhóm. `no_skills`: tin không nêu kỹ năng nào đã biết."""
+
+    core_had: Ordinal | None
+    """Số kỹ năng cốt lõi của tin mà hồ sơ có (bằng `match.groups[core].had`); chỉ có khi `compared`."""
+
+    core_total: Ordinal | None
+    """Số kỹ năng cốt lõi của tin (bằng `match.groups[core].total`); chỉ có khi `compared`."""
+
+    demand: DemandCode
+    """Mức đòi hỏi so với tin tương tự, từ phân vị số năm và số kỹ năng của `market` và ngưỡng `[posting_summary]` của
+    `config/rules.toml`: `higher` khi một thước đã so từ ngưỡng cao trở lên; `lower` khi mọi thước đã so từ ngưỡng thấp trở xuống;
+    `similar` ở giữa; `not_enough_data` khi không thước nào so được; `not_ready` khi `market` chưa sẵn sàng."""
+
+    pay: PayCode
+    """Vị trí lương: `market.salary.position` khi `compared`, nếu không là `market.salary.state`; `not_ready` khi `market` chưa sẵn sàng."""
+
+    signs: Literal["ready", "not_ready"]
+    """Theo `warnings.status`."""
+
+    signs_triggered: Ordinal | None
+    """Số dấu hiệu `triggered` của `warnings.signs`; `null` khi `warnings` `not_ready`."""
+
+    config_version: Annotated[str, Field(min_length=1)]
+    """Phiên bản `config/rules.toml` đã cho ngưỡng (AD-10)."""
+
+    @model_validator(mode="after")
+    def _nhat_quan(self) -> Self:
+        counted = self.core_had is not None and self.core_total is not None
+        if (self.skills == "compared") != counted or (not counted and (self.core_had, self.core_total) != (None, None)):
+            raise ValueError("core_had và core_total có khi và chỉ khi skills = compared.")
+        if counted and self.core_had > self.core_total:  # type: ignore[operator]
+            raise ValueError("core_had không được lớn hơn core_total.")
+        if (self.signs == "ready") != (self.signs_triggered is not None):
+            raise ValueError("signs_triggered có khi và chỉ khi signs = ready.")
+        if self.signs_triggered is not None and self.signs_triggered > len(SIGN_CODES):
+            raise ValueError("signs_triggered không vượt số dấu hiệu.")
+        return self
+
+
+def summary_skills_of(match: PostingMatch, has_profile: bool) -> tuple[SkillsSummaryState, int | None, int | None]:
+    """Phần kỹ năng của tóm tắt: trạng thái và cốt lõi có/tổng. Dùng chung bởi `posting_summary` và bộ kiểm của `PostingCheckData`."""
+    if match.status == "no_skills":
+        return "no_skills", None, None
+    if not has_profile:
+        return "no_profile", None, None
+    if match.status != "ready":
+        return "not_enough_data", None, None
+    core = next(g for g in match.groups if g.group == "core")
+    return "compared", core.had, core.total
+
+
+def summary_pay_of(market: PostingMarket) -> PayCode:
+    """Vị trí lương của tóm tắt, chép cờ của `market.salary` (máy chủ đã so)."""
+    if market.status != "ready" or market.salary is None:
+        return "not_ready"
+    if market.salary.state == "compared" and market.salary.position is not None:
+        return market.salary.position
+    return market.salary.state  # type: ignore[return-value]
+
+
+def next_steps_codes(match: PostingMatch) -> list[str]:
+    """Kỹ năng hồ sơ thiếu, theo thứ tự của `match.skills` (core, common, specific, rồi tỷ lệ giảm dần, rồi mã: thứ tự máy chủ đã chốt)."""
+    return [s.skill.code for s in match.skills if s.have is False]
+
+
 class PostingCheckData(BaseModel):
     """`data` của `GET /api/v1/posting-check`."""
 
@@ -1029,6 +1107,14 @@ class PostingCheckData(BaseModel):
     market: PostingMarket
     warnings: PostingWarnings
 
+    next_steps: list[SkillCode] | None = None
+    """Kỹ năng hồ sơ thiếu thành việc tiếp theo (#387): core trước, rồi common, rồi specific; trong nhóm tỷ lệ giảm dần (thứ tự của
+    `match.skills`, máy chủ quyết, AD-22). Rỗng khi không có hồ sơ. Route `posting-check` luôn gắn (`haido_api.posting_summary`);
+    `null` chỉ ở bản nguồn trả trước khi gắn."""
+
+    summary: PostingSummary | None = None
+    """Tóm tắt đầu kết quả (#389). Route `posting-check` luôn gắn; `null` chỉ ở bản nguồn trả trước khi gắn."""
+
     @model_validator(mode="after")
     def _nhat_quan(self) -> Self:
         lech = sorted({s.rate.cell_id for s in self.match.skills} - {self.cell_id})
@@ -1039,7 +1125,25 @@ class PostingCheckData(BaseModel):
             raise ValueError("has_profile phải khớp cờ have của các kỹ năng.")
         if not self.has_profile and (self.match.level is not None or self.match.cv_first):
             raise ValueError("Không có hồ sơ thì level là null và cv_first rỗng.")
+        if self.next_steps is not None and self.next_steps != next_steps_codes(self.match):
+            raise ValueError("next_steps phải đúng là các kỹ năng hồ sơ thiếu, theo thứ tự của match.skills (#387).")
+        if self.summary is not None:
+            self._summary_khop()
         return self
+
+    def _summary_khop(self) -> None:
+        s = self.summary
+        assert s is not None
+        if (s.skills, s.core_had, s.core_total) != summary_skills_of(self.match, self.has_profile):
+            raise ValueError("summary: skills, core_had, core_total phải khớp match và has_profile.")
+        if s.pay != summary_pay_of(self.market):
+            raise ValueError("summary: pay phải chép cờ của market.salary.")
+        if (s.demand == "not_ready") != (self.market.status != "ready"):
+            raise ValueError("summary: demand là not_ready khi và chỉ khi market not_ready.")
+        triggered = sum(sign.status == "triggered" for sign in self.warnings.signs)
+        expected = (self.warnings.status, triggered if self.warnings.status == "ready" else None)
+        if (s.signs, s.signs_triggered) != expected:
+            raise ValueError("summary: signs và signs_triggered phải khớp warnings.")
 
     def check_against_meta(self, meta: Meta) -> list[str]:
         """Luật cần cả `data` lẫn `meta` (hợp đồng `Envelope`): trạng thái và khoảng tin cậy của `market` khớp cỡ mẫu từng thước."""

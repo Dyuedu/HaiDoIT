@@ -46,6 +46,7 @@ from haido_api.level_ladder import build_level_ladder, ladder_levels
 from haido_api.level_ladder import role_cell_id as ladder_role_cell_id
 from haido_api.market_overview import BIG_CITIES, OverviewCounts, build_market_overview
 from haido_api.market_source import UnknownCell
+from haido_api.posting_market_signs import market_sign_inputs
 from haido_api.posting_match import MarketSample, build_market, build_match
 from haido_api.posting_warnings import build_warnings
 from haido_api.schemas.learning_path import (
@@ -509,8 +510,18 @@ class FakeMarket:
                 ci_below_n=self._ci_below_n,
                 fx=self._posting_fx,
             ),
-warnings=build_warnings(  # #126: #244–#246 (D1, D3 chờ số của ô: not_enough_data)
-                facts, level=level, match=match, level_groups=load_rules().level_groups
+            warnings=build_warnings(  # #126: #244–#246; D1, D3 đọc số của cùng ô với `market` (#125)
+                facts,
+                level=level,
+                match=match,
+                level_groups=load_rules().level_groups,
+                market=market_sign_inputs(
+                    self._posting_sample(rates.data.cell_id),
+                    cell_id=rates.data.cell_id,
+                    min_sample=self._thresholds.min_sample,
+                    facts=facts,
+                    fx=self._posting_fx,
+                ),
             ),
         )
         return Envelope[PostingCheckData](data=data, meta=rates.meta)

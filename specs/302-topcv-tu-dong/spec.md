@@ -106,3 +106,5 @@ Khi rà code có một lỗi độc lập: `main()` nạp toàn bộ URL trong `
 
 - **SC-001**: `cd scraper && python -m pytest tests -q` và `uv run pytest tests/deploy -q` xanh.
 - **SC-002**: Đêm đầu sau khi build image, `daily-*.log` có `[topcv] OK` và dòng `topcv listed=… complete=True`.
+
+- Đợt 2026-12-08 (#387, #388, #389): sửa `config/rules.toml` cho phần `posting-check` (#387, #388, #389: `next_steps`, `summary`, bảng `[posting_summary]`); hành vi và AC của issue này không đổi.

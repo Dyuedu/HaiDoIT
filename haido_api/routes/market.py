@@ -26,6 +26,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 
+from haido_api import posting_summary
 from haido_api.advisor_service import build_advisor_roadmap, prepare_advisor_upload
 from haido_api.advisor_stream import ADVISOR_STREAM, stream_advisor
 from haido_api.fake_market import FakeMarket
@@ -550,9 +551,10 @@ def get_posting_check(
         collected_reposts=collected_reposts,
         collected_snapshots=collected_snapshots,
     )
-    return source.posting_check(
+    envelope = source.posting_check(
         role=role, level=level, have=parse_have(have), skills=_posting_skills(skills), facts=facts
     )
+    return posting_summary.attach(envelope)  # #387, #389: việc tiếp theo và tóm tắt, cùng một hàm cho mọi nguồn (AD-22)
 
 
 @router.get(

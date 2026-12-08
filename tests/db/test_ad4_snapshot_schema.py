@@ -22,6 +22,7 @@ TABLES = {
     "removal_requests",  # #128
     "stat_language_shares",  # #177
     "stat_skill_pairs",  # #185
+    "stat_posting_distributions",  # #125
 }
 
 # These tables are accessed through explicit SQL and are not registered in tables.metadata.

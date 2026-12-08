@@ -40,3 +40,38 @@ Sau khi nối bản giả, cả bộ `tests/api tests/domain tests/tools` đỏ 
 - Web: `tests/gh125-market-comparison.test.tsx` **7 passed**; cả bộ `npx vitest run` **63 files, 808 passed**; `tsc --noEmit` sạch; eslint sạch trên các file đã sửa. `web/tsconfig.tsbuildinfo` đã trả lại.
 
 - Đợt 2026-12-08 (#124 AC4): ghép vào màn Soi tin; `warnings` của `posting-check` dựng bằng `posting_warnings.build_warnings` ở cả nguồn giả và `stat`; mục chờ "đang hoàn thiện" bỏ khỏi `posting-view.ts`. Xem `specs/124-soi-tin-chi-xem-so-sanh/`.
+
+- Đợt 2026-12-08 (#387, #388, #389): `summary.demand`/`summary.pay` (#389) đọc `market` (phân vị số năm, số kỹ năng; `salary.position`) ở máy chủ; hình `market` không đổi. Các test đổi `market` hợp lệ trong `test_fr30_fr31_posting_ready_shapes.py` bỏ `summary` trước khi kiểm.
+
+## Đợt 2026-12-08: nguồn `stat` (bảng phân bố của bước tổng hợp)
+
+**Lý do**: production trả `market.status = not_ready` vì chưa bảng `stat_*` nào giữ phân bố của ô (T014).
+
+### Lệnh test
+
+```bash
+HAIDO_TEST_DATABASE_URL=postgresql+psycopg://postgres:pw@localhost:55433/haido_test uv run --frozen pytest -q \
+  tests/domain/test_gh125_posting_distributions.py tests/db/test_gh125_stat_posting_distributions_table.py \
+  tests/steps/test_gh125_posting_distributions_step.py tests/api/test_gh125_so_sanh_thi_truong_stat.py tests/api/test_gh125_market_signs.py
+```
+
+### Danh sách hành vi
+
+1. Hàm thuần: phân bố số năm (số nhỏ nhất đã ghi của cụm) và số kỹ năng (hợp trong cụm, chỉ mã trong từ vựng) theo ô; tổng số kỹ năng bằng `n_scanned` của `skill_rates` ở mọi ô; chỉ ô toàn quốc, số năm `any`; bỏ tin ngoài cửa sổ; `n` lệch là `ValueError`; hàng thưa, thứ tự ổn định bất kể thứ tự đầu vào; chưa có hàng lương.
+2. Migration 0018: một head nối 0017; cột đúng và khớp `tables.py`; CHECK thước đo, `value >= 0`, `n >= 1`; khóa ngoại tới `stat_cells`; hạ cấp bỏ bảng, nâng lại được.
+3. Bước `aggregate` ghi bảng; chạy lại ra cùng hàng; `publish` giữ nguyên.
+4. API `stat`: AC1 (phân vị, khoảng tin cậy, `n_by_measure`), AC2 (29 tin), AC3 (lương 0/30 và so P25–P75 khi có hàng), quay về ô mọi cấp, snapshot trước 0018 là `not_ready`, ô không có hàng là `not_enough_data`, tổng số kỹ năng lệch là 500, lương USD không tỷ giá là `not_ready` (không 500), D1/D3 đánh giá được, AD-7 (chỉ đọc `stat_*`), cùng query cùng số và dùng chung `build_market` với bản giả.
+5. `market_sign_inputs`: P90/P75/P25 kiểu 7, dưới ngưỡng `null_data`, lương trần quy đổi như `market`; bản giả đánh giá D1 ở ô junior.
+
+### RED (2026-12-08, chạy thật)
+
+- Không Postgres: `pytest tests/domain/test_gh125_posting_distributions.py tests/api/test_gh125_market_signs.py` → **2 error khi collection** (`ModuleNotFoundError: haido_core.domain.posting_distributions`, `haido_api.posting_market_signs`). Đỏ vì module chưa có.
+- Có Postgres: `pytest tests/db/test_gh125_stat_posting_distributions_table.py tests/steps/test_gh125_posting_distributions_step.py tests/api/test_gh125_so_sanh_thi_truong_stat.py` → **18 failed, 1 passed**. 4 test migration đỏ vì head vẫn là 0017 và bảng chưa có; 2 test bước đỏ vì bảng chưa có (`UndefinedTable`) và `AggregateResult` chưa có `posting_distributions`; 12 test API đỏ vì không ghi được hàng phân bố (bảng chưa có) và `market` vẫn `not_ready`. Test xanh duy nhất là "snapshot tính trước 0018 thì `not_ready`" (đúng với hành vi cũ).
+
+### GREEN (2026-12-08)
+
+- Năm file test của đợt: **24 passed** (domain 7, migration 4, bước 2) + **17 passed** (API `stat` 13, `market_sign_inputs` 4). Hai lỗi ở chính test đã sửa trước khi xanh: phân vị số kỹ năng tính tay sai (67, không phải 50) và ca "ô không có hàng" cần ô mọi cấp để phép 2 có chỗ quay về; `PostingSalary` cần đủ hai khóa `min`, `max`.
+- Head Alembic trong 9 test `tests/db/` cũ đổi `0017` → `0018`; `test_ad4_snapshot_schema.py` thêm bảng.
+- `tests/api tests/domain tests/db tests/steps` với Postgres: **2727 passed**; `tests/core tests/deploy tests/tools tests/*.py`: **752 passed**. Lần chạy cả bộ đầu tiên có 56 failed ở `test_fr30_fr31_posting_ready_shapes.py` và vài file khác lúc tác nhân khác đang ghi `haido_api/schemas/posting.py`; chạy lại riêng (99 passed) và chạy lại cả nhóm đều xanh.
+- `ruff check .`: All checks passed. `check_gates.py`: 10 pass (AD-7, AD-25 gồm).
+- Không đổi schema response, nên không sinh lại `docs/api/openapi.json`; `test_ad17_web_fixtures.py` vẫn xanh nên fixture web không lệch.
