@@ -48,3 +48,5 @@ Một sinh viên gõ "học máy" vào ô tìm kỹ năng trên hồ sơ kỹ n�
 ## Assumptions
 
 - Tìm chạy ở trình duyệt trên danh sách ~225 kỹ năng; không gọi API mỗi lần gõ.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/fr19-skill-profile.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.

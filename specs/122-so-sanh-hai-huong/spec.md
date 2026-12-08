@@ -29,3 +29,5 @@ Commit `f441f45` (2026-12-02) thêm khung so sánh. Nghiệm thu cùng ngày th�
 ### Kịch bản 5 - Không đánh giá (AC4, #224)
 
 1. **Then** khung so sánh không có "dễ", "khó", "dễ dàng", "khó khăn", "thành công", "cơ hội", hay số phần trăm.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/advisor-compare-share.test.tsx`, `web/tests/cv-gap-triage.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.

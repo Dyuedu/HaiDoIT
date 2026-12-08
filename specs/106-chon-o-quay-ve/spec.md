@@ -54,3 +54,5 @@ Mọi màn có số theo ô (hồ sơ kỹ năng, lộ trình, Soi tin) cần c�
 
 - "Mid trở lên" là các cấp thô không thuộc nhóm nào và không phải `unknown` (Mid, Senior, Lead); người gọi truyền danh sách này.
 - Fixture bản giả không dùng phép này (ghi ở `fake_market.py`); chỉ bản `stat` dùng.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/fr19-skill-profile.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.

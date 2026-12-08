@@ -2,7 +2,7 @@
 
 Input: https://github.com/Dyuedu/HaiDoIT/issues/211
 
-Status: In progress Đợt 2026-12-08 (#117, web): #117 sửa 1 file web mà issue này từng đụng (chỉ thêm; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi.
+Status: Implemented. Đợt 2026-12-08 (#211 mở lại): thêm mã FR-14 / AD-23 vào tên các test còn thiếu (AC2). Đợt 2026-12-08 (#117, web): #117 sửa 1 file web mà issue này từng đụng (chỉ thêm; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi.
 
 ## Scenarios
 

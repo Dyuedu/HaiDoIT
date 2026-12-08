@@ -13,3 +13,7 @@ Test "xóa dữ liệu đã lưu thì xóa cả câu trả lời và danh sách 
 ## GREEN — Đợt 1 (2026-12-02)
 
 Pass. `cd web && npx vitest run`: **472 passed**.
+
+## Đợt 2026-12-08 (#326, #211)
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/advisor-compare-share.test.tsx`, `web/tests/cv-gap-triage.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi. Test riêng của issue này không đổi nên không có RED riêng; GREEN trong lần chạy toàn bộ ở `specs/326-toan-canh-thi-truong/tdd.md`.

@@ -28,3 +28,5 @@ Commit `bb066b0` (2026-12-02) thêm phần trả lời kỹ năng thiếu nhưng
 3. **Given** bấm "Xóa dữ liệu đã lưu", **Then** câu trả lời và khung bổ sung CV mất, `localStorage` rỗng.
 
 Các AC còn lại của #119 (đồng ý trước khi tải, 15 giây và từng bước, CV scan, trần cỡ) thuộc các task chưa làm trong đợt này.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/advisor-compare-share.test.tsx`, `web/tests/cv-gap-triage.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.

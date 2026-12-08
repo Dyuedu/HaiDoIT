@@ -159,7 +159,7 @@ describe("US-C3 #123 (#225-#229) & #209 — Chia sẻ link lộ trình & xóa d�
     expect(readProfile().skills).toEqual(["sql"]);
   });
 
-  it("xóa toàn bộ dữ liệu đã lưu trên trình duyệt (#209)", async () => {
+  it("FR-14 AD-23: xóa toàn bộ dữ liệu đã lưu trên trình duyệt (#209)", async () => {
     const user = userEvent.setup();
     saveProfile({ v: 1, role: "backend", level: "entry", skills: ["sql", "git"] });
     routeCompareApis();

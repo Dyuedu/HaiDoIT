@@ -35,3 +35,5 @@ Commit `f57a560` (2026-12-02) thêm link chia sẻ. Nghiệm thu cùng ngày th�
 ### Kịch bản 5 - Sau khi xóa dữ liệu
 
 1. **Given** đang xem link chia sẻ, **When** xóa dữ liệu, **Then** không nhận lại kỹ năng của link vào hồ sơ vừa xóa.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/advisor-compare-share.test.tsx`, `web/tests/cv-gap-triage.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.

@@ -196,7 +196,7 @@ describe("US-B1 #119 (#200-#202) — trả lời từng kỹ năng thiếu, danh
     expect(document.cookie).not.toContain("Nguyen");
   });
 
-  it("xóa dữ liệu đã lưu thì xóa cả câu trả lời và danh sách bổ sung CV (#209)", async () => {
+  it("FR-14 AD-23: xóa dữ liệu đã lưu thì xóa cả câu trả lời và danh sách bổ sung CV (#209)", async () => {
     const user = userEvent.setup();
     routeApis();
     await openPage();

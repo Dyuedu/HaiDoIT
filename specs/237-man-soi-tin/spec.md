@@ -48,3 +48,5 @@
 
 - Chạm tối thiểu 44 px (`min-h-target`), vòng focus chung `:focus-visible`, nhãn cho mọi ô nhập, `aria-live` cho trạng thái, danh sách là `<ul>`/`<li>` thật. Không có biểu đồ nên không cần bảng thay thế.
 - Cổng "Banned wording" (FR-25/31/47) sạch; số trong chữ chỉ là giá trị đã định dạng của API.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/gh233-gh236-gh237-soi-tin-screen.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.

@@ -44,3 +44,5 @@ Người dùng không bao giờ thấy một con số không kèm ngày snapshot
 ## Assumptions
 
 - Hai AC của #103 không đòi code mới ngoài `StatMarket.skill_rates` của #151; issue này thêm test khóa chúng. Kiểm tra bằng test chứ không bằng đọc mã.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/fr19-skill-profile.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.
