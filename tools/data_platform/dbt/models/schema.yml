@@ -1,0 +1,29 @@
+version: 2
+models:
+  - name: stat_skill_rates
+    description: Dense skill demand per snapshot/cell, including zero rows; independent SQL aggregation.
+    columns:
+      - name: snapshot_id
+        data_tests: [not_null]
+      - name: skill
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: source('pipeline', 'vocabulary')
+                field: skill
+      - name: n_scanned
+        data_tests: [not_null]
+      - name: vocab_version
+        data_tests: [not_null]
+  - name: stat_cells
+    description: Compatible cell aggregates; domain bridge remains authoritative in this release.
+    columns:
+      - name: snapshot_id
+        data_tests: [not_null]
+  - name: stat_city_shares
+    description: City shares, preserving the existing unknown-city convention for empty populations.
+  - name: stat_sources
+    description: Contributing sources, independent of today's crawl success.
+  - name: stat_job_lifecycle
+    description: Successful-run lifecycle, with historical observations preserved.

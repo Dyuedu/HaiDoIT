@@ -1,0 +1,16 @@
+name: haido_platform
+version: '1.0.0'
+config-version: 2
+profile: haido_platform
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+models:
+  haido_platform:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+      +persist_docs:
+        relation: true
+        columns: true

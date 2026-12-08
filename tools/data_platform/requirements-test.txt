@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest==9.2.0
+dbt-duckdb==1.11.1
+duckdb==2.0.1
+ruff==0.17.3
+pyyaml==6.0.4
+alembic==1.20.1

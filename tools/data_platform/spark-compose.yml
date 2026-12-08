@@ -1,0 +1,14 @@
+name: haido-spark-lab
+services:
+  history:
+    image: apache/spark:4.0.1@sha256:acfe7e06e95dd13aa32ee03c464766900d52fba15f58e421f8e1213ec041bb94
+    user: '${HAIDO_SPARK_HISTORY_UID:-0}'
+    entrypoint: [/opt/spark/bin/spark-class]
+    command: [org.apache.spark.deploy.history.HistoryServer]
+    environment:
+      SPARK_HISTORY_OPTS: -Dspark.history.fs.logDirectory=file:///events
+    volumes:
+      - ${HAIDO_SPARK_EVENT_DIR:-./.local/spark-lab/events}:/events:ro
+    ports: ['127.0.0.1:18080:18080']
+    profiles: [history]
+    restart: 'no'

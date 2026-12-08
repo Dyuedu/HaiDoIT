@@ -1,0 +1,92 @@
+name: Data platform
+on:
+  pull_request:
+    paths: ['tools/data_platform/**', 'haido_core/**', 'config/**', 'scraper/redact.py', '.github/workflows/data-platform*.yml']
+  push:
+    branches: [main]
+    paths: ['tools/data_platform/**', 'haido_core/**', 'config/**', 'scraper/redact.py', '.github/workflows/data-platform*.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data-platform-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: haido_platform_test
+        ports: ['5432:5432']
+        options: --health-cmd 'pg_isready -U postgres' --health-interval 5s --health-retries 12
+    env:
+      HAIDO_DATABASE_URL: postgresql+psycopg://postgres:ci@127.0.0.1:5432/haido_platform_test
+      HAIDO_PLATFORM_TEST_DATABASE_URL: postgresql+psycopg://postgres:ci@127.0.0.1:5432/haido_platform_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.13'}
+      - run: pip install -r tools/data_platform/requirements-test.txt
+      - run: python -m alembic upgrade head
+      - run: python -c "import os, sqlalchemy as sa; from tools.data_platform.serving import initialize_serving; initialize_serving(sa.create_engine(os.environ['HAIDO_PLATFORM_TEST_DATABASE_URL']))"
+      - run: ruff check tools/data_platform
+      - run: ruff format --check tools/data_platform
+      - run: bash -n tools/data_platform/vps/capture.sh
+      - run: python -m pytest -c tools/data_platform/pytest.ini tools/data_platform/tests -m 'not spark' -q
+      - run: python -m tools.data_platform.cli lab --output tools/data_platform/.local/ci-lab
+      - uses: actions/upload-artifact@v7
+        with:
+          name: local-dbt-lineage
+          path: tools/data_platform/.local/ci-lab/dbt-target/
+  spark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm --user root --mount "type=bind,source=$GITHUB_WORKSPACE,target=/workspace,readonly" --workdir /workspace --entrypoint python3 apache/spark:4.0.1@sha256:acfe7e06e95dd13aa32ee03c464766900d52fba15f58e421f8e1213ec041bb94 tools/data_platform/tests/spark_container.py
+  worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f tools/data_platform/Dockerfile -t haido-data-platform:ci .
+      - run: docker run --rm --entrypoint python haido-data-platform:ci -m tools.data_platform.cli --help
+      - run: docker run --rm --mount "type=bind,source=$GITHUB_WORKSPACE/tools/data_platform/tests,target=/checks,readonly" --entrypoint python haido-data-platform:ci /checks/bigquery_parse.py
+  infrastructure:
+    runs-on: ubuntu-latest
+    defaults:
+      run: {working-directory: tools/data_platform/terraform}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_version: '1.17.3'}
+      - run: terraform fmt -check
+      - run: terraform init -backend=false
+      - run: terraform validate
+  images:
+    runs-on: ubuntu-latest
+    needs: [core, spark, worker, infrastructure]
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - {name: data-platform, dockerfile: tools/data_platform/Dockerfile}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          build-args: SOURCE_REVISION=${{ github.sha }}
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/dyuedu/haidoit-${{ matrix.name }}:${{ github.sha }}

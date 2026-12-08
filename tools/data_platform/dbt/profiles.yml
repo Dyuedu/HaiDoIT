@@ -1,0 +1,18 @@
+haido_platform:
+  target: bigquery
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('HAIDO_DUCKDB_PATH', ':memory:') }}"
+      schema: marts
+      threads: 2
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GOOGLE_CLOUD_PROJECT', 'unset-project') }}"
+      dataset: "{{ env_var('HAIDO_MART_DATASET', 'haido_dev_marts') }}"
+      location: asia-southeast1
+      threads: 2
+      priority: batch
+      job_execution_timeout_seconds: 600
+      maximum_bytes_billed: 1000000000

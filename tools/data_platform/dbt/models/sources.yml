@@ -1,0 +1,27 @@
+version: 2
+sources:
+  - name: pipeline
+    description: Frozen, run-isolated domain inputs with source lineage in the batch bundle.
+    schema: "{{ env_var('HAIDO_INPUT_DATASET', 'raw') }}"
+    tables:
+      - name: cells
+        description: Domain cell registry and city aggregates; Python retains window and classification semantics.
+      - name: cell_members
+        description: One counted cluster per skill-measurement cell; scanned distinguishes NULL from empty skills.
+      - name: cluster_skills
+        description: Union of positive skill mentions per counted cluster and cell.
+      - name: vocabulary
+        description: Frozen skill codes and vocabulary version.
+        columns:
+          - name: skill
+            data_tests: [not_null, unique]
+          - name: vocab_version
+            data_tests: [not_null]
+      - name: expected_skill_rates
+        description: Independent Python domain reference, used only by parity tests.
+      - name: city_shares
+        description: City shares from the proven domain implementation.
+      - name: sources
+        description: Sources contributing counted postings inside the snapshot window.
+      - name: lifecycle
+        description: Lifecycle calculated from successful listing runs only, as of this snapshot.
