@@ -86,3 +86,5 @@ Màn chi tiết thành phố (#116) cần biết, với một vai trò và một
 
 - **SC-001**: Mọi hàng `stat_cells` của snapshot thử có bốn số cộng bằng `n`.
 - **SC-002**: Toàn bộ test xanh; `check_gates` các cổng yêu cầu đạt.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_core/domain/REGISTRY.md` (thêm một câu: phép 5 có thân hàm ở `percentiles.py`). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

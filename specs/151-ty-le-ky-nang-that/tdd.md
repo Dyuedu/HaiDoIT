@@ -181,3 +181,7 @@ Lý do sửa: #118 sửa file mà issue này từng đụng: `docs/api/envelope-
 ## Đợt 2026-12-08 (#326, #211)
 
 Đợt 2026-12-08 (#326, #211): sửa `haido_api/schemas/market.py`, `web/tests/fr19-skill-profile.test.tsx` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi. Test riêng của issue này không đổi nên không có RED riêng; GREEN trong lần chạy toàn bộ ở `specs/326-toan-canh-thi-truong/tdd.md`.
+
+## Đợt 2026-12-08 (#125)
+
+Lý do: #125 sửa `haido_api/fake_market.py` (chỉ `posting_check` và hàm mới `_posting_sample`), `haido_core/domain/REGISTRY.md` (thêm một câu: phép 5 có thân hàm ở `percentiles.py`). Không thêm test cho issue này. RED: không có (không đổi hành vi của issue này). GREEN: `uv run --frozen pytest -q tests` 2881 passed, 541 skipped (test Postgres bỏ qua vì không có DB); `check_gates.py` 10 pass.

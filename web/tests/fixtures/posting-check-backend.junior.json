@@ -151,12 +151,44 @@
       "config_version": "2026-12-07.1"
     },
     "market": {
-      "status": "not_ready",
-      "cell_id": null,
-      "years": null,
-      "skill_count": null,
-      "salary": null,
-      "note": null
+      "status": "ready",
+      "cell_id": "vn.backend.junior",
+      "years": {
+        "state": "not_stated",
+        "percentile": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "skill_count": {
+        "state": "compared",
+        "percentile": {
+          "value": 72.0,
+          "kind": "percentile",
+          "display": "shown",
+          "cell_id": "vn.backend.junior"
+        },
+        "ci_low": {
+          "value": 56.0,
+          "kind": "percentile",
+          "display": "shown",
+          "cell_id": "vn.backend.junior"
+        },
+        "ci_high": {
+          "value": 86.0,
+          "kind": "percentile",
+          "display": "shown",
+          "cell_id": "vn.backend.junior"
+        }
+      },
+      "salary": {
+        "state": "not_stated",
+        "position": null,
+        "low": null,
+        "high": null,
+        "converted": null,
+        "note": "salary_not_stated"
+      },
+      "note": "comparisons_not_verdict"
     },
     "warnings": {
       "status": "not_ready",

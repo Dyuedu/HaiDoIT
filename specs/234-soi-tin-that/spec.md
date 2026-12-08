@@ -59,3 +59,11 @@
 - Giới hạn đã biết: nếu mọi dòng của ô đủ mẫu đều dưới θ_common thì `rows` rỗng, và trạng thái là `not_enough_data`. Trường hợp này gần như không xảy ra, vì ô đủ mẫu luôn có kỹ năng vượt θ_common. Không sửa trong đợt này.
 
 Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_api/posting_match.py` (thêm `build_market`; `build_match` không đổi), `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.
+
+- Đợt 2026-12-08 (#124 AC4): ghép vào màn Soi tin; `warnings` của `posting-check` dựng bằng `posting_warnings.build_warnings` ở cả nguồn giả và `stat`; mục chờ "đang hoàn thiện" bỏ khỏi `posting-view.ts`. Xem `specs/124-soi-tin-chi-xem-so-sanh/`.

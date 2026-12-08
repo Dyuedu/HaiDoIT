@@ -53,3 +53,5 @@ Người review mở một file và thấy bảy test, mỗi test một AC của
 - Test chi tiết từng task nằm ở file riêng của task (#149, #150, #152, #153, #206, #207); file này là bản đồ AC.
 
 Đợt 2026-12-08 (#326, #211): sửa `web/tests/fr19-skill-profile.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `tests/api/test_ad17_web_fixtures.py` (thêm hai ca `posting-check`). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

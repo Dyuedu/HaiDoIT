@@ -54,3 +54,5 @@ Màn hồ sơ kỹ năng (#152) gọi `GET /api/v1/skill-rates?role=&level=&have
 - Câu `fallback_label` của bản giả viết tay; phép 2 (#106) sinh câu thật cho bản `stat` (2026-11-17).
 
 Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_api/fake_market.py` (chỉ `posting_check` và hàm mới `_posting_sample`), `tests/api/test_ad17_web_fixtures.py` (thêm hai ca `posting-check`), `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

@@ -84,3 +84,7 @@ Người dùng ở màn Bản đồ chọn một nơi, panel bên phải đổi 
 - **SC-001**: Ba AC của #182 có test (bảng ở `specs/183-test-chi-tiet-thanh-pho/spec.md`).
 - **SC-002**: Các test cũ của màn Bản đồ vẫn xanh. Riêng test "Tab đi qua ..." của `fr33-map-screen.test.tsx` được sửa để bỏ qua các nút "Xem chi tiết" mới xen vào thứ tự Tab; thứ tự cũ vẫn được kiểm.
 - **SC-003**: `vitest`, `tsc`, `eslint`, `next build`, cổng FR-25/31/47 xanh.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.

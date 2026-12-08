@@ -179,7 +179,7 @@ describe("hợp đồng đã chốt ở đợt rà lại 2026-11-27", () => {
   it("market not_ready mà còn câu ghi chú bị từ chối, ready mang mã so sánh không phải phán quyết", () => {
     expect((full.data.market as { note: string }).note).toBe("comparisons_not_verdict");
     const stale = clone(notReady);
-    stale.data.market.note = "comparisons_not_verdict";
+    stale.data.market = { status: "not_ready", cell_id: null, years: null, skill_count: null, salary: null, note: "comparisons_not_verdict" }; // Đợt 2026-12-08 (#125): fixture đã ready
     expect(accepts(stale)).toBe(false);
   });
 

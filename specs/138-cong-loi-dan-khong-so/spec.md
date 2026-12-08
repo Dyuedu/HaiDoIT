@@ -92,3 +92,7 @@ Khi `haido_core/vocab/blurbs` chưa có, cổng quét **chữ viết sẵn đang
 - Fixture thật đã quét bằng quy tắc đúng: không dòng nào lỗi.
 - #139 đổi phần FR-22 của `check_gates.py`, `deferred.json` và có thể `ci.yml` song song; #138 chỉ đụng phần FR-24. `tests/tools/test_ad11_ad21_rieng_tu.py` khẳng định tập mục của `deferred.json`; #138 đổi thành `{"FR-22"}`, #139 sẽ đổi tiếp khi gộp.
 - `haido_core/vocab/prepared_text.py` thuộc #212: hành vi mới được ghi thành đợt 5 trong `specs/212-hinh-lo-trinh-hoc/`.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.

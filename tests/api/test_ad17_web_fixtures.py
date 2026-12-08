@@ -189,6 +189,31 @@ POSTING_CHECK_CASES = [
     ("backend.intern-have", {"role": "backend", "level": "intern", "skills": _SKILLS, "have": "java,sql,docker"}),  # quay về ô rộng
     ("backend.unknown-fee", {"role": "backend", "level": "unknown", "skills": "java", "contacts": "zalo,telegram", "fees": "1"}),  # tin có phí, không ghi cấp
     ("data_engineer.entry-have", {"role": "data_engineer", "level": "entry", "skills": "python,sql,airflow", "have": "python"}),  # không ô nào đủ 30
+    # #125: tin có số năm và lương. Junior: số năm 24/30 và lương 9/30 chưa đủ, số kỹ năng có khoảng tin cậy.
+    (
+        "backend.junior-market",
+        {"role": "backend", "level": "junior", "skills": _SKILLS, "years_min": "1", "salary_min": "10000000",
+         "salary_max": "18000000", "salary_currency": "vnd", "salary_period": "month"},
+    ),
+    # #124 AC4, #126: đủ trường bước một như màn gửi, nên `warnings` `ready` và `market` có số.
+    (
+        "backend.junior-full",
+        {"role": "backend", "level": "junior", "skills": _SKILLS, "years_min": "1", "salary_min": "10000000",
+         "salary_max": "18000000", "salary_currency": "vnd", "salary_period": "month", "company_named": "true",
+         "duties_described": "true", "title_level": "junior", "contacts": "zalo", "fees": "0"},
+    ),
+    (
+        "backend.junior-full-have",
+        {"role": "backend", "level": "junior", "skills": _SKILLS, "have": "java,sql", "years_min": "1",
+         "salary_min": "10000000", "salary_max": "18000000", "salary_currency": "vnd", "salary_period": "month",
+         "company_named": "true", "duties_described": "true", "title_level": "junior", "contacts": "zalo", "fees": "0"},
+    ),
+    # #125: intern quay về `vn.backend` (đủ mẫu cả ba thước), lương USD quy đổi theo tỷ giá giả.
+    (
+        "backend.intern-market",
+        {"role": "backend", "level": "intern", "skills": _SKILLS, "years_min": "2", "salary_min": "1000",
+         "salary_max": "1500", "salary_currency": "usd", "salary_period": "month"},
+    ),
 ]
 
 

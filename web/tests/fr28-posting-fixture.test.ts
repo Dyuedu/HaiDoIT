@@ -244,9 +244,11 @@ describe("FR-28 fixture mục khớp, mục thị trường và cảnh báo chư
     expect(match.skills.every((s) => s.group === null && s.rate.display === "null_data")).toBe(true);
   });
 
-  it("market và warnings là not_ready và rỗng ở mọi fixture", () => {
+  it("market ready (#125) và warnings là not_ready và rỗng ở mọi fixture", () => {
     for (const env of Object.values(checks)) {
-      expect(env.data.market).toEqual({ status: "not_ready", cell_id: null, years: null, skill_count: null, salary: null, note: null });
+      // Đợt 2026-12-08 (#125): API giả đã có mục market; chi tiết ở gh125-market-comparison.test.tsx.
+      expect(env.data.market.status).toBe("ready");
+      expect(env.data.market.note).toBe("comparisons_not_verdict");
       expect(env.data.warnings).toEqual({
         status: "not_ready",
         checklist: [],
@@ -267,6 +269,7 @@ describe("FR-28 fixture mục khớp, mục thị trường và cảnh báo chư
 
   it("bộ kiểm từ chối mục chưa xong mà có số, và mức khớp vô lý", () => {
     const market = structuredClone(checks.juniorHave) as unknown as { data: { market: Record<string, unknown> } };
+    market.data.market = { status: "not_ready", cell_id: null, years: null, skill_count: null, salary: null, note: null }; // mục chưa xong (Đợt 2026-12-08, #125: fixture đã ready)
     market.data.market.years = { state: "not_stated", percentile: null, ci_low: null, ci_high: null };
     expect(isPostingCheckEnvelope(market)).toBe(false);
     const level = structuredClone(checks.juniorHave);

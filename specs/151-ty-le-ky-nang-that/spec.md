@@ -65,3 +65,5 @@
 - Bản giả không đổi; `fake_market.py` vẫn ánh xạ thẳng fixture. Web không đổi: response thật khớp `isSkillRatesEnvelope` (kiểm ở `tdd.md`).
 
 Đợt 2026-12-08 (#326, #211): sửa `haido_api/schemas/market.py`, `web/tests/fr19-skill-profile.test.tsx` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_api/fake_market.py` (chỉ `posting_check` và hàm mới `_posting_sample`), `haido_core/domain/REGISTRY.md` (thêm một câu: phép 5 có thân hàm ở `percentiles.py`). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

@@ -82,3 +82,5 @@ Issue này giữ response 200 trong RAM của tiến trình. Người dùng ch�
 
 - **SC-1**: RPS giữ p95 < 200 ms cao hơn baseline 40 RPS của #342, số ghi trong `ket-qua-do.md`.
 - **SC-2**: Không test cũ nào phải sửa.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_api/fake_market.py` (chỉ `posting_check` và hàm mới `_posting_sample`). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

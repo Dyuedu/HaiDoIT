@@ -45,3 +45,5 @@ Sinh viên mở Insights, đọc bốn chỉ số, các biểu đồ và câu nh
 ## Ngoài phạm vi
 
 - Kiểm tay trên điện thoại 360 px, bàn phím và trình đọc màn hình (AC6) — việc của người.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

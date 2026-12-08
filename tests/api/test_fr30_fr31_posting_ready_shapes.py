@@ -43,11 +43,14 @@ def test_fr30_vi_du_ready_hop_le_voi_envelope_ke_ca_meta(name: str) -> None:
     assert json.loads(parsed.model_dump_json()) == body  # khứ hồi: schema không thêm, không bớt trường nào
 
 
+NOT_READY_MARKET = {"status": "not_ready", "cell_id": None, "years": None, "skill_count": None, "salary": None, "note": None}
+
+
 def test_fr30_market_not_ready_la_null_het_ke_ca_cell_id() -> None:
-    market = TestClient(app).get(
-        "/api/v1/posting-check", params={"role": "backend", "level": "junior", "skills": "java"}
-    ).json()["data"]["market"]
-    assert market == {"status": "not_ready", "cell_id": None, "years": None, "skill_count": None, "salary": None, "note": None}
+    # Đợt 2026-12-08 (#125): bản giả đã `ready`; hình `not_ready` (nguồn `stat` còn dùng) vẫn hợp lệ và không thêm trường nào.
+    body = TestClient(app).get("/api/v1/posting-check", params={"role": "backend", "level": "junior", "skills": "java"}).json()
+    body["data"]["market"] = dict(NOT_READY_MARKET)
+    assert _validate(body).data.market.model_dump() == NOT_READY_MARKET
 
 
 def test_fr31_warnings_not_ready_la_rong_va_khong_co_cau_co_dinh() -> None:
@@ -337,7 +340,7 @@ def test_fr31_khong_cau_chu_cam_o_bat_ky_vi_du_nao() -> None:
 
 def test_fr30_market_not_ready_ma_con_cau_ghi_chu_bi_tu_choi() -> None:
     body = TestClient(app).get("/api/v1/posting-check", params={"role": "backend", "level": "junior", "skills": "java"}).json()
-    body["data"]["market"]["note"] = "comparisons_not_verdict"
+    body["data"]["market"] = {**NOT_READY_MARKET, "note": "comparisons_not_verdict"}
     with pytest.raises(ValidationError):
         _validate(body)
 

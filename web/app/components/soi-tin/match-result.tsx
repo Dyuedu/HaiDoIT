@@ -11,6 +11,8 @@ interface MatchResultProps {
   /** Đã bấm "Chỉ xem so sánh" ở khung không có hồ sơ. */
   dismissedPanel: boolean;
   onDismissPanel: () => void;
+  /** So với thị trường (#125) và dấu hiệu cần kiểm (#126): hiện khi có hồ sơ hoặc đã bấm "Chỉ xem so sánh" (#124 AC4). */
+  extra?: React.ReactNode;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -23,7 +25,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 /** Kết quả khớp (#237): mức khớp và đếm theo nhóm, từng kỹ năng, đầu CV, hai mục đang hoàn thiện, chân trang. */
-export function MatchResult({ view, dismissedPanel, onDismissPanel }: MatchResultProps) {
+export function MatchResult({ view, dismissedPanel, onDismissPanel, extra }: MatchResultProps) {
   const showPanel = !view.hasProfile && !dismissedPanel;
   const showPending = view.hasProfile || dismissedPanel;
   return (
@@ -100,6 +102,8 @@ export function MatchResult({ view, dismissedPanel, onDismissPanel }: MatchResul
             <p className="m-0 text-body-md text-text-secondary">{p.text}</p>
           </Section>
         ))}
+
+      {showPending && extra}
 
       <footer className="flex flex-col gap-2 border-t border-border pt-3 text-caption text-text-muted">
         <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">

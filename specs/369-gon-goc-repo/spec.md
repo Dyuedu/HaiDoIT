@@ -34,3 +34,7 @@ Ba file trong `_bmad-output` vẫn đang được dùng nên chuyển ra trướ
 
 - `specs/` là nhật ký, không sửa đường dẫn cũ trong đó (nhiều spec nhắc `_bmad-output/...`); tag `archive/bmad` giữ được các link đó.
 - `scraper/data/` là dữ liệu, có chữ `prototype/` trong nội dung tin: không tính.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.

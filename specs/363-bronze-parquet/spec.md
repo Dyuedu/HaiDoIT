@@ -48,3 +48,7 @@ Khác thân issue: issue ghi `bronze/<source>/snapshot=...` với cột `source`
 - Lượt đầu tiên: mọi dòng redacted đang có (từ trước khi có bronze) vào partition của ngày chạy đầu tiên. `data-model.md` ghi điều này. Dòng cũ không có ngày lấy về, nên không chia lại được.
 - Nguồn không có file redacted thì bỏ qua postings; nguồn không có seen file thì bỏ qua listings.
 - Log chỉ in số dòng và tên file, không in giá trị.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.

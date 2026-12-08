@@ -27,3 +27,7 @@
   - `uv run ruff check .` sạch.
   - `uv run pytest -q`: 3255 passed, 2 failed — hai ca `tests/api/test_gh239_soi_tin_ac.py` (AC2, AC4) tìm tên test cũ mà #211 đã đổi; sửa bảng phủ AC theo tên mới → 24 passed.
   - `cd web && npx vitest run`: 60 file, 770 passed. `npx tsc --noEmit` sạch; eslint các file sửa sạch.
+
+## Đợt 2026-12-08 (#125)
+
+Lý do: #125 sửa `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Không thêm test cho issue này. RED: không có (không đổi hành vi của issue này). GREEN: `uv run --frozen pytest -q tests` 2881 passed, 541 skipped (test Postgres bỏ qua vì không có DB); `check_gates.py` 10 pass.

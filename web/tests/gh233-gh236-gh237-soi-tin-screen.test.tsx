@@ -144,7 +144,7 @@ describe("gh236 tin không phải tin tuyển dụng", () => {
 });
 
 describe("gh237 kết quả", () => {
-  it("FR-14 AC2 có hồ sơ: mức khớp, đếm theo nhóm, Có/Thiếu, tỷ lệ, Nên đưa lên đầu CV, hai mục đang hoàn thiện, chân trang", async () => {
+  it("FR-14 AC2 có hồ sơ: mức khớp, đếm theo nhóm, Có/Thiếu, tỷ lệ, Nên đưa lên đầu CV, so với tin tương tự, chân trang", async () => {
     saveProfile({ v: PROFILE_VERSION, role: "backend", level: "junior", skills: ["java", "sql"] });
     const mock = routeFetch({ check: () => jsonResponse(200, checkJuniorHave) });
     await paste();
@@ -158,9 +158,8 @@ describe("gh237 kết quả", () => {
     expect(within(result).getAllByText("✗ Thiếu").length).toBeGreaterThan(0);
     expect(within(result).getAllByText(/% tin nhắc/).length).toBeGreaterThan(0);
     expect(within(result).getByRole("heading", { name: "Nên đưa lên đầu CV" })).toBeTruthy();
-    expect(within(result).getByRole("heading", { name: "So với thị trường" })).toBeTruthy();
-    expect(within(result).getByRole("heading", { name: "Dấu hiệu cần kiểm" })).toBeTruthy();
-    expect(within(result).getAllByText(/đang hoàn thiện/)).toHaveLength(2);
+    // #125: mục so sánh thật thay mục "đang hoàn thiện"; dấu hiệu (#126) cần đủ trường bước một, xem gh124-ac4.
+    expect(within(result).getByRole("heading", { name: "So với tin tương tự" })).toBeTruthy();
     const footer = within(result).getByText("Số tin").closest("footer")!;
     expect((footer).textContent).toContain("03/11/2026");
     expect((footer).textContent).toContain("ITviec");
@@ -168,7 +167,7 @@ describe("gh237 kết quả", () => {
     expect((footer).textContent).toContain("Đây là so sánh với thị trường, không phải lời khuyên nộp hay không nộp.");
   });
 
-  it("FR-14 AC3 không hồ sơ: nhóm và tỷ lệ nhưng không mức khớp, không Có/Thiếu; ba lối đi; Chỉ xem so sánh mở hai mục", async () => {
+  it("FR-14 AC3 không hồ sơ: nhóm và tỷ lệ nhưng không mức khớp, không Có/Thiếu; ba lối đi; Chỉ xem so sánh mở mục so sánh", async () => {
     routeFetch({});
     const user = await paste();
     const result = await screen.findByRole("region", { name: "Kết quả soi tin" });
@@ -180,10 +179,9 @@ describe("gh237 kết quả", () => {
     expect((within(result).getByRole("link", { name: "Đánh dấu kỹ năng" })).getAttribute("href")).toBe("/ho-so-ky-nang");
     expect((within(result).getByRole("link", { name: "Tải CV" })).getAttribute("href")).toBe("/co-van");
     expect(within(result).queryByText(/đang hoàn thiện/)).toBeNull();
+    expect(within(result).queryByRole("heading", { name: "So với tin tương tự" })).toBeNull();
     await user.click(within(result).getByRole("button", { name: "Chỉ xem so sánh" }));
-    expect(within(result).getByRole("heading", { name: "So với thị trường" })).toBeTruthy();
-    expect(within(result).getByRole("heading", { name: "Dấu hiệu cần kiểm" })).toBeTruthy();
-    expect(within(result).getAllByText(/đang hoàn thiện/)).toHaveLength(2);
+    expect(within(result).getByRole("heading", { name: "So với tin tương tự" })).toBeTruthy();
     expect(within(result).queryByRole("link", { name: "Đánh dấu kỹ năng" })).toBeNull();
   });
 

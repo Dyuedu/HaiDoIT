@@ -35,3 +35,7 @@ Người dùng chọn MinIO ngày 04/12/2026. Bản Community của MinIO đã a
 - VPS chưa có `lake.env`: `vps-deploy.sh` in một dòng rồi bỏ qua bước lake. Deploy API và web không hỏng.
 - Không bật console web (`MINIO_BROWSER=off`): không có cổng nào mở để đăng nhập.
 - Policy không có `s3:DeleteObject`: bronze bất biến được giữ cả ở tầng quyền, không chỉ trong code.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.

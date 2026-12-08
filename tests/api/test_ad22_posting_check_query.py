@@ -122,7 +122,12 @@ def test_ad22_su_kien_chua_doi_ket_qua_o_230(client: TestClient) -> None:
         collected_snapshots="30",
     )
     assert plain_resp.status_code == 200 and facts_resp.status_code == 200
-    assert plain_resp.json() == facts_resp.json()  # #125 và #126 mới đọc chúng; `market` và `warnings` còn `not_ready`
+    plain, facts = plain_resp.json(), facts_resp.json()
+    # Đợt 2026-12-08 (#125, #126): `market` đọc số năm và `warnings` đọc các sự kiện của tin nên được phép đổi; mục `match` và
+    # mọi mục khác vẫn như cũ (sự kiện không đổi mức khớp).
+    for d in (plain["data"], facts["data"]):
+        d.pop("market"), d.pop("warnings")
+    assert plain == facts
 
 
 @pytest.mark.parametrize("name", ["text", "jd", "q", "unrecognised", "quote", "fee_mentions", "role "])

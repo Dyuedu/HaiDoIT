@@ -24,3 +24,7 @@ Người dùng ở bất kỳ trang nào (`/`, `/insights`, `/co-van`, `/soi-tin
 - **FR-004**: Các thành phần có màu cứng trước đây (`map-3d`, `pie-3d`, `charts`, `filter-select`, `soi-tin`) chuyển sang đọc token CSS theo theme đang chọn.
 
 Đợt 2026-12-08 (#326, #211): sửa `web/app/components/insights/overview/charts.tsx` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.

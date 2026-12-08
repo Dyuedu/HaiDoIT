@@ -44,3 +44,7 @@ Hành vi:
 - `web/lib/posting.ts`, `web/lib/advisor-roadmap.ts` khai báo các trường mới (tùy chọn).
 - Toàn bộ suite (Postgres 18.6 Docker): `uv run pytest -q` 3320 passed + 1 fail của #204 (đã sửa, xem `specs/204-kiem-thu-cv-rieng-tu/tdd.md`); `npx vitest run` 776 passed; ruff, tsc, eslint sạch.
 - AC5 còn việc của người: `deploy/compose.prod.yml` để `HAIDO_EXTRACT_BUDGET_REQUIRED=0` và DSN rỗng nên trần chi tiêu ngày chưa bật trên production.
+
+## Đợt 2026-12-08 (#125)
+
+Lý do: #125 sửa `haido_api/schemas/posting.py` (chỉ docstring của `PostingMarket`), `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Không thêm test cho issue này. RED: không có (không đổi hành vi của issue này). GREEN: `uv run --frozen pytest -q tests` 2881 passed, 541 skipped (test Postgres bỏ qua vì không có DB); `check_gates.py` 10 pass.

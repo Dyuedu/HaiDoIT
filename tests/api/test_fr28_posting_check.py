@@ -194,7 +194,8 @@ def test_fr28_vai_tro_la_404(client: TestClient) -> None:
 
 def test_fr28_market_va_warnings_chua_xong_la_not_ready(client: TestClient) -> None:
     data = _get(client, have=csv(HAVE_16_OF_18))["data"]
-    assert data["market"] == {"status": "not_ready", "cell_id": None, "years": None, "skill_count": None, "salary": None, "note": None}
+    # Đợt 2026-12-08 (#125): mục `market` của bản giả đã `ready` (xem test_fr30_gh125_so_sanh_thi_truong.py).
+    assert data["market"]["status"] == "ready" and data["market"]["note"] == "comparisons_not_verdict"
     assert data["warnings"] == {
         "status": "not_ready",
         "checklist": [],

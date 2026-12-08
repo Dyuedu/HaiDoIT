@@ -172,3 +172,7 @@ Issue nói "khoảng 475 kỹ năng"; số trong snapshot 2026-11-20 là 673 vì
 - Quyết định 304 thẻ ở `quyet-dinh-2026-11-20.json` là của người dùng duyệt; thay đổi này làm đúng theo đó, chỉ lệch ở ba khóa trùng và `tu duy logic` (xem [data-model.md](data-model.md)).
 - Số "sau" theo vai trò đo trên prod sau deploy. Việc đó cần ssh vào VPS nên không làm được trong PR.
 - Từ vựng v1 có giảng viên duyệt (#96) sẽ thay `skills_seed.json`; mã `snake_case` giữ định dạng.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.

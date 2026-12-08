@@ -117,3 +117,7 @@ Lý do sửa: #117 sửa file mà issue này từng đụng (file mã/tài liệ
 ## Đợt 2026-12-08 (#118)
 
 Lý do sửa: #118 sửa file mà issue này từng đụng: `haido_api/fake_market.py` (thêm `level_ladder` của bản giả); `haido_api/market_source.py` (thêm phương thức `level_ladder` vào giao diện); `haido_api/stat_market.py` (thêm `level_ladder` và ba hàm đọc `_ladder_*`, đọc `stat_cells` và `stat_skill_rates`). Hành vi và AC của issue này không đổi; test riêng của issue này không đổi nên không có RED riêng. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/118-bac-thang-cap-bac/tdd.md`).
+
+## Đợt 2026-12-08 (#125)
+
+Lý do: #125 sửa `haido_api/fake_market.py` (chỉ `posting_check` và hàm mới `_posting_sample`). Không thêm test cho issue này. RED: không có (không đổi hành vi của issue này). GREEN: `uv run --frozen pytest -q tests` 2881 passed, 541 skipped (test Postgres bỏ qua vì không có DB); `check_gates.py` 10 pass.

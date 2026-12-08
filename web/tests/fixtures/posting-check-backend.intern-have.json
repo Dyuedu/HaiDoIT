@@ -159,12 +159,34 @@
       "config_version": "2026-12-07.1"
     },
     "market": {
-      "status": "not_ready",
-      "cell_id": null,
-      "years": null,
-      "skill_count": null,
-      "salary": null,
-      "note": null
+      "status": "ready",
+      "cell_id": "vn.backend",
+      "years": {
+        "state": "not_stated",
+        "percentile": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "skill_count": {
+        "state": "compared",
+        "percentile": {
+          "value": 71.0,
+          "kind": "percentile",
+          "display": "shown",
+          "cell_id": "vn.backend"
+        },
+        "ci_low": null,
+        "ci_high": null
+      },
+      "salary": {
+        "state": "not_stated",
+        "position": null,
+        "low": null,
+        "high": null,
+        "converted": null,
+        "note": "salary_not_stated"
+      },
+      "note": "comparisons_not_verdict"
     },
     "warnings": {
       "status": "not_ready",

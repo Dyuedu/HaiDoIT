@@ -1,0 +1,110 @@
+import type { PostingCheckData, PostingReadData } from "@/lib/posting";
+import { type FactCell, buildWarningView } from "@/lib/posting-signals";
+
+interface WarningChecklistProps {
+  /** `envelope.data` của `GET /api/v1/posting-check` (bước hai): `warnings` và `level`. */
+  check: PostingCheckData;
+  /** `data` của `POST /api/v1/posting-reads` (bước một): trích dẫn và tin khớp, chỉ để hiện. */
+  read: PostingReadData;
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2 rounded-xl border border-border bg-panel p-panel" aria-label={title}>
+      <h2 className="m-0 text-ui text-text">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Cells({ cells }: { cells: FactCell[] }) {
+  if (cells.length === 0) return null;
+  return (
+    <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-caption">
+      {cells.map((c) => (
+        <div key={c.label} className="contents">
+          <dt className="text-text-muted">{c.label}</dt>
+          <dd className="m-0 font-mono text-text">{c.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * Mục "Dấu hiệu cần kiểm" của Soi tin (#126): bốn chi tiết thường có, các dấu hiệu đã kích hoạt kèm trích dẫn, tin đã thu thập, câu
+ * cố định của FR-31. Chỉ vẽ bản nhìn của `buildWarningView`; `warnings` còn `not_ready` thì không vẽ gì.
+ */
+export function WarningChecklist({ check, read }: WarningChecklistProps) {
+  const view = buildWarningView(check, read);
+  if (view === null) return null;
+  return (
+    <div className="flex flex-col gap-4">
+      <Section title="Chi tiết thường có">
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {view.checklist.map((item) => (
+            <li key={item.code} className="flex flex-col gap-0.5 text-body-md text-text">
+              <span className="flex items-baseline gap-2">
+                <span className="rounded-md border border-border-chip px-2 py-0.5 text-caption text-text-secondary">{item.markText}</span>
+                <span>{item.fact}</span>
+              </span>
+              <span className="text-caption text-text-muted">{item.check}</span>
+            </li>
+          ))}
+        </ul>
+        {view.salaryNote && <p className="m-0 text-caption text-text-secondary">{view.salaryNote}</p>}
+      </Section>
+
+      <Section title="Dấu hiệu cần tự kiểm">
+        {view.noSignsText && <p className="m-0 text-body-md text-text-secondary">{view.noSignsText}</p>}
+        {view.signs.map((sign) => (
+          <article
+            key={sign.code}
+            aria-label={sign.title}
+            className="flex flex-col gap-2 rounded-lg border border-amber-edge bg-panel p-3"
+          >
+            <h3 className="m-0 flex items-baseline gap-2 text-body-md text-text">
+              <span className="rounded border border-amber-deep px-1.5 font-mono text-caption text-amber">{sign.label}</span>
+              {sign.title}
+            </h3>
+            <Cells cells={sign.cells} />
+            {sign.quotes.length > 0 && (
+              <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label="Điều đã tìm thấy trong tin">
+                {sign.quotes.map((q) => (
+                  <li key={q}>
+                    <q className="text-caption text-text-secondary">{q}</q>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="m-0 text-caption text-text-secondary">{sign.action}</p>
+          </article>
+        ))}
+        {view.unrated.length > 0 && (
+          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-caption text-text-muted">
+            {view.unrated.map((u) => (
+              <li key={u.code}>
+                <span className="font-mono">{u.label}</span> {u.title}. {u.text}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="m-0 text-caption text-text-secondary">{view.disclaimer}</p>
+      </Section>
+
+      <Section title="Tin đã thu thập">
+        <p className="m-0 text-body-md text-text-secondary">{view.collected.text}</p>
+        {view.collected.kind === "match" && (
+          <>
+            <Cells cells={view.collected.cells} />
+            {view.collected.url && (
+              <a href={view.collected.url} target="_blank" rel="noopener noreferrer" className="text-ui text-text-secondary underline">
+                Xem tin gốc
+              </a>
+            )}
+          </>
+        )}
+      </Section>
+    </div>
+  );
+}

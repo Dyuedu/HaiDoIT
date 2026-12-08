@@ -50,3 +50,5 @@
 - Cổng "Banned wording" (FR-25/31/47) sạch; số trong chữ chỉ là giá trị đã định dạng của API.
 
 Đợt 2026-12-08 (#326, #211): sửa `web/tests/gh233-gh236-gh237-soi-tin-screen.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.
+
+- Đợt 2026-12-08 (#124 AC4): ghép vào màn Soi tin; `warnings` của `posting-check` dựng bằng `posting_warnings.build_warnings` ở cả nguồn giả và `stat`; mục chờ "đang hoàn thiện" bỏ khỏi `posting-view.ts`. Xem `specs/124-soi-tin-chi-xem-so-sanh/`.

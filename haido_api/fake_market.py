@@ -20,8 +20,8 @@ của tỷ lệ); tỷ lệ là số nhắc chia `skill_count`. Mã kỹ năng k
 `posting_check` (#230) dựng trên `skill_rates` của cùng ô (nên cùng ô, cùng nhãn quay về), rồi đưa qua `posting_match.build_match`.
 `level=junior` của `backend` có ô riêng `vn.backend.junior` (32 tin, đủ mẫu); `intern` quay về `vn.backend`; `data_engineer` không ô nào đủ 30.
 Cấp mà bản giả không có hàng nào (`unknown` của tin không ghi cấp, hay `mid` của `devops`) quay về ô mọi cấp của vai trò, có nhãn quay
-về, như `intern`: tin đọc ở bước một luôn qua được bước hai (`skill_rates` vẫn 404 ở những cấp đó, như trước). Mục `market` và `warnings`
-luôn `not_ready` cho tới #240–#246.
+về, như `intern`: tin đọc ở bước một luôn qua được bước hai (`skill_rates` vẫn 404 ở những cấp đó, như trước). Mục `market` (#125)
+dùng cùng ô với `match`; phân bố của ô rải `n_by_measure` lên hình của `fixtures/fake_posting_market.json` rồi qua `build_market`.
 
 Bản giả không chọn ô và không quay về (phép 2 của registry, #3/#17): fixture ánh xạ thẳng
 tham số sang ô đã dùng, và `fallback_label` lấy nguyên văn.
@@ -46,7 +46,8 @@ from haido_api.level_ladder import build_level_ladder, ladder_levels
 from haido_api.level_ladder import role_cell_id as ladder_role_cell_id
 from haido_api.market_overview import BIG_CITIES, OverviewCounts, build_market_overview
 from haido_api.market_source import UnknownCell
-from haido_api.posting_match import build_match
+from haido_api.posting_match import MarketSample, build_market, build_match
+from haido_api.posting_warnings import build_warnings
 from haido_api.schemas.learning_path import (
     LearningPathData,
     PathStatus,
@@ -71,8 +72,7 @@ from haido_api.schemas.market import (
 from haido_api.schemas.posting import (
     PostingCheckData,
     PostingFacts,
-    PostingMarket,
-    PostingWarnings,
+    PostingFxRate,
 )
 from haido_api.skill_pairs import build_skill_pairs
 from haido_api.skill_pairs import cell_id_for as pair_cell_id_for
@@ -93,6 +93,7 @@ from haido_core.vocab.skills import find_seed_skill
 
 FIXTURE = Path(__file__).parent / "fixtures" / "fake_market.json"
 LEARNING_PATH_FIXTURE = Path(__file__).parent / "fixtures" / "fake_learning_path.json"
+POSTING_MARKET_FIXTURE = Path(__file__).parent / "fixtures" / "fake_posting_market.json"
 
 
 class FakeMarket:
@@ -102,6 +103,7 @@ class FakeMarket:
         self,
         fixture: Path = FIXTURE,
         learning_path_fixture: Path = LEARNING_PATH_FIXTURE,
+        posting_market_fixture: Path = POSTING_MARKET_FIXTURE,
     ) -> None:
         raw: dict[str, Any] = json.loads(fixture.read_text(encoding="utf-8"))
         snapshot = raw["snapshot"]
@@ -143,6 +145,13 @@ class FakeMarket:
         self._roles: tuple[str, ...] = tuple(rules.roles)
         self._posting_weights = dict(rules.posting_match_weights)
         self._config_version = rules.config_version
+        self._ci_below_n = rules.posting_ci_below_n
+        # #125: hình phân bố của mục market (giá trị → trọng số) và tỷ giá giả của snapshot giả.
+        posting_raw: dict[str, Any] = json.loads(posting_market_fixture.read_text(encoding="utf-8"))
+        self._posting_fx = PostingFxRate.model_validate(posting_raw["fx"])
+        self._posting_shapes: dict[str, dict[float, int]] = {
+            measure: {float(value): weight for value, weight in shape.items()} for measure, shape in posting_raw["shapes"].items()
+        }
         self._role_labels = {code: label for label, code in rules.role_codes.items()}
         self._check_skill_roles()
 
@@ -489,12 +498,42 @@ class FakeMarket:
             cell_id=rates.data.cell_id,
             has_profile=bool(have),
             match=match,
-            market=PostingMarket(status="not_ready", cell_id=None, years=None, skill_count=None, salary=None, note=None),  # #125: #240, #241
-            warnings=PostingWarnings(  # #126: #244–#246
-                status="not_ready", checklist=[], signs=[], collected_match=None, salary_note=None, disclaimer=None
+            market=build_market(  # #125: cùng ô (và nhãn quay về) với `match`
+                cell_id=rates.data.cell_id,
+                cell=rates.meta.cells[rates.data.cell_id],
+                sample=self._posting_sample(rates.data.cell_id),
+                facts=facts,
+                posting_skills=list(skills),
+                snapshot_date=self._snapshot_date,
+                min_sample=self._thresholds.min_sample,
+                ci_below_n=self._ci_below_n,
+                fx=self._posting_fx,
+            ),
+warnings=build_warnings(  # #126: #244–#246 (D1, D3 chờ số của ô: not_enough_data)
+                facts, level=level, match=match, level_groups=load_rules().level_groups
             ),
         )
         return Envelope[PostingCheckData](data=data, meta=rates.meta)
+
+    def _posting_sample(self, cell_id: str) -> MarketSample:
+        """Phân bố giả của ô cho #125: rải `n_by_measure` của ô lên hình của fixture bằng phần dư lớn nhất (hòa thì giá trị nhỏ trước),
+        nên tổng luôn bằng X của "X/30" và cùng ô luôn ra cùng phân bố."""
+        by = self._cells[cell_id]["n_by_measure"]
+
+        def spread(measure: str, shape: dict[float, int]) -> dict[float, int]:
+            n, total = by.get(measure, 0), sum(shape.values())
+            exact = {v: n * w / total for v, w in shape.items()}
+            out = {v: int(x) for v, x in exact.items()}
+            for v in sorted(exact, key=lambda v: (-(exact[v] - out[v]), v))[: n - sum(out.values())]:
+                out[v] += 1
+            return out
+
+        shapes = self._posting_shapes
+        return MarketSample(
+            experience_years=spread("experience_years", shapes["experience_years"]),
+            skill_count=spread("skill_count", shapes["skill_count"]),
+            salary_vnd_month=spread("salary", shapes["salary_vnd_month"]),
+        )
 
     def _posting_rates(self, role: str, level: str) -> Envelope[SkillRatesData]:
         """Tỷ lệ kỹ năng của ô cho tin dán. Cấp không có ô (kể cả `unknown`) quay về ô mọi cấp của vai trò (phép 2) kèm nhãn."""

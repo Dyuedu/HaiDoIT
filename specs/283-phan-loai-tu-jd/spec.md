@@ -156,3 +156,9 @@
 - **SC-002**: Trên snapshot 12/11/2026 của bản sao, tỷ lệ tin IT "không xác định cấp" giảm từ khoảng 76% xuống dưới 20%.
 - **SC-003**: Không cột nào của schema `haido` chứa văn bản JD (test chuỗi đánh dấu).
 - **SC-004**: `ingest` một ngày (khoảng 2700 quan sát cộng phần làm mới) chạy dưới 2 phút và dưới 512 MB trên container kho.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_core/domain/REGISTRY.md` (thêm một câu: phép 5 có thân hàm ở `percentiles.py`). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

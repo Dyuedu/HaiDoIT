@@ -20,3 +20,5 @@ Given CV, Soi tin hoặc batch, When chuẩn bị gửi mô hình, Then ngân s�
 
 **AC6 — dấu vết và log.** Given một lần gọi qua cổng, When có kết quả, Then kết quả ghi `model_id`, `prompt_version`, `vocab_version`, `input_tokens`, `output_tokens` (tin dán: trong `data`; CV: `RawAdvisorPlan` và `ExtractTrace`), token là `null` khi nhà cung cấp không báo. Log của `generate_advisor_roadmap` không chứa chữ CV.
 
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_api/schemas/posting.py` (chỉ docstring của `PostingMarket`), `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

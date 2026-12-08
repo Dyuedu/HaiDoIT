@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 
 import { LoadError } from "@/app/components/map/load-error";
 import {
+  type PostingCheckEnvelope,
   type PostingCheckResult,
   type PostingError,
   type PostingReadData,
@@ -13,9 +14,11 @@ import {
 import { type CheckView, type ReadRefusal, buildCheckView, buildReadRefusal, errorView } from "@/lib/posting-view";
 import { getProfileSnapshot, getServerProfileSnapshot, subscribeProfile } from "@/lib/profile-store";
 
+import { MarketComparison } from "./market-comparison";
 import { MatchResult } from "./match-result";
 import { PasteForm } from "./paste-form";
 import { RoleLevelBar } from "./role-level-bar";
+import { WarningChecklist } from "./warning-checklist";
 
 type Failure = PostingError | { kind: "unreadable" };
 
@@ -26,7 +29,7 @@ type ReadState =
   | { phase: "refused"; refusal: ReadRefusal }
   | { phase: "result"; read: PostingReadData };
 
-type CheckState = { status: "loading" } | { status: "ok"; view: CheckView } | { status: "error"; error: Failure };
+type CheckState = { status: "loading" } | { status: "ok"; view: CheckView; envelope: PostingCheckEnvelope } | { status: "error"; error: Failure };
 
 /**
  * Màn "Soi tin" (#233, #236, #237; story #124). Hai bước (#230): đọc tin một lần, rồi gọi `posting-check` bằng kết quả đã đọc.
@@ -61,7 +64,7 @@ export function SoiTinScreen() {
       signal,
     });
     if (id !== run.current) return;
-    setCheck(result.kind === "ok" ? { status: "ok", view: buildCheckView(result.envelope) } : { status: "error", error: result });
+    setCheck(result.kind === "ok" ? { status: "ok", view: buildCheckView(result.envelope), envelope: result.envelope } : { status: "error", error: result });
   }
 
   async function runRead() {
@@ -140,7 +143,17 @@ export function SoiTinScreen() {
             <FailureNotice error={check.error} onRetry={() => void runCheck(state.read, role, level)} />
           )}
           {check.status === "ok" && (
-            <MatchResult view={check.view} dismissedPanel={dismissedPanel} onDismissPanel={() => setDismissedPanel(true)} />
+            <MatchResult
+              view={check.view}
+              dismissedPanel={dismissedPanel}
+              onDismissPanel={() => setDismissedPanel(true)}
+              extra={
+                <>
+                  <MarketComparison envelope={check.envelope} />
+                  <WarningChecklist check={check.envelope.data} read={state.read} />
+                </>
+              }
+            />
           )}
         </section>
       )}

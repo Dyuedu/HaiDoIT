@@ -93,3 +93,7 @@ Lý do sửa: #326 thêm hai trường vào `MarketOverviewData` (`haido_api/mar
 
 - RED: `uv run pytest -q tests/api/test_ad22_market_overview.py` → 4 failed, 10 passed (AttributeError: chưa có `city_lead`, `experience_open`).
 - GREEN: `uv run pytest -q tests/api/test_ad22_market_overview.py tests/api/test_ad17_routes.py` → 129 passed.
+
+## Đợt 2026-12-08 (#125)
+
+Lý do: #125 sửa `haido_api/fake_market.py` (chỉ `posting_check` và hàm mới `_posting_sample`), `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Không thêm test cho issue này. RED: không có (không đổi hành vi của issue này). GREEN: `uv run --frozen pytest -q tests` 2881 passed, 541 skipped (test Postgres bỏ qua vì không có DB); `check_gates.py` 10 pass.

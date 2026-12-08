@@ -31,3 +31,5 @@
 - **SC-001**: CI chạy `tests/api/test_ad22_market_overview_stat.py` trên Postgres thật và xanh.
 
 Đợt 2026-12-08 (#326): response thêm `data.experience_open` và `data.city_lead` (máy chủ so ngưỡng 40% và so Hà Nội / TP.HCM cho câu nhận định). Các trường cũ và AC của issue này không đổi.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_api/fake_market.py` (chỉ `posting_check` và hàm mới `_posting_sample`), `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

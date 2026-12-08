@@ -130,13 +130,9 @@ function toLine(skill: PostingMatchedSkill): SkillLine {
 
 const NOT_ENOUGH_NOTICE = "Hiện chưa đủ tin đăng để chia kỹ năng thành nhóm cho vai trò và cấp bậc này. Các kỹ năng của tin vẫn được liệt kê.";
 const NO_SKILLS_NOTICE = "Tin này không nêu kỹ năng nào đã biết, nên chưa có gì để khớp.";
-const PENDING_TEXT = "đang hoàn thiện, chưa có số để hiện.";
-
-/** Mục `market` và `warnings` chưa `ready` hiện là mục "đang hoàn thiện", không có số giả. */
-const PENDING: readonly PendingSection[] = [
-  { title: "So với thị trường", text: `Phần so sánh số năm kinh nghiệm, số kỹ năng và lương với thị trường đang hoàn thiện, chưa có số để hiện.` },
-  { title: "Dấu hiệu cần kiểm", text: `Phần dấu hiệu cần kiểm trong tin ${PENDING_TEXT}` },
-];
+/** Mục `market` (#125) và `warnings` (#126) giờ là component riêng (MarketComparison, WarningChecklist), tự hiện "đang hoàn thiện"
+ * khi chưa `ready`; danh sách mục chờ để trống. */
+const PENDING: readonly PendingSection[] = [];
 
 export function buildCheckView(envelope: PostingCheckEnvelope): CheckView {
   const { data, meta } = envelope;

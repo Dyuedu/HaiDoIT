@@ -67,3 +67,5 @@ Quyết định đã chốt với người dùng, không mở lại:
 - Không test nào bắt việc quên đổi `theta_version` (vẫn chạy bằng phiên bản cũ) hay quên tăng `config_version` khi thêm phiên bản. Test ghim bắt phiên bản đã ghim bị sửa, bị xóa hay bị bỏ khỏi `PINNED`; test tài liệu bắt `docs/data/theta.md` thiếu một phiên bản. Chi tiết ở `docs/data/theta.md`.
 
 Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `web/tests/fixtures/market-overview.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `docs/api/openapi.json` (sinh lại; chỉ mô tả của `PostingMarket` đổi). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

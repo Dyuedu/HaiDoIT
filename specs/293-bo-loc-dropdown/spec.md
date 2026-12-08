@@ -101,3 +101,7 @@ Không thêm thực thể. Danh sách option vẫn là `web/lib/labels.ts`.
 
 - `<select>` gốc đủ: danh sách dài nhất là 18 option, dùng picker của hệ điều hành trên điện thoại.
 - Thứ tự Tab: ba ô lọc đứng trước cụm Lối xem (trước đây cụm Lối xem nằm giữa vai trò và cấp bậc).
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.

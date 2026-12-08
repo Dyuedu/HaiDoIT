@@ -70,6 +70,7 @@ from haido_api.level_ladder import build_level_ladder, ladder_levels
 from haido_api.market_overview import OverviewCounts, build_market_overview
 from haido_api.market_source import UnknownCell, UnknownSkill
 from haido_api.posting_match import build_match
+from haido_api.posting_warnings import build_warnings
 from haido_api.schemas.learning_path import LearningPathData
 from haido_api.schemas.market import (
     CityDetailData,
@@ -91,7 +92,6 @@ from haido_api.schemas.posting import (
     PostingCheckData,
     PostingFacts,
     PostingMarket,
-    PostingWarnings,
 )
 from haido_api.skill_pairs import build_skill_pairs
 from haido_api.stat_path import (
@@ -583,8 +583,8 @@ class StatMarket:
             has_profile=bool(have),
             match=match,
             market=PostingMarket(status="not_ready", cell_id=None, years=None, skill_count=None, salary=None, note=None),  # #125
-            warnings=PostingWarnings(  # #126
-                status="not_ready", checklist=[], signs=[], collected_match=None, salary_note=None, disclaimer=None
+warnings=build_warnings(  # #126: #244–#246 (D1, D3 chờ số của ô: not_enough_data)
+                facts, level=level, match=match, level_groups=self._rules.level_groups
             ),
         )
         return Envelope[PostingCheckData](data=data, meta=rates.meta)

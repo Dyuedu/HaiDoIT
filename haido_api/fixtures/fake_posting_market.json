@@ -1,0 +1,37 @@
+{
+  "_note": "Phân bố giả cho mục market của posting-check (#125). Mỗi ô dùng chung ba hình (trọng số theo giá trị); FakeMarket rải n_by_measure của ô lên hình bằng phần dư lớn nhất, nên tổng mỗi phân bố luôn bằng n_by_measure của ô trong fake_market.json. fx là tỷ giá giả của snapshot giả (AD-10), chỉ để quy lương USD.",
+  "fx": {
+    "rate": 25000,
+    "unit": "vnd_per_usd",
+    "fx_version": "fx-fake-2026-11-03"
+  },
+  "shapes": {
+    "experience_years": {
+      "0": 3,
+      "1": 5,
+      "2": 4,
+      "3": 3,
+      "5": 2
+    },
+    "skill_count": {
+      "3": 1,
+      "4": 2,
+      "5": 3,
+      "6": 4,
+      "7": 4,
+      "8": 3,
+      "9": 2,
+      "10": 2,
+      "12": 1
+    },
+    "salary_vnd_month": {
+      "8000000": 1,
+      "10000000": 2,
+      "12000000": 3,
+      "15000000": 4,
+      "18000000": 3,
+      "22000000": 2,
+      "30000000": 1
+    }
+  }
+}

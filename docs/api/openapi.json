@@ -3929,7 +3929,7 @@
               "ready"
             ],
             "title": "Status",
-            "description": "`not_ready`: chưa tính (#240, #241). Khác với `not_enough_data` của từng thước, vốn là kết quả đã tính."
+            "description": "`not_ready`: nguồn chưa có phân bố để so. Khác với `not_enough_data` của từng thước, vốn là kết quả đã tính."
           },
           "cell_id": {
             "anyOf": [
@@ -4002,7 +4002,7 @@
           "note"
         ],
         "title": "PostingMarket",
-        "description": "Mục so với thị trường (#125, FR-30). `not_ready` ở dữ liệu tới #240–#241: mọi trường là `null`, không phải số 0."
+        "description": "Mục so với thị trường (#125, FR-30). Dựng bởi `posting_match.build_market`. `not_ready` khi nguồn chưa có phân bố của ô (nguồn\n`stat` tới khi bước tổng hợp ghi phân bố): mọi trường là `null`, không phải số 0."
       },
       "PostingMatch": {
         "properties": {

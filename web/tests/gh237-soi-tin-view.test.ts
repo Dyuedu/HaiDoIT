@@ -106,10 +106,9 @@ describe("gh233 gh237 bản nhìn của kết quả khớp", () => {
     expect(view.sections).toEqual([]);
   });
 
-  it("market và warnings not_ready là hai mục đang hoàn thiện, không có số", () => {
+  it("market và warnings không còn là mục chờ: hai mục thật do MarketComparison và WarningChecklist vẽ (#125, #126)", () => {
     const view = buildCheckView(have);
-    expect(view.pending.map((p) => p.title)).toEqual(["So với thị trường", "Dấu hiệu cần kiểm"]);
-    for (const p of view.pending) expect(p.text).toContain("đang hoàn thiện");
+    expect(view.pending).toEqual([]);
   });
 
   it("chân trang: số tin của ô, ngày snapshot, nguồn tách riêng; nhãn quay về ô khi có", () => {

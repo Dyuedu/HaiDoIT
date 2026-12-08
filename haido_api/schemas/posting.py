@@ -668,12 +668,13 @@ class PostingSalaryComparison(BaseModel):
 
 
 class PostingMarket(BaseModel):
-    """Mục so với thị trường (#125, FR-30). `not_ready` ở dữ liệu tới #240–#241: mọi trường là `null`, không phải số 0."""
+    """Mục so với thị trường (#125, FR-30). Dựng bởi `posting_match.build_market`. `not_ready` khi nguồn chưa có phân bố của ô (nguồn
+    `stat` tới khi bước tổng hợp ghi phân bố): mọi trường là `null`, không phải số 0."""
 
     model_config = _CONFIG
 
     status: Literal["not_ready", "ready"]
-    """`not_ready`: chưa tính (#240, #241). Khác với `not_enough_data` của từng thước, vốn là kết quả đã tính."""
+    """`not_ready`: nguồn chưa có phân bố để so. Khác với `not_enough_data` của từng thước, vốn là kết quả đã tính."""
 
     cell_id: CellId | None
     """Ô mà ba so sánh dùng. Có thể khác `data.cell_id` của mục `match` (mỗi mục quay về theo thước của mình). Cỡ mẫu "X/30" tra ở

@@ -303,3 +303,9 @@ Lý do sửa: #118 sửa file mà issue này từng đụng: `docs/api/envelope-
 ## Đợt 2026-12-08 (#108)
 
 Đợt 2026-12-08 (#108): `haido_api/routes/posting.py` để lỗi ngân sách model (`BudgetExhausted`, `BudgetUnavailable`) đi tới handler chung (429/503) thay vì 502 `read_failed`; `tests/api/posting_samples.py` thêm `input_tokens`, `output_tokens` vào trường chỉ hiện trên màn. Các lỗi khác của nguồn đọc vẫn là 502; AC của issue này không đổi. RED/GREEN ở `specs/108-cong-va-ngan-sach-mo-hinh/tdd.md`.
+
+## Đợt 2026-12-08 (#125)
+
+Lý do: #125 điền mục `market` ở bản giả. RED (chạy thật, sau khi nối `build_market` vào `FakeMarket`): 4 test Python của #230 đỏ (`test_fr28_market_va_warnings_chua_xong_la_not_ready`, `test_ad22_su_kien_chua_doi_ket_qua_o_230`, `test_fr30_market_not_ready_la_null_het_ke_ca_cell_id`, `test_fr30_market_not_ready_ma_con_cau_ghi_chu_bi_tu_choi`) và 5 ca `test_ad17_fixture_web_khop_response_posting_check` đỏ vì đều giả định bản giả luôn `not_ready`; web 3 test đỏ cùng lý do. GREEN sau khi sửa test và sinh lại fixture: `uv run --frozen pytest -q tests` 2881 passed, 541 skipped; web `npx vitest run` 808 passed.
+
+- Đợt 2026-12-08 (#124 AC4): ghép vào màn Soi tin; `warnings` của `posting-check` dựng bằng `posting_warnings.build_warnings` ở cả nguồn giả và `stat`; mục chờ "đang hoàn thiện" bỏ khỏi `posting-view.ts`. Xem `specs/124-soi-tin-chi-xem-so-sanh/`.

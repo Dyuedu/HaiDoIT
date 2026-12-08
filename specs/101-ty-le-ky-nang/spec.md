@@ -162,3 +162,9 @@
 - Tên bảng: code dùng `stat_skill_rates` (số nhiều như `stat_cells`), còn AC của #101 và AD-5 viết `stat_skill_rate`. Người đọc ở #103/#151 dùng tên trong code; nên sửa chữ trong AC và AD-5 cho khớp.
 - Khoảng cách tên nhóm: API (`SkillRateRow.group`) dùng `core`, `common`, `company_specific`; `REGISTRY.md` và `SkillBand` dùng CORE, COMMON, RARE. Không đổi API ở đây (#103/#151 cần chốt một cách gọi).
 - θ không được lưu ở bảng này: bảng không có cột nhóm và không đọc θ. Từ #102 (2026-11-19), phiên bản θ của mỗi snapshot nằm ở `snapshots.theta_version`, giá trị ở `config/theta.toml`.
+
+## Đợt 2026-12-08 (#139 AC2)
+
+Sửa file chung với issue này (`tools/gates/check_gates.py`, `tools/gates/deferred.json`, test của cổng): cổng FR-22 thêm probe tín hiệu và câu nhận định, mục `FR-22` rời sổ hoãn (sổ nay `{}`). Hành vi và AC của issue này không đổi.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_core/domain/REGISTRY.md` (thêm một câu: phép 5 có thân hàm ở `percentiles.py`). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.
