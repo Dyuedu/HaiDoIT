@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: Implemented, chờ merge. Đợt 2026-12-08 (#117, web): #117 sửa 5 file web mà issue này từng đụng (chỉ thêm, và thu hẹp truy vấn liên kết ở test cũ; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi.
+**Status**: Implemented, chờ merge. Đợt 2026-12-08 (#117, web): #117 sửa 5 file web mà issue này từng đụng (chỉ thêm, và thu hẹp truy vấn liên kết ở test cũ; chi tiết ở plan.md và tdd.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#118): #118 sửa 1 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#207](https://github.com/Dyuedu/HaiDoIT/issues/207) — Search the skill list in English and Vietnamese. Serves #120; dùng chung cho #113 (#167 gộp vào đây theo re-plan 16/11). Danh sách là `GET /api/v1/skills` (danh sách mồi của #205; bộ từ vựng v1 là #96, chưa duyệt).
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Implemented, chờ merge (2026-12-08). Phần Python đã chạy với Postgres thật, xem `tdd.md`; phần web do tác nhân web làm, kết quả ở mục "Web" của `tdd.md`. Đợt 2026-12-08 sửa review: chọn cùng snapshot với `skill-rates`, kiểm `n_scanned` khớp, bỏ mã ngoài từ vựng, web chọn kỹ năng khác kỹ năng lọc, tên truy cập của liên kết "Hay đi cùng", fixture sinh từ API giả, mã trong tên test; AC1 đến AC3 của #117 không đổi.
+**Status**: Implemented, chờ merge (2026-12-08). Phần Python đã chạy với Postgres thật, xem `tdd.md`; phần web do tác nhân web làm, kết quả ở mục "Web" của `tdd.md`. Đợt 2026-12-08 sửa review: chọn cùng snapshot với `skill-rates`, kiểm `n_scanned` khớp, bỏ mã ngoài từ vựng, web chọn kỹ năng khác kỹ năng lọc, tên truy cập của liên kết "Hay đi cùng", fixture sinh từ API giả, mã trong tên test; AC1 đến AC3 của #117 không đổi. Đợt 2026-12-08 (#118): #118 sửa 13 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#117](https://github.com/Dyuedu/HaiDoIT/issues/117) (story US-A8) và các task [#184](https://github.com/Dyuedu/HaiDoIT/issues/184) (hình dạng response và dữ liệu giả), [#185](https://github.com/Dyuedu/HaiDoIT/issues/185) (đếm), [#186](https://github.com/Dyuedu/HaiDoIT/issues/186) (màn hình), [#187](https://github.com/Dyuedu/HaiDoIT/issues/187) (kiểm thử).
 
@@ -27,6 +27,7 @@ Sinh viên đang xem hồ sơ kỹ năng của một vai trò và muốn biết 
 
 ## Clarifications
 
+- 2026-12-08 (#118): người dùng chốt ngưỡng 30 tính trên số tin đã đọc được kỹ năng, đúng như code; lời AC của #117 và #186 đã sửa thành "postings read for skills". Code không đổi.
 - `data.n` = `meta.cells[cell_id].n_by_measure.skill_count` = `n_scanned`; `data.n_entry` = `meta.cells[cell_id].n`. `n <= n_entry`. `Envelope` kiểm cả hai.
 - Snapshot là snapshot của `skill-rates` (đọc được mới nhất có tỷ lệ kỹ năng và nguồn), không trộn hai snapshot (đợt 2026-12-08, thay quyết định cũ "snapshot có cặp mới nhất"). Snapshot đó có hàng cặp (vai trò nào cũng được): phục vụ. Không có hàng cặp nào: nếu có ô entry với `n_scanned >= min_sample` thì cặp chưa được tính cho snapshot này (công bố trước migration 0017): 404 `unknown_cell`; nếu không ô nào đủ mẫu thì phục vụ snapshot đó (mọi vai trò `not_enough_data`, hoặc `ok` rỗng theo `n`). Không có snapshot nào có tỷ lệ kỹ năng: 404 `unknown_cell`. `meta.snapshot_date` bằng ngày của `skill-rates`.
 - Vai trò có hàng cặp mà `n_scanned` khác `n_scanned` của `stat_skill_rates` ở ô entry, hoặc lớn hơn `n` của ô: lỗi máy chủ (hàng hỏng). Mã kỹ năng đã lưu mà bộ từ vựng hiện hành không còn: cặp đó bị bỏ trước khi xếp hạng và cắt (ghi cảnh báo), không làm hỏng route.

@@ -1327,6 +1327,90 @@
         }
       }
     },
+    "/api/v1/level-ladder": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Một vai trò thay đổi thế nào từ Intern đến Lead: số tin mỗi cấp và kỹ năng tăng tỷ lệ ở mỗi bước",
+        "description": "Thang cấp bậc của một vai trò (US-A9 #118): sáu cấp Intern, Fresher, Junior, Mid, Senior, Lead với số tin mỗi cấp, và năm bước giữa hai cấp liền kề.\n\nSố tin là số đếm (`levels[].count`), hiện cả khi dưới ngưỡng. Bước `ok` khi `n_scanned` của cả hai cấp đạt `meta.thresholds.min_sample`: có tối đa 5\nkỹ năng có tỷ lệ tăng, kèm tỷ lệ ở hai cấp (web in, không tính). Bước `not_enough_data` không có kỹ năng: màn ghi \"Chưa đủ dữ liệu (X/min_sample)\"\ncho từng cấp dưới ngưỡng. `ok` mà `skills` rỗng là hợp lệ. Mô tả tin tuyển dụng hiện có, không dự đoán thời gian hay khả năng lên cấp.\nLương theo cấp (AC4) chờ quy tắc của #136 nên chưa có. Đọc cùng nguồn và cùng snapshot với `skill-rates`.",
+        "operationId": "get_level_ladder_api_v1_level_ladder_get",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "embedded",
+                "ai_ml",
+                "data_scientist",
+                "data_engineer",
+                "data_analyst",
+                "qa",
+                "devops",
+                "security",
+                "it_infra",
+                "mobile",
+                "frontend",
+                "backend",
+                "fullstack",
+                "ba_po_pm",
+                "ui_ux",
+                "game",
+                "other"
+              ],
+              "type": "string",
+              "description": "Mã vai trò của `config/rules.toml` (như `language-shares`), snake_case. `all` không hợp lệ.",
+              "title": "Role"
+            },
+            "description": "Mã vai trò của `config/rules.toml` (như `language-shares`), snake_case. `all` không hợp lệ."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_LevelLadderData_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không có ô thống kê cho tham số đã chọn (`unknown_cell`), hoặc mã kỹ năng không có trong bộ từ vựng (`unknown_skill`, chỉ ở `skill-roles`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Tham số truy vấn thiếu hoặc sai (`invalid_query`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi máy chủ (`internal_error`, `invalid_response`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/skill-roles": {
       "get": {
         "tags": [
@@ -2261,6 +2345,25 @@
         ],
         "title": "Envelope[LearningPathData]"
       },
+      "Envelope_LevelLadderData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LevelLadderData",
+            "description": "Phần riêng của route. Mọi con số trong đây là một `Stat`."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta",
+            "description": "Ngữ cảnh của con số: snapshot, nguồn, ngưỡng, lưu ý độ phủ, và từng ô."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[LevelLadderData]"
+      },
       "Envelope_MarketOverviewData_": {
         "properties": {
           "data": {
@@ -2529,6 +2632,110 @@
         "title": "HighReqLowPayFact",
         "description": "D3 (yêu cầu cao, lương thấp): số kỹ năng so với P75 và lương trần (đã quy VND một tháng) so với P25 của lương trong ô."
       },
+      "LadderLevel": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "title": "Level",
+            "description": "Mã cấp thô của `[labels.level]`: intern, fresher, junior, mid, senior, lead."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count",
+            "description": "Số tin của vai trò ở cấp này, toàn quốc (`seniority_mix` của ô mọi cấp); 0 khi cấp không có tin. Là số đếm, không bị ẩn dưới ngưỡng."
+          },
+          "cell_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Cell Id",
+            "description": "Ô `vn.<vai trò>.<cấp>`: `meta.cells[cell_id].n = count`."
+          },
+          "n_scanned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Scanned",
+            "description": "Số tin đã quét kỹ năng của ô cấp này (`meta.cells[cell_id].n_by_measure.skill_count`); 0 khi chưa có hàng tỷ lệ."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "level",
+          "count",
+          "cell_id",
+          "n_scanned"
+        ],
+        "title": "LadderLevel",
+        "description": "Một cấp của thang: số tin và số tin đã quét kỹ năng (#188, #189)."
+      },
+      "LadderSkill": {
+        "properties": {
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef",
+            "description": "Mã và tên hiển thị."
+          },
+          "lower": {
+            "$ref": "#/components/schemas/Stat",
+            "description": "Tỷ lệ ở cấp dưới (`kind = skill_rate`, ô của cấp dưới). Web chỉ in, không tính hiệu (AD-22)."
+          },
+          "upper": {
+            "$ref": "#/components/schemas/Stat",
+            "description": "Tỷ lệ ở cấp trên (`kind = skill_rate`, ô của cấp trên), lớn hơn `lower`."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skill",
+          "lower",
+          "upper"
+        ],
+        "title": "LadderSkill",
+        "description": "Một kỹ năng có tỷ lệ tăng giữa hai cấp (#190)."
+      },
+      "LadderStep": {
+        "properties": {
+          "lower": {
+            "type": "string",
+            "title": "Lower",
+            "description": "Cấp dưới của bước."
+          },
+          "upper": {
+            "type": "string",
+            "title": "Upper",
+            "description": "Cấp trên của bước, liền sau `lower` trong thang."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_enough_data"
+            ],
+            "title": "Status",
+            "description": "`ok` khi cả hai cấp có `n_scanned >= meta.thresholds.min_sample`; không thì `not_enough_data` và `skills` rỗng."
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/LadderSkill"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Skills",
+            "description": "Tối đa 5 kỹ năng có tỷ lệ ở cấp trên lớn hơn cấp dưới, theo mức tăng giảm dần, rồi tỷ lệ cấp trên giảm dần, rồi mã tăng dần.\nWeb không sắp xếp lại. Rỗng khi `not_enough_data`, hoặc khi `ok` mà không kỹ năng nào tăng."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lower",
+          "upper",
+          "status",
+          "skills"
+        ],
+        "title": "LadderStep",
+        "description": "Một bước giữa hai cấp liền kề (#190)."
+      },
       "LanguageBucket": {
         "properties": {
           "count": {
@@ -2751,6 +2958,56 @@
         ],
         "title": "LearningPathData",
         "description": "`data` của `GET /api/v1/learning-path`."
+      },
+      "LevelLadderData": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "Vai trò đã chọn."
+          },
+          "cell_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Cell Id",
+            "description": "Ô toàn quốc mọi cấp của vai trò (`vn.<vai trò>`); `meta.cells[cell_id].n = n_total`."
+          },
+          "n_total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Total",
+            "description": "Số tin của vai trò ở mọi cấp, toàn quốc."
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/LadderLevel"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Levels",
+            "description": "Các cấp từ Intern đến Lead theo thứ tự của thang (sáu cấp của `[labels.level]` trừ `unknown`)."
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/LadderStep"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Steps",
+            "description": "Mỗi bước nối hai cấp liền kề, theo thứ tự của thang: số bước = số cấp - 1."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "cell_id",
+          "n_total",
+          "levels",
+          "steps"
+        ],
+        "title": "LevelLadderData",
+        "description": "`data` của `GET /api/v1/level-ladder` (US-A9 #118, #188)."
       },
       "MarketOverviewData": {
         "properties": {

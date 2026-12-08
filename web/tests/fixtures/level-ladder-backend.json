@@ -1,0 +1,390 @@
+{
+  "data": {
+    "role": "backend",
+    "cell_id": "vn.backend",
+    "n_total": 157,
+    "levels": [
+      {
+        "level": "intern",
+        "count": 13,
+        "cell_id": "vn.backend.intern",
+        "n_scanned": 13
+      },
+      {
+        "level": "fresher",
+        "count": 7,
+        "cell_id": "vn.backend.fresher",
+        "n_scanned": 7
+      },
+      {
+        "level": "junior",
+        "count": 32,
+        "cell_id": "vn.backend.junior",
+        "n_scanned": 32
+      },
+      {
+        "level": "mid",
+        "count": 65,
+        "cell_id": "vn.backend.mid",
+        "n_scanned": 60
+      },
+      {
+        "level": "senior",
+        "count": 40,
+        "cell_id": "vn.backend.senior",
+        "n_scanned": 38
+      },
+      {
+        "level": "lead",
+        "count": 0,
+        "cell_id": "vn.backend.lead",
+        "n_scanned": 0
+      }
+    ],
+    "steps": [
+      {
+        "lower": "intern",
+        "upper": "fresher",
+        "status": "not_enough_data",
+        "skills": []
+      },
+      {
+        "lower": "fresher",
+        "upper": "junior",
+        "status": "not_enough_data",
+        "skills": []
+      },
+      {
+        "lower": "junior",
+        "upper": "mid",
+        "status": "ok",
+        "skills": [
+          {
+            "skill": {
+              "code": "microservices",
+              "name": "Kiến trúc microservices"
+            },
+            "lower": {
+              "value": 0.15625,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.junior"
+            },
+            "upper": {
+              "value": 0.45,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            }
+          },
+          {
+            "skill": {
+              "code": "docker",
+              "name": "Docker"
+            },
+            "lower": {
+              "value": 0.21875,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.junior"
+            },
+            "upper": {
+              "value": 0.5,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            }
+          },
+          {
+            "skill": {
+              "code": "linux",
+              "name": "Linux"
+            },
+            "lower": {
+              "value": 0.0625,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.junior"
+            },
+            "upper": {
+              "value": 0.3333333333333333,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            }
+          },
+          {
+            "skill": {
+              "code": "kubernetes",
+              "name": "Kubernetes"
+            },
+            "lower": {
+              "value": 0.03125,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.junior"
+            },
+            "upper": {
+              "value": 0.3,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            }
+          },
+          {
+            "skill": {
+              "code": "ci_cd",
+              "name": "CI/CD"
+            },
+            "lower": {
+              "value": 0.125,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.junior"
+            },
+            "upper": {
+              "value": 0.36666666666666664,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            }
+          }
+        ]
+      },
+      {
+        "lower": "mid",
+        "upper": "senior",
+        "status": "ok",
+        "skills": [
+          {
+            "skill": {
+              "code": "kafka",
+              "name": "Apache Kafka"
+            },
+            "lower": {
+              "value": 0.25,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            },
+            "upper": {
+              "value": 0.5263157894736842,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.senior"
+            }
+          },
+          {
+            "skill": {
+              "code": "microservices",
+              "name": "Kiến trúc microservices"
+            },
+            "lower": {
+              "value": 0.45,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            },
+            "upper": {
+              "value": 0.7105263157894737,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.senior"
+            }
+          },
+          {
+            "skill": {
+              "code": "kubernetes",
+              "name": "Kubernetes"
+            },
+            "lower": {
+              "value": 0.3,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            },
+            "upper": {
+              "value": 0.5263157894736842,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.senior"
+            }
+          },
+          {
+            "skill": {
+              "code": "docker",
+              "name": "Docker"
+            },
+            "lower": {
+              "value": 0.5,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            },
+            "upper": {
+              "value": 0.6578947368421053,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.senior"
+            }
+          },
+          {
+            "skill": {
+              "code": "aws",
+              "name": "Amazon Web Services"
+            },
+            "lower": {
+              "value": 0.25,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.mid"
+            },
+            "upper": {
+              "value": 0.3684210526315789,
+              "kind": "skill_rate",
+              "display": "shown",
+              "cell_id": "vn.backend.senior"
+            }
+          }
+        ]
+      },
+      {
+        "lower": "senior",
+        "upper": "lead",
+        "status": "not_enough_data",
+        "skills": []
+      }
+    ]
+  },
+  "meta": {
+    "snapshot_date": "2026-11-03",
+    "snapshot_status": "published",
+    "sources": [
+      "careerlink",
+      "itnavi",
+      "zalo",
+      "vietnamworks",
+      "topdev",
+      "momo",
+      "itviec"
+    ],
+    "sources_failed": [],
+    "thresholds": {
+      "min_sample": 30,
+      "theta_core": 0.3,
+      "theta_common": 0.1,
+      "theta_version": "theta-1"
+    },
+    "coverage_notes": [
+      {
+        "code": "n_sources",
+        "text": "Dữ liệu chỉ gồm tin tuyển dụng IT đăng online trên 7 nguồn."
+      },
+      {
+        "code": "posting_not_demand",
+        "text": "Tin tuyển dụng không đồng nghĩa với vị trí đang thực sự cần người."
+      },
+      {
+        "code": "big_city_bias",
+        "text": "Dữ liệu nghiêng về thành phố lớn và công ty lớn."
+      },
+      {
+        "code": "salary_disclosed_only",
+        "text": "Con số lương chỉ phản ánh những tin có công bố lương."
+      }
+    ],
+    "cells": {
+      "vn.backend": {
+        "n": 157,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 13,
+          "fresher": 7,
+          "junior": 32,
+          "mid": 65,
+          "senior": 40
+        },
+        "n_by_measure": {},
+        "insufficient_by_measure": {}
+      },
+      "vn.backend.intern": {
+        "n": 13,
+        "fallback_label": null,
+        "seniority_mix": {
+          "intern": 13
+        },
+        "n_by_measure": {
+          "skill_count": 13
+        },
+        "insufficient_by_measure": {
+          "skill_count": true
+        }
+      },
+      "vn.backend.fresher": {
+        "n": 7,
+        "fallback_label": null,
+        "seniority_mix": {
+          "fresher": 7
+        },
+        "n_by_measure": {
+          "skill_count": 7
+        },
+        "insufficient_by_measure": {
+          "skill_count": true
+        }
+      },
+      "vn.backend.junior": {
+        "n": 32,
+        "fallback_label": null,
+        "seniority_mix": {
+          "junior": 32
+        },
+        "n_by_measure": {
+          "skill_count": 32
+        },
+        "insufficient_by_measure": {
+          "skill_count": false
+        }
+      },
+      "vn.backend.mid": {
+        "n": 65,
+        "fallback_label": null,
+        "seniority_mix": {
+          "mid": 65
+        },
+        "n_by_measure": {
+          "skill_count": 60
+        },
+        "insufficient_by_measure": {
+          "skill_count": false
+        }
+      },
+      "vn.backend.senior": {
+        "n": 40,
+        "fallback_label": null,
+        "seniority_mix": {
+          "senior": 40
+        },
+        "n_by_measure": {
+          "skill_count": 38
+        },
+        "insufficient_by_measure": {
+          "skill_count": false
+        }
+      },
+      "vn.backend.lead": {
+        "n": 0,
+        "fallback_label": null,
+        "seniority_mix": {
+          "lead": 0
+        },
+        "n_by_measure": {
+          "skill_count": 0
+        },
+        "insufficient_by_measure": {
+          "skill_count": true
+        }
+      }
+    }
+  }
+}

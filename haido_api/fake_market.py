@@ -42,6 +42,8 @@ from haido_api.learning_path import (
     missing_codes,
     topics_of,
 )
+from haido_api.level_ladder import build_level_ladder, ladder_levels
+from haido_api.level_ladder import role_cell_id as ladder_role_cell_id
 from haido_api.market_overview import BIG_CITIES, OverviewCounts, build_market_overview
 from haido_api.market_source import UnknownCell
 from haido_api.posting_match import build_match
@@ -55,6 +57,7 @@ from haido_api.schemas.market import (
     CityShareRow,
     CitySharesData,
     LanguageSharesData,
+    LevelLadderData,
     MarketOverviewData,
     NewcomerRoleRow,
     NewcomerRolesData,
@@ -120,6 +123,8 @@ class FakeMarket:
         self._language_shares: dict[str, dict[str, Any]] = raw["language_shares"]
         # Cặp kỹ năng (#184): skill_pairs[vai trò] = [{skills: [a, b] (a < b), count}]; mẫu số là n_by_measure.skill_count của ô `vn.<vai trò>.entry`.
         self._skill_pairs: dict[str, list[dict[str, Any]]] = raw["skill_pairs"]
+        # Thang cấp bậc (#188): level_ladder[vai trò][cấp] = {n_scanned, n_with}; số tin mỗi cấp là seniority_mix của ô `vn.<vai trò>`.
+        self._level_ladder: dict[str, dict[str, dict[str, Any]]] = {k: v for k, v in raw["level_ladder"].items() if not k.startswith("_")}
         # Chi tiết thành phố (#180): city_detail[thành phố][cấp[.y<N>]] là số đếm thô của các ô; thành phố khác là `unknown_cell`.
         self._city_detail: dict[str, dict[str, list[dict[str, Any]]]] = {
             k: v for k, v in raw["city_detail"].items() if not k.startswith("_")
@@ -414,6 +419,23 @@ class FakeMarket:
         )
         meta = self._meta([], {}).model_copy(update={"cells": {data.cell_id: cell_meta}})
         return Envelope[SkillPairsData](data=data, meta=meta)
+
+    def level_ladder(self, *, role: str) -> Envelope[LevelLadderData]:
+        cell = self._cells.get(ladder_role_cell_id(role))
+        if cell is None:
+            raise UnknownCell("Không có ô thống kê nào cho vai trò đã chọn.", snapshot_date=self._snapshot_date)
+        stored = self._level_ladder.get(role, {})  # vai trò không có mục: chưa quét cấp nào (n_scanned = 0)
+        data, cells = build_level_ladder(
+            role=role,
+            levels=ladder_levels(load_rules()),
+            n_total=cell["n"],
+            seniority_mix=cell["seniority_mix"],
+            scanned={level: entry["n_scanned"] for level, entry in stored.items()},
+            rates={level: {skill: n / entry["n_scanned"] for skill, n in entry["n_with"].items()} for level, entry in stored.items()},
+            min_sample=self._thresholds.min_sample,
+        )
+        meta = self._meta([], {}).model_copy(update={"cells": cells})
+        return Envelope[LevelLadderData](data=data, meta=meta)
 
     def skill_roles(self, *, skill: str) -> Envelope[SkillRolesData]:
         entry = self._skill_roles.get(skill)

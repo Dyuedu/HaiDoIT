@@ -41,3 +41,5 @@ Spec cũ có file bị đụng: `cv-advisor-roadmap` (`advisor.py`, `schemas/lea
 > Đợt 2026-12-07 (#115, review fixes): trong số các file issue này từng đụng (theo plan, tasks hoặc `git log`), #115 sửa: `config/rules.toml` (`config_version` thành `2026-12-07.1`); `docs/api/openapi.json` (thêm route và schema `language-shares`); `haido_api/routes/market.py` (thêm route `/language-shares`). Test riêng của issue này (file do issue này thêm) không đổi. Danh sách file và task của kế hoạch này không đổi.
 
 > Đợt 2026-12-08 (#117): #117 sửa các file mà issue này từng đụng (theo plan, tasks hoặc `git log`), chỉ thêm: file mã/tài liệu: `docs/api/openapi.json` (thêm route và schema `skill-pairs`); `haido_api/routes/market.py` (thêm route `/skill-pairs`). Danh sách file và task của kế hoạch này không đổi.
+
+> Đợt 2026-12-08 (#118): #118 sửa các file mà issue này từng đụng (theo plan, tasks hoặc `git log`), chỉ thêm: `docs/api/openapi.json` (thêm route và schema `level-ladder`); `haido_api/routes/market.py` (thêm route `/level-ladder`). Danh sách file và task của kế hoạch này không đổi.

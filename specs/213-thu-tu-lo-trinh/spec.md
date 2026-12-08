@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Đã làm xong, chờ merge. 2026-12-05 (#371, DEC-14 (người dùng quyết định 2026-12-05, #371)): "đồ thị đã rà soát (#96)" nay là đồ thị trong `learning_path.json`, được rà soát trong PR và kiểm lúc nạp; hành vi `order_path` không đổi. Đợt 2026-12-07 (#115, review fixes): #115 sửa 1 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 1 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
+**Status**: Đã làm xong, chờ merge. 2026-12-05 (#371, DEC-14 (người dùng quyết định 2026-12-05, #371)): "đồ thị đã rà soát (#96)" nay là đồ thị trong `learning_path.json`, được rà soát trong PR và kiểm lúc nạp; hành vi `order_path` không đổi. Đợt 2026-12-07 (#115, review fixes): #115 sửa 1 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 1 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#118): #118 sửa 1 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#213](https://github.com/Dyuedu/HaiDoIT/issues/213) - Order the path from the reviewed graph and theta. Task (`type:chore`) phục vụ #121.
 

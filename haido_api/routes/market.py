@@ -7,6 +7,7 @@ Mỗi phép chọn nguồn riêng qua biến môi trường, mặc định `fake
 - `HAIDO_MARKET_SOURCE_SKILL_RATES` cho `GET /api/v1/skill-rates` (bản thật: #27);
 - `HAIDO_MARKET_SOURCE_NEWCOMER_ROLES` cho `GET /api/v1/newcomer-roles` (bản thật: #145, #146);
 - `HAIDO_MARKET_SOURCE_LEARNING_PATH` cho `GET /api/v1/learning-path` (bản thật: #216);
+- `GET /api/v1/level-ladder` (#188, US-A9 #118) đọc cùng nguồn với `skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`): không thêm biến mới;
 - `GET /api/v1/skill-pairs` (#184, US-A8 #117) đọc cùng nguồn với `skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`): không thêm biến mới;
 - `GET /api/v1/language-shares` (#175, US-A6 #115) đọc cùng nguồn với `skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`): không thêm biến mới;
 - `HAIDO_MARKET_SOURCE_SKILL_ROLES` cho `GET /api/v1/skill-roles` (bản thật: #168);
@@ -36,6 +37,7 @@ from haido_api.schemas.market import (
     CityDetailData,
     CitySharesData,
     LanguageSharesData,
+    LevelLadderData,
     MarketOverviewData,
     NewcomerRolesData,
     SkillPairsData,
@@ -602,6 +604,25 @@ def get_skill_pairs(
     if skill is not None and find_seed_skill(skill) is None:
         raise UnknownSkill("Kỹ năng đã chọn không có trong bộ từ vựng.")
     return source.skill_pairs(role=role, skill=skill)
+
+
+@router.get(
+    "/level-ladder",
+    response_model=Envelope[LevelLadderData],
+    summary="Một vai trò thay đổi thế nào từ Intern đến Lead: số tin mỗi cấp và kỹ năng tăng tỷ lệ ở mỗi bước",
+)
+def get_level_ladder(
+    role: Annotated[RoleCode, Query(description="Mã vai trò của `config/rules.toml` (như `language-shares`), snake_case. `all` không hợp lệ.")],
+    source: Annotated[MarketReadModel, Depends(_source_for("skill_rates"))],
+) -> Envelope[LevelLadderData]:
+    """Thang cấp bậc của một vai trò (US-A9 #118): sáu cấp Intern, Fresher, Junior, Mid, Senior, Lead với số tin mỗi cấp, và năm bước giữa hai cấp liền kề.
+
+    Số tin là số đếm (`levels[].count`), hiện cả khi dưới ngưỡng. Bước `ok` khi `n_scanned` của cả hai cấp đạt `meta.thresholds.min_sample`: có tối đa 5
+    kỹ năng có tỷ lệ tăng, kèm tỷ lệ ở hai cấp (web in, không tính). Bước `not_enough_data` không có kỹ năng: màn ghi "Chưa đủ dữ liệu (X/min_sample)"
+    cho từng cấp dưới ngưỡng. `ok` mà `skills` rỗng là hợp lệ. Mô tả tin tuyển dụng hiện có, không dự đoán thời gian hay khả năng lên cấp.
+    Lương theo cấp (AC4) chờ quy tắc của #136 nên chưa có. Đọc cùng nguồn và cùng snapshot với `skill-rates`.
+    """
+    return source.level_ladder(role=role)
 
 
 @router.get(

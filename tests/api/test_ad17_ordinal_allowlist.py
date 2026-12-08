@@ -48,6 +48,9 @@ ALLOWED = {
     "SkillPair.count",  # #184: số cụm có cả hai kỹ năng; `share` là Stat pair_share
     "SkillPairsData.n",  # #184: số cụm đã quét kỹ năng, bằng `meta.cells[...].n_by_measure.skill_count`
     "SkillPairsData.n_entry",  # #184: số tin entry của vai trò, bằng `meta.cells[...].n`
+    "LadderLevel.count",  # #188: số tin của vai trò ở một cấp (seniority_mix), bằng `meta.cells[...].n`; không bị ẩn dưới ngưỡng
+    "LadderLevel.n_scanned",  # #188: số tin đã quét kỹ năng của cấp, bằng `meta.cells[...].n_by_measure.skill_count`
+    "LevelLadderData.n_total",  # #188: số tin của vai trò ở mọi cấp, bằng `meta.cells[...].n`
     "LanguageSharesData.n_entry",  # đợt review fixes 2026-12-07: số tin entry của vai trò, bằng `meta.cells[...].n`
 }
 

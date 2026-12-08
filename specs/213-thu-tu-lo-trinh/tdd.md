@@ -75,3 +75,7 @@ Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ
 ## Đợt 2026-12-08 (#117)
 
 Lý do sửa: #117 sửa file mà issue này từng đụng (file mã/tài liệu: `haido_api/stat_market.py` (thêm `skill_pairs` đọc `stat_skill_pairs`)). Hành vi và AC của issue này không đổi. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/117-ky-nang-di-cung/tdd.md`).
+
+## Đợt 2026-12-08 (#118)
+
+Lý do sửa: #118 sửa file mà issue này từng đụng: `haido_api/stat_market.py` (thêm `level_ladder` và ba hàm đọc `_ladder_*`, đọc `stat_cells` và `stat_skill_rates`). Hành vi và AC của issue này không đổi; test riêng của issue này không đổi nên không có RED riêng. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/118-bac-thang-cap-bac/tdd.md`).

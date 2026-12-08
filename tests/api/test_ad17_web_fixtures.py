@@ -237,3 +237,18 @@ def test_ad17_fixture_web_khop_response_skill_pairs(role: str, skill: str | None
     assert resp.status_code == 200, resp.text
     fixture = json.loads((WEB_FIXTURES / name).read_text(encoding="utf-8"))
     assert resp.json() == fixture
+
+
+LEVEL_LADDER_CASES = [
+    ("backend", "level-ladder-backend.json"),  # hai bước ok (một bước có hơn 5 kỹ năng tăng, cắt 5), ba bước not_enough_data
+    ("data_engineer", "level-ladder-data_engineer.not-enough.json"),  # cả năm bước not_enough_data
+]
+
+
+@pytest.mark.parametrize(("role", "name"), LEVEL_LADDER_CASES)
+def test_ad17_fixture_web_khop_response_level_ladder(role: str, name: str) -> None:
+    """#118, #193: `level-ladder-*.json` là response của `GET /api/v1/level-ladder` của API giả (không viết tay)."""
+    resp = TestClient(app).get("/api/v1/level-ladder", params={"role": role})
+    assert resp.status_code == 200, resp.text
+    fixture = json.loads((WEB_FIXTURES / name).read_text(encoding="utf-8"))
+    assert resp.json() == fixture

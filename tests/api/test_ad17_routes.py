@@ -46,6 +46,7 @@ SAMPLE_QUERY: dict[str, dict[str, str]] = {
     "/api/v1/city-detail": {"city": "ha_noi"},  # #180
     "/api/v1/language-shares": {"role": "backend"},  # #175
     "/api/v1/skill-pairs": {"role": "backend"},  # #184
+    "/api/v1/level-ladder": {"role": "backend"},  # #188
     "/api/v1/posting-check": {"role": "backend", "level": "junior", "skills": "java,sql"},  # #230
 }
 
@@ -221,6 +222,7 @@ def _all_fixture_requests() -> list[tuple[str, dict[str, str]]]:
         ("/api/v1/skill-pairs", params)
         for params in ({"role": "backend"}, {"role": "backend", "skill": "sql"}, {"role": "mobile"})
     ]
+    reqs.append(("/api/v1/level-ladder", {"role": "backend"}))  # #188: bước ok có Stat; vai trò không bước nào đủ mẫu không có Stat (test riêng ở test_gh118_level_ladder.py)
     reqs += [  # #230: khớp có hồ sơ, không hồ sơ, quay về ô rộng, không ô nào đủ mẫu
         ("/api/v1/posting-check", {"role": "backend", "level": "junior", "skills": "java,sql,spring_boot,git,docker,mysql,kafka,linux", "have": "java,sql,git"}),
         ("/api/v1/posting-check", {"role": "backend", "level": "junior", "skills": "java,sql,spring_boot,git,docker,mysql,kafka,linux"}),

@@ -66,6 +66,7 @@ from sqlalchemy import Connection, Engine
 from haido_api.city_detail import build_city_detail
 from haido_api.city_detail_read import read_city_cells
 from haido_api.language_shares import build_language_shares
+from haido_api.level_ladder import build_level_ladder, ladder_levels
 from haido_api.market_overview import OverviewCounts, build_market_overview
 from haido_api.market_source import UnknownCell, UnknownSkill
 from haido_api.posting_match import build_match
@@ -75,6 +76,7 @@ from haido_api.schemas.market import (
     CityShareRow,
     CitySharesData,
     LanguageSharesData,
+    LevelLadderData,
     MarketOverviewData,
     NewcomerRoleRow,
     NewcomerRolesData,
@@ -690,6 +692,50 @@ class StatMarket:
         )
         return Envelope[SkillPairsData](data=data, meta=meta)
 
+    def level_ladder(self, *, role: str) -> Envelope[LevelLadderData]:
+        """Thang cấp bậc của một vai trò (#189, #190, US-A9 #118): số tin mỗi cấp từ `seniority_mix` của ô toàn quốc mọi cấp, và tỷ lệ kỹ
+        năng của từng ô cấp thô từ `stat_skill_rates`, đọc CÙNG snapshot với `skill_rates` (`_latest_with_skill_rates`) nên không trộn hai
+        snapshot. Chỉ đọc `stat_*` (AD-7); trạng thái bước, thứ tự và giới hạn ở `build_level_ladder`."""
+        rules = self._rules
+        levels = ladder_levels(rules)
+        with self._db().connect() as conn:
+            latest = _latest_with_skill_rates(conn)
+            if latest is None:
+                raise UnknownCell("Chưa có snapshot nào đã công bố có tỷ lệ kỹ năng.", snapshot_date=None)
+            day: date = latest.snapshot_id
+            thresholds = self._thresholds(latest)
+            if role not in rules.roles:
+                raise UnknownCell("Không có ô thống kê nào cho vai trò đã chọn.", snapshot_date=day)
+            cell = _ladder_cell(conn, day, role)
+            rows = _ladder_rates(conn, day, role, levels)
+            sources = _sources(conn, day)
+        if cell is None:
+            raise UnknownCell("Snapshot đã chọn không có ô mọi cấp cho vai trò đã chọn.", snapshot_date=day)
+        rates: dict[str, dict[str, float]] = {}
+        for level, skill, rate, _ in rows:
+            rates.setdefault(level, {})[skill] = rate
+        data, cells = build_level_ladder(
+            role=role,
+            levels=levels,
+            n_total=cell[0],
+            seniority_mix=cell[1],
+            scanned=_ladder_scanned(rows, day, role),
+            rates=rates,
+            min_sample=rules.min_sample,
+        )
+        meta = Meta(
+            snapshot_date=day,
+            snapshot_status=SnapshotStatus(latest.status),
+            sources=sources,
+            sources_failed=list(latest.sources_failed),
+            thresholds=thresholds,
+            coverage_notes=[
+                CoverageNote(code=n.code, text=n.text.replace("{n}", str(len(sources)))) for n in rules.coverage_notes
+            ],
+            cells=cells,
+        )
+        return Envelope[LevelLadderData](data=data, meta=meta)
+
     def skill_roles(self, *, skill: str) -> Envelope[SkillRolesData]:
         rules = self._rules
         levels = rules.level_groups.get(ENTRY)
@@ -925,6 +971,44 @@ def _entry_scanned(conn: Connection, day: date, role: str) -> int:
         .limit(1)
     )
     return conn.execute(stmt).scalar_one_or_none() or 0
+
+
+def _ladder_cell(conn: Connection, day: date, role: str) -> tuple[int, dict[str, int]] | None:
+    """`(n, seniority_mix)` của ô toàn quốc mọi cấp (`seniority = all`, mọi số năm, nhánh `all`) của vai trò: nguồn số tin mỗi cấp (#189)."""
+    t = stat_cells
+    stmt = sa.select(t.c.n, t.c.seniority_mix).where(
+        t.c.snapshot_id == day, t.c.role == role, t.c.scope == NATIONWIDE, t.c.branch == ALL, t.c.seniority == ALL, t.c.years == ANY
+    )
+    row = conn.execute(stmt).one_or_none()
+    return None if row is None else (row.n, dict(row.seniority_mix))
+
+
+def _ladder_rates(conn: Connection, day: date, role: str, levels: list[str]) -> list[tuple[str, str, float, int]]:
+    """`[(cấp, kỹ năng, rate, n_scanned)]` của các ô cấp thô của vai trò (nhánh `all`, mọi số năm, toàn quốc), như `aggregate` đã ghi (#190)."""
+    r = stat_skill_rates
+    stmt = sa.select(r.c.seniority, r.c.skill, r.c.rate, r.c.n_scanned).where(
+        r.c.snapshot_id == day,
+        r.c.role == role,
+        r.c.branch == ALL,
+        r.c.years == ANY,
+        r.c.scope == NATIONWIDE,
+        r.c.seniority.in_(levels),
+    )
+    return [(row.seniority, row.skill, row.rate, row.n_scanned) for row in conn.execute(stmt)]
+
+
+def _ladder_scanned(rows: list[tuple[str, str, float, int]], day: date, role: str) -> dict[str, int]:
+    """`n_scanned` của từng ô cấp từ các hàng đã đọc: mọi hàng của một ô cùng giá trị (#101); khác nhau là dữ liệu hỏng, không chọn ngầm một giá trị."""
+    found: dict[str, set[int]] = {}
+    for level, _, _, n_scanned in rows:
+        found.setdefault(level, set()).add(n_scanned)
+    for level, values in found.items():
+        if len(values) > 1:
+            raise RuntimeError(
+                f"n_scanned không thống nhất ở ô {role}/{level} của snapshot {day.isoformat()}: "
+                f"{', '.join(map(str, sorted(values)))} (mọi hàng của một ô phải cùng n_scanned, #101)."
+            )
+    return {level: next(iter(values)) for level, values in found.items()}
 
 
 def _language_rows(conn: Connection, day: date, role: str) -> dict[str, tuple[int, int, int]]:

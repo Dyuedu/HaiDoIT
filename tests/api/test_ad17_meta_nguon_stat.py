@@ -28,6 +28,7 @@ REAL = {
     "/api/v1/posting-check",  # #234: `skill_rates` của cùng ô qua build_match
     "/api/v1/language-shares",  # #175: đọc stat_language_shares, cùng nguồn với skill-rates
     "/api/v1/skill-pairs",  # #184: đọc stat_skill_pairs, cùng nguồn với skill-rates
+    "/api/v1/level-ladder",  # #188: đọc stat_cells và stat_skill_rates của cùng snapshot với skill-rates
 }
 NOT_READY_ROLE = next(role for role in sorted(RULES.roles) if role not in load_paths())  # vai trò chưa có nội dung lộ trình
 
@@ -48,7 +49,7 @@ def _seed(engine: Engine) -> None:
         all_levels.setdefault(role, {}).update(python=200, sql=60)
     for role, counts in entry.items():
         _cell(engine, role, "entry", 80, 60, counts)
-        _cell(engine, role, "all", 300, 250, all_levels[role])
+        _cell(engine, role, "all", 300, 250, all_levels[role], mix={"junior": 300})  # #188: `level-ladder` đọc cơ cấu cấp của ô mọi cấp; ô junior của backend đã quét 60
     _cell(engine, "backend", "junior", 80, 60, {"java": 36, "sql": 12})  # #234: posting-check
     _cell(engine, "all", "all", 5000, 4000, {"python": 2000, "sql": 900})  # mọi vai trò, mọi cấp: `mentioned` của skill-roles
     _cell(engine, "ai_ml", "all", 100, 0, {}, scope="ha_noi")

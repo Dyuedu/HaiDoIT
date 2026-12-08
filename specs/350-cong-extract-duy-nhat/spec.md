@@ -2,7 +2,7 @@
 
 **Feature Branch**: `fix/pdf-header-tolerance`
 **Created**: 2026-12-02
-**Status**: Xong (chờ review). Cập nhật 2026-12-06 (#232): cổng nhận thêm `output_schema` tùy chọn và `load_gate_config(section=)`; cấu hình có bảng `[posting_read]`, `extract_config_version` là `2026-12-06.1`; AC của #350 không đổi. AC4 đạt bằng quyết định đổi NFR-15 chốt 2026-12-02 (`docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`): dùng `claude-haiku-5-5`. Đợt 2026-12-07 (#115, review fixes): #115 sửa 3 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 2 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
+**Status**: Xong (chờ review). Cập nhật 2026-12-06 (#232): cổng nhận thêm `output_schema` tùy chọn và `load_gate_config(section=)`; cấu hình có bảng `[posting_read]`, `extract_config_version` là `2026-12-06.1`; AC của #350 không đổi. AC4 đạt bằng quyết định đổi NFR-15 chốt 2026-12-02 (`docs/decisions/nfr-15-loi-dan-co-van-bang-llm.md`): dùng `claude-haiku-5-5`. Đợt 2026-12-07 (#115, review fixes): #115 sửa 3 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#117): #117 sửa 2 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi. Đợt 2026-12-08 (#118): #118 sửa 2 file mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); hành vi và AC của issue này không đổi.
 **Input**: GitHub issue [#350](https://github.com/Dyuedu/HaiDoIT/issues/350) — Route the CV advisor's model calls through the single extract gate.
 
 ## Bối cảnh

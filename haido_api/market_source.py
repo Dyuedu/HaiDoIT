@@ -14,6 +14,7 @@ from haido_api.schemas.market import (
     CityDetailData,
     CitySharesData,
     LanguageSharesData,
+    LevelLadderData,
     MarketOverviewData,
     NewcomerRolesData,
     SkillPairsData,
@@ -118,6 +119,17 @@ class MarketReadModel(Protocol):
 
         Raises:
             UnknownCell: chưa có snapshot nào đọc được có tỷ lệ kỹ năng, hoặc snapshot đó chưa tính cặp mà đã có ô entry đủ mẫu.
+        """
+        ...
+
+    def level_ladder(self, *, role: str) -> Envelope[LevelLadderData]:
+        """Thang cấp bậc của `role` từ Intern đến Lead (#188, US-A9 #118): số tin mỗi cấp và, với bước đủ mẫu, tối đa `RISE_LIMIT` kỹ năng tăng tỷ lệ.
+
+        Số tin mỗi cấp là `seniority_mix` của ô toàn quốc mọi cấp; một bước là `ok` khi `n_scanned` của cả hai ô cấp đạt `min_sample`. Cùng snapshot với
+        `skill_rates`. Chỉ đọc bảng thống kê, không đọc bảng tin (AD-7). Không có lương, thời gian hay xác suất (AC4 chờ #136, AC5).
+
+        Raises:
+            UnknownCell: chưa có snapshot nào đọc được có tỷ lệ kỹ năng, hoặc snapshot đó không có ô mọi cấp của `role`.
         """
         ...
 
