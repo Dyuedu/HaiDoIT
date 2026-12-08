@@ -41,3 +41,10 @@ Thứ tự thực tế: code của màn được viết trước test (lệch qu
 Lý do: #330 thêm thanh vào danh sách người mới, lollipop vào danh sách kỹ năng theo vai trò, bảng số cho cả hai và biểu đồ cơ cấu cấp bậc (`web/lib/newcomer-roles-view.ts`, `skill-roles-view.ts`, `market-overview-view.ts`, các component trong `web/app/components/insights/`). Chữ, số, thứ tự và luật ẩn số không đổi. Bộ quét DEC-6 trong `web/tests/fr37-newcomer-list.test.tsx` miễn thêm `table` (bảng số là ô số theo thiết kế).
 
 - RED và GREEN: `specs/330-bieu-do-nguoi-moi-ky-nang/tdd.md` (`npx vitest run` → 373 passed).
+
+## Đợt 2026-12-08 (#326)
+
+Lý do sửa: kiểm lại #326 (AC1, AC5 đạt một phần).
+
+- RED: `npx vitest run tests/us-a11-ad22-toan-canh.test.tsx` → 4 failed, 7 passed (ba chỉ số thiếu ngày; biểu đồ hai phía bỏ vai trò dưới ngưỡng; cột `null_data` không ghi số tin; dòng "Nhúng" không có ở biểu đồ hai phía).
+- GREEN: 11 passed.

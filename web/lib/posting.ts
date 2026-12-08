@@ -87,6 +87,9 @@ export interface PostingReadData {
   model_id: string;
   prompt_version: string;
   vocab_version: string;
+  /** Số token vào và ra của lần gọi model (#108 AC6); `null` khi nhà cung cấp không báo. */
+  input_tokens?: number | null;
+  output_tokens?: number | null;
 }
 
 export interface PostingReadResponse {

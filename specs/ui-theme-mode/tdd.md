@@ -43,3 +43,7 @@ Lý do: #237 sửa `web/app/soi-tin/page.tsx` (bỏ nhãn "Đang phát triển",
 ## Đợt 2026-12-07 (#121, DEC-14 sửa)
 
 Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121. Đợt này sửa file mà issue này từng đụng (`check_gates`); hành vi và AC của issue này không đổi, nên không có RED mới. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
+## Đợt 2026-12-08 (#326, #211)
+
+Đợt 2026-12-08 (#326, #211): sửa `web/app/components/insights/overview/charts.tsx` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi. Test riêng của issue này không đổi nên không có RED riêng; GREEN trong lần chạy toàn bộ ở `specs/326-toan-canh-thi-truong/tdd.md`.

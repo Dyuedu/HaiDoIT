@@ -46,3 +46,5 @@ Một sinh viên xem hồ sơ Backend · Mới vào nghề, thấy Spring Boot c
 ## Assumptions
 
 - Người dùng đã chọn lối "liên kết + trang giữ chỗ" (16/11/2026) thay vì dựng màn lộ trình tối thiểu, để không lấn việc của #213–#219.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/fr19-skill-profile.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.

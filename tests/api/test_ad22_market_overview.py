@@ -155,3 +155,37 @@ def test_ad22_thu_hang_do_may_chu_xep() -> None:
     assert all(set(v) == set(RULES.roles) for v in by_level.values())
     # chỉ vai trò có tỷ lệ người mới hiện được, tỷ lệ cao trước; không gồm "Vai trò khác"
     assert data.roles_by_entry_share == ["backend"]
+
+
+def test_ad22_co_kinh_nghiem_mo_do_may_chu_tinh() -> None:
+    # 0 năm (5) + không ghi (12) = 17/80 < 40%: phần lớn tin đòi kinh nghiệm
+    data, _ = build_market_overview(_counts(), RULES)
+    assert data.experience_open is False
+    # 0 năm (30) + không ghi (12) = 42/80 >= 40%
+    data, _ = build_market_overview(_counts(years_upto={0: 30, 1: 35, 2: 40, 3: 50, 5: 60}), RULES)
+    assert data.experience_open is True
+
+
+def test_ad22_co_kinh_nghiem_mo_rong_khi_duoi_nguong_mau() -> None:
+    small = _counts(
+        total_n=20, total_mix={"mid": 20}, entry_n=0, roles={r: (0, {}) for r in RULES.roles}, role_entry={},
+        places={}, role_places={}, years_upto={0: 10, 1: 10, 2: 10, 3: 10, 5: 10}, years_unstated=5,
+    )
+    data, _ = build_market_overview(small, RULES)
+    assert data.experience_open is None
+
+
+def test_ad22_thanh_pho_dan_dau_va_vai_tro_nghieng_do_may_chu_xep() -> None:
+    data, _ = build_market_overview(_counts(), RULES)
+    lead = data.city_lead
+    assert lead is not None
+    assert (lead.more, lead.less) == ("ha_noi", "ho_chi_minh")
+    # backend: TP.HCM 32 > Hà Nội 25; game nghiêng Hà Nội nhưng dưới 30 tin nên không được gọi tên
+    assert lead.roles_leaning_less == ["backend"]
+    assert lead.roles_leaning_more == []
+
+
+def test_ad22_hai_thanh_pho_bang_nhau_thi_khong_co_thanh_pho_dan_dau() -> None:
+    places = {"ha_noi": 35, "ho_chi_minh": 35, "da_nang": 4, "hai_phong": 2, "can_tho": 1, "remote": 1, "unknown": 2}
+    data, _ = build_market_overview(_counts(places=places), RULES)
+    assert data.city_lead is None

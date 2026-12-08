@@ -18,7 +18,7 @@ from haido_core.domain.path_order import PathOrderer
 from haido_core.domain.registry import PathRequest, SkillBand
 from haido_core.domain.registry import PathSkill as RegistryPathSkill
 from haido_core.domain.resource_url import url_key, url_problem
-from haido_core.vocab.skills import is_skill_code
+from haido_core.vocab.skills import is_skill_code, seed_version
 
 _CONFIG = ConfigDict(
     extra="forbid", use_attribute_docstrings=True, revalidate_instances="always"
@@ -380,13 +380,19 @@ class LearningPathData(BaseModel):
 
 
 class ExtractTrace(BaseModel):
-    """Dấu vết lần gọi mô hình qua cổng extract (#350, AD-9): model, phiên bản prompt và phiên bản config đã dùng."""
+    """Dấu vết lần gọi mô hình qua cổng extract (#350, AD-9): model, phiên bản prompt, phiên bản config, phiên bản bộ từ vựng và
+    số token (#108 AC6) đã dùng."""
 
     model_config = _CONFIG
 
     model: Annotated[str, StringConstraints(min_length=1)]
     prompt_version: Annotated[str, StringConstraints(min_length=1)]
     config_version: Annotated[str, StringConstraints(min_length=1)]
+    vocab_version: Annotated[str, StringConstraints(min_length=1)] = Field(default_factory=seed_version)
+    """Đường cố vấn đọc bộ từ vựng gốc (`seed_version`), nên mặc định là phiên bản đó."""
+    input_tokens: Annotated[int, Field(ge=0)] | None = None
+    """Số token vào và ra mà nhà cung cấp báo; `null` khi không có số."""
+    output_tokens: Annotated[int, Field(ge=0)] | None = None
 
 
 class CvGapRow(BaseModel):

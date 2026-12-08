@@ -63,3 +63,20 @@ Người dùng có thể đổi **Cấp bậc** (`level`) ngay trên `/co-van` (
 - **SC-001**: Toàn bộ Python unit tests (`pytest -q -m "not postgres"`), `ruff check .`, và 10 cổng kiến trúc `tools/gates/check_gates.py --require AD-1 AD-17 AD-25 AD-2 AD-7 FR-25/31/47 AD-11 FR-22 FR-24` PASS.
 - **SC-002**: Toàn bộ Web Vitest (`npm run test`), `npx tsc --noEmit`, `npm run lint`, và `npm run build` PASS.
 - **SC-003**: `docs/api/openapi.json` khớp 100% với `app.openapi()` (`test_ad17_routes.py`).
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#196, #203, #204)
+
+Đợt này sửa file mà issue này từng đụng:
+
+- `haido_core/extract/cv_parser.py`: PDF chỉ đọc tối đa 10 trang đầu (`MAX_PDF_PAGES`) để CV scan dài bị báo trong một giây.
+- `web/app/components/advisor/cv-advisor-form.tsx`: khi lỗi là `cv_unreadable`, dưới thông báo có lời mời chọn tệp khác và link tới `/ho-so-ky-nang?role=&level=`.
+- `web/tests/advisor-cv-roadmap.test.tsx`: thêm test cho lời mời khi CV scan (#196) và dòng tiến trình theo từng khung stream (#203).
+- `tests/core/test_cv_parser.py`: thêm test PDF 50 trang trong một giây và trần số trang (#196).
+
+Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#108, #197)
+
+Đợt này sửa file mà issue này từng đụng: `haido_core/extract/advisor.py`: câu trả lời của mô hình có chữ số ngoài tên công nghệ, `%`, từ cấm của #108 AC3 hoặc mảnh system prompt bị bỏ cả câu (auto rơi về bộ dựng thị trường, llm ném `AdvisorGenerationError`) thay vì được viết lại; `RawAdvisorPlan` thêm `vocab_version`, `input_tokens`, `output_tokens`. Hành vi và AC của issue này không đổi.

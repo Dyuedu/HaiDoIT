@@ -28,3 +28,15 @@ Commit `bb066b0` (2026-12-02) thêm phần trả lời kỹ năng thiếu nhưng
 3. **Given** bấm "Xóa dữ liệu đã lưu", **Then** câu trả lời và khung bổ sung CV mất, `localStorage` rỗng.
 
 Các AC còn lại của #119 (đồng ý trước khi tải, 15 giây và từng bước, CV scan, trần cỡ) thuộc các task chưa làm trong đợt này.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/advisor-compare-share.test.tsx`, `web/tests/cv-gap-triage.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#196, #203, #204)
+
+Đợt này sửa file mà issue này từng đụng:
+
+- `web/app/components/advisor/cv-advisor-form.tsx`: khi lỗi là `cv_unreadable`, dưới thông báo có lời mời chọn tệp khác và link tới `/ho-so-ky-nang?role=&level=`.
+- `web/tests/advisor-cv-roadmap.test.tsx`: thêm test cho lời mời khi CV scan (#196) và dòng tiến trình theo từng khung stream (#203).
+- `web/tests/cv-gap-triage.test.tsx`: thêm test câu đồng ý, bảng `cv_gaps` và sao chép thành công (#204); hàm dựng envelope nhận thêm cờ `withGaps`, test cũ không đổi.
+
+Không AC nào của story đổi nghĩa. AC "CV scan báo trong 1 giây, mời tệp khác hoặc danh sách kỹ năng #120" nay có test (#196); AC "trong 15 giây, thấy từng bước" có hạn tổng và test (#203); bảng ánh xạ AC sang test ở `specs/204-kiem-thu-cv-rieng-tu/spec.md`.

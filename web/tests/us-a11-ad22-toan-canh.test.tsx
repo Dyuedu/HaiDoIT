@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MarketOverviewScreen } from "@/app/components/insights/overview/market-overview-screen";
 import { formatCount, formatPercent } from "@/lib/city-shares-view";
 import { levelLabel, roleLabel } from "@/lib/labels";
+import { buildMarketOverviewView } from "@/lib/market-overview-view";
 import { type MarketOverviewEnvelope, isMarketOverviewEnvelope } from "@/lib/market-overview";
 
 import fixtureJson from "./fixtures/market-overview.json";
@@ -53,6 +54,7 @@ describe("US-A11 #326 — toàn cảnh thị trường", () => {
     expect(kpis[1].textContent).toContain(formatPercent(fixture.data.entry_share.value as number));
     expect(kpis[2].textContent).toContain(formatPercent(fixture.data.big_cities_share.value as number));
     expect(kpis[3].textContent).toContain("không ghi số năm kinh nghiệm");
+    for (const kpi of kpis) expect(kpi.textContent).toContain("03/11/2026");
   });
 
   it("AC2: biểu đồ tròn có một nút cho mỗi cấp; chọn Senior xếp vai trò theo thứ tự máy chủ gửi cho cấp đó", async () => {
@@ -97,8 +99,8 @@ describe("US-A11 #326 — toàn cảnh thị trường", () => {
     const sides = within(screen.getByRole("list", { name: "Phần trăm tin của mỗi vai trò ở Hà Nội và TP.HCM" })).getAllByRole(
       "listitem",
     );
-    const shown = fixture.data.roles.filter((r) => r.role !== "other" && r.share.display === "shown");
-    expect(sides).toHaveLength(shown.length);
+    const withPostings = fixture.data.roles.filter((r) => r.role !== "other" && fixture.meta.cells[r.cell_id].n > 0);
+    expect(sides).toHaveLength(withPostings.length);
   });
 
   it("AC4 DEC-6: câu tóm tắt gọi tên theo thứ hạng máy chủ và không có chữ số", async () => {
@@ -115,6 +117,29 @@ describe("US-A11 #326 — toàn cảnh thị trường", () => {
   it("AC5: vai trò dưới 30 tin mờ đi và nói rõ có bao nhiêu tin", async () => {
     await open();
     const list = screen.getByRole("list", { name: "Số tin theo vai trò" });
+    const row = within(list).getAllByRole("listitem").find((li) => li.textContent?.includes("Nhúng"))!;
+    expect(row.className).toContain("opacity");
+    expect(row.textContent).toContain("Mới có 12 tin, chưa đủ 30");
+  });
+
+  it("AC5 #326: nhóm dưới ngưỡng ở cột và ở biểu đồ hai phía mờ đi và nói số tin", () => {
+    const env = structuredClone(fixture);
+    const abroad = env.data.places.find((p) => p.code === "abroad")!;
+    abroad.share = { ...abroad.share, value: null, display: "null_data" };
+    env.meta.cells[abroad.share.cell_id].n = 3;
+    const view = buildMarketOverviewView(env);
+    const col = view.places.find((p) => p.key === "abroad")!;
+    expect(col.dim).toBe(true);
+    expect(col.note).toBe("Mới có 3 tin, chưa đủ 30");
+    const small = view.butterfly.find((b) => b.hn.dim || b.hcm.dim);
+    expect(small).toBeDefined();
+    const side = small!.hn.dim ? small!.hn : small!.hcm;
+    expect(side.note).toMatch(/^(Mới có .* tin, chưa đủ 30|Chưa có tin nào)$/);
+  });
+
+  it("AC5 #326: vai trò dưới ngưỡng vẫn có ở biểu đồ hai phía, mờ đi và nói số tin", async () => {
+    await open();
+    const list = screen.getByRole("list", { name: "Phần trăm tin của mỗi vai trò ở Hà Nội và TP.HCM" });
     const row = within(list).getAllByRole("listitem").find((li) => li.textContent?.includes("Nhúng"))!;
     expect(row.className).toContain("opacity");
     expect(row.textContent).toContain("Mới có 12 tin, chưa đủ 30");

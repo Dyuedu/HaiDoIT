@@ -104,3 +104,12 @@ Chạy ngày 2026-12-06 sau đợt "review fixes", mỗi lệnh một lần, ở
 - Lý do: GitGuardian (CI của PR #377) báo "Generic High Entropy Secret" ở `tests/deploy/test_gh232_prod_khoa_claude.py`: hằng `SECRET` là chuỗi giả có tiền tố `sk-ant-`. Không phải khóa thật, nhưng cổng quét coi là lộ khóa.
 - Sửa: đổi hằng thành `GIA_TRI_MAU = "xxxx-mau-xxxx"` (lần đầu đổi giá trị vẫn bị bắt vì tên biến `SECRET`). Test vẫn kiểm cùng điều: script deploy không bao giờ in giá trị khóa. Hành vi không đổi nên không có RED mới.
 - GREEN: `uv run pytest tests/deploy/test_gh232_prod_khoa_claude.py -q`: 10 passed.
+
+
+## Đợt 2026-12-08 (#108, #197)
+
+Đợt này sửa file mà issue này từng đụng: `haido_core/extract/gate.py`: `GateResponse` thêm `input_tokens`, `output_tokens` lấy từ `usage` (mặc định `None`); `haido_api/posting_read.py`, `haido_api/schemas/posting.py`: dấu vết của `PostingReadData` thêm `input_tokens`, `output_tokens` (số token cổng báo, `null` khi không gọi model); fixture web `posting-read-*.json` và `docs/api/openapi.json` sinh lại. Hành vi và AC của issue này không đổi; test riêng của issue này không đổi nên không có RED riêng. RED/GREEN: `specs/108-cong-va-ngan-sach-mo-hinh/tdd.md`.
+
+## Đợt 2026-12-08 (#108)
+
+Đợt 2026-12-08 (#108): `haido_api/routes/posting.py` để lỗi ngân sách model (`BudgetExhausted`, `BudgetUnavailable`) đi tới handler chung (429/503) thay vì 502 `read_failed`; `tests/api/posting_samples.py` thêm `input_tokens`, `output_tokens` vào trường chỉ hiện trên màn. Các lỗi khác của nguồn đọc vẫn là 502; AC của issue này không đổi. RED/GREEN ở `specs/108-cong-va-ngan-sach-mo-hinh/tdd.md`.

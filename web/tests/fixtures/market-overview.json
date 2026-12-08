@@ -2137,7 +2137,20 @@
           "cell_id": "vn.all.years_none"
         }
       }
-    ]
+    ],
+    "experience_open": false,
+    "city_lead": {
+      "more": "ho_chi_minh",
+      "less": "ha_noi",
+      "roles_leaning_more": [
+        "backend"
+      ],
+      "roles_leaning_less": [
+        "ai_ml",
+        "ba_po_pm",
+        "it_infra"
+      ]
+    }
   },
   "meta": {
     "snapshot_date": "2026-11-03",

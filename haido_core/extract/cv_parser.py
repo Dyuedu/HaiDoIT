@@ -1,6 +1,7 @@
 """Đọc văn bản từ file CV (PDF hoặc DOCX) hoàn toàn trong bộ nhớ (AD-11).
 
 Không tạo file tạm, không ghi log nội dung CV, phát hiện sớm file scan / dưới 30 ký tự có nghĩa (#196).
+PDF chỉ đọc tối đa `MAX_PDF_PAGES` trang đầu (#196).
 """
 
 from __future__ import annotations
@@ -17,6 +18,8 @@ DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.docu
 
 MIN_MEANINGFUL_CHARS = 30
 MAX_DOCUMENT_CHARS = 30_000
+# CV thật hiếm khi quá vài trang; chỉ đọc tối đa từng này trang để một bản scan dài bị báo trong một giây (#196).
+MAX_PDF_PAGES = 10
 
 _UNREADABLE_MSG = (
     "Không đọc được chữ từ tệp CV (có thể đây là PDF dạng ảnh scan hoặc tệp trống). "
@@ -46,7 +49,14 @@ def _read_pdf_bytes(raw_bytes: bytes) -> str:
                     raise UnreadableCvError()
             except Exception as exc:
                 raise UnreadableCvError() from exc
-        pages = [page.extract_text() or "" for page in reader.pages]
+        pages: list[str] = []
+        total = 0
+        for index, page in enumerate(reader.pages):
+            if index >= MAX_PDF_PAGES or total >= MAX_DOCUMENT_CHARS:
+                break
+            part = page.extract_text() or ""
+            pages.append(part)
+            total += len(part)
         return "\n".join(part for part in pages if part.strip())
     except UnreadableCvError:
         raise

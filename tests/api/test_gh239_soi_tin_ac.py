@@ -74,7 +74,7 @@ COVERAGE: tuple[Ac, ...] = (
             (API_STAT, "test_gh234_ac1_ky_nang_da_luu_ma_tin_nhac_la_have_true_con_lai_false"),
             (API_STAT, "test_gh234_ac2_nhom_core_common_specific_theo_theta_cua_snapshot"),
         ),
-        ((WEB_SCREEN, "AC2 có hồ sơ: mức khớp, đếm theo nhóm, Có/Thiếu, tỷ lệ, Nên đưa lên đầu CV, hai mục đang hoàn thiện, chân trang"), (WEB_VIEW, "có hồ sơ: mức khớp, đếm theo nhóm có/tổng, từng kỹ năng Có hoặc Thiếu kèm tỷ lệ")),
+        ((WEB_SCREEN, "FR-14 AC2 có hồ sơ: mức khớp, đếm theo nhóm, Có/Thiếu, tỷ lệ, Nên đưa lên đầu CV, hai mục đang hoàn thiện, chân trang"), (WEB_VIEW, "có hồ sơ: mức khớp, đếm theo nhóm có/tổng, từng kỹ năng Có hoặc Thiếu kèm tỷ lệ")),
     ),
     Ac(
         3,
@@ -94,7 +94,7 @@ COVERAGE: tuple[Ac, ...] = (
             (API_CHECK, "test_fr28_khong_ho_so_chi_hien_nhom_va_ty_le"),
             (API_STAT, "test_gh234_ac1_khong_co_ho_so_thi_have_va_level_deu_null"),
         ),
-        ((WEB_SCREEN, "AC3 không hồ sơ: nhóm và tỷ lệ nhưng không mức khớp, không Có/Thiếu; ba lối đi; Chỉ xem so sánh mở hai mục"), (WEB_VIEW, "không hồ sơ: có nhóm và tỷ lệ, không mức khớp, không dấu Có/Thiếu, không đếm có/tổng")),
+        ((WEB_SCREEN, "FR-14 AC3 không hồ sơ: nhóm và tỷ lệ nhưng không mức khớp, không Có/Thiếu; ba lối đi; Chỉ xem so sánh mở hai mục"), (WEB_VIEW, "không hồ sơ: có nhóm và tỷ lệ, không mức khớp, không dấu Có/Thiếu, không đếm có/tổng")),
     ),
     Ac(
         5,

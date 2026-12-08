@@ -103,3 +103,5 @@ Sinh viên đang xem hồ sơ kỹ năng của một vai trò và muốn biết 
 
 - **SC-001**: Mỗi AC của #117 (AC1 đến AC3) có ít nhất một scenario ở trên và một test.
 - **SC-002**: Toàn bộ test Python và vitest xanh; `tools/gates/check_gates.py` pass; `uv run ruff check .` sạch; alembic có một head `0017_haido_skill_pairs`.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

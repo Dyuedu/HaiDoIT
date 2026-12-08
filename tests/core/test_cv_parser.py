@@ -1,10 +1,13 @@
 """TDD cho haido_core.extract.cv_parser: đọc PDF/DOCX trong bộ nhớ, phát hiện CV scan."""
 
 import io
+import time
 import zipfile
 
 import pytest
+from pypdf import PageObject, PdfWriter
 
+from haido_core.extract import cv_parser
 from haido_core.extract.cv_parser import UnreadableCvError, extract_document_chars
 
 PDF_MIME = "application/pdf"
@@ -95,3 +98,36 @@ def test_cv_parser_docx_rong_hoac_hong_bao_unreadable() -> None:
 def test_cv_parser_pdf_hong_bao_unreadable() -> None:
     with pytest.raises(UnreadableCvError):
         extract_document_chars(b"%PDF-1.7\ncorrupted-body", PDF_MIME)
+
+
+def _blank_pdf(pages: int) -> bytes:
+    """PDF nhiều trang không có lớp chữ, giống một bản scan dài."""
+    writer = PdfWriter()
+    for _ in range(pages):
+        writer.add_blank_page(width=612, height=792)
+    buf = io.BytesIO()
+    writer.write(buf)
+    return buf.getvalue()
+
+
+def test_gh196_pdf_scan_50_trang_bao_unreadable_trong_1_giay() -> None:
+    scan_pdf = _blank_pdf(50)
+    started = time.perf_counter()
+    with pytest.raises(UnreadableCvError):
+        extract_document_chars(scan_pdf, PDF_MIME)
+    assert time.perf_counter() - started < 1.0
+
+
+def test_gh196_pdf_dai_chi_doc_toi_da_so_trang_tran(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = {"n": 0}
+    original = PageObject.extract_text
+
+    def counting(self: PageObject, *args: object, **kwargs: object) -> str:
+        calls["n"] += 1
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(PageObject, "extract_text", counting)
+    with pytest.raises(UnreadableCvError):
+        extract_document_chars(_blank_pdf(50), PDF_MIME)
+    assert cv_parser.MAX_PDF_PAGES <= 10
+    assert calls["n"] == cv_parser.MAX_PDF_PAGES

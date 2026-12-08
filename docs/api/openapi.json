@@ -2545,6 +2545,37 @@
             "type": "string",
             "minLength": 1,
             "title": "Config Version"
+          },
+          "vocab_version": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Vocab Version",
+            "description": "Đường cố vấn đọc bộ từ vựng gốc (`seed_version`), nên mặc định là phiên bản đó."
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens",
+            "description": "Số token vào và ra mà nhà cung cấp báo; `null` khi không có số."
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
           }
         },
         "additionalProperties": false,
@@ -2555,7 +2586,7 @@
           "config_version"
         ],
         "title": "ExtractTrace",
-        "description": "Dấu vết lần gọi mô hình qua cổng extract (#350, AD-9): model, phiên bản prompt và phiên bản config đã dùng."
+        "description": "Dấu vết lần gọi mô hình qua cổng extract (#350, AD-9): model, phiên bản prompt, phiên bản config, phiên bản bộ từ vựng và\nsố token (#108 AC6) đã dùng."
       },
       "FeeFirstFact": {
         "properties": {
@@ -3107,6 +3138,29 @@
             "minItems": 1,
             "title": "Years",
             "description": "Số năm kinh nghiệm tối thiểu tin yêu cầu, theo mốc của `config/rules.toml`: `0`, `1`, …, `over_<mốc cuối>`,\nrồi `none` (tin không ghi). `composition_share`, ô `vn.all.years_<mã>`; các phần cộng lại bằng `n` toàn quốc."
+          },
+          "experience_open": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Open",
+            "description": "`true` khi tin không cần kinh nghiệm cộng tin không ghi số năm chiếm từ `EXPERIENCE_OPEN_SHARE` (40%) mọi tin\ntrở lên, `false` khi dưới; `null` khi cả nhóm dưới ngưỡng mẫu (#326, AD-22: web không tự chia)."
+          },
+          "city_lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverviewCityLead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Thành phố dẫn đầu và các vai trò nghiêng về mỗi bên; `null` khi một trong hai bên ẩn số hoặc hai bên bằng nhau."
           }
         },
         "additionalProperties": false,
@@ -3124,7 +3178,9 @@
           "levels_by_size",
           "roles_by_level",
           "roles_by_entry_share",
-          "years"
+          "years",
+          "experience_open",
+          "city_lead"
         ],
         "title": "MarketOverviewData",
         "description": "`data` của `GET /api/v1/market-overview` (#327): toàn cảnh thị trường của một snapshot, mọi tỷ trọng đã tính."
@@ -3287,6 +3343,56 @@
         ],
         "title": "NoCompanyFact",
         "description": "D7 (không rõ công ty): tin không nêu tên công ty. Không có số."
+      },
+      "OverviewCityLead": {
+        "properties": {
+          "more": {
+            "type": "string",
+            "enum": [
+              "ha_noi",
+              "ho_chi_minh"
+            ],
+            "title": "More",
+            "description": "Thành phố có nhiều tin IT hơn."
+          },
+          "less": {
+            "type": "string",
+            "enum": [
+              "ha_noi",
+              "ho_chi_minh"
+            ],
+            "title": "Less",
+            "description": "Thành phố còn lại."
+          },
+          "roles_leaning_more": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Roles Leaning More",
+            "description": "Tối đa ba vai trò (trừ `other`, chỉ vai trò có tỷ trọng hiện được) có nhiều tin ở `more` hơn ở `less`, theo\nthứ tự `roles`."
+          },
+          "roles_leaning_less": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Roles Leaning Less",
+            "description": "Như trên, nhưng nhiều tin ở `less` hơn ở `more`."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "more",
+          "less",
+          "roles_leaning_more",
+          "roles_leaning_less"
+        ],
+        "title": "OverviewCityLead",
+        "description": "Hà Nội hay TP.HCM có nhiều tin IT hơn, và vai trò nào nghiêng về mỗi bên (#326, AD-22). Câu nhận định của web\nchỉ gọi tên theo đây, không tự so tỷ trọng."
       },
       "OverviewRanking": {
         "properties": {
@@ -4294,6 +4400,32 @@
             "minLength": 1,
             "title": "Vocab Version",
             "description": "Phiên bản bộ từ vựng kỹ năng đã dùng."
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens",
+            "description": "Số token vào mà nhà cung cấp báo cho lần đọc (#108 AC6); `null` khi không gọi model hoặc không có số."
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens",
+            "description": "Số token ra mà nhà cung cấp báo cho lần đọc (#108 AC6); `null` khi không gọi model hoặc không có số."
           }
         },
         "additionalProperties": false,
@@ -4318,7 +4450,9 @@
           "collected",
           "model_id",
           "prompt_version",
-          "vocab_version"
+          "vocab_version",
+          "input_tokens",
+          "output_tokens"
         ],
         "title": "PostingReadData",
         "description": "`data` của `POST /api/v1/posting-reads`: sự kiện đóng đã trích từ chữ dán."

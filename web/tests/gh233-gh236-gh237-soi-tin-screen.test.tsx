@@ -144,7 +144,7 @@ describe("gh236 tin không phải tin tuyển dụng", () => {
 });
 
 describe("gh237 kết quả", () => {
-  it("AC2 có hồ sơ: mức khớp, đếm theo nhóm, Có/Thiếu, tỷ lệ, Nên đưa lên đầu CV, hai mục đang hoàn thiện, chân trang", async () => {
+  it("FR-14 AC2 có hồ sơ: mức khớp, đếm theo nhóm, Có/Thiếu, tỷ lệ, Nên đưa lên đầu CV, hai mục đang hoàn thiện, chân trang", async () => {
     saveProfile({ v: PROFILE_VERSION, role: "backend", level: "junior", skills: ["java", "sql"] });
     const mock = routeFetch({ check: () => jsonResponse(200, checkJuniorHave) });
     await paste();
@@ -168,7 +168,7 @@ describe("gh237 kết quả", () => {
     expect((footer).textContent).toContain("Đây là so sánh với thị trường, không phải lời khuyên nộp hay không nộp.");
   });
 
-  it("AC3 không hồ sơ: nhóm và tỷ lệ nhưng không mức khớp, không Có/Thiếu; ba lối đi; Chỉ xem so sánh mở hai mục", async () => {
+  it("FR-14 AC3 không hồ sơ: nhóm và tỷ lệ nhưng không mức khớp, không Có/Thiếu; ba lối đi; Chỉ xem so sánh mở hai mục", async () => {
     routeFetch({});
     const user = await paste();
     const result = await screen.findByRole("region", { name: "Kết quả soi tin" });

@@ -55,3 +55,5 @@ Một sinh viên chạm Backend trên danh sách người mới (#147), mở `/h
 ## Assumptions
 
 - Câu `fallback_label` do API viết (có chữ số n). Màn hiện nguyên văn như hợp đồng `envelope-meta.md`.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/fr19-skill-profile.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.

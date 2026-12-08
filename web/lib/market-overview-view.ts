@@ -3,7 +3,7 @@
  *
  * Không tính số mới (AD-22): tỷ trọng, tỷ lệ và thứ hạng lấy nguyên từ API; số tin tra ở `meta.cells`. Độ dài thanh và
  * chiều cao cột là tỷ lệ vẽ so với phần lớn nhất của chính biểu đồ đó, không phải con số in ra. Câu tóm tắt chỉ gọi tên
- * theo thứ hạng máy chủ gửi, không chứa số (DEC-6, #132).
+ * theo thứ hạng và cờ máy chủ gửi (`experience_open`, `city_lead`, #326), không chứa số (DEC-6, #132).
  */
 
 import type { Stat } from "./city-shares";
@@ -23,7 +23,8 @@ import { learningPathHref } from "./skill-profile-view";
 /** Mã giả của biểu đồ vai trò khi chưa chọn cấp nào. */
 export const ALL_LEVELS_KEY = "all";
 const OTHER_ROLE = "other";
-const BIG_CITIES = ["ha_noi", "ho_chi_minh"] as const;
+const CITY_NAMES: Record<string, string> = { ha_noi: "Hà Nội", ho_chi_minh: "TP.HCM" };
+const CITY_REGIONS: Record<string, string> = { ha_noi: "Bắc", ho_chi_minh: "Nam" };
 
 export interface Kpi {
   value: string;
@@ -64,12 +65,24 @@ export interface ColumnRow {
   note: string | null;
 }
 
+export interface ButterflySide {
+  value: number;
+  percent: string;
+  countText: string;
+  dim: boolean;
+  /** Số tin của bên dưới ngưỡng; `null` khi bên đó đủ mẫu. */
+  note: string | null;
+}
+
 export interface ButterflyRow {
   key: string;
   label: string;
-  hn: { value: number; percent: string; countText: string; dim: boolean };
-  hcm: { value: number; percent: string; countText: string; dim: boolean };
+  hn: ButterflySide;
+  hcm: ButterflySide;
   totalText: string;
+  /** Vai trò dưới ngưỡng mờ đi cả dòng và ghi số tin (#326 AC5). */
+  dim: boolean;
+  note: string | null;
 }
 
 export interface OverviewView {
@@ -167,26 +180,17 @@ export function buildMarketOverviewView(envelope: MarketOverviewEnvelope): Overv
   const date = formatDate(meta.snapshot_date);
   const unstated = data.years.find((y) => y.code === "none");
 
+  const partOf = (cellId: string) => `${formatCount(cellN(cellId))} trên ${totalText} tin, cập nhật ${date}`;
   const kpis: Kpi[] = [
     { value: totalText, label: "tin IT đang mở", detail: `cập nhật ${date}` },
-    {
-      value: percentOf(data.entry_share),
-      label: "tin dành cho Intern, Fresher, Junior",
-      detail: `${formatCount(cellN(data.entry_cell_id))} trên ${totalText} tin`,
-    },
+    { value: percentOf(data.entry_share), label: "tin dành cho Intern, Fresher, Junior", detail: partOf(data.entry_cell_id) },
     {
       value: percentOf(data.big_cities_share),
       label: "tin ở Hà Nội hoặc TP.HCM",
-      detail: `${formatCount(cellN(data.big_cities_share.cell_id))} trên ${totalText} tin`,
+      detail: partOf(data.big_cities_share.cell_id),
     },
     ...(unstated
-      ? [
-          {
-            value: percentOf(unstated.share),
-            label: "tin không ghi số năm kinh nghiệm",
-            detail: `${formatCount(cellN(unstated.share.cell_id))} trên ${totalText} tin`,
-          },
-        ]
+      ? [{ value: percentOf(unstated.share), label: "tin không ghi số năm kinh nghiệm", detail: partOf(unstated.share.cell_id) }]
       : []),
   ];
 
@@ -225,24 +229,36 @@ export function buildMarketOverviewView(envelope: MarketOverviewEnvelope): Overv
       percent: percentOf(row.share),
       height: top > 0 ? count / top : 0,
       dim: row.share.display !== "shown",
-      note: row.share.display === "low_sample_shown" ? lowSampleNote(count, min) : null,
+      note: row.share.display === "shown" ? null : lowSampleNote(count, min),
     }));
   };
 
   const butterfly: ButterflyRow[] = data.roles
-    .filter((r) => r.role !== OTHER_ROLE && r.share.display === "shown")
+    .filter((r) => r.role !== OTHER_ROLE && cellN(r.cell_id) > 0)
     .map((r) => {
-      const side = (city: string) => {
+      const side = (city: string): ButterflySide => {
         const place = r.places.find((p) => p.code === city);
         const n = place ? cellN(place.share.cell_id) : 0;
+        const dim = place?.share.display !== "shown";
         return {
           value: place?.share.value ?? 0,
           percent: place ? percentOf(place.share) : formatPercent(0),
           countText: formatCount(n),
-          dim: place?.share.display !== "shown",
+          dim,
+          note: dim ? lowSampleNote(n, min) : null,
         };
       };
-      return { key: r.role, label: roleLabel(r.role), hn: side("ha_noi"), hcm: side("ho_chi_minh"), totalText: formatCount(cellN(r.cell_id)) };
+      const n = cellN(r.cell_id);
+      const dim = r.share.display !== "shown";
+      return {
+        key: r.role,
+        label: roleLabel(r.role),
+        hn: side("ha_noi"),
+        hcm: side("ho_chi_minh"),
+        totalText: formatCount(n),
+        dim,
+        note: dim ? lowSampleNote(n, min) : null,
+      };
     });
 
   return {
@@ -275,8 +291,8 @@ function barRow(
   };
 }
 
-/** Câu tóm tắt: chỉ gọi tên theo thứ hạng máy chủ gửi, không chứa số (DEC-6). */
-function takeaways({ data, meta }: MarketOverviewEnvelope): string[] {
+/** Câu tóm tắt: chỉ gọi tên theo thứ hạng và cờ máy chủ gửi, không chứa số (DEC-6), không tự chia hay so (AD-22). */
+function takeaways({ data }: MarketOverviewEnvelope): string[] {
   const lines: string[] = [];
   const sizes = data.levels_by_size;
   if (sizes.length >= 3) {
@@ -294,18 +310,10 @@ function takeaways({ data, meta }: MarketOverviewEnvelope): string[] {
         `${roleLabel(doors[doors.length - 1])} hẹp nhất.`,
     );
   }
-  const place = (code: string) => data.places.find((p) => p.code === code)?.share.value ?? null;
-  const [hn, hcm] = BIG_CITIES.map(place);
-  if (hn !== null && hcm !== null && hn !== hcm) {
-    const [more, less] = hn > hcm ? ["Hà Nội", "TP.HCM"] : ["TP.HCM", "Hà Nội"];
-    const leaning = data.roles
-      .filter((r) => r.role !== OTHER_ROLE && r.share.display === "shown")
-      .filter((r) => {
-        const [a, b] = BIG_CITIES.map((c) => r.places.find((p) => p.code === c)?.share.value ?? 0);
-        return hn > hcm ? b > a : a > b;
-      })
-      .slice(0, 3)
-      .map((r) => roleLabel(r.role));
+  const lead = data.city_lead;
+  if (lead) {
+    const [more, less] = [CITY_NAMES[lead.more], CITY_NAMES[lead.less]];
+    const leaning = lead.roles_leaning_less.map(roleLabel);
     lines.push(`${more} có nhiều tin IT hơn ${less}${leaning.length ? `, nhưng ${less} dẫn ở ${joinNames(leaning)}` : ""}.`);
   }
 
@@ -316,36 +324,17 @@ function takeaways({ data, meta }: MarketOverviewEnvelope): string[] {
     );
   }
 
-  const total = meta.cells[data.total_cell_id].n;
-  if (total > 0) {
-    const noExpCode = data.years.find((y) => y.code === "0");
-    const unstatedCode = data.years.find((y) => y.code === "none");
-    const noExpN = noExpCode ? meta.cells[noExpCode.share.cell_id].n : 0;
-    const unstatedN = unstatedCode ? meta.cells[unstatedCode.share.cell_id].n : 0;
-    const accessible = (noExpN + unstatedN) / total;
-    if (accessible >= 0.4) {
-      lines.push("Nhiều tin không yêu cầu kinh nghiệm hoặc không ghi rõ — kinh nghiệm không phải rào cản lớn cho người mới.");
-    } else {
-      lines.push("Phần lớn tin yêu cầu kinh nghiệm — sinh viên nên chuẩn bị qua thực tập hoặc dự án cá nhân.");
-    }
+  if (data.experience_open === true) {
+    lines.push("Nhiều tin không yêu cầu kinh nghiệm hoặc không ghi rõ — kinh nghiệm không phải rào cản lớn cho người mới.");
+  } else if (data.experience_open === false) {
+    lines.push("Phần lớn tin yêu cầu kinh nghiệm — sinh viên nên chuẩn bị qua thực tập hoặc dự án cá nhân.");
   }
 
-  if (hn !== null && hcm !== null && hn !== hcm) {
-    const minor = hn > hcm ? "Hà Nội" : "TP.HCM";
-    const minorCode = hn > hcm ? "ha_noi" : "ho_chi_minh";
-    const majorCode = hn > hcm ? "ho_chi_minh" : "ha_noi";
-    const leanMinor = data.roles
-      .filter((r) => r.role !== OTHER_ROLE && r.share.display === "shown")
-      .filter((r) => {
-        const a = r.places.find((p) => p.code === minorCode)?.share.value ?? 0;
-        const b = r.places.find((p) => p.code === majorCode)?.share.value ?? 0;
-        return a > b;
-      })
-      .slice(0, 3)
-      .map((r) => roleLabel(r.role));
-    if (leanMinor.length > 0) {
-      lines.push(`Sinh viên ở miền ${hn > hcm ? "Bắc" : "Nam"} nên lưu ý ${joinNames(leanMinor)} — ${minor} có lợi thế hơn ở những vai trò này.`);
-    }
+  if (lead && lead.roles_leaning_more.length > 0) {
+    lines.push(
+      `Sinh viên ở miền ${CITY_REGIONS[lead.more]} nên lưu ý ${joinNames(lead.roles_leaning_more.map(roleLabel))} — ` +
+        `${CITY_NAMES[lead.more]} có lợi thế hơn ở những vai trò này.`,
+    );
   }
 
   return lines;

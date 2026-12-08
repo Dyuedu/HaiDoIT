@@ -48,3 +48,17 @@ Model viết `blurb` và `advisor_summary` (giữ Hướng B). Quyết định �
 ### Kịch bản 4 - Test chặn gọi provider ngoài gate (AC5)
 
 1. **Given** một file trong `haido_core/` hoặc `haido_api/` (trừ `gate.py`) import `anthropic`, `openai`, `google.generativeai`, `google.genai`, `mistralai`, `cohere`, hoặc chứa `api.anthropic.com`, `api.openai.com`, `generativelanguage.googleapis.com`, `/v1/messages`, **Then** test đỏ. `scraper/` (trích xuất hằng đêm theo lô) ngoài phạm vi AC này.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#196, #203, #204)
+
+Đợt này sửa file mà issue này từng đụng:
+
+- `haido_api/advisor_service.py`: lần chờ mô hình bị chặn trong hạn tổng 15 giây (`model_wait_seconds`) và ghi log `advisor_roadmap_elapsed_ms` không kèm chữ CV.
+
+Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#108, #197)
+
+Đợt này sửa file mà issue này từng đụng: `haido_core/extract/advisor.py`: câu trả lời của mô hình có chữ số ngoài tên công nghệ, `%`, từ cấm của #108 AC3 hoặc mảnh system prompt bị bỏ cả câu (auto rơi về bộ dựng thị trường, llm ném `AdvisorGenerationError`) thay vì được viết lại; `RawAdvisorPlan` thêm `vocab_version`, `input_tokens`, `output_tokens`; `haido_core/extract/gate.py`: `GateResponse` thêm `input_tokens`, `output_tokens` lấy từ `usage` (mặc định `None`); `haido_api/schemas/learning_path.py`: `ExtractTrace` thêm `vocab_version` (mặc định `seed_version()`), `input_tokens`, `output_tokens` (mặc định `null`). Hành vi và AC của issue này không đổi.

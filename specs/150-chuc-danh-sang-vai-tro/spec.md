@@ -54,3 +54,5 @@ Một sinh viên mở hồ sơ kỹ năng, gõ "Lập trình viên Java" và b�
 ## Assumptions
 
 - Vai trò `other` ("Vai trò khác") không phải đích của ô chức danh; người dùng vẫn chọn được nó trong ô Vai trò.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

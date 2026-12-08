@@ -246,7 +246,7 @@ describe("fr19 ad17 #152 — envelope sai hợp đồng thì không đọc đư�
 });
 
 describe("FR-14 AD-23 #210 #211 — bộ nhớ trình duyệt bị chặn", () => {
-  it("tick qua tìm kiếm tiếng Việt, giữ trong lần dùng và báo chưa lưu", async () => {
+  it("FR-14 AD-23: tick qua tìm kiếm tiếng Việt, giữ trong lần dùng và báo chưa lưu", async () => {
     const user = userEvent.setup();
     const storage = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new DOMException("blocked", "SecurityError");

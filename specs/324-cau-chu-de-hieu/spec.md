@@ -75,3 +75,5 @@ Người xem thấy số tin dưới dạng một cụm từ, không thấy ký 
 
 - **SC-001**: `cd web && npx vitest run` xanh, gồm test mới của #324 và các test cũ đã đổi câu.
 - **SC-002**: Mở `/`, `/insights`, `/ho-so-ky-nang` trên bản build: không thấy `n = `, "snapshot", "entry-level".
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/fr19-skill-profile.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi.

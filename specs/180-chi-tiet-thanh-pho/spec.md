@@ -100,3 +100,5 @@
 - Lưu ý kiểu làm việc là một mã cố định `unstated_not_onsite`, luôn có khi đã đo (thiết kế đã duyệt, đợt review 2026-12-03); luật nửa số tin là boolean `mostly_unstated` riêng để màn nhấn mạnh.
 - `remote` và `abroad` chỉ có chi tiết ở bản giả: snapshot giả của `city-shares` ghi `n = 0` cho hai nơi này ở cấp `entry`.
 - Màn là #182; web ở đây chỉ có kiểu và hàm gọi.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

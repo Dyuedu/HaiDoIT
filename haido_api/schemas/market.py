@@ -364,6 +364,26 @@ class OverviewRanking(BaseModel):
     """Mọi vai trò: nhiều tin ở cấp này trước, cùng số tin thì theo mã; `other` luôn ở cuối."""
 
 
+class OverviewCityLead(BaseModel):
+    """Hà Nội hay TP.HCM có nhiều tin IT hơn, và vai trò nào nghiêng về mỗi bên (#326, AD-22). Câu nhận định của web
+    chỉ gọi tên theo đây, không tự so tỷ trọng."""
+
+    model_config = _CONFIG
+
+    more: Literal["ha_noi", "ho_chi_minh"]
+    """Thành phố có nhiều tin IT hơn."""
+
+    less: Literal["ha_noi", "ho_chi_minh"]
+    """Thành phố còn lại."""
+
+    roles_leaning_more: Annotated[list[str], Field(max_length=3)]
+    """Tối đa ba vai trò (trừ `other`, chỉ vai trò có tỷ trọng hiện được) có nhiều tin ở `more` hơn ở `less`, theo
+    thứ tự `roles`."""
+
+    roles_leaning_less: Annotated[list[str], Field(max_length=3)]
+    """Như trên, nhưng nhiều tin ở `less` hơn ở `more`."""
+
+
 class MarketOverviewData(BaseModel):
     """`data` của `GET /api/v1/market-overview` (#327): toàn cảnh thị trường của một snapshot, mọi tỷ trọng đã tính."""
 
@@ -409,6 +429,13 @@ class MarketOverviewData(BaseModel):
     years: Annotated[list[OverviewShare], Field(min_length=1)]
     """Số năm kinh nghiệm tối thiểu tin yêu cầu, theo mốc của `config/rules.toml`: `0`, `1`, …, `over_<mốc cuối>`,
     rồi `none` (tin không ghi). `composition_share`, ô `vn.all.years_<mã>`; các phần cộng lại bằng `n` toàn quốc."""
+
+    experience_open: bool | None
+    """`true` khi tin không cần kinh nghiệm cộng tin không ghi số năm chiếm từ `EXPERIENCE_OPEN_SHARE` (40%) mọi tin
+    trở lên, `false` khi dưới; `null` khi cả nhóm dưới ngưỡng mẫu (#326, AD-22: web không tự chia)."""
+
+    city_lead: OverviewCityLead | None
+    """Thành phố dẫn đầu và các vai trò nghiêng về mỗi bên; `null` khi một trong hai bên ẩn số hoặc hai bên bằng nhau."""
 
     @model_validator(mode="after")
     def _nhat_quan(self) -> Self:

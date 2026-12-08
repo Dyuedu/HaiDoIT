@@ -37,6 +37,14 @@ export interface OverviewRanking {
   roles: string[];
 }
 
+/** Thành phố dẫn đầu và vai trò nghiêng về mỗi bên, máy chủ đã so (#326). */
+export interface OverviewCityLead {
+  more: string;
+  less: string;
+  roles_leaning_more: string[];
+  roles_leaning_less: string[];
+}
+
 export interface MarketOverviewData {
   total_cell_id: string;
   entry_cell_id: string;
@@ -51,6 +59,9 @@ export interface MarketOverviewData {
   roles_by_level: OverviewRanking[];
   roles_by_entry_share: string[];
   years: OverviewShare[];
+  /** Cờ "kinh nghiệm không phải rào cản lớn" máy chủ đã so ngưỡng; `null` khi dưới ngưỡng mẫu (#326). */
+  experience_open: boolean | null;
+  city_lead: OverviewCityLead | null;
 }
 
 export interface MarketOverviewEnvelope {
@@ -134,5 +145,16 @@ export function isMarketOverviewEnvelope(body: unknown): body is MarketOverviewE
   if (!isStringArray(data.levels_by_size) || !data.levels_by_size.every((lv) => levels.includes(lv))) return false;
   if (!Array.isArray(data.roles_by_level) || data.roles_by_level.length !== levels.length) return false;
   if (!data.roles_by_level.every((r, i) => isRecord(r) && r.level === levels[i] && sameRoles(r.roles))) return false;
-  return isStringArray(data.roles_by_entry_share) && data.roles_by_entry_share.every((r) => roles.has(r));
+  if (!isStringArray(data.roles_by_entry_share) || !data.roles_by_entry_share.every((r) => roles.has(r))) return false;
+  if (data.experience_open !== null && typeof data.experience_open !== "boolean") return false;
+  return data.city_lead === null || isCityLead(data.city_lead, roles);
+}
+
+const BIG_CITIES: readonly string[] = ["ha_noi", "ho_chi_minh"];
+
+function isCityLead(lead: unknown, roles: Set<string>): boolean {
+  if (!isRecord(lead) || !BIG_CITIES.includes(lead.more as string) || !BIG_CITIES.includes(lead.less as string)) return false;
+  if (lead.more === lead.less) return false;
+  const named = (list: unknown) => isStringArray(list) && list.every((r) => roles.has(r));
+  return named(lead.roles_leaning_more) && named(lead.roles_leaning_less);
 }

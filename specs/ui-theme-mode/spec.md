@@ -22,3 +22,5 @@ Người dùng ở bất kỳ trang nào (`/`, `/insights`, `/co-van`, `/soi-tin
 - **FR-002**: `web/app/globals.css` giữ nguyên bảng màu tối mặc định tại `@theme static` (`--color-primary: #c5f36a`) và định nghĩa đầy đủ biến màu chế độ sáng trên `:root[data-theme="light"]` (`color-scheme: light`).
 - **FR-003**: `web/app/components/app-header.tsx` hiển thị nút `ThemeToggle` có kích thước chạm tối thiểu `44px` (`min-h-target`), nhãn tiếng Việt truy cập được (`aria-label`).
 - **FR-004**: Các thành phần có màu cứng trước đây (`map-3d`, `pie-3d`, `charts`, `filter-select`, `soi-tin`) chuyển sang đọc token CSS theo theme đang chọn.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/app/components/insights/overview/charts.tsx` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

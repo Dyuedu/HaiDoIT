@@ -82,3 +82,17 @@ Scenario của đợt này (test nằm ở `tests/api/test_gh121_tai_lieu_lo_tri
 12. **Given** `not_on_path`, **When** tính, **Then** là kỹ năng `core` hoặc `common` của ô mà nội dung của vai trò không có nút, trừ kỹ năng người dùng đã có (`have` ở luồng thống kê; CV cộng `have` ở luồng CV) và trừ kỹ năng đã nằm trên lộ trình (hợp đồng schema). Luồng CV tính theo nội dung biên soạn, không theo kế hoạch đã tỉa của mô hình. Web ghi nguyên văn câu cũ, không chữ số.
 13. **Given** nội dung `backend`, **When** đọc chủ đề "Framework phía máy chủ" (`choose_one`), **Then** không còn `hibernate` và `entity_framework` (ORM, không thay nhau với framework); hai kỹ năng nằm ở chủ đề không `choose_one` "ORM và truy cập dữ liệu" ngay sau đó.
 14. **Given** envelope, **When** web kiểm, **Then** từ chối URL có `\` hay `@`, `resources` sai thứ tự loại, và `not_ready` có `not_on_path` không rỗng; liên kết tài liệu có `break-words min-w-0`; `key` React là khóa chuẩn hóa; có fixture từ API giả với `not_on_path` không rỗng được dựng thành câu trên màn.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#196, #203, #204)
+
+Đợt này sửa file mà issue này từng đụng:
+
+- `haido_api/advisor_service.py`: lần chờ mô hình bị chặn trong hạn tổng 15 giây (`model_wait_seconds`) và ghi log `advisor_roadmap_elapsed_ms` không kèm chữ CV.
+
+Hành vi và AC của issue này không đổi.
+
+## Đợt 2026-12-08 (#108, #197)
+
+Đợt này sửa file mà issue này từng đụng: `haido_core/extract/advisor.py`: câu trả lời của mô hình có chữ số ngoài tên công nghệ, `%`, từ cấm của #108 AC3 hoặc mảnh system prompt bị bỏ cả câu (auto rơi về bộ dựng thị trường, llm ném `AdvisorGenerationError`) thay vì được viết lại; `RawAdvisorPlan` thêm `vocab_version`, `input_tokens`, `output_tokens`; `haido_api/schemas/learning_path.py`: `ExtractTrace` thêm `vocab_version` (mặc định `seed_version()`), `input_tokens`, `output_tokens` (mặc định `null`). Hành vi và AC của issue này không đổi.

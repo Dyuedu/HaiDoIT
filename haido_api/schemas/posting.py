@@ -273,6 +273,12 @@ class PostingReadData(BaseModel):
     vocab_version: Annotated[str, Field(min_length=1)]
     """Phiên bản bộ từ vựng kỹ năng đã dùng."""
 
+    input_tokens: Annotated[int, Field(ge=0)] | None
+    """Số token vào mà nhà cung cấp báo cho lần đọc (#108 AC6); `null` khi không gọi model hoặc không có số."""
+
+    output_tokens: Annotated[int, Field(ge=0)] | None
+    """Số token ra mà nhà cung cấp báo cho lần đọc (#108 AC6); `null` khi không gọi model hoặc không có số."""
+
     @model_validator(mode="after")
     def _nhat_quan(self) -> Self:
         if self.is_posting != (self.reason is None):

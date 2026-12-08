@@ -23,29 +23,45 @@ describe("#338 — nhận định hành động ở phần toàn cảnh", () => 
     expect(text).toMatch(/chưa chọn hướng|bắt đầu/i);
   });
 
-  it("có câu khuyến khích khi tỷ trọng '0 năm' + 'không ghi' ≥ 40%", () => {
-    const lines = takeaways((env) => {
-      const total = env.meta.cells[env.data.total_cell_id].n;
+  it("AD-22 #326: câu khuyến khích theo cờ experience_open = true của máy chủ", () => {
+    const text = takeaways((env) => {
+      env.data.experience_open = true;
+    }).join(" ");
+    expect(text).toMatch(/không phải rào cản/i);
+  });
+
+  it("AD-22 #326: câu lưu ý theo cờ experience_open = false; null thì không có câu nào về kinh nghiệm", () => {
+    expect(takeaways((env) => {
+      env.data.experience_open = false;
+    }).join(" ")).toMatch(/Phần lớn tin yêu cầu kinh nghiệm/);
+    const none = takeaways((env) => {
+      env.data.experience_open = null;
+    }).join(" ");
+    expect(none).not.toMatch(/rào cản|yêu cầu kinh nghiệm/);
+  });
+
+  it("AD-22 #326: đổi số tin các mốc năm không đổi câu, vì web không tự chia", () => {
+    const base = takeaways();
+    const moved = takeaways((env) => {
       const y0 = env.data.years.find((y) => y.code === "0")!;
-      const yNone = env.data.years.find((y) => y.code === "none")!;
-      env.meta.cells[y0.share.cell_id].n = Math.ceil(total * 0.15);
-      env.meta.cells[yNone.share.cell_id].n = Math.ceil(total * 0.30);
+      env.meta.cells[y0.share.cell_id].n = env.meta.cells[env.data.total_cell_id].n;
     });
-    const text = lines.join(" ");
-    expect(text).toMatch(/không phải rào cản|cơ hội.*mở|không bắt buộc/i);
+    expect(moved).toEqual(base);
   });
 
-  it("có câu lưu ý khi tỷ trọng '0 năm' + 'không ghi' < 40%", () => {
-    // Fixture mặc định: 0 (2.1%) + none (28.1%) = 30.2% < 40%
-    const lines = takeaways();
-    const text = lines.join(" ");
-    expect(text).toMatch(/yêu cầu kinh nghiệm|chuẩn bị|kinh nghiệm.*cần/i);
+  it("AD-22 #326: câu Hà Nội / TP.HCM gọi tên theo city_lead của máy chủ", () => {
+    const text = takeaways((env) => {
+      env.data.city_lead = { more: "ho_chi_minh", less: "ha_noi", roles_leaning_less: ["qa"], roles_leaning_more: ["backend"] };
+    }).join(" ");
+    expect(text).toContain("TP.HCM có nhiều tin IT hơn Hà Nội, nhưng Hà Nội dẫn ở Kiểm thử (QA)");
+    expect(text).toContain("Sinh viên ở miền Nam nên lưu ý Backend — TP.HCM có lợi thế hơn ở những vai trò này.");
   });
 
-  it("có câu gợi ý theo vùng miền khi HN và HCM chênh lệch rõ ở một vai trò", () => {
-    const lines = takeaways();
-    const text = lines.join(" ");
-    expect(text).toMatch(/miền Bắc|miền Nam|sinh viên.*Hà Nội|sinh viên.*TP\.HCM/i);
+  it("AD-22 #326: city_lead null thì không có câu nào về hai thành phố", () => {
+    const text = takeaways((env) => {
+      env.data.city_lead = null;
+    }).join(" ");
+    expect(text).not.toMatch(/Hà Nội|TP\.HCM/);
   });
 
   it("câu nhận định không chứa chữ số (DEC-6)", () => {

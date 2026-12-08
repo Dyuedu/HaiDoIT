@@ -126,3 +126,5 @@ Sinh viên đã biết vai trò mình nhắm tới và muốn nhìn phía trư�
 
 - **SC-001**: Mỗi AC của #118 (AC1, AC2, AC3, AC5) có ít nhất một scenario và một test; AC4 ghi rõ bị chặn bởi #136.
 - **SC-002**: Toàn bộ test Python và vitest xanh; `tools/gates/check_gates.py` pass; `ruff` sạch; alembic không đổi head.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

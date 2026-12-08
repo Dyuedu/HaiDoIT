@@ -47,3 +47,7 @@ Các test mới khác xanh ngay vì code đã đúng: chạy đua check cũ về
 
 Sửa `errorView(error)` (bỏ tham số `_step`, `retry` theo `error.retryable`), `FailureNotice` chuyển `snapshotDate`, thêm `<div role="status" className="sr-only">` một câu ("Đã có kết quả soi tin." hoặc tiêu đề từ chối; bỏ `role="status"` ở khối từ chối), tiêu đề trong `match-result.tsx` từ h3 sang h2.
 - Hai file test: **41 passed**.
+
+## Đợt 2026-12-08 (#326, #211)
+
+Đợt 2026-12-08 (#326, #211): sửa `web/tests/gh233-gh236-gh237-soi-tin-screen.test.tsx` — chỉ đổi tên test (thêm mã FR-14 / AD-23 cho #211), thân test không đổi. Hành vi và AC của issue này không đổi. Test riêng của issue này không đổi nên không có RED riêng; GREEN trong lần chạy toàn bộ ở `specs/326-toan-canh-thi-truong/tdd.md`.

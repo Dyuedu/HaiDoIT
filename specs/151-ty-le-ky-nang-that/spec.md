@@ -63,3 +63,5 @@
 - **Tỷ lệ Mid trở lên**: làm tròn nửa lên (không dùng `round` của Python, làm tròn nửa về chẵn); mẫu số là mọi tin trong `seniority_mix` của ô, kể cả `unknown`.
 - **`rows` rỗng.** Ô đủ mẫu mà mọi kỹ năng hiếm cho `rows = []` với `core_size = 0` (kịch bản 10). Ô chưa đủ dữ liệu có `core_size = null` và luôn có dòng (bỏ qua việc này thì web coi response hỏng), nên đoạn "kỹ năng có nhắc, rồi mọi mã của ô" vẫn cần và có test (`test_fr19_ac3_o_cuoi_khong_co_ky_nang_nao_duoc_nhac_...`).
 - Bản giả không đổi; `fake_market.py` vẫn ánh xạ thẳng fixture. Web không đổi: response thật khớp `isSkillRatesEnvelope` (kiểm ở `tdd.md`).
+
+Đợt 2026-12-08 (#326, #211): sửa `haido_api/schemas/market.py`, `web/tests/fr19-skill-profile.test.tsx` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

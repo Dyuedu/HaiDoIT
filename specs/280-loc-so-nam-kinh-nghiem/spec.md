@@ -141,3 +141,5 @@ Khi đang lọc theo số năm, màn có một dòng: "N tin của <vai trò> ·
 
 - Số năm do bước trích ghi được coi là đúng như tin viết ("Never guess" trong prompt); kiểm độ chính xác của bước trích nằm ngoài issue này.
 - Mốc 0, 1, 2, 3, 5 theo bản nháp issue đã được duyệt ngày 12/11/2026.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

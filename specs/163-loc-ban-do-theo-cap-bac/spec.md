@@ -104,3 +104,5 @@ Người dùng bấm một cấp khác. Màn hiện "Đang tải số liệu…"
 - Tỷ trọng thành phố của một cấp là n thành phố ở cấp đó chia n toàn quốc ở cấp đó, đúng công thức của bản đồ mọi cấp.
 - Tỷ trọng mô hình làm việc (remote, hybrid) là #164, không nằm ở đây.
 - Issue GitHub #163 là spec sản phẩm. Thư mục này là SDD để implement.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.
