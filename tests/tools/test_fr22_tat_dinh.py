@@ -144,45 +144,42 @@ def test_fr22_real_implementation_copied_to_a_tmp_root_passes(tmp_path: Path, mo
     status, detail, hits = check_gates.gate_fr22_tat_dinh()
     assert status == check_gates.PASS, hits
     assert hits == []
-    assert FUTURE in detail
-    assert ISSUE_139 in detail
+    assert check_gates.DEFERRED_NOTE not in detail
 
 
-def test_fr22_gate_fails_once_the_signals_deferral_has_expired(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+# AC2 của #139 xong (2026-12-08): khi có `path_order.py`, cổng không còn đọc sổ hoãn. Mục FR-22 quá hạn hay thiếu
+# đều không đổi kết quả; sổ chỉ còn dùng khi `path_order.py` vắng (các test `test_fr22_no_order_path_*`).
+def test_fr22_gate_with_order_path_ignores_an_expired_ledger_entry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(check_gates, "ROOT", tmp_path)
     _copy_domain(tmp_path, _real_source())
     _ledger(tmp_path, **{"FR-22": _signals("2020-01-01")})
 
     status, detail, hits = check_gates.gate_fr22_tat_dinh()
-    assert status == check_gates.FAIL
-    assert any("2020-01-01" in line for line in [detail] + hits)
+    assert status == check_gates.PASS, hits
+    assert "2020-01-01" not in detail
 
 
-def test_fr22_gate_fails_when_the_signals_deferral_is_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_fr22_gate_with_order_path_passes_without_a_ledger_entry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(check_gates, "ROOT", tmp_path)
     _copy_domain(tmp_path, _real_source())
     _ledger(tmp_path)
 
-    status, _detail, _hits = check_gates.gate_fr22_tat_dinh()
-    assert status == check_gates.FAIL
+    status, _detail, hits = check_gates.gate_fr22_tat_dinh()
+    assert status == check_gates.PASS, hits
 
 
-# Test dưới đây dùng repo thật và sổ hoãn thật. Nó CỐ Ý đỏ sau 2026-12-13 (hạn AC2 của #139):
-# khi đó phải làm AC2 (tín hiệu, câu Insights), mở rộng cổng rồi bỏ mục FR-22.
-def test_fr22_real_repo_passes_with_the_signals_deferral_in_the_detail():
+def test_fr22_real_repo_passes_with_signals_and_insights_checked_and_nothing_deferred():
     status, detail, hits = check_gates.gate_fr22_tat_dinh()
     assert status == check_gates.PASS, hits
-    assert ISSUE_139 in detail
-    assert "2026-12-13" in detail
-    assert "still deferred: signals, insight sentences" in detail
+    assert "signals and insight sentences" in detail
+    assert check_gates.DEFERRED_NOTE not in detail
+    assert "2026-12-13" not in detail
     assert "code not present yet" not in detail
 
 
-def test_fr22_real_repo_ledger_only_defers_the_signals_part():
+def test_fr22_real_repo_ledger_no_longer_defers_fr22():
     ledger = json.loads((Path(check_gates.__file__).parent / "deferred.json").read_text(encoding="utf-8"))
-    # Hạn 2026-11-22 của phần thứ tự đã qua mặt: mục chỉ còn giữ AC2, hạn 2026-12-13.
-    assert ledger["FR-22"]["due"] == "2026-12-13"
-    assert ledger["FR-22"]["issue"] == ISSUE_139
+    assert "FR-22" not in ledger
 
 
 def test_fr22_ci_requires_the_gate():
@@ -214,7 +211,19 @@ def _run_main(monkeypatch: pytest.MonkeyPatch, *argv: str) -> int:
     return check_gates.main()
 
 
-def test_fr22_main_prints_the_signals_deferral_reminder_for_a_pass(
+def test_fr22_main_prints_a_deferral_reminder_for_a_pass(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]):
+    # Cơ chế in lời nhắc khi PASS vẫn giữ cho cổng khác dùng; FR-22 không còn phần hoãn nào.
+    note = "checked; %s: x until %s (%s)" % (check_gates.DEFERRED_NOTE, FUTURE, ISSUE_139)
+    reminder = check_gates.gate("X-0", "reminder")(lambda: (check_gates.PASS, note, []))
+    monkeypatch.setattr(check_gates, "RESULTS", [])
+    monkeypatch.setattr(check_gates, "GATES", [reminder])
+    monkeypatch.setattr(sys, "argv", ["check_gates.py"])
+    assert check_gates.main() == 0
+    out = capsys.readouterr().out
+    assert note in out
+
+
+def test_fr22_main_prints_no_deferral_for_the_real_gate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):
     monkeypatch.setattr(check_gates, "ROOT", tmp_path)
@@ -225,9 +234,7 @@ def test_fr22_main_prints_the_signals_deferral_reminder_for_a_pass(
     out = capsys.readouterr().out
     assert "FR-22" in out
     assert "PASS" in out
-    assert "still deferred: signals, insight sentences" in out
-    assert FUTURE in out
-    assert ISSUE_139 in out
+    assert check_gates.DEFERRED_NOTE not in out
 
 
 def test_fr22_main_does_not_print_detail_for_a_pass_without_a_reminder(
@@ -487,3 +494,93 @@ def test_fr22_gate_reports_a_crashing_match_probe(tmp_path: Path, monkeypatch: p
     status, _detail, hits = _gate_with_fake_match_probe(tmp_path, monkeypatch, lambda seed: (None, "PYTHONHASHSEED=%s: build_match crashed: x" % seed))
     assert status == check_gates.FAIL
     assert _wanted(hits, "build_match crashed"), hits
+
+
+# ---------------------------------------------------------------- tín hiệu và câu nhận định (#139 AC2, 2026-12-08)
+
+
+def test_fr22_signals_probe_covers_every_case_twice_and_reordered():
+    result, problem = check_gates._fr22_signals_probe("0")
+    assert result is not None, problem
+    assert set(check_gates.FR22_SIGNAL_CASES) <= set(result["base"])
+    assert {"posting_read_model", "posting_check", "market_overview"} <= set(result["reordered"])
+    assert all(len(v) >= 2 for v in result["reordered"].values())
+
+
+def _gate_with_fake_signals_probe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake, *, web_test: bool = True):
+    monkeypatch.setattr(check_gates, "ROOT", tmp_path)
+    _copy_domain(tmp_path, _real_source())
+    (tmp_path / "haido_api").mkdir()
+    for name in ("posting_read.py", "market_overview.py"):
+        (tmp_path / "haido_api" / name).write_text("", encoding="utf-8")
+    if web_test:
+        path = tmp_path / check_gates.FR22_WEB_TEST
+        path.parent.mkdir(parents=True)
+        path.write_text("", encoding="utf-8")
+    monkeypatch.setattr(check_gates, "_fr22_signals_probe", fake)
+    return check_gates.gate_fr22_tat_dinh()
+
+
+def _good_signals() -> dict:
+    base = {name: {"value": name} for name in check_gates.FR22_SIGNAL_CASES}
+    return {"base": base, "again": dict(base), "reordered": {"posting_check": [base["posting_check"]] * 2}}
+
+
+def test_fr22_gate_passes_when_the_signals_probe_is_stable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    status, detail, hits = _gate_with_fake_signals_probe(tmp_path, monkeypatch, lambda _seed: (_good_signals(), ""))
+    assert status == check_gates.PASS, hits
+    assert "signals and insight sentences" in detail
+
+
+def test_fr22_gate_fails_when_a_signal_differs_on_the_same_input(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    bad = _good_signals()
+    bad["again"] = {**bad["base"], "posting_read_fee": {"value": "other"}}
+    status, _detail, hits = _gate_with_fake_signals_probe(tmp_path, monkeypatch, lambda _seed: (bad, ""))
+    assert status == check_gates.FAIL
+    assert _wanted(hits, "posting_read_fee", "different result on the same input"), hits
+
+
+def test_fr22_gate_fails_when_reordered_input_changes_a_signal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    bad = _good_signals()
+    bad["reordered"] = {"posting_check": [bad["base"]["posting_check"], {"value": "moved"}]}
+    status, _detail, hits = _gate_with_fake_signals_probe(tmp_path, monkeypatch, lambda _seed: (bad, ""))
+    assert status == check_gates.FAIL
+    assert _wanted(hits, "posting_check", "1 of 2 reordered inputs gave a different result"), hits
+
+
+def test_fr22_gate_fails_when_a_signal_differs_between_hash_seeds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def probe(seed: str):
+        good = _good_signals()
+        if seed == "1":
+            good["base"] = {**good["base"], "market_overview": {"value": "seed"}}
+            good["again"] = dict(good["base"])
+        return good, ""
+
+    status, _detail, hits = _gate_with_fake_signals_probe(tmp_path, monkeypatch, probe)
+    assert status == check_gates.FAIL
+    assert _wanted(hits, "market_overview", "differs between PYTHONHASHSEED=0 and PYTHONHASHSEED=1"), hits
+
+
+def test_fr22_gate_fails_when_a_signal_case_is_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    bad = _good_signals()
+    del bad["base"]["posting_read_model"]
+    bad["again"] = dict(bad["base"])
+    status, _detail, hits = _gate_with_fake_signals_probe(tmp_path, monkeypatch, lambda _seed: (bad, ""))
+    assert status == check_gates.FAIL
+    assert _wanted(hits, "posting_read_model", "missing"), hits
+
+
+def test_fr22_gate_reports_a_crashing_signals_probe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    status, _detail, hits = _gate_with_fake_signals_probe(
+        tmp_path, monkeypatch, lambda seed: (None, "PYTHONHASHSEED=%s: signals probe crashed: x" % seed)
+    )
+    assert status == check_gates.FAIL
+    assert _wanted(hits, "signals probe crashed"), hits
+
+
+def test_fr22_gate_fails_without_the_web_insight_sentence_test(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    status, _detail, hits = _gate_with_fake_signals_probe(
+        tmp_path, monkeypatch, lambda _seed: (_good_signals(), ""), web_test=False
+    )
+    assert status == check_gates.FAIL
+    assert _wanted(hits, check_gates.FR22_WEB_TEST, "missing"), hits

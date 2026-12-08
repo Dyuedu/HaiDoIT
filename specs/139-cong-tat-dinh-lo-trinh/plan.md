@@ -48,6 +48,21 @@ Không đổi: `haido_core/domain/registry.py`, `haido_core/domain/REGISTRY.md` 
 
 `ci.yml`: job scraper cài thêm `duckdb`. Cổng tất định không đổi. Xem `specs/362-minio-lake/`, `specs/363-bronze-parquet/`.
 
+## Sửa sau (2026-12-08, AC2 phần tín hiệu và câu nhận định)
+
+```text
+tools/gates/check_gates.py                         (FR22_SIGNAL_CASES, FR22_SIGNALS_PROBE, _fr22_signals_probe, _fr22_signals_hits; gate đổi tên "Determinism: order, match, signals, insights"; bỏ đọc sổ hoãn khi có path_order.py)
+tools/gates/deferred.json                          (bỏ mục FR-22, còn {})
+tests/api/test_gh139_tat_dinh_tin_hieu_insights.py (mới, marker determinism)
+tests/tools/test_fr22_tat_dinh.py                  (test sổ hoãn của AC2 đổi sang "không còn hoãn"; thêm test probe tín hiệu)
+tests/tools/test_ad11_ad21_rieng_tu.py             (sổ hoãn nay rỗng: set(data) == set())
+web/tests/gh139-tat-dinh-cau-nhan-dinh.test.ts     (mới)
+```
+
+Không sửa: `haido_api/posting_match.py`, `fake_market.py`, `stat_market.py`, `posting_read.py`, `market_overview.py`, `web/lib/*-view.ts` (các phép đã tất định; xem `tdd.md`). `.github/workflows/ci.yml` không đổi: bước `-m determinism` hai lượt `PYTHONHASHSEED` tự nhặt file test mới.
+
+Issue khác đã đụng các file trên (git log và `specs/*/plan.md`, `tasks.md`): đã thêm dòng "Đợt 2026-12-08" vào `spec.md` và `tdd.md` của các thư mục có spec. #140 (sửa `test_ad11_ad21_rieng_tu.py`) không có thư mục `specs/`.
+
 ## Sửa sau (2026-12-04, #369)
 
 `tools/gates/check_gates.py`: gate AD-1 bỏ hai luật về `haido_pipeline` (package rỗng đã xóa); bỏ `_bmad-output` khỏi danh sách thư mục bỏ qua của AD-2. Luật cho `haido_core`, `haido_api`, `web` không đổi. Xem `specs/369-gon-goc-repo/`.

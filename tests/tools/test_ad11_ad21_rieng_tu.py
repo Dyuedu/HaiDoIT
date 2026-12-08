@@ -91,7 +91,8 @@ def test_ad11_ad21_deferred_ledger_khong_con_muc_tam_cua_ad11():
     assert ledger_path.is_file(), "deferred.json must exist"
     data = json.loads(ledger_path.read_text(encoding="utf-8"))
     assert "AD-11-temp" not in data
-    assert set(data) == {"FR-22"}
+    # FR-22 rời sổ khi #139 AC2 xong (2026-12-08); sổ nay rỗng nhưng vẫn phải có.
+    assert set(data) == set()
 
 
 def test_ad11_ad21_test_cv_5mb_khong_file_tam_ton_tai():

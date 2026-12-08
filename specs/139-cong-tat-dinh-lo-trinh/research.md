@@ -17,3 +17,9 @@ Ngày xem: 2026-11-16. Link ghim theo commit của nhánh chính lúc xem.
 
 - `PYTHONHASHSEED` đổi thứ tự duyệt `set` và `dict` khóa chuỗi giữa các tiến trình, nên cổng chạy hai tiến trình và so kết quả. Cách này cùng kiểu với bước `determinism` đã có ở CI (`-m determinism`, hai lượt `PYTHONHASHSEED`), nhưng nằm ngay trong cổng AD-24 để chặn merge, không cần cài gói.
 - Xáo `gaps`, `edges`, `skills` bằng `random.Random(seed)` cố định (20 hạt giống và một lần đảo ngược) để cổng chạy nhanh và lặp lại được.
+
+## Đợt 2026-12-08: tín hiệu và câu nhận định
+
+- [pytest-dev/pytest-randomly @ 40a2b2b](https://github.com/pytest-dev/pytest-randomly/blob/40a2b2b5f7424b544236f5ae08d70bb2c6ae7cc4/src/pytest_randomly/__init__.py) — xáo thứ tự test và đặt lại hạt giống `random` mỗi test. Lấy: ý chạy cùng phép với hạt giống cố định, in được, để lỗi lặp lại được. Không lấy: plugin (nó xáo thứ tự test chứ không đầu vào của phép; CI đã có hai lượt `PYTHONHASHSEED`).
+- [dubzzz/fast-check @ 9303559](https://github.com/dubzzz/fast-check/blob/9303559e0157d9d00767ddfa302d0c5a166ced03/packages/fast-check/src/arbitrary/shuffledSubarray.ts) — sinh mảng xáo cho kiểm thử theo tính chất. Lấy: kiểm "biến hình" (đầu vào tương đương nhưng xáo phải cho cùng kết quả). Không lấy: phụ thuộc mới cho web; một PRNG mulberry32 vài dòng và 10 hạt giống cố định là đủ, lỗi in đúng hạt giống.
+- Chỉ xáo cái tương đương thật: thứ tự khóa của object và các mảng web tra theo `code`. Không xáo mảng máy chủ đã xếp (`roles`, `rows`, `roles_by_entry_share`) vì thứ tự đó là dữ liệu (AD-22).

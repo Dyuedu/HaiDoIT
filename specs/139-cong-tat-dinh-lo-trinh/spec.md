@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: AC1 và AC3 đã làm xong, chờ merge. AC2 làm một phần: mức khớp đã vào cổng (#234, 2026-12-05); tín hiệu và câu Insights (hạn 2026-12-13) còn hoãn trong `tools/gates/deferred.json` (mục `FR-22`, hạn 2026-12-13). AC2 chưa tick. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
+**Status**: Xong cả ba AC, chờ merge. AC2 xong ngày 2026-12-08 (trước hạn 2026-12-13): cổng FR-22 phủ mức khớp (#234, 2026-12-05), tín hiệu của tin dán và câu nhận định; mục `FR-22` đã rời `tools/gates/deferred.json` (sổ nay `{}`), log CI không còn in lời hoãn. AC2 tick được trên GitHub. Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#139](https://github.com/Dyuedu/HaiDoIT/issues/139) — Determinism gate for path order, match level, signals, and insight sentences. Task ràng buộc (`type:chore`) phục vụ #110, #117, #121, #125, #126.
 
@@ -44,6 +44,8 @@ Người làm #213, #216 sửa luật xếp hoặc đồ thị. Nếu cùng đ�
 
 ### User Story 2 - Hoãn có tên và có hạn (Priority: P2)
 
+> Đợt 2026-12-08: kịch bản 2, 3, 4 dưới đây là lịch sử (trước khi AC2 xong). Nay cổng PASS không kèm lời hoãn và không đọc mục `FR-22`; xem kịch bản 4, 5 của Story 3. Cơ chế `main()` in chi tiết PASS có "still deferred" vẫn giữ cho cổng khác.
+
 **Why this priority**: AC3 của #139 và hạn 2026-12-13 của AC2.
 
 **Independent Test**: `tests/tools/test_fr22_tat_dinh.py`.
@@ -60,13 +62,18 @@ Người làm #213, #216 sửa luật xếp hoặc đồ thị. Nếu cùng đ�
 
 ### User Story 3 - AC2: mức khớp, tín hiệu, câu Insights (Priority: P3)
 
-Mức khớp đã vào cổng ở #234 (2026-12-05). Tín hiệu và câu Insights vẫn ngoài phạm vi, hạn 2026-12-13: khi các phép đó có thân hàm, mở rộng cùng cổng, rồi bỏ mục `FR-22`. AC2 của #139 chưa tick vì còn hai phần này.
+Mức khớp vào cổng ở #234 (2026-12-05). Tín hiệu và câu nhận định vào cổng ngày 2026-12-08; mục `FR-22` rời sổ hoãn.
+
+**Independent Test**: `tests/api/test_gh139_tat_dinh_tin_hieu_insights.py` (marker `determinism`), `tests/tools/test_fr22_tat_dinh.py`, `web/tests/gh139-tat-dinh-cau-nhan-dinh.test.ts`.
 
 **Acceptance Scenarios**:
 
 1. **Given** `haido_api/posting_match.py` có mặt, **When** cổng FR-22 chạy, **Then** nó gọi `build_match` hai lần trên cùng đầu vào và trên đầu vào có `posting_skills` và `have` xếp thứ tự khác (đảo, lặp, 20 lần xáo), ở `PYTHONHASHSEED` 0 và 1, và đòi `PostingMatch` giống hệt (`level`, `groups`, `skills`, `cv_first`). Khác thì FAIL kèm dòng "different match".
-2. **Given** chi tiết PASS, **Then** nó nêu "match level (build_match twice and reordered)" trong phần đã kiểm, và phần còn hoãn chỉ là "signals, insight sentences".
-3. **Given** `deferred.json` mục `FR-22`, **Then** ghi chú chỉ còn tín hiệu và câu Insights, hạn vẫn 2026-12-13.
+2. **Given** `haido_api/posting_read.py` và `haido_api/market_overview.py` có mặt, **When** cổng FR-22 chạy, **Then** probe tiến trình con (`PYTHONHASHSEED` 0 và 1) tính sáu mục của `FR22_SIGNAL_CASES` hai lần trên cùng đầu vào: ba lần đọc của nguồn giả (tin backend, tin có phí, tin DevOps), một lần đọc qua cổng model với câu trả lời giả cố định (giữ `contacts`, `contact_quotes`, `fee_mentions`, `company_named`, `title_level`), `data` của `GET /api/v1/posting-check` (mức khớp, `market`, `warnings`) với một tin có phí, và `data` của toàn cảnh thị trường (gồm `experience_open`, `city_lead`, các thứ hạng). Ba mục còn được tính trên đầu vào tương đương nhưng xáo (5 lần): thứ tự `skills` và `have` của query, thứ tự khóa trong câu trả lời của model, thứ tự khóa của mọi `Mapping` trong `OverviewCounts`. Kết quả khác nhau, thiếu mục, mục rỗng, khác giữa hai hạt giống, hay probe crash thì FAIL kèm tên mục.
+3. **Given** câu nhận định của web (ghép từ cờ máy chủ ở `web/lib/market-overview-view.ts`, `newcomer-roles-view.ts`, `skill-roles-view.ts`), **When** vitest dựng view hai lần từ cùng envelope, từ envelope xáo thứ tự khóa (10 hạt giống), và (toàn cảnh) xáo các mảng web chỉ tra theo mã, **Then** câu và view giống hệt và envelope không bị đổi. Cổng FAIL nếu file `web/tests/gh139-tat-dinh-cau-nhan-dinh.test.ts` vắng.
+4. **Given** chi tiết PASS, **Then** nó nêu "match level (build_match twice and reordered)" và "signals and insight sentences (...)", không còn "still deferred". Khi có `path_order.py`, cổng không đọc sổ hoãn nữa: mục `FR-22` quá hạn hay thiếu không đổi kết quả.
+5. **Given** `tools/gates/deferred.json`, **Then** không còn mục `FR-22` (sổ `{}`). Nhánh "chưa có `path_order.py`" vẫn đọc sổ: thiếu mục thì FAIL.
+6. **Given** một tín hiệu mới (ví dụ bảng kiểm cảnh báo của #126), **When** người làm muốn phủ nó, **Then** chỉ cần thêm một mục vào `CASES` của `tests/api/test_gh139_tat_dinh_tin_hieu_insights.py` (và, nếu cần chặn merge, vào probe của cổng); mọi test của file tự chạy với mục mới. Hiện mục `posting_check` đã gồm `warnings` của response, nên khi #126 nối bảng kiểm vào `posting-check` thì nó được phủ không cần sửa gì.
 
 ### Edge Cases
 
@@ -102,3 +109,5 @@ Mức khớp đã vào cổng ở #234 (2026-12-05). Tín hiệu và câu Insigh
 - θ đã được tính ở nơi khác và đến phép 8 dưới dạng `SkillBand` trên `PathSkill`.
 - Phép 8 nhận cạnh `before -> after`; việc đối chiếu với `requires` của `stage_numbers` (#212) thuộc #213.
 - Cổng chạy bằng `python` thuần (CI không cài gói), nên chỉ dùng thư viện chuẩn.
+
+**Đợt 2026-12-08 (#125):** #125 sửa `haido_core/domain/REGISTRY.md` (thêm một câu: phép 5 có thân hàm ở `percentiles.py`), `haido_api/posting_match.py` (thêm `build_market`; `build_match` không đổi). Hành vi, scenario và AC của issue này không đổi; Status giữ nguyên.

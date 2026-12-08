@@ -222,3 +222,69 @@ Lý do: job cổng trên CI giờ cài phụ thuộc của dự án (`uv sync --
 ## Đợt 2026-12-07 (#121, DEC-14 sửa)
 
 Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121. Đợt này sửa file mà issue này từng đụng (`check_gates`, `haido_api/learning_path.py`); hành vi và AC của issue này không đổi, nên không có RED mới. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
+
+## Đợt 2026-12-08: AC2 phần tín hiệu và câu nhận định (hạn 2026-12-13)
+
+Lý do: làm nốt AC2 của #139 trước hạn, bỏ mục `FR-22` khỏi sổ hoãn để CI không còn in lời hoãn.
+
+Lệnh:
+
+```text
+uv run --frozen pytest -q tests/api/test_gh139_tat_dinh_tin_hieu_insights.py tests/tools/test_fr22_tat_dinh.py tests/tools/test_ad11_ad21_rieng_tu.py
+PYTHONHASHSEED=0 uv run --frozen pytest -q -m determinism tests/api/test_gh139_tat_dinh_tin_hieu_insights.py   (và PYTHONHASHSEED=1)
+cd web && npx vitest run tests/gh139-tat-dinh-cau-nhan-dinh.test.ts
+uv run --frozen python tools/gates/check_gates.py --require AD-1 AD-17 AD-25 AD-2 AD-7 FR-25/31/47 AD-11 FR-22 FR-24
+```
+
+### Hành vi
+
+`tests/api/test_gh139_tat_dinh_tin_hieu_insights.py` (31 ca, cả file mang marker `determinism`, nên bước CI hai lượt `PYTHONHASHSEED` chạy nó):
+
+22. Bảng `CASES` sáu mục (đọc giả backend, phí, DevOps; đọc qua cổng model với câu trả lời giả; `posting-check`; toàn cảnh): mỗi mục tính hai lần ra cùng kết quả và không rỗng.
+23. Các mục đọc phủ đủ `fee_mentions`, `contacts`, `contact_quotes`, `company_named` (cả true và false), `title_level`; đọc bằng model giữ kênh, trích dẫn, phí.
+24. `posting-check` với `skills` và `have` xáo (10 hạt giống) ra cùng `data`.
+25. Toàn cảnh: `OverviewCounts` có mọi `Mapping` xáo thứ tự khóa (10 hạt giống) ra cùng `MarketOverviewData` (gồm `experience_open`, `city_lead`).
+26. Hai tiến trình `PYTHONHASHSEED` 0 và 1 tính cả bảng ra cùng JSON.
+27. Probe của cổng ổn định qua hai hạt giống.
+
+`tests/tools/test_fr22_tat_dinh.py` (sửa 6 ca, thêm 8 ca): chi tiết PASS không còn "still deferred"; cổng có `path_order.py` không đọc sổ (mục quá hạn hay thiếu vẫn PASS); sổ thật không còn `FR-22`; `main()` vẫn in chi tiết PASS có lời hoãn (cổng giả) nhưng không in gì thêm cho FR-22; probe tín hiệu phủ đủ mục và có biến thể xáo; bản giả của probe FAIL đúng vì từng phép: khác trên cùng đầu vào, khác khi xáo, khác giữa hai hạt giống, thiếu mục, crash, thiếu file test web.
+
+`tests/tools/test_ad11_ad21_rieng_tu.py`: sổ hoãn nay `{}` (trước là `{"FR-22"}`).
+
+`web/tests/gh139-tat-dinh-cau-nhan-dinh.test.ts` (13 ca): toàn cảnh, vai trò cho người mới, kỹ năng theo vai trò (Python, Figma); mỗi view có câu để so; dựng hai lần cùng kết quả và không đổi envelope; xáo thứ tự khóa (10 hạt giống) không đổi câu lẫn view; toàn cảnh: xáo `places`, `years`, `level_mix` (và của từng vai trò) không đổi câu.
+
+### RED (2026-12-08, chạy thật trước khi sửa cổng)
+
+- `uv run --frozen pytest -q tests/api/test_gh139_tat_dinh_tin_hieu_insights.py` → 1 failed, 30 passed. Ca đỏ: `test_gh139_probe_cua_cong_on_dinh_qua_hai_hat_giong`, `AttributeError: module 'tools.gates.check_gates' has no attribute '_fr22_signals_probe'`. 30 ca xanh ngay: các phép (`FakePostingReader`, `ModelPostingReader`, `posting-check`, `build_market_overview`) vốn đã tất định; các ca này là kiểm đặc tính (characterization), giữ cho nó tất định về sau, không phải lỗi được sửa.
+- `uv run --frozen pytest -q tests/tools/test_fr22_tat_dinh.py tests/tools/test_ad11_ad21_rieng_tu.py` → 15 failed, 56 passed. Lý do: chi tiết còn "still deferred" và hạn trong sổ (3 ca); cổng còn đọc sổ nên mục quá hạn hay thiếu làm FAIL (2 ca); sổ còn mục `FR-22` (2 ca: `test_fr22_real_repo_ledger_no_longer_defers_fr22`, `test_ad11_ad21_deferred_ledger_khong_con_muc_tam_cua_ad11`); `main()` còn in lời hoãn (1 ca); chưa có `_fr22_signals_probe`, `FR22_SIGNAL_CASES`, `FR22_WEB_TEST` (7 ca).
+- Web: `npx vitest run tests/gh139-tat-dinh-cau-nhan-dinh.test.ts` → 13 passed ngay lần đầu (kiểm đặc tính, như trên). Phần đỏ của web nằm ở cổng: ca `test_fr22_gate_fails_without_the_web_insight_sentence_test` đòi cổng FAIL khi file vắng.
+
+### GREEN
+
+Thêm probe tín hiệu và câu nhận định vào `gate_fr22_tat_dinh` (`FR22_SIGNAL_CASES`, `FR22_SIGNALS_PROBE`, `_fr22_signals_probe`, `_fr22_signals_hits`; probe bỏ `HAIDO_MARKET_SOURCE*` và `HAIDO_POSTING_READER` khỏi môi trường để luôn đo nguồn giả), bỏ đọc sổ khi có `path_order.py`, đổi tên cổng, sổ hoãn thành `{}`.
+
+- Ba file pytest trên → 102 passed.
+- `-m determinism` với `PYTHONHASHSEED=0` → 31 passed; với `PYTHONHASHSEED=1` → 31 passed.
+- vitest file mới → 13 passed; `npx eslint` file mới sạch; `npx tsc --noEmit -p .` không lỗi nào ở file mới (lỗi còn lại thuộc `tests/fr31-gh126-warning-checklist.test.tsx` của #126 đang làm song song); `web/tsconfig.tsbuildinfo` đã trả về.
+- `check_gates.py --require ... FR-22 FR-24` → `[v] FR-22 Determinism: order, match, signals, insights PASS`, 10 pass, 0 skip, 0 fail; không còn dòng lời hoãn.
+- `ruff check` sạch cho file test mới (`tools/` và `tests/tools/` nằm trong `extend-exclude`). Lỗi ruff còn lại của `ruff check .` thuộc file của agent khác đang làm song song (`posting_match.py`, `percentiles.py`, `test_ad17_web_fixtures.py`, `test_fr30_gh125_so_sanh_thi_truong.py`).
+
+### Kiểm đột biến cho probe (2026-12-08)
+
+Thay chuỗi probe trong bộ nhớ (không sửa file), gọi `_fr22_signals_hits()`:
+
+| Đột biến | Kết quả |
+|---|---|
+| `market_overview` thêm danh sách lấy từ một `set` chuỗi (thứ tự theo hạt giống băm) | FAIL, 3 hit (xáo 0 và 1, và "differs between PYTHONHASHSEED=0 and PYTHONHASHSEED=1") |
+| `posting_check` trả kèm thứ tự `skills` của query | FAIL, 2 hit "5 of 5 reordered inputs" |
+| Đọc bằng model trả kèm thứ tự khóa của câu trả lời | FAIL, 2 hit "5 of 5 reordered inputs" |
+
+### Ghi chú (không sửa, không thuộc file của đợt này)
+
+- `web/lib/newcomer-roles-view.ts` `newcomerTakeaways`: biến `byTotalDesc` không sắp xếp gì (chỉ lọc `shareShown`), nên "nhóm đầu theo tổng tin" thật ra là ba vai trò đầu theo thứ tự máy chủ gửi (theo tỷ lệ entry). Vẫn tất định; chỉ là câu "dù tổng tin không nằm trong nhóm đầu" có thể sai nghĩa. Thuộc #338.
+- `web/lib/skill-roles-view.ts` `skillInsight` tự so ngưỡng `0.2` và `0.6` trên web, trái AD-22 (máy chủ nên gửi cờ như `experience_open`). Tất định, nhưng nên chuyển lên máy chủ. Thuộc #338.
+
+## Đợt 2026-12-08 (#125)
+
+Lý do: #125 sửa `haido_core/domain/REGISTRY.md` (thêm một câu: phép 5 có thân hàm ở `percentiles.py`), `haido_api/posting_match.py` (thêm `build_market`; `build_match` không đổi). Không thêm test cho issue này. RED: không có (không đổi hành vi của issue này). GREEN: `uv run --frozen pytest -q tests` 2881 passed, 541 skipped (test Postgres bỏ qua vì không có DB); `check_gates.py` 10 pass.

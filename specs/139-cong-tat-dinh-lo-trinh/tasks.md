@@ -32,5 +32,13 @@
 ## Ngoài phạm vi
 
 - [x] AC2 phần mức khớp: cổng chạy `build_match` hai lần và với đầu vào xếp lại (#234, 2026-12-05)
-- [ ] AC2 phần tín hiệu, câu Insights, hạn 2026-12-13
+- [x] AC2 phần tín hiệu, câu Insights, hạn 2026-12-13 (xong 2026-12-08, Phase 5)
 - [ ] Nối đồ thị #96 và θ #102, đưa vào API: #213, #216
+
+## Phase 5: AC2 phần tín hiệu và câu nhận định (2026-12-08)
+
+- [x] T016 Test trước: `tests/api/test_gh139_tat_dinh_tin_hieu_insights.py` (bảng `CASES`, hai lần, xáo, hai hạt giống, probe của cổng); sửa `tests/tools/test_fr22_tat_dinh.py` (không còn hoãn, bản giả cho từng phép kiểm của probe tín hiệu), `tests/tools/test_ad11_ad21_rieng_tu.py` (sổ rỗng); chạy, ghi RED vào `tdd.md`
+- [x] T017 Test web: `web/tests/gh139-tat-dinh-cau-nhan-dinh.test.ts` (ba view, hai lần, xáo khóa, xáo mảng tra theo mã)
+- [x] T018 `tools/gates/check_gates.py`: probe tín hiệu và câu nhận định, đòi file test web, bỏ đọc sổ hoãn khi có `path_order.py`
+- [x] T019 `tools/gates/deferred.json`: bỏ mục `FR-22`
+- [x] T020 Ghi GREEN, chạy cổng, ruff, hai lượt `-m determinism`, vitest, tsc, eslint

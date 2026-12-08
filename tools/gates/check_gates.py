@@ -679,7 +679,183 @@ def _fr22_match_hits() -> list[str]:
     return hits
 
 
-@gate("FR-22", "Order path determinism")
+# Tín hiệu của tin dán và câu nhận định (#139 AC2, hạn 2026-12-13, xong 2026-12-08). Probe chạy ở hai tiến trình
+# PYTHONHASHSEED 0 và 1; mỗi mục của FR22_SIGNAL_CASES tính hai lần trên cùng đầu vào, và một số mục tính thêm trên đầu vào
+# tương đương nhưng xáo (thứ tự kỹ năng và hồ sơ, thứ tự khóa của câu trả lời model, thứ tự khóa của số đếm toàn cảnh).
+# Câu nhận định của web (ghép từ cờ máy chủ) có test vitest riêng; cổng đòi file đó có mặt.
+FR22_SIGNAL_CASES = (
+    "posting_read_backend", "posting_read_fee", "posting_read_cloud", "posting_read_model", "posting_check", "market_overview",
+)
+FR22_WEB_TEST = "web/tests/gh139-tat-dinh-cau-nhan-dinh.test.ts"
+FR22_SIGNAL_TEXTS = {
+    "backend": (
+        "Công ty Alpha Soft tuyển Backend Developer (Junior). Yêu cầu: 1 năm kinh nghiệm Java, Spring Boot, SQL, Git; "
+        "biết Docker, MySQL là lợi thế; ưu tiên có Kafka, Linux và Quarkus. Lương 10-18 triệu. Gửi CV về hr@alphasoft.vn."
+    ),
+    "fee": (
+        "Tuyển lập trình viên Java (Junior) làm việc tại nhà, thu nhập cao, không cần kinh nghiệm. Ứng viên đặt cọc 500.000đ "
+        "phí hồ sơ để giữ chỗ. Liên hệ Zalo hoặc Telegram để nhận việc ngay, không nêu tên công ty."
+    ),
+    "cloud": (
+        "Beta Cloud tuyển DevOps Engineer (Mid), nhánh Cloud. Yêu cầu: 3 năm kinh nghiệm AWS, Kubernetes, Docker, Terraform, "
+        "Linux, CI/CD; ưu tiên có Pulumi. Lương thỏa thuận theo năng lực. Gửi CV về hr@betacloud.vn."
+    ),
+}
+# Câu trả lời giả của model cho tin "fee": mọi trích dẫn có thật trong chữ, nên máy chủ giữ kênh, trích dẫn và phí.
+FR22_MODEL_REPLY = {
+    "kind": "posting", "role": "backend", "branch": "none", "level": "junior", "title_level": "junior",
+    "skills": [{"code": "java", "mentions": 1}], "unrecognised": [], "years_min": -1, "salary_min": -1, "salary_max": -1,
+    "salary_currency": "none", "salary_period": "none", "salary_non_numeric": False, "company_named": False,
+    "duties_described": False, "contacts": ["zalo", "telegram"],
+    "contact_quotes": [{"channel": "zalo", "quote": "Liên hệ Zalo hoặc Telegram"}], "fee_mentions": ["đặt cọc 500.000đ phí hồ sơ"],
+}
+FR22_CHECK_PARAMS = {
+    "role": "backend", "level": "junior", "skills": "java,sql,spring_boot,git,docker,mysql,kafka,linux",
+    "have": "java,sql,spring_boot,git,docker,mysql", "years_min": "1", "salary_min": "10000000", "salary_max": "18000000",
+    "salary_currency": "vnd", "salary_period": "month", "company_named": "false", "contacts": "zalo,telegram", "fees": "1",
+    "duties_described": "false", "title_level": "junior",
+}
+FR22_SIGNALS_PROBE = r"""
+import dataclasses, json, random, sys
+from collections.abc import Mapping
+from fastapi.testclient import TestClient
+import haido_api.fake_market as fake_market
+from haido_api.main import app
+from haido_api.market_overview import build_market_overview
+from haido_api.posting_read import FakePostingReader, ModelPostingReader
+from haido_core.config import load_rules
+from haido_core.extract.gate import ExtractGateConfig
+
+fx = json.load(sys.stdin)
+cfg = ExtractGateConfig(model="gate-model", prompt_version="gate", config_version="gate", api_key="gate-not-a-key")
+client = TestClient(app)
+
+def read_fake(key):
+    return FakePostingReader().read(fx["texts"][key]).data.model_dump(mode="json")
+
+def read_model(reply):
+    raw = json.dumps(reply, ensure_ascii=False)
+    return ModelPostingReader(config=cfg, llm_caller=lambda s, u: raw).read(fx["texts"]["fee"]).data.model_dump(mode="json")
+
+def check(params):
+    resp = client.get("/api/v1/posting-check", params=params)
+    if resp.status_code != 200:
+        raise RuntimeError("posting-check returned %d" % resp.status_code)
+    return resp.json()["data"]
+
+seen = []
+real_build = fake_market.build_market_overview
+def spy(counts, rules):
+    seen.append(counts)
+    return real_build(counts, rules)
+fake_market.build_market_overview = spy
+
+def overview():
+    return fake_market.FakeMarket().market_overview().data.model_dump(mode="json")
+
+cases = {
+    "posting_read_backend": lambda: read_fake("backend"),
+    "posting_read_fee": lambda: read_fake("fee"),
+    "posting_read_cloud": lambda: read_fake("cloud"),
+    "posting_read_model": lambda: read_model(fx["reply"]),
+    "posting_check": lambda: check(fx["params"]),
+    "market_overview": overview,
+}
+out = {"base": {k: f() for k, f in cases.items()}, "again": {k: f() for k, f in cases.items()}, "reordered": {}}
+
+def reorder(value, rng):
+    if isinstance(value, Mapping):
+        items = list(value.items())
+        rng.shuffle(items)
+        return {k: reorder(v, rng) for k, v in items}
+    if isinstance(value, tuple):
+        return tuple(reorder(v, rng) for v in value)
+    return value
+
+def csv_shuffled(value, rng):
+    items = value.split(",")
+    rng.shuffle(items)
+    return ",".join(items)
+
+checks, replies, overviews = [], [], []
+counts = seen[0]
+rules = load_rules()
+for seed in range(fx["shuffles"]):
+    rng = random.Random(seed)
+    params = dict(fx["params"])
+    params["skills"] = csv_shuffled(params["skills"], rng)
+    params["have"] = csv_shuffled(params["have"], rng)
+    checks.append(check(params))
+    replies.append(read_model(reorder(fx["reply"], rng)))
+    fields = {f.name: reorder(getattr(counts, f.name), rng) for f in dataclasses.fields(counts)}
+    overviews.append(real_build(dataclasses.replace(counts, **fields), rules)[0].model_dump(mode="json"))
+out["reordered"] = {"posting_check": checks, "posting_read_model": replies, "market_overview": overviews}
+print(json.dumps(out, sort_keys=True, ensure_ascii=False))
+"""
+
+
+def _fr22_signals_probe(hash_seed: str) -> tuple[dict | None, str]:
+    env = dict(os.environ)
+    env["PYTHONHASHSEED"] = hash_seed
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONPATH"] = str(ROOT)
+    # Cổng luôn đo nguồn giả tất định: không để biến môi trường của máy chạy đổi nguồn đọc hay nguồn số liệu.
+    for name in [k for k in env if k.startswith("HAIDO_MARKET_SOURCE") or k == "HAIDO_POSTING_READER"]:
+        del env[name]
+    payload = json.dumps({
+        "texts": FR22_SIGNAL_TEXTS, "reply": FR22_MODEL_REPLY, "params": FR22_CHECK_PARAMS, "shuffles": FR22_SIGNAL_SHUFFLES,
+    })
+    try:
+        done = subprocess.run(
+            [sys.executable, "-c", FR22_SIGNALS_PROBE], input=payload, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", env=env, cwd=str(ROOT), timeout=120, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return None, "PYTHONHASHSEED=%s: signals probe timed out" % hash_seed
+    if done.returncode != 0:
+        tail = ((done.stderr or "").strip().splitlines() or ["no stderr"])[-1]
+        return None, "PYTHONHASHSEED=%s: signals probe crashed: %s" % (hash_seed, tail[:160])
+    try:
+        return json.loads(done.stdout or ""), ""
+    except ValueError:
+        return None, "PYTHONHASHSEED=%s: signals probe printed unreadable output" % hash_seed
+
+
+FR22_SIGNAL_SHUFFLES = 5
+
+
+def _fr22_signals_hits() -> list[str]:
+    hits: list[str] = []
+    if not (ROOT / FR22_WEB_TEST).is_file():
+        hits.append("%s missing: web insight sentences are not checked" % FR22_WEB_TEST)
+    runs: dict[str, dict] = {}
+    for seed in ("0", "1"):
+        result, problem = _fr22_signals_probe(seed)
+        if result is None:
+            hits.append(problem)
+        else:
+            runs[seed] = result
+    for seed, result in runs.items():
+        base, again = result.get("base") or {}, result.get("again") or {}
+        for name in FR22_SIGNAL_CASES:
+            if name not in base or base.get(name) in (None, {}, []):
+                hits.append("PYTHONHASHSEED=%s: %s missing from the signals probe" % (seed, name))
+            elif again.get(name) != base[name]:
+                hits.append("PYTHONHASHSEED=%s: %s gave a different result on the same input" % (seed, name))
+        for name, variants in sorted((result.get("reordered") or {}).items()):
+            bad = sum(1 for other in variants if other != base.get(name))
+            if bad or not variants:
+                hits.append("PYTHONHASHSEED=%s: %s: %d of %d reordered inputs gave a different result" % (seed, name, bad, len(variants)))
+    if len(runs) == 2:
+        for name in FR22_SIGNAL_CASES:
+            if runs["0"].get("base", {}).get(name) != runs["1"].get("base", {}).get(name):
+                hits.append("%s differs between PYTHONHASHSEED=0 and PYTHONHASHSEED=1" % name)
+    return hits
+
+
+@gate("FR-22", "Determinism: order, match, signals, insights")
 def gate_fr22_tat_dinh():
     path_order_file = ROOT / "haido_core" / "domain" / "path_order.py"
     if not path_order_file.is_file():
@@ -707,19 +883,20 @@ def gate_fr22_tat_dinh():
     match_checked = (ROOT / "haido_api" / "posting_match.py").is_file()
     if match_checked:
         hits.extend(_fr22_match_hits())
+    # AC2 của #139 xong (2026-12-08): tín hiệu và câu nhận định nằm trong cổng, sổ hoãn không còn mục FR-22.
+    signals_checked = all((ROOT / "haido_api" / name).is_file() for name in ("posting_read.py", "market_overview.py"))
+    if signals_checked:
+        hits.extend(_fr22_signals_hits())
     if hits:
-        return FAIL, "order_path or build_match is not deterministic or not in FR-22 order", hits
+        return FAIL, "order_path, build_match, signals or insight sentences are not deterministic or not in FR-22 order", hits
 
-    # AC2 của #139: mức khớp (build_match) đã nằm trong cổng này; tín hiệu và câu Insights còn hoãn tới hạn của mục FR-22 (2026-12-13).
-    # Câu nhắc bắt đầu bằng DEFERRED_NOTE để `main()` in nó ra cả khi cổng PASS.
-    failure, issue, due = _deferral("FR-22")
-    if failure is not None:
-        return failure
     checked = "expected order, %d shuffles, PYTHONHASHSEED 0/1, batch" % FR22_SHUFFLES
     if match_checked:
         checked += ", match level (build_match twice and reordered)"
-    return PASS, "order check passed (%s); %s: signals, insight sentences until %s (%s)" % (
-        checked, DEFERRED_NOTE, due, issue), []
+    if signals_checked:
+        checked += ", signals and insight sentences (%d cases twice, %d reorderings, web: %s)" % (
+            len(FR22_SIGNAL_CASES), FR22_SIGNAL_SHUFFLES, FR22_WEB_TEST)
+    return PASS, "order check passed (%s)" % checked, []
 
 
 # ---------------------------------------------------------------- AD-11
