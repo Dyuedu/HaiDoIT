@@ -85,3 +85,5 @@
 
 - Phần chung (hình, kind `work_model_share`, mã ô, web, tài liệu) nằm ở `specs/180-chi-tiet-thanh-pho/`.
 - Snapshot trước migration 0011 không có số kiểu làm việc: `not_measured`, không đoán.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

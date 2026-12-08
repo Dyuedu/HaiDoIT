@@ -86,3 +86,7 @@ RED (chạy thật 2026-12-07): 20 errors (toàn bộ file mới `tests/core/tes
 GREEN: bốn file trên xanh; toàn bộ: `uv run pytest -q tests/api` 1461 passed, `--ignore=tests/api` 1616 passed; số liệu đầy đủ ở `specs/371-noi-dung-lo-trinh/tdd.md`.
 
 > Đợt 2026-12-08 (#118): #118 sửa các file mà issue này từng đụng (theo plan, tasks hoặc `git log`): `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/level-ladder`); `docs/api/openapi.json` (thêm route và schema `level-ladder`); `tests/api/test_ad17_routes.py` (thêm `/api/v1/level-ladder` vào danh sách route và yêu cầu AD-17). Hành vi và AC của issue này không đổi; test riêng của issue này không đổi nên không có RED riêng. Danh sách file và task không đổi. Số liệu ở `specs/118-bac-thang-cap-bac/tdd.md`.
+
+## Đợt 2026-12-08 (#326, #211)
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi. Test riêng của issue này không đổi nên không có RED riêng; GREEN trong lần chạy toàn bộ ở `specs/326-toan-canh-thi-truong/tdd.md`.

@@ -122,3 +122,7 @@ Không dựng lại được: RED của web (cây làm việc) vẫn chỉ là l
 - `tests/api`: **1609 passed**. `tests/steps tests/db tests/tools tests/domain`: **1180 passed** (571 s). Phần còn lại (bỏ năm thư mục): **464 passed**.
 - Web: `npx vitest run`: **766 passed** (60 file); `npx tsc --noEmit` sạch; `npm run lint` sạch; `npm run build` ra route `/bac-thang-cap-bac`; `web/tsconfig.tsbuildinfo` không đổi.
 - `uv run ruff check haido_api haido_core tests`: All checks passed. `tools/gates/check_gates.py`: 10 gates, 10 pass. `docs/api/openapi.json` không đổi (không đổi schema hay docstring route).
+
+## Đợt 2026-12-08 (#326, #211)
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi. Test riêng của issue này không đổi nên không có RED riêng; GREEN trong lần chạy toàn bộ ở `specs/326-toan-canh-thi-truong/tdd.md`.

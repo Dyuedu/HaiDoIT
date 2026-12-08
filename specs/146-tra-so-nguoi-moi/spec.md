@@ -56,3 +56,5 @@
 ## Assumptions
 
 - Hình response không đổi so với #144; `docs/api/openapi.json` không cần sinh lại.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

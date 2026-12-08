@@ -173,7 +173,7 @@ function Overview({ view }: { view: OverviewView }) {
           <DataTable
             caption="Số tin theo số năm kinh nghiệm"
             head={["Số năm tối thiểu", "Số tin", "Tỷ trọng"]}
-            rows={view.years.map((y) => [y.label, y.countText, y.percent])}
+            rows={view.years.map((y) => [y.label, y.countText, y.note ? `${y.percent} (${y.note})` : y.percent])}
             numeric={[1, 2]}
           />
         </section>
@@ -209,7 +209,12 @@ function Overview({ view }: { view: OverviewView }) {
         <DataTable
           caption="Hà Nội và TP.HCM theo vai trò"
           head={["Vai trò", "Hà Nội", "TP.HCM", "Số tin của vai trò"]}
-          rows={view.butterfly.map((b) => [b.label, b.hn.percent, b.hcm.percent, b.totalText])}
+          rows={view.butterfly.map((b) => [
+            b.note ? `${b.label} (${b.note})` : b.label,
+            b.hn.note ? `${b.hn.percent} (${b.hn.note})` : b.hn.percent,
+            b.hcm.note ? `${b.hcm.percent} (${b.hcm.note})` : b.hcm.percent,
+            b.totalText,
+          ])}
           numeric={[1, 2, 3]}
         />
       </section>

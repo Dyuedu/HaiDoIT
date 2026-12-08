@@ -57,3 +57,5 @@
 - Cấp không có ô: soi tin dùng đúng ô và nhãn quay về của `skill-rates` (`CellSelector`), giống màn hồ sơ kỹ năng. Bản giả vẫn dùng câu "Chưa có số riêng cho … ở cấp bậc này…". Câu chữ của hai nguồn khác nhau, nhưng ô và số giống nhau.
 - Kỹ năng của tin nằm dưới θ_common trong ô vẫn ở nhóm `specific`, với **tỷ lệ thật của ô** (`raw_rates`), không phải 0. Chỉ kỹ năng không có dòng nào trong ô mới là 0.
 - Giới hạn đã biết: nếu mọi dòng của ô đủ mẫu đều dưới θ_common thì `rows` rỗng, và trạng thái là `not_enough_data`. Trường hợp này gần như không xảy ra, vì ô đủ mẫu luôn có kỹ năng vượt θ_common. Không sửa trong đợt này.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

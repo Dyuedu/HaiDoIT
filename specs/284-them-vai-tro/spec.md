@@ -93,3 +93,5 @@
 
 - **SC-001**: Trên snapshot 12/11 của bản sao local, `other` chỉ còn tin chức danh chung (dưới 10% tin IT).
 - **SC-002**: Mọi test, lint, build của Python và web xanh; trang Bản đồ ở 360px không cuộn ngang.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

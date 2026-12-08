@@ -132,3 +132,5 @@ Production phải thấy 404 `unknown_cell` (chưa có số thật) thay vì s�
 - US-A4 không có mã FR riêng trong PRD; số tỷ lệ kỹ năng theo ô là FR-9, nên test mang mã FR-9 và AD-17.
 - Mã kỹ năng giả `python`, `figma`, `abap`, `sap`, `machine_learning` có trong `haido_core/vocab/skills_seed.json` (`seed-2026-11-11`).
 - Số nhắc giả không đại diện thị trường thật; chỉ cần nhất quán (số nhắc / `skill_count`) và đủ trường hợp.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

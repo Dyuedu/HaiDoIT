@@ -149,3 +149,5 @@ Người làm #233–#237 (kết quả khớp), #240–#243 (so thị trường)
 
 - AC của #230: kết quả giả có mục khớp kỹ năng và hai mục rỗng cho so thị trường và cảnh báo, và hình `ready` của hai mục đó mang được #231–#247 mà chỉ thêm.
 - Mọi scenario trên có test và xanh; `uv run pytest -q`, `ruff`, `check_gates`, `vitest`, `tsc`, `eslint` đều xanh.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

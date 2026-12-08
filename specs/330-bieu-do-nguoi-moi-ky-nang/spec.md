@@ -31,3 +31,5 @@
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: `npx vitest run` xanh; lint, `tsc --noEmit` sạch.
+
+Đợt 2026-12-08 (#326, #211): sửa `web/lib/market-overview-view.ts` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

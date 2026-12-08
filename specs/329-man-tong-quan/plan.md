@@ -24,3 +24,7 @@ Client và bộ kiểm hợp đồng cho `market-overview`, view builder chỉ t
 
 - `web/app/insights/page.tsx`: #147, #169 (thêm một mục ở đầu, hai mục cũ giữ nguyên).
 - `web/tests/fr37-newcomer-list.test.tsx`: #147, #148; `web/tests/helpers/skill-roles.ts`: #169, #170.
+
+## Đợt 2026-12-08 (#326)
+
+Sửa `web/lib/market-overview.ts`, `web/lib/market-overview-view.ts`, `web/app/components/insights/overview/charts.tsx`, `web/app/components/insights/overview/market-overview-screen.tsx`, `web/tests/us-a11-ad22-toan-canh.test.tsx`.

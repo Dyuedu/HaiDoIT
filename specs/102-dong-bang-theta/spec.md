@@ -65,3 +65,5 @@ Quyết định đã chốt với người dùng, không mở lại:
 - Ghi tay `UPDATE snapshots SET theta_version = ...` sang một id khác đã có trong sổ đăng ký sẽ đổi nhóm của snapshot đó mà không ai hay: không có khóa ngoại hay ràng buộc check, và không test nào bắt.
 - Sửa một phiên bản cũ trong `config/theta.toml` rồi sửa `PINNED` trong cùng commit thì test vẫn xanh. Test ghim chỉ làm thay đổi hiện trong diff; người review phải từ chối commit đó.
 - Không test nào bắt việc quên đổi `theta_version` (vẫn chạy bằng phiên bản cũ) hay quên tăng `config_version` khi thêm phiên bản. Test ghim bắt phiên bản đã ghim bị sửa, bị xóa hay bị bỏ khỏi `PINNED`; test tài liệu bắt `docs/data/theta.md` thiếu một phiên bản. Chi tiết ở `docs/data/theta.md`.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `web/tests/fixtures/market-overview.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

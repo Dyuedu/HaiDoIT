@@ -89,3 +89,5 @@ Web lấy được danh sách kỹ năng song ngữ qua `GET /api/v1/skills` đ�
 ## Cập nhật sau merge (2026-11-27): bổ sung khóa `haido:theme`
 
 - `HAIDO_KEYS` bổ sung khóa thứ tư `theme: "haido:theme"` cho chế độ Sáng/Tối toàn hệ thống; `clearHaidoData()` vẫn xóa theo tiền tố `haido:` và dọn kèm cookie `haido_theme`. Chi tiết: [specs/ui-theme-mode/spec.md](../ui-theme-mode/spec.md).
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

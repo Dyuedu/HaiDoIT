@@ -63,3 +63,5 @@ Người dùng có thể đổi **Cấp bậc** (`level`) ngay trên `/co-van` (
 - **SC-001**: Toàn bộ Python unit tests (`pytest -q -m "not postgres"`), `ruff check .`, và 10 cổng kiến trúc `tools/gates/check_gates.py --require AD-1 AD-17 AD-25 AD-2 AD-7 FR-25/31/47 AD-11 FR-22 FR-24` PASS.
 - **SC-002**: Toàn bộ Web Vitest (`npm run test`), `npx tsc --noEmit`, `npm run lint`, và `npm run build` PASS.
 - **SC-003**: `docs/api/openapi.json` khớp 100% với `app.openapi()` (`test_ad17_routes.py`).
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

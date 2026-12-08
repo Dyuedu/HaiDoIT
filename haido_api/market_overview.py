@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from haido_api.schemas.market import (
     MarketOverviewData,
+    OverviewCityLead,
     OverviewRanking,
     OverviewRole,
     OverviewShare,
@@ -31,6 +32,11 @@ OTHER_PROVINCES = "other_provinces"
 BIG_CITIES_CELL = "big_cities.all"
 OTHER_ROLE = "other"
 UNKNOWN_LEVEL = "unknown"
+EXPERIENCE_OPEN_SHARE = 0.4
+"""Từ tỷ trọng này trở lên (tin không cần kinh nghiệm + tin không ghi số năm), câu nhận định nói kinh nghiệm không phải
+rào cản lớn (#338). Máy chủ so ngưỡng, web chỉ đọc cờ `experience_open` (#326, AD-22)."""
+LEANING_NAMES = 3
+"""Số vai trò tối đa câu nhận định gọi tên cho mỗi thành phố."""
 
 
 @dataclass(frozen=True)
@@ -192,6 +198,9 @@ def build_market_overview(counts: OverviewCounts, rules: RulesConfig) -> tuple[M
         key=lambda r: (-(r.entry_share.value or 0.0), r.role),
     )
 
+    open_n = parts[0] + counts.years_unstated
+    experience_open = None if total < min_sample else _ratio(open_n, total) >= EXPERIENCE_OPEN_SHARE
+
     data = MarketOverviewData(
         total_cell_id=total_id,
         entry_cell_id=entry_id,
@@ -206,5 +215,29 @@ def build_market_overview(counts: OverviewCounts, rules: RulesConfig) -> tuple[M
         roles_by_level=[OverviewRanking(level=lv, roles=ranked(lv)) for lv in levels],
         roles_by_entry_share=[r.role for r in entry_ranked],
         years=years,
+        experience_open=experience_open,
+        city_lead=_city_lead(places, rows, cells),
     )
     return data, cells
+
+
+def _city_lead(places: Sequence[OverviewShare], rows: Sequence[OverviewRole], cells: Mapping[str, CellMeta]) -> OverviewCityLead | None:
+    """Thành phố có nhiều tin hơn trong hai thành phố lớn, và vai trò nghiêng về mỗi bên (so số tin của vai trò ở hai
+    nơi, cùng mẫu số nên tương đương so tỷ trọng). Vai trò `other` và vai trò có tỷ trọng không ở mức `shown` không
+    được gọi tên."""
+    by_code = {p.code: p.share for p in places}
+    hn, hcm = (by_code[c] for c in BIG_CITIES)
+    if hn.value is None or hcm.value is None or hn.value == hcm.value:
+        return None
+    more, less = BIG_CITIES if hn.value > hcm.value else BIG_CITIES[::-1]
+
+    def city_n(role: OverviewRole, city: str) -> int:
+        return cells[f"{city}.{role.role}"].n
+
+    named = [r for r in rows if r.role != OTHER_ROLE and r.share.display is DisplayState.SHOWN]
+    return OverviewCityLead(
+        more=more,
+        less=less,
+        roles_leaning_more=[r.role for r in named if city_n(r, more) > city_n(r, less)][:LEANING_NAMES],
+        roles_leaning_less=[r.role for r in named if city_n(r, less) > city_n(r, more)][:LEANING_NAMES],
+    )

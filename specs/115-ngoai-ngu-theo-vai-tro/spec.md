@@ -93,3 +93,5 @@ Sinh viên chọn một vai trò ở màn "Hồ sơ kỹ năng" và muốn biế
 | #115 AC3, #178 AC2 | `test_ad17_gh175_duoi_30_tra_not_enough_data`, web `ad22 gh178: dưới 30 chỉ có 'Chưa đủ dữ liệu (20/30)'` |
 | #175 AC2 | `test_ad17_gh175_moi_phan_tram_la_stat_cung_o_va_display_theo_cho_mau` và fixture web khớp API giả |
 | #178 AC1 | web `ad22 gh178: đủ mẫu thì mỗi ngôn ngữ có ba mức...` |
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json`, `haido_api/schemas/market.py` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

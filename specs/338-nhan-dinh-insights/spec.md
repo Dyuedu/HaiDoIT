@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: Draft
+**Status**: Implemented. Đợt 2026-12-08 (#326, AD-22): câu về kinh nghiệm và câu về Hà Nội / TP.HCM đọc cờ máy chủ (`experience_open`, `city_lead`) thay vì tự chia và tự so trên trình duyệt; scenario 2–4 và FR-001 sửa theo.
 
 **Input**: GitHub issue [#338](https://github.com/Dyuedu/HaiDoIT/issues/338) — Add interpretive commentary to the Insights page.
 
@@ -25,9 +25,9 @@ Sinh viên mở Insights, đọc các câu takeaway và thấy không chỉ "vai
 **Acceptance Scenarios**:
 
 1. **Given** data có `roles_by_entry_share` ≥ 2 vai trò, **When** buildMarketOverviewView chạy, **Then** `takeaways` có câu gợi ý vai trò phù hợp cho người chưa chọn hướng.
-2. **Given** data có nhóm năm kinh nghiệm "0" và "none" chiếm tỷ trọng lớn (≥ 40% tổng), **When** buildMarketOverviewView chạy, **Then** `takeaways` có câu khuyến khích rằng kinh nghiệm không phải rào cản.
-3. **Given** data có nhóm năm kinh nghiệm "0" và "none" chiếm tỷ trọng nhỏ (< 40% tổng), **When** buildMarketOverviewView chạy, **Then** `takeaways` có câu lưu ý rằng phần lớn tin yêu cầu kinh nghiệm.
-4. **Given** Hà Nội và TP.HCM chênh lệch, **When** buildMarketOverviewView chạy, **Then** `takeaways` có câu gợi ý cho sinh viên theo vùng miền (ví dụ: "Sinh viên miền Bắc nên lưu ý [role] — Hà Nội có lợi thế").
+2. **Given** máy chủ gửi `experience_open = true` (máy chủ đã so "0" + "none" ≥ 40% tổng), **When** buildMarketOverviewView chạy, **Then** `takeaways` có câu khuyến khích rằng kinh nghiệm không phải rào cản.
+3. **Given** máy chủ gửi `experience_open = false`, **When** buildMarketOverviewView chạy, **Then** `takeaways` có câu lưu ý rằng phần lớn tin yêu cầu kinh nghiệm; `null` thì không có câu nào về kinh nghiệm.
+4. **Given** máy chủ gửi `city_lead` có `roles_leaning_more`, **When** buildMarketOverviewView chạy, **Then** `takeaways` có câu gợi ý cho sinh viên miền của thành phố `more` (ví dụ: "Sinh viên ở miền Nam nên lưu ý Backend — TP.HCM có lợi thế hơn ở những vai trò này"); `city_lead = null` thì không có câu nào về hai thành phố.
 
 ---
 
@@ -71,7 +71,7 @@ Sinh viên chọn một kỹ năng (ví dụ Python) và đọc một câu ngắ
 
 ### Functional Requirements
 
-- **FR-001**: Nhận định phải sinh từ data đã có trong `MarketOverviewEnvelope`, `NewcomerRolesEnvelope`, `SkillRolesEnvelope` — không gọi thêm API.
+- **FR-001**: Nhận định phải sinh từ data đã có trong `MarketOverviewEnvelope`, `NewcomerRolesEnvelope`, `SkillRolesEnvelope` — không gọi thêm API. Phép so ngưỡng và so hai thành phố do máy chủ làm, gửi trong cùng response `market-overview` (#326, AD-22).
 - **FR-002**: Mỗi câu nhận định phải tuân thủ DEC-6: không chứa con số.
 - **FR-003**: Nhận định phải có guard condition — chỉ hiện khi đủ dữ liệu để khẳng định.
 - **FR-004**: Nhận định hiển thị đúng trên 360 px phone.

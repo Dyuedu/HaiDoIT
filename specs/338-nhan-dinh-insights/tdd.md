@@ -47,3 +47,10 @@ Sửa:
 - `web/app/components/insights/skill-roles-screen.tsx`: hiển thị `insight` mới
 
 Ghi chú: vitest 5.0.5 có bug với pool mặc định (`forks`) + `afterEach` trong setup.ts; dùng `--pool vmThreads` để tránh.
+
+## Đợt 2026-12-08 (#326)
+
+Lý do sửa: kiểm lại #326 thấy câu nhận định tự chia `(0 năm + không ghi) / tổng` và tự so tỷ trọng Hà Nội / TP.HCM trên trình duyệt, trái AD-22. Máy chủ giờ gửi `experience_open` và `city_lead`.
+
+- RED: `npx vitest run tests/fr338-market-overview-takeaways.test.tsx` → 5 failed, 2 passed (5 test mới đọc cờ máy chủ; câu vẫn tự tính).
+- GREEN: 7 passed. Chi tiết ở `specs/326-toan-canh-thi-truong/tdd.md`.

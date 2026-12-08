@@ -48,3 +48,5 @@ Model viết `blurb` và `advisor_summary` (giữ Hướng B). Quyết định �
 ### Kịch bản 4 - Test chặn gọi provider ngoài gate (AC5)
 
 1. **Given** một file trong `haido_core/` hoặc `haido_api/` (trừ `gate.py`) import `anthropic`, `openai`, `google.generativeai`, `google.genai`, `mistralai`, `cohere`, hoặc chứa `api.anthropic.com`, `api.openai.com`, `generativelanguage.googleapis.com`, `/v1/messages`, **Then** test đỏ. `scraper/` (trích xuất hằng đêm theo lô) ngoài phạm vi AC này.
+
+Đợt 2026-12-08 (#326, #211): sửa `docs/api/openapi.json` — chỉ thêm `experience_open`, `city_lead` vào `market-overview` (sinh lại tài liệu/fixture). Hành vi và AC của issue này không đổi.

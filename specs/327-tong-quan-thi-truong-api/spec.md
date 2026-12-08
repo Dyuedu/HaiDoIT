@@ -45,3 +45,5 @@ Mockup Insights (2026-11-19) cần tỷ trọng theo cấp bậc, vai trò, nơi
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: `uv run pytest -q` xanh; `docs/api/openapi.json` sinh lại khớp code.
+
+Đợt 2026-12-08 (#326): response thêm `data.experience_open` và `data.city_lead` (máy chủ so ngưỡng 40% và so Hà Nội / TP.HCM cho câu nhận định). Các trường cũ và AC của issue này không đổi.

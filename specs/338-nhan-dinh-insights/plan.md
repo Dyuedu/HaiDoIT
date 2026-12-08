@@ -48,3 +48,7 @@ web/tests/
 ## Complexity Tracking
 
 Không có vi phạm.
+
+## Đợt 2026-12-08 (#326)
+
+`web/lib/market-overview-view.ts` đọc `experience_open`, `city_lead` của máy chủ; thêm `haido_api/market_overview.py`, `haido_api/schemas/market.py` vào danh sách file liên quan.

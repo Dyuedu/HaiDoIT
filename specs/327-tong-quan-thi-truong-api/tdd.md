@@ -94,3 +94,10 @@ Lý do sửa: #117 sửa file mà issue này từng đụng (file mã/tài liệ
 ## Đợt 2026-12-08 (#118)
 
 Lý do sửa: #118 sửa file mà issue này từng đụng: `docs/api/envelope-meta.md` (thêm mục `GET /api/v1/level-ladder`); `docs/api/openapi.json` (thêm route và schema `level-ladder`); `haido_api/fake_market.py` (thêm `level_ladder` của bản giả); `haido_api/fixtures/fake_market.json` (thêm khóa `level_ladder`); `haido_api/market_source.py` (thêm phương thức `level_ladder` vào giao diện); `haido_api/routes/market.py` (thêm route `/level-ladder`); `haido_api/schemas/market.py` (thêm schema `LevelLadderData` và `RISE_LIMIT`); `haido_api/stat_market.py` (thêm `level_ladder` và ba hàm đọc `_ladder_*`, đọc `stat_cells` và `stat_skill_rates`); `tests/api/test_ad17_routes.py` (thêm `/api/v1/level-ladder` vào danh sách route và yêu cầu AD-17). Hành vi và AC của issue này không đổi; test riêng của issue này không đổi nên không có RED riêng. GREEN: các test của issue này xanh trong lần chạy toàn bộ cuối đợt (số liệu ở `specs/118-bac-thang-cap-bac/tdd.md`).
+
+## Đợt 2026-12-08 (#326)
+
+Lý do sửa: #326 thêm hai trường vào `MarketOverviewData` (`haido_api/market_overview.py`, `haido_api/schemas/market.py`); sinh lại `docs/api/openapi.json` và `web/tests/fixtures/market-overview.json`.
+
+- RED: `uv run pytest -q tests/api/test_ad22_market_overview.py` → 4 failed, 10 passed (AttributeError: chưa có `city_lead`, `experience_open`).
+- GREEN: `uv run pytest -q tests/api/test_ad22_market_overview.py tests/api/test_ad17_routes.py` → 129 passed.

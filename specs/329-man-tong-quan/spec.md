@@ -48,3 +48,5 @@ Trang Insights hiện chỉ có hai danh sách chữ. Mockup ngày 2026-11-19 (s
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: `npx vitest run` xanh; `npm run lint`, `tsc --noEmit` sạch.
+
+Đợt 2026-12-08 (#326): bốn chỉ số đều ghi ngày snapshot; cột `null_data` ghi số tin; biểu đồ hai phía giữ vai trò dưới ngưỡng (mờ, ghi số tin) và ghi số tin cho bên dưới ngưỡng; câu nhận định đọc `experience_open`, `city_lead` của máy chủ. Chi tiết ở `specs/326-toan-canh-thi-truong/`.

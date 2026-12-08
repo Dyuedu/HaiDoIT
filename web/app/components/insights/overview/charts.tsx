@@ -82,21 +82,28 @@ export function ButterflyChart({ rows }: { rows: ButterflyRow[] }) {
         {rows.map((row) => (
           <li
             key={row.key}
-            className="grid min-h-8 grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)] items-center sm:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)]"
+            className={`grid min-h-8 grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)] items-center sm:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)] ${row.dim ? "opacity-55" : ""}`}
           >
             <span className="flex items-center justify-end gap-2">
-              <span className="font-mono text-footer text-text">{row.hn.percent}</span>
+              <span className="font-mono text-footer text-text">
+                {row.hn.percent}
+                {row.hn.note ? <span className="block text-text-muted">{row.hn.note}</span> : null}
+              </span>
               <span aria-hidden="true" className={`h-3 rounded-sm ${row.hn.dim ? "opacity-55" : ""}`} style={{ width: `${(row.hn.value * 80).toFixed(2)}%`, background: PLACE_COLORS.hn }} />
             </span>
             <span className="truncate px-2 text-center text-caption text-text-secondary">
               {row.label}
+              {row.note ? <span className="block whitespace-normal text-footer text-text-muted">{row.note}</span> : null}
               <span className="sr-only">
                 : Hà Nội {row.hn.percent}, TP.HCM {row.hcm.percent}, trên {row.totalText} tin
               </span>
             </span>
             <span className="flex items-center gap-2">
               <span aria-hidden="true" className={`h-3 rounded-sm ${row.hcm.dim ? "opacity-55" : ""}`} style={{ width: `${(row.hcm.value * 80).toFixed(2)}%`, background: PLACE_COLORS.hcm }} />
-              <span className="font-mono text-footer text-text">{row.hcm.percent}</span>
+              <span className="font-mono text-footer text-text">
+                {row.hcm.percent}
+                {row.hcm.note ? <span className="block text-text-muted">{row.hcm.note}</span> : null}
+              </span>
             </span>
           </li>
         ))}
