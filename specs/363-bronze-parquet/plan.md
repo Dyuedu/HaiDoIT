@@ -19,7 +19,7 @@ Module mới `scraper/bronze.py`: đọc `data/redacted/*.jsonl` và `data/seen/
 ## Project Structure
 
 ```text
-scraper/bronze.py                       # mới
+scraper/bronze.py                       # mới; #384 đổi cách chọn dòng mới
 scraper/pipeline.py                     # action bronze
 scraper/requirements-vps.txt            # pyarrow
 scraper/tests/test_bronze.py            # mới

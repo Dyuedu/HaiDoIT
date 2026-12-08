@@ -4,20 +4,20 @@
 
 **Created**: 2026-12-04
 
-**Status**: Implemented, chờ merge. Chạy thật trên VPS sau khi #362 deploy.
+**Status**: Implemented và chạy trên VPS từ 04/12. Sửa 2026-12-08 bởi #384: chọn dòng mới theo hash nội dung thay vì watermark đếm dòng.
 
 **Input**: GitHub issue [#363](https://github.com/Dyuedu/HaiDoIT/issues/363) — Write each source's redacted postings to the lake as daily bronze Parquet. Một phần của [DEC-13 #361](https://github.com/Dyuedu/HaiDoIT/issues/361). Cần #362. Phục vụ #364 (replay).
 
 ## Bối cảnh
 
-Crawler ghi nối thêm vào `data/raw/<nguồn>.jsonl` (`write_jsonl` mở file ở chế độ `"a"`). File không chia theo ngày, và dòng không có thời điểm lấy về. `redact.py` mỗi lượt ghi lại toàn bộ `data/redacted/<nguồn>.jsonl` từ raw, giữ nguyên thứ tự dòng. Danh sách tin thấy trong ngày nằm ở `data/seen/<snapshot>/<nguồn>.json`, và `job_observations` được dựng từ file này. Muốn replay một ngày (#364) thì cần cả hai thứ.
+Crawler ghi nối thêm vào `data/raw/<nguồn>.jsonl` (`write_jsonl` mở file ở chế độ `"a"`). Sửa 2026-12-08 (#384): giả định này sai với Zalo, VietnamWorks (ghi lại cả file) và TopCV (dựng lại từ SQLite). File không chia theo ngày, và dòng không có thời điểm lấy về. `redact.py` mỗi lượt ghi lại toàn bộ `data/redacted/<nguồn>.jsonl` từ raw, giữ nguyên thứ tự dòng. Danh sách tin thấy trong ngày nằm ở `data/seen/<snapshot>/<nguồn>.json`, và `job_observations` được dựng từ file này. Muốn replay một ngày (#364) thì cần cả hai thứ.
 
 ## Thiết kế
 
 - `bronze/postings/source=<nguồn>/snapshot_id=<YYYY-MM-DD>/part-<k>.parquet`. Cột: `line_no` (vị trí dòng trong file redacted, đếm từ 0), `job_url`, `ingested_at` (UTC, lúc ghi lên lake), `payload` (nguyên dòng JSON đã redact).
 - `bronze/listings/source=<nguồn>/snapshot_id=<YYYY-MM-DD>/part-<k>.parquet`. Một dòng mỗi part: `listing_complete`, `unresolved`, `error`, `job_urls` (list), `ingested_at`.
 - `source` và `snapshot_id` nằm trong đường dẫn kiểu hive, không lặp trong file. DuckDB và pyarrow đọc chúng ra thành cột.
-- **Watermark** của một nguồn là tổng số dòng các part postings của nguồn đó (đọc từ footer Parquet). Lượt sau chỉ ghi các dòng redacted từ watermark trở đi. Không có file trạng thái riêng: lake là nguồn sự thật.
+- ~~**Watermark** là tổng số dòng các part postings của nguồn.~~ Từ #384: dòng mới là dòng có SHA-256 nội dung chưa có trong `payload` đã lưu của nguồn, bất kể vị trí. Không có file trạng thái riêng: lake là nguồn sự thật.
 - Ghi xong không sửa: mỗi lần có dữ liệu mới là một `part-<k>` mới; không ghi đè, không xóa. Key của pipeline cũng không có quyền xóa (#362).
 
 Khác thân issue: issue ghi `bronze/<source>/snapshot=...` với cột `source`, `snapshot_id`. Bản này tách `postings` và `listings`, và đưa `source`, `snapshot_id` vào đường dẫn. Thân issue đã sửa cho khớp.
@@ -36,7 +36,7 @@ Khác thân issue: issue ghi `bronze/<source>/snapshot=...` với cột `source`
 2. **Given** nguồn đó có thêm 2 dòng, **When** chạy bronze cho snapshot S+1, **Then** file mới chỉ có 2 dòng, `line_no` 5–6. (AC 1)
 3. **Given** bronze đã chạy cho S, **When** chạy lại mà không có dòng mới, **Then** không ghi file nào và báo `up_to_date`. (AC 2)
 4. **Given** có thêm dòng trong cùng ngày S (chạy tay lần hai), **When** chạy bronze, **Then** ghi `part-1`, không ghi đè `part-0`. (AC 2)
-5. **Given** file redacted ít dòng hơn watermark (raw bị xóa hay cắt), **When** chạy bronze, **Then** không ghi gì cho nguồn đó, báo `truncated`, các nguồn khác vẫn chạy, lệnh thoát 1.
+5. **Given** file redacted bị ghi lại, kể cả ngắn hơn những gì lake đang giữ, **When** chạy bronze, **Then** ghi các dòng có nội dung chưa có, báo số dòng đã có, các nguồn khác vẫn chạy, lệnh thoát 0. (Đổi 2026-12-08 bởi #384; trước đó báo `truncated` và thoát 1, làm mất dữ liệu Zalo và VietnamWorks.)
 6. **Given** seen file của S, **When** chạy bronze, **Then** có `listings/.../snapshot_id=S/part-0.parquet` đúng `listing_complete`, `unresolved`, `error`, `job_urls`; chạy lại mà seen không đổi thì không ghi thêm, seen đổi thì ghi `part-1`.
 7. **Given** chỉ có `data/raw` mà không có `data/redacted`, **When** chạy bronze, **Then** không đọc `data/raw`; lake không nhận gì chưa qua redact. (AC 1, AD-21)
 8. **Given** bronze hỏng (lake tắt hoặc thiếu cấu hình), **When** chạy `daily.sh`, **Then** `job_observations` vẫn có dòng của ngày và `BEAT_ONE` không đổi; log ghi rõ bronze hỏng. (AC 3)

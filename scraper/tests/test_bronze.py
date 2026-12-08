@@ -107,17 +107,83 @@ def test_dong_moi_cung_ngay_thanh_part_1_khong_ghi_de(lake, tmp_path):
     assert pq.read_table(p1).column("line_no").to_pylist() == [3]
 
 
-def test_file_ngan_hon_watermark_thi_khong_ghi(lake, tmp_path):
+def test_file_ghi_lai_ngan_hon_van_ghi_dong_moi(lake, tmp_path):
+    # #384: crawler Zalo/VietnamWorks ghi lại cả file mỗi đêm, file có thể ngắn hơn lake.
     fs, root = lake
     f = tmp_path / "redacted" / "zalo.jsonl"
     write_redacted(f, [job(i) for i in range(5)])
     bronze.export_postings(fs, root, "zalo", f, S1, NOW)
-    write_redacted(f, [job(i) for i in range(2)])
+    lines = write_redacted(f, [job(3), job(10), job(11)])
 
     res = bronze.export_postings(fs, root, "zalo", f, S2, NOW)
 
-    assert res.status == "truncated"
-    assert parts(root, "postings", "zalo", S2) == []
+    assert (res.status, res.rows, res.skipped) == ("written", 2, 1)
+    [part] = parts(root, "postings", "zalo", S2)
+    table = pq.read_table(part)
+    assert table.column("payload").to_pylist() == lines[1:]
+    assert table.column("line_no").to_pylist() == [1, 2]
+
+
+def test_file_cung_so_dong_nhung_noi_dung_moi_van_ghi(lake, tmp_path):
+    # #384: 05–07/12 Zalo giữ 119 dòng nhưng là tin khác, watermark đếm dòng bỏ qua cả ngày.
+    fs, root = lake
+    f = tmp_path / "redacted" / "zalo.jsonl"
+    write_redacted(f, [job(i) for i in range(3)])
+    bronze.export_postings(fs, root, "zalo", f, S1, NOW)
+    write_redacted(f, [job(i) for i in range(3, 6)])
+
+    res = bronze.export_postings(fs, root, "zalo", f, S2, NOW)
+
+    assert (res.status, res.rows, res.skipped) == ("written", 3, 0)
+
+
+def test_file_dung_lai_doi_thu_tu_chi_ghi_dong_chua_co(lake, tmp_path):
+    # #384: TopCV dựng lại file từ SQLite, thứ tự dòng có thể đổi.
+    fs, root = lake
+    f = tmp_path / "redacted" / "topcv.jsonl"
+    write_redacted(f, [job(i, "topcv") for i in range(4)])
+    bronze.export_postings(fs, root, "topcv", f, S1, NOW)
+    lines = write_redacted(f, [job(9, "topcv"), job(2, "topcv"), job(0, "topcv"), job(3, "topcv"), job(1, "topcv")])
+
+    res = bronze.export_postings(fs, root, "topcv", f, S2, NOW)
+
+    assert (res.status, res.rows, res.skipped) == ("written", 1, 4)
+    [part] = parts(root, "postings", "topcv", S2)
+    assert pq.read_table(part).column("payload").to_pylist() == [lines[0]]
+
+
+def test_dong_trung_trong_cung_file_chi_ghi_mot_lan(lake, tmp_path):
+    fs, root = lake
+    f = tmp_path / "redacted" / "zalo.jsonl"
+    write_redacted(f, [job(1), job(1), job(2)])
+
+    res = bronze.export_postings(fs, root, "zalo", f, S1, NOW)
+
+    assert (res.rows, res.skipped) == (2, 1)
+    [part] = parts(root, "postings", "zalo", S1)
+    assert pq.read_table(part).column("line_no").to_pylist() == [0, 2]
+
+
+def test_part_cu_cua_363_van_duoc_tinh_la_da_co(lake, tmp_path):
+    # Part do bản #363 ghi (cùng schema, không có cột hash) không phải ghi lại hay backfill.
+    import pyarrow as pa
+
+    fs, root = lake
+    old = [json.dumps(job(i), ensure_ascii=False) for i in range(2)]
+    d = Path(root) / "bronze" / "postings" / "source=zalo" / f"snapshot_id={S1}"
+    d.mkdir(parents=True)
+    pq.write_table(pa.table({
+        "line_no": [0, 1],
+        "job_url": [job(i)["job_url"] for i in range(2)],
+        "ingested_at": [NOW, NOW],
+        "payload": old,
+    }, schema=bronze.POSTINGS_SCHEMA), d / "part-0.parquet")
+    f = tmp_path / "redacted" / "zalo.jsonl"
+    write_redacted(f, [job(0), job(1), job(2)])
+
+    res = bronze.export_postings(fs, root, "zalo", f, S2, NOW)
+
+    assert (res.rows, res.skipped) == (1, 2)
 
 
 def test_listings_ghi_seen_va_chi_ghi_lai_khi_doi(lake, tmp_path):
@@ -151,25 +217,34 @@ def test_run_chi_doc_redacted_khong_doc_raw_va_nguon_khac_van_chay(lake, tmp_pat
     write_redacted(zalo, [job(i) for i in range(3)])
     write_redacted(tmp_path / "redacted" / "topdev.jsonl", [job(i, "topdev") for i in range(2)])
     bronze.run(fs, root, S1, tmp_path / "redacted", tmp_path / "seen", NOW)
-    write_redacted(zalo, [job(0)])  # zalo bị cắt; topdev có dòng mới
+    write_redacted(zalo, [job(0)])  # zalo ghi lại còn một dòng đã có; topdev có dòng mới
     write_redacted(tmp_path / "redacted" / "topdev.jsonl", [job(i, "topdev") for i in range(3)])
 
     results = bronze.run(fs, root, S2, tmp_path / "redacted", tmp_path / "seen", NOW)
 
     by_source = {(r.dataset, r.source): r.status for r in results}
-    assert by_source == {("postings", "topdev"): "written", ("postings", "zalo"): "truncated"}
+    assert by_source == {("postings", "topdev"): "written", ("postings", "zalo"): "up_to_date"}
     assert not (Path(root) / "bronze" / "postings" / "source=itnavi").exists()
 
 
-def test_main_thoat_1_khi_co_nguon_bi_cat(lake, tmp_path, monkeypatch):
+def test_main_file_ghi_lai_ngan_hon_van_thoat_0_va_log_so_dong(lake, tmp_path, monkeypatch, capsys):
     fs, root = lake
     monkeypatch.setattr(bronze, "lake_from_env", lambda env=None: (fs, root))
     f = tmp_path / "redacted" / "zalo.jsonl"
     write_redacted(f, [job(i) for i in range(3)])
     args = ["--snapshot", S1, "--redacted", str(tmp_path / "redacted"), "--seen", str(tmp_path / "seen")]
     assert bronze.main(args) == 0
-    write_redacted(f, [job(0)])
-    assert bronze.main(["--snapshot", S2, *args[2:]]) == 1
+    write_redacted(f, [job(0), job(7)])
+    capsys.readouterr()
+
+    assert bronze.main(["--snapshot", S2, *args[2:]]) == 0
+    out = capsys.readouterr().out
+    assert "zalo" in out and "written" in out and "already 1" in out
+
+
+def test_main_thieu_lake_thi_thoat_1(tmp_path, monkeypatch):
+    monkeypatch.delenv("HAIDO_LAKE_ENDPOINT", raising=False)
+    assert bronze.main(["--snapshot", S1, "--redacted", str(tmp_path), "--seen", str(tmp_path)]) == 1
 
 
 def test_duckdb_dem_theo_hive_partition(lake, tmp_path):

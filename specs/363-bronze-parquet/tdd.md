@@ -50,3 +50,10 @@ Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô t�
 ## Đợt 2026-12-08 (#139 AC2)
 
 Lý do: cổng FR-22 mở rộng sang tín hiệu và câu nhận định, `deferred.json` bỏ mục `FR-22`. Không đổi hành vi hay AC của issue này, nên không có RED mới. RED/GREEN: `specs/139-cong-tat-dinh-lo-trinh/tdd.md`, đợt 2026-12-08; `check_gates.py` → 10 pass, 0 skip, 0 fail.
+
+## Đợt #384 (2026-12-08)
+
+Lý do: log VPS 05–08/12 báo `truncated` cho VietnamWorks mỗi đêm và cho Zalo ngày 08/12; Zalo 05–07/12 mất mà không báo lỗi vì file ghi lại giữ đúng số dòng. Watermark đếm dòng sai khi crawler ghi lại file. Chi tiết ở `specs/384-bronze-file-ghi-lai/`.
+
+- RED: `python -m pytest tests/test_bronze.py -q` → 7 failed, 9 passed (test `test_file_ngan_hon_watermark_thi_khong_ghi` và `test_main_thoat_1_khi_co_nguon_bi_cat` được thay bằng hành vi mới).
+- GREEN: `python -m pytest tests -q` → 113 passed, 9 skipped; `uv run pytest -q tests/deploy/test_gh363_bronze_daily.py` → 3 passed.
