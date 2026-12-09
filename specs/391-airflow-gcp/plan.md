@@ -32,6 +32,7 @@ GCP: GCS haido-data-bronze / haido-data-artifacts; BigQuery haido_raw, haido_sil
 | `deploy/crontab.txt` | Mới trong repo: daily.sh và hai dòng Airflow |
 | `deploy/lake-init.sh`, `deploy/lake-policy.json`, `deploy/lake.env.example` | Xóa |
 | `docs/data-platform/README.md` | Kiến trúc và vận hành |
+| `deploy/README.md` | Bản đồ các file trong `deploy/`: file nào chạy ở đâu |
 
 ## File test
 
