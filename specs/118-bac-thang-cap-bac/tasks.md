@@ -19,7 +19,7 @@ Task test đứng trước task code.
 
 ## #191 Lương theo cấp
 
-- [ ] T007 CHẶN bởi DEC-10 #136: không làm, không đụng task #191. AC4 của #118 còn mở.
+- [x] T007 (2026-12-09, #191) Backend của AC4 theo DEC-10 #136: `levels[].pay`, bản giả, fixture. Phần web (cột lương và ghi chú) xong cùng ngày. Xem `specs/191-luong-theo-cap/tasks.md`.
 
 ## #192 Màn hình (tác nhân web)
 

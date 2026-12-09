@@ -29,3 +29,7 @@ Hạ cấp bỏ bảng rồi bỏ cột.
 ## Config
 
 `config/classify.toml`: `classify_version` thành `classify-2026-12-07.1`, mục `[languages]` mới. `config/rules.toml`: `config_version` thành `2026-12-07.1` (AD-10). Bảy fixture `web/tests/fixtures/posting-check-*.json` sinh lại `config_version`.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

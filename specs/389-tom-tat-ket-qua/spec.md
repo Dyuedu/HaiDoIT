@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Implemented (chưa commit)
+**Status**: Implemented (chưa commit) Đợt 2026-12-09 (#191): sửa file chung với issue này (`config/rules.toml`, `docs/api/envelope-meta.md`, `docs/api/openapi.json`, `haido_api/fake_market.py`, `haido_api/stat_market.py`, `haido_core/db/snapshot_store.py`, `haido_core/db/tables.py`, `haido_core/domain/posting_distributions.py`, `haido_core/steps/aggregate.py`): thêm lương đăng tuyển đã giải của tin (cột `salary_vnd_month` và `salary_version`, migration 0019; bảng `[salary]` và `config_version` 2026-12-09.1 ở `config/rules.toml`; thước `salary` của `stat_posting_distributions`; `levels[].pay` của thang cấp bậc). Hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#389](https://github.com/Dyuedu/HaiDoIT/issues/389) — Summarise the result at the top. Phục vụ story #124 (Soi tin).
 
@@ -33,3 +33,5 @@ Thêm `data.summary` vào `GET /api/v1/posting-check`, dựng bởi hàm thuần
 
 - **FR-001**: `data.summary` do route gắn cho mọi nguồn; `core_had`, `core_total`, `signs_triggered` là `Ordinal` chép từ chính response.
 - **FR-002**: Ngưỡng đọc từ `config/rules.toml` (`demand_high_percentile = 75`, `demand_low_percentile = 25`), thiếu hay sai là `ConfigError`; `summary.config_version` ghi phiên bản.
+
+- Đợt 2026-12-10 (#191): sửa file chung với issue này (`haido_api/posting_match.py`, `haido_api/schemas/posting.py`, `haido_api/posting_market_signs.py`, `haido_api/stat_market.py`, `haido_api/fake_market.py`, `docs/api/openapi.json`, `web/lib/posting.ts`, `web/lib/market-comparison-view.ts`, `web/app/components/soi-tin/market-comparison.tsx`, `haido_api/posting_warnings.py`, `web/lib/posting-signals.ts`) để lương ở màn Soi tin theo DEC-10 (#136): `market.salary` thêm `median` (P50), lương tin dán rút về MỘT giá trị so sánh theo luật mỗi tin của mẫu thị trường (`market.salary.compared_vnd_month`: khoảng là trung điểm, "Từ A" là A, "Tới X" là X x `upto_factor`; người dùng chốt 2026-12-10), D3 bắn theo giá trị ấy (`compared_vnd_month` ở dữ kiện), màn Soi tin in số tin ghi lương và ghi chú "lương đăng tuyển, không phải lương thực nhận". Hành vi, scenario và AC của issue này không đổi. Xem `specs/191-luong-theo-cap/`.

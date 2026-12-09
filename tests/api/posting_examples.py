@@ -52,7 +52,9 @@ def full_market(cell: str) -> dict[str, Any]:
             "state": "compared",
             "position": "below",
             "low": stat(12_000_000.0, cell),
+            "median": stat(15_000_000.0, cell),
             "high": stat(20_000_000.0, cell),
+            "compared_vnd_month": 8_500_000,
             "converted": {
                 "min_vnd_month": 8_000_000,
                 "max_vnd_month": 9_000_000,
@@ -75,7 +77,7 @@ def sparse_market(cell: str) -> dict[str, Any]:
             "ci_low": stat(28.0, cell),
             "ci_high": stat(53.0, cell),
         },
-        "salary": {"state": "not_stated", "position": None, "low": None, "high": None, "converted": None, "note": "salary_not_stated"},
+        "salary": {"state": "not_stated", "position": None, "low": None, "median": None, "compared_vnd_month": None, "high": None, "converted": None, "note": "salary_not_stated"},
     }
 
 
@@ -103,6 +105,7 @@ def full_warnings(cell: str) -> dict[str, Any]:
                     "skill_count": 14,
                     "p75_skill_count": stat(10.0, cell),
                     "salary_ceiling_vnd_month": 9_000_000,
+                    "compared_vnd_month": 8_500_000,
                     "p25_salary": stat(12_000_000.0, cell),
                 },
                 action="compare_pay_before_applying",

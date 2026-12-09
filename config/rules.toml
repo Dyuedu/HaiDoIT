@@ -1,6 +1,6 @@
 # Quy tắc có phiên bản của Hải Đồ IT (DoD dòng 4): ngưỡng, cửa sổ ngày, danh sách nguồn, bảng nhãn.
 # Đổi giá trị nào ở đây thì tăng config_version; stat_job_lifecycle và stat_cells lưu phiên bản đã dùng.
-config_version = "2026-12-07.1"
+config_version = "2026-12-09.1"
 
 # Cửa sổ "tin còn mới": 0 <= snapshot - last_seen <= window_days (domain.lifecycle).
 # Phép dân số đếm đúng window_days ngày kết thúc ở S, gồm cả S: S - (window_days - 1) <= last_seen <= S.
@@ -72,6 +72,17 @@ max_body_bytes = 131072
 # Khoảng tin cậy 95% của phân vị tin dán (FR-30, AD-26): có khi min_sample <= n < ci_below_n, n là số tin có đúng trường đó.
 [posting_market]
 ci_below_n = 100
+
+# Lương đăng tuyển của tin (#191, DEC-10 #136): mỗi tin một giá trị VND một tháng gross, giải ở bước ingest từ chữ lương của nguồn
+# (domain/salary.py). Khoảng "A - B" góp trung điểm, "Từ A" góp A, "Tới B" góp B nhân upto_factor, "/năm" chia 12; USD chưa có giá
+# trị tới khi có tỷ giá của snapshot (#104). Giá trị ngoài [min_vnd_month, max_vnd_month] sau quy đổi coi như tin không ghi lương.
+# Ngưỡng 30 tin ghi lương của DEC-10 chính là min_sample ở trên. parser_version đổi cùng bất kỳ giá trị nào ở đây (và cùng luật của
+# domain/salary.py): tin còn trong cửa sổ được giải lại ở lượt ingest kế tiếp.
+[salary]
+parser_version = "salary-1"
+upto_factor = 0.9
+min_vnd_month = 1000000
+max_vnd_month = 500000000
 
 # Tóm tắt đầu kết quả Soi tin (#389, AD-22): "mức đòi hỏi so với tin tương tự" từ phân vị số năm và số kỹ năng của tin trong ô.
 # Một thước đã so từ demand_high_percentile trở lên là "cao hơn"; mọi thước đã so từ demand_low_percentile trở xuống là "thấp hơn";

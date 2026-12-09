@@ -9,9 +9,10 @@ chỉ ô toàn quốc, số năm `any`. Mỗi cụm khớp ô góp tối đa m�
 - `experience_years`: số năm tối thiểu của tin khớp ô (cụm có nhiều tin thì lấy số nhỏ nhất đã ghi); cụm không ghi thì bỏ.
 - `skill_count`: số mã kỹ năng khác nhau trong HỢP kỹ năng của các tin đã quét của cụm, chỉ mã trong từ vựng (cùng quy tắc hợp
   và cùng mẫu số `n_scanned` với `skill_rates`, nên tổng phân bố bằng `n_scanned` của ô). Cụm chưa quét thì bỏ.
-- `salary` (VND một tháng): kho chưa lưu lương của tin (`job_posting_facts` không có cột lương), nên hàm chưa ghi hàng nào của
-  thước này; API đọc tổng 0 và màn ghi "chưa đủ dữ liệu (0/30 tin ghi lương)". Thước đã có trong CHECK của bảng để khi
-  `ingest` lưu lương thì chỉ cần thêm nguồn giá trị ở đây.
+- `salary` (VND một tháng, #191, DEC-10 #136): lương đăng tuyển đã giải ở `ingest` (`CountedPosting.salaries`). Giá trị của cụm là TRUNG VỊ
+  của lương gộp từ MỌI tin thành viên của cụm nằm trong cửa sổ (một `CountedPosting` cho mỗi cụm; cấp của cụm lấy từ tin đại diện, nên
+  ô là ô của cụm; số lương chẵn lấy giá trị nhỏ hơn trong hai giá trị giữa, để tất định); cụm không tin nào có lương thì bỏ, nên tổng
+  phân bố là số cụm ghi lương (X của "X/30"), không phải `n` của ô.
 
 Khóa thước đo trùng khóa của `meta.cells[...].n_by_measure` (`MARKET_MEASURE_OF` của schema). Hàng thưa: chỉ giá trị có
 ít nhất một cụm.
@@ -91,6 +92,9 @@ def aggregate_posting_distributions(
             known = [p.skills for p in hit if p.skills is not None]
             if known:
                 hist[SKILL_COUNT][float(len(frozenset().union(*known) & vocab))] += 1
+            paid = sorted(value for p in hit for value in p.salaries)
+            if paid:
+                hist[SALARY][float(paid[(len(paid) - 1) // 2])] += 1  # trung vị dưới: số chẵn lấy giá trị nhỏ của hai giá trị giữa
         if n != cell.n:
             raise ValueError(f"n của ô ({cell.role}, {cell.seniority}) là {cell.n}, đếm lại được {n}: không khớp.")
         for measure in MEASURES:

@@ -29,12 +29,14 @@ POSTING = "[posting_match]\nweight_core = 3\nweight_common = 2\nweight_specific 
 POSTING_READ = "[posting_read]\nmax_chars = 20000\nmax_body_bytes = 131072\n"  # #230: trần của POST posting-reads (FR-26, AD-9)
 POSTING_MARKET = "[posting_market]\nci_below_n = 100\n"  # #230: khoảng tin cậy 95% khi min_sample <= n < ci_below_n (FR-30, AD-26)
 
+SALARY = '[salary]\nparser_version = "salary-1"\nupto_factor = 0.9\nmin_vnd_month = 1000000\nmax_vnd_month = 500000000\n'  # #191, DEC-10 #136
+
 CV = f'cv_max_bytes = 5242880\ncv_types = ["{PDF}", "{DOCX}"]\n'
 
 BASE = (
     'config_version = "t"\nwindow_days = 60\nmin_sample = 30\ntheta_version = "theta-1"\n'
     f'roles = ["backend", "other"]\n{LEVEL_OPTIONS}{YEARS_OPTIONS}{ALWAYS_CITIES}{CV}\n'
-    f"{SOURCES}\n{LEVEL_GROUPS}\n{POSTING}\n{POSTING_READ}\n{POSTING_MARKET}\n{NOTE}\n{CITY}\n{ROLE}\n{LEVEL}"
+    f"{SOURCES}\n{LEVEL_GROUPS}\n{POSTING}\n{POSTING_READ}\n{POSTING_MARKET}\n{SALARY}\n{NOTE}\n{CITY}\n{ROLE}\n{LEVEL}"
 )
 
 
@@ -474,7 +476,7 @@ def test_fr33_years_options_sai_thi_bao_loi_tieng_viet(tmp_path: Path, value: st
 def test_fr28_rules_that_co_trong_so_3_2_1_va_phien_ban_moi() -> None:
     rules = load_rules()
     assert rules.posting_match_weights == {"core": 3, "common": 2, "specific": 1}
-    assert rules.config_version == "2026-12-07.1"  # #176: đổi cùng classify_version (#164: 2026-12-01.1)  # đổi giá trị trong rules.toml thì tăng phiên bản
+    assert rules.config_version == "2026-12-09.1"  # #191: thêm [salary] (#176: 2026-12-07.1)  # #176: đổi cùng classify_version (#164: 2026-12-01.1)  # đổi giá trị trong rules.toml thì tăng phiên bản
 
 
 def test_fr28_trong_so_tu_file_cau_hinh(tmp_path: Path) -> None:
@@ -550,4 +552,49 @@ def test_fr30_rules_that_co_nguong_khoang_tin_cay() -> None:
 )
 def test_fr30_nguong_khoang_tin_cay_sai_la_loi_cau_hinh(tmp_path: Path, body: str) -> None:
     with pytest.raises(ConfigError, match="posting_market"):
+        load_rules(_write(tmp_path, body))
+
+
+
+
+# ---------------------------------------------------------------- #191: lương đăng tuyển (DEC-10 #136, AD-10)
+
+
+def test_ad10_gh191_rules_that_co_luat_luong_dang_tuyen() -> None:
+    rules = load_rules()
+    salary = rules.salary
+    assert (salary.version, salary.upto_factor, salary.min_vnd_month, salary.max_vnd_month) == (
+        "salary-1", 0.9, 1_000_000, 500_000_000
+    )
+    assert rules.min_sample == 30  # ngưỡng 30 của DEC-10 dùng lại min_sample của chính sách hiển thị, không khóa riêng
+
+
+def test_ad10_gh191_luat_luong_doc_tu_file_chi_dinh(tmp_path: Path) -> None:
+    body = BASE.replace("upto_factor = 0.9", "upto_factor = 0.8").replace('"salary-1"', '"salary-x"')
+    salary = load_rules(_write(tmp_path, body)).salary
+    assert (salary.version, salary.upto_factor) == ("salary-x", 0.8)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        BASE.replace(SALARY, ""),
+        BASE.replace('parser_version = "salary-1"\n', ""),
+        BASE.replace('"salary-1"', '""'),
+        BASE.replace('"salary-1"', "1"),
+        BASE.replace("upto_factor = 0.9", "upto_factor = 0"),
+        BASE.replace("upto_factor = 0.9", "upto_factor = 1.5"),
+        BASE.replace("upto_factor = 0.9", "upto_factor = true"),
+        BASE.replace("upto_factor = 0.9", 'upto_factor = "0.9"'),
+        BASE.replace("min_vnd_month = 1000000", "min_vnd_month = 0"),
+        BASE.replace("min_vnd_month = 1000000", "min_vnd_month = 600000000"),  # lớn hơn max
+        BASE.replace("max_vnd_month = 500000000", "max_vnd_month = 1.5e8"),
+        BASE.replace("max_vnd_month = 500000000", "max_vnd_month = 3000000000"),  # vượt cột INTEGER
+        BASE.replace("max_vnd_month = 500000000", "max_vnd_month = 500000000\nextra = 1"),
+    ],
+    ids=["thieu_bang", "thieu_phien_ban", "phien_ban_rong", "phien_ban_so", "he_so_0", "he_so_tren_1", "he_so_bool", "he_so_chuoi",
+         "can_duoi_0", "can_duoi_tren_can_tren", "can_tren_float", "can_tren_vuot_integer", "khoa_la"],
+)
+def test_ad10_gh191_luat_luong_sai_la_loi_cau_hinh(tmp_path: Path, body: str) -> None:
+    with pytest.raises(ConfigError, match="salary"):
         load_rules(_write(tmp_path, body))

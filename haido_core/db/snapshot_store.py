@@ -62,6 +62,10 @@ class FactVersion:
     """Kiểu làm việc của bộ phân loại (#164): remote, hybrid, onsite, unstated. `None` ở dữ kiện cũ."""
     languages: tuple[tuple[str, str], ...] | None = None
     """Ngoại ngữ của tin (#176): `(mã ngôn ngữ, required|plus|absent)` xếp theo mã. `None` ở dữ kiện cũ và ở tin không có JD."""
+    salary_vnd_month: int | None = None
+    """Lương đăng tuyển đã giải, VND một tháng gross (#191). `None` là tin không ghi lương dạng số dùng được, hoặc dữ kiện cũ."""
+    salary_version: str | None = None
+    """Phiên bản bộ giải lương đã giải `salary_vnd_month` (#191). `None` ở dữ kiện cũ; `None` luôn được coi là khác (cần giải lại)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,7 +155,7 @@ def facts_at(conn: Connection, day: date) -> dict[int, FactVersion]:
         sa.select(
             t.c.posting_id, t.c.title, t.c.company, t.c.location_text, t.c.experience_level, t.c.job_level,
             t.c.years_min, t.c.role, t.c.branch, t.c.seniority, t.c.skills, t.c.classify_version, t.c.city,
-            t.c.vocab_version, t.c.work_model, t.c.languages,
+            t.c.vocab_version, t.c.work_model, t.c.languages, t.c.salary_vnd_month, t.c.salary_version,
         )
         .where(t.c.snapshot_id <= day)
         .ext(distinct_on(t.c.posting_id))
@@ -159,7 +163,8 @@ def facts_at(conn: Connection, day: date) -> dict[int, FactVersion]:
     )
     return {r.posting_id: FactVersion(r.title, r.company, r.location_text, r.experience_level, r.job_level,
                                       r.years_min, r.role, r.branch, r.seniority, _skills_tuple(r.skills),
-                                      r.classify_version, r.city, r.vocab_version, r.work_model, _languages_tuple(r.languages))
+                                      r.classify_version, r.city, r.vocab_version, r.work_model, _languages_tuple(r.languages),
+                                      r.salary_vnd_month, r.salary_version)
             for r in conn.execute(stmt)}  # fmt: skip
 
 
@@ -180,14 +185,14 @@ def _languages_tuple(raw: object) -> tuple[tuple[str, str], ...] | None:
 
 
 def stale_in_window(
-    conn: Connection, day: date, window_days: int, classify_version: str, vocab_version: str
+    conn: Connection, day: date, window_days: int, classify_version: str, vocab_version: str, salary_version: str | None = None
 ) -> list[tuple[int, str, str]]:
     """`(posting_id, source, source_url)` của tin có quan sát trong cửa sổ kết thúc ở S mà dữ kiện mới nhất tới S
-    không mang nhãn của `classify_version` (#283) hoặc không mang `vocab_version` của từ vựng hiện hành (#101); `NULL`
-    là khác. Tin đã quan sát sau S không nằm ở đây."""
+    không mang nhãn của `classify_version` (#283), không mang `vocab_version` của từ vựng hiện hành (#101) hoặc (khi
+    `salary_version` được đưa) không mang phiên bản bộ giải lương hiện hành (#191); `NULL` là khác. Tin đã quan sát sau S không nằm ở đây."""
     t = job_posting_facts
     latest = (
-        sa.select(t.c.posting_id, t.c.classify_version, t.c.vocab_version)
+        sa.select(t.c.posting_id, t.c.classify_version, t.c.vocab_version, t.c.salary_version)
         .where(t.c.snapshot_id <= day)
         .ext(distinct_on(t.c.posting_id))
         .order_by(t.c.posting_id, t.c.snapshot_id.desc())
@@ -200,18 +205,19 @@ def stale_in_window(
         .subquery()
     )
     later = sa.select(job_observations.c.posting_id).where(job_observations.c.snapshot_id > day)
+    stale = [
+        latest.c.classify_version.is_(None),
+        latest.c.classify_version != classify_version,
+        latest.c.vocab_version.is_(None),
+        latest.c.vocab_version != vocab_version,
+    ]
+    if salary_version is not None:
+        stale += [latest.c.salary_version.is_(None), latest.c.salary_version != salary_version]
     stmt = (
         sa.select(job_postings.c.id, job_postings.c.source, job_postings.c.source_url)
         .join(seen, seen.c.posting_id == job_postings.c.id)
         .join(latest, latest.c.posting_id == job_postings.c.id)
-        .where(
-            sa.or_(
-                latest.c.classify_version.is_(None),
-                latest.c.classify_version != classify_version,
-                latest.c.vocab_version.is_(None),
-                latest.c.vocab_version != vocab_version,
-            )
-        )
+        .where(sa.or_(*stale))
         .where(job_postings.c.id.not_in(later))
         .order_by(job_postings.c.id)
     )
@@ -255,6 +261,8 @@ def insert_facts(conn: Connection, day: date, rows: Sequence[tuple[int, FactVers
                 "vocab_version": f.vocab_version,
                 "work_model": f.work_model,
                 "languages": None if f.languages is None else dict(f.languages),
+                "salary_vnd_month": f.salary_vnd_month,
+                "salary_version": f.salary_version,
             }
             for posting_id, f in rows
         ],

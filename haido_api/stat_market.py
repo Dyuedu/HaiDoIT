@@ -626,8 +626,11 @@ class StatMarket:
                 min_sample=min_sample,
                 ci_below_n=self._rules.posting_ci_below_n,
                 fx=fx,
+                upto_factor=self._rules.salary.upto_factor,
             )
-            signs = market_sign_inputs(sample, cell_id=cell_id, min_sample=min_sample, facts=facts, fx=fx)
+            signs = market_sign_inputs(
+                sample, cell_id=cell_id, min_sample=min_sample, facts=facts, fx=fx, upto_factor=self._rules.salary.upto_factor
+            )
         data = PostingCheckData(
             role=role,
             branch=facts.branch,
@@ -747,8 +750,8 @@ class StatMarket:
 
     def level_ladder(self, *, role: str) -> Envelope[LevelLadderData]:
         """Thang cấp bậc của một vai trò (#189, #190, US-A9 #118): số tin mỗi cấp từ `seniority_mix` của ô toàn quốc mọi cấp, và tỷ lệ kỹ
-        năng của từng ô cấp thô từ `stat_skill_rates`, đọc CÙNG snapshot với `skill_rates` (`_latest_with_skill_rates`) nên không trộn hai
-        snapshot. Chỉ đọc `stat_*` (AD-7); trạng thái bước, thứ tự và giới hạn ở `build_level_ladder`."""
+        năng của từng ô cấp thô từ `stat_skill_rates` và lương đăng tuyển của từng ô cấp từ `stat_posting_distributions` (#191, thước `salary`), đọc CÙNG snapshot với `skill_rates` (`_latest_with_skill_rates`) nên không trộn hai
+        snapshot. Snapshot chưa có hàng phân bố nào (trước migration 0018) là 404 `unknown_cell`, không phải "0/30 tin ghi lương". Chỉ đọc `stat_*` (AD-7); trạng thái bước, thứ tự và giới hạn ở `build_level_ladder`."""
         rules = self._rules
         levels = ladder_levels(rules)
         with self._db().connect() as conn:
@@ -759,8 +762,12 @@ class StatMarket:
             thresholds = self._thresholds(latest)
             if role not in rules.roles:
                 raise UnknownCell("Không có ô thống kê nào cho vai trò đã chọn.", snapshot_date=day)
+            if not _has_distributions(conn, day):
+                # Snapshot tính trước migration 0018: không biết lương, không được in "0/30 tin ghi lương" (giống `skill_pairs` trước 0017).
+                raise UnknownCell("Snapshot mới nhất chưa tính phân bố lương.", snapshot_date=day)
             cell = _ladder_cell(conn, day, role)
             rows = _ladder_rates(conn, day, role, levels)
+            salary = _ladder_salary(conn, day, role, levels)  # #191
             sources = _sources(conn, day)
         if cell is None:
             raise UnknownCell("Snapshot đã chọn không có ô mọi cấp cho vai trò đã chọn.", snapshot_date=day)
@@ -775,6 +782,7 @@ class StatMarket:
             scanned=_ladder_scanned(rows, day, role),
             rates=rates,
             min_sample=rules.min_sample,
+            salary=salary,
         )
         meta = Meta(
             snapshot_date=day,
@@ -1065,6 +1073,25 @@ def _ladder_rates(conn: Connection, day: date, role: str, levels: list[str]) -> 
         r.c.seniority.in_(levels),
     )
     return [(row.seniority, row.skill, row.rate, row.n_scanned) for row in conn.execute(stmt)]
+
+
+def _ladder_salary(conn: Connection, day: date, role: str, levels: list[str]) -> dict[str, dict[float, int]]:
+    """`{cấp: {lương VND một tháng: số cụm}}` của các ô cấp thô của vai trò (thước `salary`, nhánh `all`, mọi số năm, toàn quốc), như `aggregate`
+    đã ghi ở `stat_posting_distributions` (#191). Chỉ đọc theo khóa; phân vị tính ở `build_level_ladder` (AD-7). Cấp không có hàng là không tin nào ghi lương."""
+    t = stat_posting_distributions
+    stmt = sa.select(t.c.seniority, t.c.value, t.c.n).where(
+        t.c.snapshot_id == day,
+        t.c.role == role,
+        t.c.branch == ALL,
+        t.c.years == ANY,
+        t.c.scope == NATIONWIDE,
+        t.c.measure == MARKET_SALARY,
+        t.c.seniority.in_(levels),
+    )
+    out: dict[str, dict[float, int]] = {}
+    for row in conn.execute(stmt):
+        out.setdefault(row.seniority, {})[float(row.value)] = row.n
+    return out
 
 
 def _ladder_scanned(rows: list[tuple[str, str, float, int]], day: date, role: str) -> dict[str, int]:

@@ -49,6 +49,9 @@ class CountedPosting:
     languages: tuple[tuple[str, str], ...] | None = None
     """Ngoại ngữ của tin (#176): `(mã ngôn ngữ, required|plus|absent)` xếp theo mã. `None` là chưa quét (dữ kiện cũ, hoặc tin
     không có JD); phép đếm không đọc trường này, `language_shares` đọc."""
+    salaries: tuple[int, ...] = ()
+    """Lương đăng tuyển đã giải (VND một tháng, #191) của các tin thành viên có lương mà `ingest` đã giải; rỗng là không tin nào ghi lương.
+    Phép đếm không đọc trường này; `posting_distributions` lấy trung vị (dưới) của các giá trị trong ô thành một giá trị cho cụm."""
     work_model: str = UNSTATED_WORK
     """Kiểu làm việc của tin đại diện (#164): remote, hybrid, onsite, unstated. Tin không ghi là unstated, không phải onsite.
     `aggregate` đếm riêng từng kiểu bằng chính phép đếm này."""

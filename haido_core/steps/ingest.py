@@ -4,7 +4,8 @@ Nguồn là bảng của scraper (cầu nối C-11), đọc qua `SourceReader` �
 Từ #283 mỗi dữ kiện được phân loại ngay ở đây, lúc mô tả JD còn trong bộ nhớ (phép 1 và phép 6, luật ở
 `config/classify.toml`): kho chỉ nhận nhãn vai trò, chức danh con, cấp, mã kỹ năng có số lượt, số năm đã giải và
 phiên bản luật và phiên bản từ vựng, và (#176) nhãn ngoại ngữ `languages` (bắt buộc, điểm cộng hay không nhắc; không có chữ nào của JD). Tin còn trong cửa sổ mà dữ kiện mới nhất mang nhãn của luật khác, hoặc kỹ năng quét
-bằng từ vựng khác (#101), được phân loại và quét lại tại S.
+bằng từ vựng khác (#101), hoặc lương giải bằng bộ giải khác (#191), được phân loại, quét và giải lại tại S. Từ #191 kho lưu thêm lương đăng
+tuyển đã giải (VND một tháng, `salary_vnd_month`) và phiên bản bộ giải; chữ lương không được lưu.
 Đích là schema `haido`. Mọi hàng của một lần chạy ghi trong một transaction; S đã `published`
 hoặc `partial` thì từ chối và không ghi gì. Chạy lại cho S đang `open` không sinh hàng trùng.
 """
@@ -16,7 +17,11 @@ from typing import Protocol
 
 from sqlalchemy import Connection, Engine
 
-from haido_core.config import RulesConfig, load_classify_config
+from haido_core.config import (
+    RulesConfig,
+    SalaryConfig,
+    load_classify_config,
+)
 from haido_core.db import snapshot_store
 from haido_core.db.scraper_source import SourceFactsRow, SourceSnapshot
 from haido_core.db.snapshot_store import FactVersion, RunValues
@@ -31,6 +36,7 @@ from haido_core.domain.posting_text import (
     skill_counts,
 )
 from haido_core.domain.registry import Classification, PostingFacts
+from haido_core.domain.salary import parse_salary
 from haido_core.steps.common import SnapshotClosedError, StepError, parse_snapshot_id
 from haido_core.vocab.skills import load_vocabulary
 
@@ -75,20 +81,23 @@ class PlannedFact:
     vocab_version: str | None = None
     work_model: str | None = None
     languages: tuple[tuple[str, str], ...] | None = None
+    salary_vnd_month: int | None = None
+    salary_version: str | None = None
 
     def version(self) -> FactVersion:
         return FactVersion(
             self.title, self.company, self.location_text, self.experience_level, self.job_level, self.years_min,
             self.role, self.branch, self.seniority, self.skills, self.classify_version, self.city,
-            self.vocab_version, self.work_model, self.languages,
+            self.vocab_version, self.work_model, self.languages, self.salary_vnd_month, self.salary_version,
         )
 
 
 class FactLabeler:
     """Phân loại một dữ kiện của nguồn trong bộ nhớ. Văn bản JD không rời hàm này."""
 
-    def __init__(self, cfg: ClassifyConfig) -> None:
+    def __init__(self, cfg: ClassifyConfig, salary: SalaryConfig) -> None:
         self.cfg = cfg
+        self.salary = salary
         self.vocab = load_vocabulary()
         self.mapper = VocabularyMapper(self.vocab)
         self.classifier = RuleClassifier(cfg)
@@ -115,6 +124,8 @@ class FactLabeler:
             source, row.job_url, row.title, row.company, row.location, row.experience_level, row.job_level, years,
             result.role, result.branch, result.seniority, skills, self.cfg.version, result.city, self.vocab.version,
             result.work_model, languages,
+            # #191: chữ lương chỉ sống trong hàm này; kho nhận số đã giải và phiên bản bộ giải (AD-11).
+            parse_salary(row.salary_text, self.salary), self.salary.version,
         )
 
 
@@ -136,10 +147,15 @@ class IngestResult:
 
 
 def plan_ingest(
-    day: date, data: SourceSnapshot, auto_sources: Sequence[str], classify: ClassifyConfig | None = None
+    day: date,
+    data: SourceSnapshot,
+    auto_sources: Sequence[str],
+    classify: ClassifyConfig | None = None,
+    *,
+    salary: SalaryConfig,
 ) -> IngestPlan:
     """Hàm thuần: từ dữ liệu nguồn dựng kế hoạch ghi. Thứ tự đầu ra không phụ thuộc đầu vào."""
-    labeler = FactLabeler(classify or load_classify_config())
+    labeler = FactLabeler(classify or load_classify_config(), salary)
     if not data.runs:
         raise StepError(
             f"Bảng thu thập chưa có lượt chạy nào của ngày {day.isoformat()}; không mở snapshot."
@@ -199,7 +215,7 @@ def ingest_snapshot(
 ) -> IngestResult:
     day = parse_snapshot_id(snapshot_id)
     cfg = classify or load_classify_config()
-    plan = plan_ingest(day, reader.read(day), rules.auto_sources, cfg)
+    plan = plan_ingest(day, reader.read(day), rules.auto_sources, cfg, salary=rules.salary)
     with engine.begin() as conn:
         open_snapshot(conn, day)
         run_ids = snapshot_store.upsert_runs(
@@ -241,12 +257,14 @@ def _refresh_labels(
 
     Chỉ thêm phiên bản (AD-4). Tin không còn hàng trong bảng `jobs` của scraper thì giữ nguyên.
     """
-    stale_rows = snapshot_store.stale_in_window(conn, day, rules.window_days, cfg.version, load_vocabulary().version)
+    stale_rows = snapshot_store.stale_in_window(
+        conn, day, rules.window_days, cfg.version, load_vocabulary().version, rules.salary.version
+    )
     stale = [row for row in stale_rows if row[0] not in done]
     if not stale:
         return 0
     by_url = {url: (posting_id, source) for posting_id, source, url in stale}
-    labeler = FactLabeler(cfg)
+    labeler = FactLabeler(cfg, rules.salary)
     rows = []
     for fact in reader.read_facts(sorted(by_url)):
         posting_id, source = by_url[fact.job_url]

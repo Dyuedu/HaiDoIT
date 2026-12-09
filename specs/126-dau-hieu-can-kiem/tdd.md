@@ -35,3 +35,17 @@ Web: lần chạy đầu `Failed to resolve import "@/app/components/soi-tin/war
 - Đợt 2026-12-08 (#387, #388, #389): #388 đổi cách trình bày: dấu hiệu kích hoạt đứng đầu, chi tiết có gộp một dòng mở được, dấu hiệu không kích hoạt / chưa đánh giá được gộp một dòng; `WarningView.unrated` thay bằng `others`, thêm `missing`, `present`. AC1 (mỗi mục vẫn đánh dấu Có / Không có / Chưa rõ) và AC5 vẫn đúng; test web sửa theo hình mới.
 
 - Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_api/stat_market.py` (`StatMarket.posting_check` đọc `stat_posting_distributions` cho mục `market` và D1, D3); `haido_api/fake_market.py` (`build_warnings` của bản giả nhận `market=market_sign_inputs(...)` (D1, D3 đánh giá được)). D1, D3 nay nhận số của ô (P90, P75 số kỹ năng, P25 lương qua `haido_api/posting_market_signs.py`) ở cả hai nguồn, đúng như quy tắc "thiếu số của ô thì `not_enough_data`" (quy tắc không đổi; chỉ là số của ô đã có). Ở nguồn `stat`, D3 vẫn `not_enough_data` khi ô chưa có 30 tin có lương (kho chưa lưu lương). Xem `specs/125-so-sanh-thi-truong/`.
+
+## Đợt 2026-12-09 (#191)
+
+Lý do sửa: Đợt 2026-12-09 (#191): sửa file chung với issue này (`docs/api/openapi.json`, `haido_api/fake_market.py`, `haido_api/posting_match.py`, `haido_api/stat_market.py`): thêm lương đăng tuyển đã giải của tin (cột `salary_vnd_month` và `salary_version`, migration 0019; bảng `[salary]` và `config_version` 2026-12-09.1 ở `config/rules.toml`; thước `salary` của `stat_posting_distributions`; `levels[].pay` của thang cấp bậc). Hành vi thay đổi nhưng quy tắc và AC không đổi: số P25 lương của ô cho D3 nay có khi ô có từ 30 cụm ghi lương (lương đã giải ở `ingest`, #191), nên D3 ở nguồn `stat` có thể đánh giá được thay vì luôn `not_enough_data` vì thiếu lương. Test: `tests/steps/test_gh191_market_salary_end_to_end.py`. Không có RED riêng cho issue này vì hành vi và AC không đổi (ngoại lệ ghi ở trên, nếu có); test của issue chạy lại trong ba bộ test của `specs/191-luong-theo-cap/tdd.md` (kết quả GREEN ở đó). Một số test cũ chỉ đổi giá trị mong đợi theo head `0019`, danh sách cột và `n_by_measure`.
+
+## Đợt 2026-12-10 (#191)
+
+Lý do: trần lương của tin cho D3 phải cùng luật mỗi tin của DEC-10 như mẫu thị trường ("Tới X" là 0,9X, hệ số từ cấu hình).
+
+RED: `tests/api/test_gh191_soi_tin_pay.py::test_gh191_d3_tran_cua_toi_x_la_0_9x` đỏ (trần là X, `market_sign_inputs` chưa nhận `upto_factor`); nằm trong **8 fail** của tệp. GREEN: xem `specs/191-luong-theo-cap/tdd.md`.
+
+## Đợt 2026-12-10, vòng sửa review (#191)
+
+Lý do: người dùng quyết 2026-12-10 rằng tin dán rút về MỘT giá trị so sánh (trung điểm của khoảng, "Từ A" là A, "Tới X" và "0 - X" là X x `upto_factor`) và `market.salary.compared_vnd_month` đưa giá trị ấy; D3 bắn theo giá trị so, dữ kiện D3 thêm `compared_vnd_month`, nhãn D3 tách "Lương cao nhất tin ghi" và "Mức lương dùng để so". RED/GREEN và số test ở `specs/191-luong-theo-cap/tdd.md` (đợt 2026-12-10, vòng sửa review): API **1821 passed**, web **859 passed**. Kiểm AC của issue này trước khi sửa: không AC nào đổi.

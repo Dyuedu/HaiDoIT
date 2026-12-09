@@ -206,6 +206,7 @@ def aggregate_snapshot(
                 continue
             member_skills = []
             member_languages: list[dict[str, str]] = []
+            member_salaries: list[int] = []
             for member_id in cluster.member_ids:
                 if last_seen[member_id] < first_day:
                     continue  # chưa thấy trong cửa sổ: ingest không quét lại, nên cũng không góp kỹ năng
@@ -213,6 +214,8 @@ def aggregate_snapshot(
                 if member_fact.skills is not None:
                     member_skills.append(frozenset(code for code, mentions in member_fact.skills if mentions > 0))
                     scanned_versions.add(member_fact.vocab_version)
+                if member_fact.salary_vnd_month is not None:
+                    member_salaries.append(member_fact.salary_vnd_month)  # #191: lương đã giải ở ingest; NULL là không ghi hoặc chưa giải
                 if member_fact.languages is not None and member_fact.classify_version == cfg.version:
                     # ngoại ngữ của luật khác phiên bản không vào mẫu số (#176): kho không có JD để quét lại ở đây
                     member_languages.append(dict(member_fact.languages))
@@ -227,6 +230,7 @@ def aggregate_snapshot(
                     work_model=result.work_model,
                     skills=frozenset().union(*member_skills) if member_skills else None,
                     languages=_merge_languages(member_languages),
+                    salaries=tuple(sorted(member_salaries)),
                 )
             )
             for member_id in cluster.member_ids:

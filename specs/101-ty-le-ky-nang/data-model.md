@@ -29,3 +29,7 @@ Thêm cột `vocab_version` text, nullable: phiên bản từ vựng đã dùng 
 Hạ cấp bỏ bảng `stat_skill_rates` (kéo theo chỉ mục) rồi bỏ cột `job_posting_facts.vocab_version`. `stat_cells`, `stat_city_shares`, `stat_sources`: không đổi.
 
 Số hàng: số ô `(vai trò, cấp)` × số mã từ vựng. 18 vai trò × 9 cấp × 225 = 36.450 hàng mỗi snapshot.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

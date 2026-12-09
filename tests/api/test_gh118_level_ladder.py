@@ -1,7 +1,7 @@
 """AD-17, AD-22 — `GET /api/v1/level-ladder` bản giả (#188-#190, US-A9 #118).
 
 AC1 số tin mỗi cấp; AC2 bước đủ mẫu có kỹ năng tăng với hai tỷ lệ; AC3 bước thiếu mẫu có X/30; AC5 không dự đoán thời gian hay khả năng.
-AC4 (lương theo cấp) bị chặn bởi DEC-10 #136: không có trong response.
+AC4 (lương theo cấp) làm ở #191 theo DEC-10 #136: `levels[].pay`; xem `test_gh191_level_pay.py`.
 """
 
 import json
@@ -53,6 +53,7 @@ def test_ad17_gh118_meta_moi_cap_co_o_voi_n_va_skill_count(client: TestClient) -
     for lv in body["data"]["levels"]:
         cell = body["meta"]["cells"][lv["cell_id"]]
         assert cell["n"] == lv["count"] and cell["n_by_measure"]["skill_count"] == lv["n_scanned"]
+        assert set(cell["n_by_measure"]) == {"skill_count", "salary"}  # #191
         assert cell["insufficient_by_measure"]["skill_count"] is (lv["n_scanned"] < RULES.min_sample)
     assert body["data"]["cell_id"] in body["meta"]["cells"]
 
@@ -127,9 +128,9 @@ def test_ad17_gh118_moi_vai_tro_cua_config_tra_200(client: TestClient) -> None:
         assert data["role"] == role and len(data["levels"]) == 6 and len(data["steps"]) == 5
 
 
-def test_ad17_gh118_ac4_khong_co_luong_trong_response_va_ac5_khong_co_truong_du_doan(client: TestClient) -> None:
+def test_ad17_gh118_ac5_khong_co_truong_du_doan_thoi_gian_hay_xac_suat(client: TestClient) -> None:
     text = json.dumps(_get(client, role="backend")["data"], ensure_ascii=False).lower()
-    for word in ("salary", "luong", "lương", "duration", "months", "years", "probability", "chance", "eta"):
+    for word in ("duration", "months", "years", "probability", "chance", "eta"):
         assert f'"{word}' not in text, word
 
 
@@ -162,7 +163,7 @@ def test_ad17_gh118_ac5_hinh_response_la_dung_cac_khoa_va_chu_khong_co_tu_cam(cl
     body = _get(client, role=role)
     data = body["data"]
     assert set(data) == {"role", "cell_id", "n_total", "levels", "steps"}
-    assert all(set(lv) == {"level", "count", "cell_id", "n_scanned"} for lv in data["levels"])
+    assert all(set(lv) == {"level", "count", "cell_id", "n_scanned", "pay"} for lv in data["levels"])
     assert all(set(step) == {"lower", "upper", "status", "skills"} for step in data["steps"])
     items = [item for step in data["steps"] for item in step["skills"]]
     assert (role == "data_engineer") == (not items)

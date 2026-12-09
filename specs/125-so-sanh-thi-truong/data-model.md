@@ -18,3 +18,7 @@ Revision mới `0018_haido_posting_distributions` (nối `0017_haido_skill_pairs
 | `n` | integer | Số cụm có giá trị đó; `>= 1` (thưa) |
 
 Khóa chính: khóa ô + `measure` + `value`. Chỉ ô toàn quốc, số năm `any` có hàng. Ghi bởi `replace_stats` cùng transaction với `stat_cells` (xóa trước `stat_cells` vì khóa ngoại). Chưa có hàng `salary` (kho chưa lưu lương). Không đổi bảng hay cột nào khác.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

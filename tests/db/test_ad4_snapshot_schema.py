@@ -100,6 +100,7 @@ def test_ad4_cot_dung_thiet_ke_va_khong_co_cot_van_ban_jd(pg_engine: Engine) -> 
         "vocab_version",  # #101: phiên bản từ vựng đã quét kỹ năng
         "work_model",  # #164: kiểu làm việc của bộ phân loại
         "languages",  # #176: nhãn ngoại ngữ (mã ngôn ngữ và mức), không phải văn bản JD
+        "salary_vnd_month", "salary_version",  # #191: lương đăng tuyển đã giải (số) và phiên bản bộ giải, không có chữ lương
     }  # fmt: skip
     assert _columns(pg_engine, "job_observations") == {"posting_id", "snapshot_id", "pipeline_run_id"}
     assert _columns(pg_engine, "stat_job_lifecycle") == {

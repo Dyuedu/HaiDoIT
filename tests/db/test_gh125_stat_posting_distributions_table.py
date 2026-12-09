@@ -52,7 +52,7 @@ def _row(engine: Engine, measure: str, value: float, n: int, *, role: str = "bac
 
 def test_ad25_gh125_migration_0018_noi_tiep_0017_va_la_head_duy_nhat() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == [REVISION]
+    assert script.get_heads() == ["0019_haido_fact_salary"]
     revision = script.get_revision(REVISION)
     assert revision is not None and revision.down_revision == "0017_haido_skill_pairs"
 

@@ -50,8 +50,8 @@ describe("gh118 AC1 — bảng sáu cấp", () => {
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(6);
     expect(rows.map((r) => within(r).getByRole("rowheader").textContent)).toEqual(["Intern", "Fresher", "Junior", "Mid", "Senior", "Lead"]);
-    expect(rows.map((r) => within(r).getByRole("cell").textContent)).toEqual(["13 tin", "7 tin", "32 tin", "65 tin", "40 tin", "0 tin"]);
-    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Cấp bậc", "Số tin"]);
+    expect(rows.map((r) => within(r).getAllByRole("cell")[0].textContent)).toEqual(["13 tin", "7 tin", "32 tin", "65 tin", "40 tin", "0 tin"]);
+    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Cấp bậc", "Số tin", "Lương đăng tuyển"]);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Từ Intern lên Lead: Backend");
     expect(screen.getByText("Số tin theo cấp bậc, toàn quốc, trong 157 tin của vai trò")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Hồ sơ kỹ năng/ }).getAttribute("href")).toBe("/ho-so-ky-nang?role=backend");
@@ -122,7 +122,7 @@ describe("gh118 AC2-AC3 — các bước", () => {
 /** Chữ của trang, bỏ các phần tử đánh dấu `data-skill-name`: tên kỹ năng là từ vựng (vd. "Quản lý thời gian"), AC5 chỉ cấm lời dự đoán. */
 function copyText(container: HTMLElement): string {
   const clone = container.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll("[data-skill-name]").forEach((el) => el.remove());
+  clone.querySelectorAll("[data-skill-name], [data-pay-note]").forEach((el) => el.remove());
   return (clone.textContent ?? "").toLowerCase();
 }
 

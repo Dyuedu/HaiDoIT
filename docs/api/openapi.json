@@ -2644,7 +2644,13 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "Salary Ceiling Vnd Month",
-            "description": "Lương trần của tin, VND một tháng gross."
+            "description": "Mức cao nhất tin ghi (cận trên; chỉ nêu cận dưới thì cận dưới), VND một tháng gross: số để hiện, không phải số để so."
+          },
+          "compared_vnd_month": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Compared Vnd Month",
+            "description": "Giá trị mà D3 đã so với P25 (cùng luật mỗi tin với `market.salary.compared_vnd_month`, DEC-10): trung điểm của khoảng, \"Từ A\" là A,\n\"Tới X\" là X nhân `[salary].upto_factor`. Khác `salary_ceiling_vnd_month` khi tin ghi khoảng hoặc \"Tới X\"."
           },
           "p25_salary": {
             "$ref": "#/components/schemas/Stat",
@@ -2658,10 +2664,11 @@
           "skill_count",
           "p75_skill_count",
           "salary_ceiling_vnd_month",
+          "compared_vnd_month",
           "p25_salary"
         ],
         "title": "HighReqLowPayFact",
-        "description": "D3 (yêu cầu cao, lương thấp): số kỹ năng so với P75 và lương trần (đã quy VND một tháng) so với P25 của lương trong ô."
+        "description": "D3 (yêu cầu cao, lương thấp): số kỹ năng so với P75 và giá trị so sánh của lương tin (đã quy VND một tháng) so với P25 của lương trong ô."
       },
       "LadderLevel": {
         "properties": {
@@ -2687,6 +2694,10 @@
             "minimum": 0.0,
             "title": "N Scanned",
             "description": "Số tin đã quét kỹ năng của ô cấp này (`meta.cells[cell_id].n_by_measure.skill_count`); 0 khi chưa có hàng tỷ lệ."
+          },
+          "pay": {
+            "$ref": "#/components/schemas/LadderPay",
+            "description": "Lương đăng tuyển của cấp (#191), cùng ô `cell_id`. Cấp không có tin vẫn có `pay`, `not_enough_data` với `n_stated = 0`."
           }
         },
         "additionalProperties": false,
@@ -2695,10 +2706,53 @@
           "level",
           "count",
           "cell_id",
-          "n_scanned"
+          "n_scanned",
+          "pay"
         ],
         "title": "LadderLevel",
-        "description": "Một cấp của thang: số tin và số tin đã quét kỹ năng (#188, #189)."
+        "description": "Một cấp của thang: số tin, số tin đã quét kỹ năng và lương đăng tuyển (#188, #189, #191)."
+      },
+      "LadderPay": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_enough_data"
+            ],
+            "title": "Status",
+            "description": "`ok` khi `n_stated >= meta.thresholds.min_sample` (30); không thì `not_enough_data` và ba mốc là `null_data`, không có số thay thế."
+          },
+          "n_stated": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Stated",
+            "description": "Số tin của cấp có ghi lương dạng số (X của \"X/30\"), bằng `meta.cells[cell_id].n_by_measure.salary`. Hiện ở cả hai trạng thái;\nkhông bao giờ lớn hơn `LadderLevel.count`. Là số đếm, không bị ẩn dưới ngưỡng."
+          },
+          "p25": {
+            "$ref": "#/components/schemas/Stat",
+            "description": "P25 của lương đăng tuyển (VND một tháng, `kind = percentile`, ô của cấp). `null_data` khi `not_enough_data`."
+          },
+          "p50": {
+            "$ref": "#/components/schemas/Stat",
+            "description": "Trung vị."
+          },
+          "p75": {
+            "$ref": "#/components/schemas/Stat",
+            "description": "P75."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "n_stated",
+          "p25",
+          "p50",
+          "p75"
+        ],
+        "title": "LadderPay",
+        "description": "Lương đăng tuyển của một cấp (#191, #118 AC4, DEC-10 #136): trung vị và khoảng giữa P25–P75, VND một tháng gross, hoặc \"chưa đủ dữ liệu\".\n\nChỉ là lương CÔNG BỐ của các nguồn có công bố, không phải lương thực nhận; không bao giờ là trung bình; không dùng để xếp vai trò."
       },
       "LadderSkill": {
         "properties": {
@@ -4615,6 +4669,17 @@
             ],
             "description": "P25 của lương trong ô, `kind = percentile`, VND một tháng. `null_data` khi `not_enough_data`; `null` khi không có lương dạng số."
           },
+          "median": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Stat"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Trung vị (P50) của lương trong ô (DEC-10 #136, #191), cùng hàm với `low` và `high`. `null_data` khi `not_enough_data`; `null` khi\nkhông có lương dạng số. Không có trung bình: DEC-10 cấm."
+          },
           "high": {
             "anyOf": [
               {
@@ -4625,6 +4690,19 @@
               }
             ],
             "description": "P75 của lương trong ô, `kind = percentile`, VND một tháng."
+          },
+          "compared_vnd_month": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compared Vnd Month",
+            "description": "MỘT giá trị (VND một tháng) mà lương tin được so với `[low, high]` (DEC-10, người dùng chốt 2026-12-10): trung điểm của khoảng, \"Từ A\"\nlà A, \"Tới X\" hoặc \"0 - X\" là X nhân `[salary].upto_factor`. Chỉ có khi `compared` (dương); `null` ở các trạng thái khác. Web in số này,\nkhông tự tính (AD-22)."
           },
           "converted": {
             "anyOf": [
@@ -4657,7 +4735,9 @@
           "state",
           "position",
           "low",
+          "median",
           "high",
+          "compared_vnd_month",
           "converted",
           "note"
         ],

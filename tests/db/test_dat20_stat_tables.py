@@ -62,7 +62,7 @@ def test_dat20_migration_0003_noi_tiep_0002() -> None:
 
 def test_dat259_migration_0004_noi_tiep_0003_va_chi_con_mot_head() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == ["0018_haido_posting_distributions"]
+    assert script.get_heads() == ["0019_haido_fact_salary"]
     revision = script.get_revision("0004_haido_stat_sources")
     assert revision is not None and revision.down_revision == "0003_haido_city_share"
 

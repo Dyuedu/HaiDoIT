@@ -30,6 +30,7 @@ ALLOWED = {
     # nguyên theo AD-17 "tiền là số nguyên VND/tháng"), tỷ giá của snapshot (VND một USD), số đếm của dữ kiện từng dấu hiệu.
     "PostingSalaryConversion.min_vnd_month",
     "PostingSalaryConversion.max_vnd_month",
+    "PostingSalaryComparison.compared_vnd_month",
     "PostingFxRate.rate",
     "PostingCollectedCounts.repost_count",
     "PostingCollectedCounts.snapshots_seen",
@@ -38,6 +39,7 @@ ALLOWED = {
     "SpecificHeavyFact.specific_count",
     "HighReqLowPayFact.skill_count",
     "HighReqLowPayFact.salary_ceiling_vnd_month",
+    "HighReqLowPayFact.compared_vnd_month",
     "RepostedFact.reposts",
     "RepostedFact.snapshots_seen",
     "FeeFirstFact.quote_count",
@@ -50,6 +52,7 @@ ALLOWED = {
     "SkillPairsData.n_entry",  # #184: số tin entry của vai trò, bằng `meta.cells[...].n`
     "LadderLevel.count",  # #188: số tin của vai trò ở một cấp (seniority_mix), bằng `meta.cells[...].n`; không bị ẩn dưới ngưỡng
     "LadderLevel.n_scanned",  # #188: số tin đã quét kỹ năng của cấp, bằng `meta.cells[...].n_by_measure.skill_count`
+    "LadderPay.n_stated",  # #191: số tin ghi lương của cấp (X của "X/30"), bằng `meta.cells[...].n_by_measure.salary`; không bị ẩn dưới ngưỡng
     "LevelLadderData.n_total",  # #188: số tin của vai trò ở mọi cấp, bằng `meta.cells[...].n`
     "LanguageSharesData.n_entry",  # đợt review fixes 2026-12-07: số tin entry của vai trò, bằng `meta.cells[...].n`
     # #389: tóm tắt đầu kết quả Soi tin, chép số đếm của chính response (`match.groups[core]`, số dấu hiệu `triggered`).

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { type LevelLadderResult, fetchLevelLadder, levelLadderUrl } from "@/lib/level-ladder";
-import { LADDER_TITLE, buildLevelLadderView } from "@/lib/level-ladder-view";
+import { LADDER_PAY_HEADER, LADDER_TITLE, buildLevelLadderView } from "@/lib/level-ladder-view";
 import { SKILL_PROFILE_PATH } from "@/lib/newcomer-roles-view";
 
 import { LoadError } from "../map/load-error";
@@ -21,7 +21,7 @@ interface Loaded {
 
 /**
  * Màn "Từ Intern lên Lead" (#118, #192): bảng số tin theo sáu cấp, rồi năm bước với kỹ năng tăng tỷ lệ (hoặc "Chưa đủ dữ liệu").
- * Mọi con số đến từ API (AD-22). Bảng hai cột, chữ tự xuống dòng nên không cuộn ngang ở 360 px.
+ * Mọi con số đến từ API (AD-22). Bảng ba cột (cấp, số tin, lương đăng tuyển), chữ tự xuống dòng nên không cuộn ngang ở 360 px.
  */
 export function LevelLadderScreen({ role }: { role: string | null }) {
   const [retry, setRetry] = useState(0);
@@ -89,8 +89,11 @@ export function LevelLadderScreen({ role }: { role: string | null }) {
                 <th scope="col" className="py-2 pr-4 font-semibold">
                   Cấp bậc
                 </th>
-                <th scope="col" className="py-2 font-semibold">
+                <th scope="col" className="py-2 pr-4 font-semibold">
                   Số tin
+                </th>
+                <th scope="col" className="py-2 font-semibold">
+                  {LADDER_PAY_HEADER}
                 </th>
               </tr>
             </thead>
@@ -100,11 +103,17 @@ export function LevelLadderScreen({ role }: { role: string | null }) {
                   <th scope="row" className="min-h-target break-words py-3 pr-4 text-left font-semibold text-text">
                     {row.label}
                   </th>
-                  <td className="break-words py-3 font-mono text-text-secondary">{row.countText}</td>
+                  <td className="break-words py-3 pr-4 font-mono text-text-secondary">{row.countText}</td>
+                  <td data-testid="ladder-pay" className="break-words py-3 text-text-secondary">
+                    {row.payText}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <p data-testid="ladder-pay-note" data-pay-note className="m-0 max-w-[68ch] text-body-md text-text-quiet">
+            {view.payNote}
+          </p>
           <ol aria-label="Các bước giữa cấp bậc" className="m-0 flex list-none flex-col gap-3 p-0">
             {view.steps.map((step) => (
               <li key={step.key} className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-panel px-4 py-3">

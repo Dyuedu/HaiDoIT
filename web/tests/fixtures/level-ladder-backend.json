@@ -8,37 +8,169 @@
         "level": "intern",
         "count": 13,
         "cell_id": "vn.backend.intern",
-        "n_scanned": 13
+        "n_scanned": 13,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 4,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.intern"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.intern"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.intern"
+          }
+        }
       },
       {
         "level": "fresher",
         "count": 7,
         "cell_id": "vn.backend.fresher",
-        "n_scanned": 7
+        "n_scanned": 7,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 3,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.fresher"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.fresher"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.fresher"
+          }
+        }
       },
       {
         "level": "junior",
         "count": 32,
         "cell_id": "vn.backend.junior",
-        "n_scanned": 32
+        "n_scanned": 32,
+        "pay": {
+          "status": "ok",
+          "n_stated": 30,
+          "p25": {
+            "value": 12000000.0,
+            "kind": "percentile",
+            "display": "shown",
+            "cell_id": "vn.backend.junior"
+          },
+          "p50": {
+            "value": 15000000.0,
+            "kind": "percentile",
+            "display": "shown",
+            "cell_id": "vn.backend.junior"
+          },
+          "p75": {
+            "value": 17250000.0,
+            "kind": "percentile",
+            "display": "shown",
+            "cell_id": "vn.backend.junior"
+          }
+        }
       },
       {
         "level": "mid",
         "count": 65,
         "cell_id": "vn.backend.mid",
-        "n_scanned": 60
+        "n_scanned": 60,
+        "pay": {
+          "status": "ok",
+          "n_stated": 52,
+          "p25": {
+            "value": 20000000.0,
+            "kind": "percentile",
+            "display": "shown",
+            "cell_id": "vn.backend.mid"
+          },
+          "p50": {
+            "value": 25000000.0,
+            "kind": "percentile",
+            "display": "shown",
+            "cell_id": "vn.backend.mid"
+          },
+          "p75": {
+            "value": 30000000.0,
+            "kind": "percentile",
+            "display": "shown",
+            "cell_id": "vn.backend.mid"
+          }
+        }
       },
       {
         "level": "senior",
         "count": 40,
         "cell_id": "vn.backend.senior",
-        "n_scanned": 38
+        "n_scanned": 38,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 29,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.senior"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.senior"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.senior"
+          }
+        }
       },
       {
         "level": "lead",
         "count": 0,
         "cell_id": "vn.backend.lead",
-        "n_scanned": 0
+        "n_scanned": 0,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 0,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.lead"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.lead"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.backend.lead"
+          }
+        }
       }
     ],
     "steps": [
@@ -314,10 +446,12 @@
           "intern": 13
         },
         "n_by_measure": {
-          "skill_count": 13
+          "skill_count": 13,
+          "salary": 4
         },
         "insufficient_by_measure": {
-          "skill_count": true
+          "skill_count": true,
+          "salary": true
         }
       },
       "vn.backend.fresher": {
@@ -327,10 +461,12 @@
           "fresher": 7
         },
         "n_by_measure": {
-          "skill_count": 7
+          "skill_count": 7,
+          "salary": 3
         },
         "insufficient_by_measure": {
-          "skill_count": true
+          "skill_count": true,
+          "salary": true
         }
       },
       "vn.backend.junior": {
@@ -340,10 +476,12 @@
           "junior": 32
         },
         "n_by_measure": {
-          "skill_count": 32
+          "skill_count": 32,
+          "salary": 30
         },
         "insufficient_by_measure": {
-          "skill_count": false
+          "skill_count": false,
+          "salary": false
         }
       },
       "vn.backend.mid": {
@@ -353,10 +491,12 @@
           "mid": 65
         },
         "n_by_measure": {
-          "skill_count": 60
+          "skill_count": 60,
+          "salary": 52
         },
         "insufficient_by_measure": {
-          "skill_count": false
+          "skill_count": false,
+          "salary": false
         }
       },
       "vn.backend.senior": {
@@ -366,10 +506,12 @@
           "senior": 40
         },
         "n_by_measure": {
-          "skill_count": 38
+          "skill_count": 38,
+          "salary": 29
         },
         "insufficient_by_measure": {
-          "skill_count": false
+          "skill_count": false,
+          "salary": true
         }
       },
       "vn.backend.lead": {
@@ -379,10 +521,12 @@
           "lead": 0
         },
         "n_by_measure": {
-          "skill_count": 0
+          "skill_count": 0,
+          "salary": 0
         },
         "insufficient_by_measure": {
-          "skill_count": true
+          "skill_count": true,
+          "salary": true
         }
       }
     }

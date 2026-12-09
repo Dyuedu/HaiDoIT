@@ -324,9 +324,12 @@ export interface PostingSalaryComparison {
   /** `not_stated`: tin không công bố lương (sự thật trung tính, `note`). `not_numeric`: có nói về lương nhưng không có số. */
   state: "compared" | "not_enough_data" | "not_stated" | "not_numeric";
   position: "below" | "within" | "above" | null;
-  /** P25 và P75 của lương trong ô, VND một tháng. */
+  /** P25, trung vị (P50, DEC-10 #136) và P75 của lương trong ô, VND một tháng. Không có trung bình. */
   low: Stat | null;
+  median: Stat | null;
   high: Stat | null;
+  /** MỘT giá trị (VND một tháng) mà lương tin được so với `[low, high]` (DEC-10): máy chủ tính, web chỉ in. Chỉ có khi `compared`. */
+  compared_vnd_month: number | null;
   converted: PostingSalaryConversion | null;
   note: "salary_not_stated" | null;
 }
@@ -370,7 +373,16 @@ export const POSTING_CHECKLIST_CODES = ["company_named", "salary_stated", "dutie
 export type PostingSignFact =
   | { kind: "d1_wide_skills"; skill_count: number; p90: Stat }
   | { kind: "d2_specific_heavy"; recognised_count: number; specific_count: number }
-  | { kind: "d3_high_req_low_pay"; skill_count: number; p75_skill_count: Stat; salary_ceiling_vnd_month: number; p25_salary: Stat }
+  | {
+      kind: "d3_high_req_low_pay";
+      skill_count: number;
+      p75_skill_count: Stat;
+      /** Mức cao nhất tin ghi (để hiện). */
+      salary_ceiling_vnd_month: number;
+      /** Giá trị D3 đã so với P25 (trung điểm, "Từ A" là A, "Tới X" là X nhân hệ số). */
+      compared_vnd_month: number;
+      p25_salary: Stat;
+    }
   | { kind: "d4_reposted"; reposts: number; snapshots_seen: number }
   | { kind: "d5_unusual_contact"; channels: ContactChannel[] }
   | { kind: "d6_fee_first"; quote_count: number }
@@ -596,18 +608,24 @@ function isConversion(value: unknown): boolean {
 
 function isSalaryPart(salary: unknown, cellId: string): boolean {
   if (!isRecord(salary)) return false;
-  const { state, position, low, high, converted, note } = salary;
+  const { state, position, low, median, high, compared_vnd_month: compared, converted, note } = salary;
   if (state === "compared" || state === "not_enough_data") {
     if (!isConversion(converted) || note !== null) return false;
-    if (state === "not_enough_data") return position === null && isPercentileStat(low, cellId, false) && isPercentileStat(high, cellId, false);
+    if (state === "not_enough_data") {
+      return position === null && compared === null && [low, median, high].every((s) => isPercentileStat(s, cellId, false));
+    }
     return (
       (position === "below" || position === "within" || position === "above") &&
+      isCount(compared) &&
+      compared >= 1 &&
       isPercentileStat(low, cellId, true) &&
+      isPercentileStat(median, cellId, true) &&
       isPercentileStat(high, cellId, true) &&
-      (low.value as number) <= (high.value as number)
+      (low.value as number) <= (median.value as number) &&
+      (median.value as number) <= (high.value as number)
     );
   }
-  if (position !== null || low !== null || high !== null || converted !== null) return false;
+  if (position !== null || low !== null || median !== null || high !== null || compared !== null || converted !== null) return false;
   if (state === "not_stated") return note === "salary_not_stated";
   return state === "not_numeric" && note === null;
 }
@@ -638,7 +656,7 @@ function isFact(fact: Record<string, unknown>, code: string): boolean {
     case "d2_specific_heavy":
       return isCount(fact.recognised_count) && isCount(fact.specific_count) && fact.specific_count <= fact.recognised_count;
     case "d3_high_req_low_pay":
-      return isCount(fact.skill_count) && isCount(fact.salary_ceiling_vnd_month) && cell(fact.p75_skill_count) && cell(fact.p25_salary);
+      return isCount(fact.skill_count) && isCount(fact.salary_ceiling_vnd_month) && isCount(fact.compared_vnd_month) && cell(fact.p75_skill_count) && cell(fact.p25_salary);
     case "d4_reposted":
       return isCount(fact.reposts) && isCount(fact.snapshots_seen);
     case "d5_unusual_contact":

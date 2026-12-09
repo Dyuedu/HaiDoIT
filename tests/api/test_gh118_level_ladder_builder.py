@@ -47,10 +47,10 @@ def test_ad17_gh118_so_dem_duoi_30_van_hien_khong_bi_an() -> None:
 
 def test_ad17_gh118_meta_o_cap_co_skill_count_bang_n_scanned_va_insufficient() -> None:
     _, cells = _build({"junior": 40, "mid": 50}, {"junior": 29, "mid": 30}, {})
-    assert cells["vn.backend.junior"].n_by_measure == {"skill_count": 29}
-    assert cells["vn.backend.junior"].insufficient_by_measure == {"skill_count": True}
-    assert cells["vn.backend.mid"].insufficient_by_measure == {"skill_count": False}
-    assert cells["vn.backend.lead"].n_by_measure == {"skill_count": 0}
+    assert cells["vn.backend.junior"].n_by_measure == {"skill_count": 29, "salary": 0}  # #191: thêm thước lương, không có phân bố là 0
+    assert cells["vn.backend.junior"].insufficient_by_measure == {"skill_count": True, "salary": True}
+    assert cells["vn.backend.mid"].insufficient_by_measure == {"skill_count": False, "salary": True}
+    assert cells["vn.backend.lead"].n_by_measure == {"skill_count": 0, "salary": 0}
 
 
 @pytest.mark.parametrize(("low", "high", "status"), [(30, 30, "ok"), (29, 30, "not_enough_data"), (30, 29, "not_enough_data"), (0, 99, "not_enough_data")])

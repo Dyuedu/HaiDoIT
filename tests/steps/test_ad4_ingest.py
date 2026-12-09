@@ -51,7 +51,7 @@ def test_ad4_plan_nguon_ngoai_config_la_manual_va_success_theo_listing_complete(
         runs=(SourceRunRow("linkedin", True, 1, None), SourceRunRow("itviec", False, 1, "bị chặn")),
         urls=(("linkedin", "t1"), ("itviec", "i1")),
     )
-    plan = plan_ingest(date(2026, 11, 3), data, RULES.auto_sources)
+    plan = plan_ingest(date(2026, 11, 3), data, RULES.auto_sources, salary=RULES.salary)
     runs = {r.source: r for r in plan.runs}
     assert (runs["linkedin"].mode, runs["linkedin"].success) == ("manual", True)
     assert (runs["itviec"].mode, runs["itviec"].success, runs["itviec"].error) == ("auto", False, "bị chặn")
@@ -59,17 +59,17 @@ def test_ad4_plan_nguon_ngoai_config_la_manual_va_success_theo_listing_complete(
 
 def test_ad4_plan_khong_co_luot_nao_thi_bao_loi() -> None:
     with pytest.raises(StepError, match="chưa có lượt chạy"):
-        plan_ingest(date(2026, 11, 3), _data(runs=(), urls=()), RULES.auto_sources)
+        plan_ingest(date(2026, 11, 3), _data(runs=(), urls=()), RULES.auto_sources, salary=RULES.salary)
 
 
 def test_ad4_plan_quan_sat_cua_nguon_khong_co_luot_thi_bao_loi() -> None:
     with pytest.raises(StepError, match="không có lượt chạy"):
-        plan_ingest(date(2026, 11, 3), _data(urls=(("zalo", "z1"),)), RULES.auto_sources)
+        plan_ingest(date(2026, 11, 3), _data(urls=(("zalo", "z1"),)), RULES.auto_sources, salary=RULES.salary)
 
 
 def test_ad4_plan_tin_khong_co_hang_jobs_van_co_quan_sat_nhung_khong_co_du_kien() -> None:
     facts = (SourceFactsRow("u1", "Dev", "A", "Hà Nội", "3 năm", "Senior"),)
-    plan = plan_ingest(date(2026, 11, 3), _data(facts=facts), RULES.auto_sources)
+    plan = plan_ingest(date(2026, 11, 3), _data(facts=facts), RULES.auto_sources, salary=RULES.salary)
     assert [(o.source, o.source_url) for o in plan.observations] == [("itviec", "u1"), ("itviec", "u2")]
     assert [(f.source, f.source_url) for f in plan.facts] == [("itviec", "u1")]
     assert plan.facts[0].location_text == "Hà Nội"
@@ -80,7 +80,7 @@ def test_ad4_plan_tat_dinh_khong_phu_thuoc_thu_tu_dau_vao() -> None:
               urls=(("zalo", "z"), ("itviec", "u2"), ("itviec", "u1")))  # fmt: skip
     b = _data(runs=(SourceRunRow("itviec", True, 2, None), SourceRunRow("zalo", True, 1, None)),
               urls=(("itviec", "u1"), ("itviec", "u2"), ("zalo", "z")))  # fmt: skip
-    assert plan_ingest(date(2026, 11, 3), a, RULES.auto_sources) == plan_ingest(date(2026, 11, 3), b, RULES.auto_sources)
+    assert plan_ingest(date(2026, 11, 3), a, RULES.auto_sources, salary=RULES.salary) == plan_ingest(date(2026, 11, 3), b, RULES.auto_sources, salary=RULES.salary)
 
 
 @pytest.mark.parametrize("bad", ["2026-13-01", "2026-11-31", "20261103", "hôm nay", "2026-1-3", ""])
@@ -279,7 +279,7 @@ def test_ad4_doc_nguon_khong_cham_cot_van_ban_va_khong_ghi_vao_bang_scraper(env:
 
 def test_fr33_plan_mang_so_nam_toi_thieu_cua_scraper_vao_phien_ban_du_kien() -> None:
     facts = (SourceFactsRow("u1", "Dev", "A", "Hà Nội", None, None, 2.5), SourceFactsRow("u2", "QA", "B", None, None, None))
-    plan = plan_ingest(date(2026, 11, 3), _data(facts=facts), RULES.auto_sources)
+    plan = plan_ingest(date(2026, 11, 3), _data(facts=facts), RULES.auto_sources, salary=RULES.salary)
     assert [f.years_min for f in plan.facts] == [2.5, None]
     assert plan.facts[0].version().years_min == 2.5
     assert snapshot_store.FactVersion("Dev", "A", "Hà Nội", None, None).years_min is None

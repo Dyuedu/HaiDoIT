@@ -85,6 +85,10 @@ SKILL_COUNT = "skill_count"
 """Khóa của `n_by_measure`: số tin đã được quét kỹ năng của ô. Là cỡ mẫu (`n_with_value`, AD-17) của `skill_rate`; ở
 bản thật là `n_scanned` của `stat_skill_rates` (#101), nhỏ hơn hoặc bằng `n` của ô."""
 
+SALARY = "salary"
+"""Khóa của `n_by_measure`: số tin của ô có lương đăng tuyển dạng số (X của "X/30", #125, #191). Là cỡ mẫu của phân vị lương (kind
+`percentile`): `stat_posting_distributions.measure = 'salary'`, mỗi cụm tối đa một giá trị."""
+
 WORK_MODEL_STATED = "work_model_stated"
 """Khóa của `n_by_measure`: số tin của ô có ghi kiểu làm việc (remote + hybrid + onsite, #180). Là cỡ mẫu (`n_with_value`,
 AD-17) của `work_model_share`; nhỏ hơn hoặc bằng `n` của ô, phần còn lại là `unstated`."""

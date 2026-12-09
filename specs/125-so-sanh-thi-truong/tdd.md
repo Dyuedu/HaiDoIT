@@ -75,3 +75,19 @@ HAIDO_TEST_DATABASE_URL=postgresql+psycopg://postgres:pw@localhost:55433/haido_t
 - `tests/api tests/domain tests/db tests/steps` với Postgres: **2727 passed**; `tests/core tests/deploy tests/tools tests/*.py`: **752 passed**. Lần chạy cả bộ đầu tiên có 56 failed ở `test_fr30_fr31_posting_ready_shapes.py` và vài file khác lúc tác nhân khác đang ghi `haido_api/schemas/posting.py`; chạy lại riêng (99 passed) và chạy lại cả nhóm đều xanh.
 - `ruff check .`: All checks passed. `check_gates.py`: 10 pass (AD-7, AD-25 gồm).
 - Không đổi schema response, nên không sinh lại `docs/api/openapi.json`; `test_ad17_web_fixtures.py` vẫn xanh nên fixture web không lệch.
+
+## Đợt 2026-12-09 (#191)
+
+Lý do sửa: Đợt 2026-12-09 (#191): sửa file chung với issue này (`config/rules.toml`, `docs/api/envelope-meta.md`, `docs/api/openapi.json`, `haido_api/fake_market.py`, `haido_api/posting_match.py`, `haido_api/stat_market.py`, `haido_core/db/snapshot_store.py`, `haido_core/db/tables.py`, `haido_core/domain/posting_distributions.py`, `haido_core/steps/aggregate.py`): thêm lương đăng tuyển đã giải của tin (cột `salary_vnd_month` và `salary_version`, migration 0019; bảng `[salary]` và `config_version` 2026-12-09.1 ở `config/rules.toml`; thước `salary` của `stat_posting_distributions`; `levels[].pay` của thang cấp bậc). Hành vi thay đổi nhưng AC không đổi: thước `salary` của `stat_posting_distributions` nay có hàng (lương đã giải ở `ingest`, #191), nên `market.salary` ở nguồn `stat` là `compared` khi ô có từ 30 cụm ghi lương, thay vì luôn "chưa đủ dữ liệu (0/30 tin ghi lương)"; dưới 30 vẫn như cũ. Các câu ở đợt 2026-12-08 nói "kho chưa lưu lương" chỉ đúng tới #191. Phân vị lương của `market.salary` nay gọi `salary_percentiles` (cùng số, cùng phép làm tròn). Test: `tests/steps/test_gh191_market_salary_end_to_end.py`, `tests/api/test_gh191_level_pay_builder.py` (so với `build_market`). Không có RED riêng cho issue này vì hành vi và AC không đổi (ngoại lệ ghi ở trên, nếu có); test của issue chạy lại trong ba bộ test của `specs/191-luong-theo-cap/tdd.md` (kết quả GREEN ở đó). Một số test cũ chỉ đổi giá trị mong đợi theo head `0019`, danh sách cột và `n_by_measure`.
+
+## Đợt 2026-12-10 (#191)
+
+Lý do: DEC-10 (#136) đã chốt; Soi tin thiếu trung vị, ghi chú "lương đăng tuyển, không phải lương thực nhận" và số tin ghi lương ở trạng thái đủ mẫu; tin dán "Tới X" so ở X trong khi mẫu thị trường góp 0,9X. Chi tiết RED/GREEN và số test ở `specs/191-luong-theo-cap/tdd.md` (đợt 2026-12-10).
+
+Hành vi: (1) `market.salary.median` là P50 cùng hàm với `low`, `high`; (2) "Tới X" của tin dán so ở X x `upto_factor`, hệ số đọc từ cấu hình; (3) dòng lương in "trung vị" và "n tin ghi lương" khi đủ mẫu; (4) ghi chú lương luôn có khi `ready`; (5) không có trung bình.
+
+RED: `tests/api/test_gh191_soi_tin_pay.py` **8 fail, 2 pass** (thiếu `median`, "Tới X" so nguyên X, `upto_factor` chưa là tham số, trần D3 chưa nhân 0,9); `web/tests/gh191-soi-tin-pay.test.tsx` **5 fail, 2 pass** (fixture chưa có `median`, chưa có `payNote`, bộ kiểm chưa đòi `median`).
+
+## Đợt 2026-12-10, vòng sửa review (#191)
+
+Lý do: người dùng quyết 2026-12-10 rằng tin dán rút về MỘT giá trị so sánh (trung điểm của khoảng, "Từ A" là A, "Tới X" và "0 - X" là X x `upto_factor`) và `market.salary.compared_vnd_month` đưa giá trị ấy; D3 bắn theo giá trị so, dữ kiện D3 thêm `compared_vnd_month`, nhãn D3 tách "Lương cao nhất tin ghi" và "Mức lương dùng để so". RED/GREEN và số test ở `specs/191-luong-theo-cap/tdd.md` (đợt 2026-12-10, vòng sửa review): API **1821 passed**, web **859 passed**. Kiểm AC của issue này trước khi sửa: không AC nào đổi.

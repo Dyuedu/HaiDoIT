@@ -636,8 +636,17 @@ class PostingSalaryComparison(BaseModel):
     low: Stat | None
     """P25 của lương trong ô, `kind = percentile`, VND một tháng. `null_data` khi `not_enough_data`; `null` khi không có lương dạng số."""
 
+    median: Stat | None
+    """Trung vị (P50) của lương trong ô (DEC-10 #136, #191), cùng hàm với `low` và `high`. `null_data` khi `not_enough_data`; `null` khi
+    không có lương dạng số. Không có trung bình: DEC-10 cấm."""
+
     high: Stat | None
     """P75 của lương trong ô, `kind = percentile`, VND một tháng."""
+
+    compared_vnd_month: Ordinal | None
+    """MỘT giá trị (VND một tháng) mà lương tin được so với `[low, high]` (DEC-10, người dùng chốt 2026-12-10): trung điểm của khoảng, "Từ A"
+    là A, "Tới X" hoặc "0 - X" là X nhân `[salary].upto_factor`. Chỉ có khi `compared` (dương); `null` ở các trạng thái khác. Web in số này,
+    không tự tính (AD-22)."""
 
     converted: PostingSalaryConversion | None
     """Lương của tin đã quy đổi, kèm tỷ giá và đơn vị đã dùng. Có khi `compared` và `not_enough_data` (tin có lương dạng số)."""
@@ -652,15 +661,17 @@ class PostingSalaryComparison(BaseModel):
                 raise ValueError(f"{self.state} thì có lương quy đổi và không có câu trung tính.")
             if (self.position is not None) != (self.state == "compared"):
                 raise ValueError("position có giá trị khi và chỉ khi state = compared.")
+            if (self.compared_vnd_month is not None) != (self.state == "compared") or self.compared_vnd_month == 0:
+                raise ValueError("compared_vnd_month là số dương khi và chỉ khi state = compared.")
             if self.state == "compared":
-                if not (_shown_percentile(self.low, upper=None) and _shown_percentile(self.high, upper=None)):
-                    raise ValueError("compared thì low và high là Stat percentile hiện số.")
-                if self.low.value > self.high.value:  # type: ignore[union-attr, operator]
-                    raise ValueError("P25 không được lớn hơn P75.")
-            elif not (_hidden_percentile(self.low) and _hidden_percentile(self.high)):
-                raise ValueError("not_enough_data thì low và high là null_data.")
+                if not all(_shown_percentile(x, upper=None) for x in (self.low, self.median, self.high)):
+                    raise ValueError("compared thì low, median và high là Stat percentile hiện số.")
+                if not (self.low.value <= self.median.value <= self.high.value):  # type: ignore[union-attr, operator]
+                    raise ValueError("P25, P50, P75 phải không giảm.")
+            elif not all(_hidden_percentile(x) for x in (self.low, self.median, self.high)):
+                raise ValueError("not_enough_data thì low, median và high là null_data.")
             return self
-        if any(x is not None for x in (self.position, self.low, self.high, self.converted)):
+        if any(x is not None for x in (self.position, self.low, self.median, self.high, self.compared_vnd_month, self.converted)):
             raise ValueError(f"{self.state} thì không có vị trí, Stat hay lương quy đổi.")
         if (self.note is not None) != (self.state == "not_stated"):
             raise ValueError("note là salary_not_stated khi và chỉ khi state = not_stated.")
@@ -718,7 +729,7 @@ def _market_stats(market: PostingMarket) -> list[Stat]:
         if part is not None:
             stats += [part.percentile, part.ci_low, part.ci_high]
     if market.salary is not None:
-        stats += [market.salary.low, market.salary.high]
+        stats += [market.salary.low, market.salary.median, market.salary.high]
     return [s for s in stats if s is not None]
 
 
@@ -831,7 +842,7 @@ class SpecificHeavyFact(BaseModel):
 
 
 class HighReqLowPayFact(BaseModel):
-    """D3 (yêu cầu cao, lương thấp): số kỹ năng so với P75 và lương trần (đã quy VND một tháng) so với P25 của lương trong ô."""
+    """D3 (yêu cầu cao, lương thấp): số kỹ năng so với P75 và giá trị so sánh của lương tin (đã quy VND một tháng) so với P25 của lương trong ô."""
 
     model_config = _CONFIG
 
@@ -841,7 +852,11 @@ class HighReqLowPayFact(BaseModel):
     """P75 của số kỹ năng trong ô, `kind = percentile`."""
 
     salary_ceiling_vnd_month: Ordinal
-    """Lương trần của tin, VND một tháng gross."""
+    """Mức cao nhất tin ghi (cận trên; chỉ nêu cận dưới thì cận dưới), VND một tháng gross: số để hiện, không phải số để so."""
+
+    compared_vnd_month: Ordinal
+    """Giá trị mà D3 đã so với P25 (cùng luật mỗi tin với `market.salary.compared_vnd_month`, DEC-10): trung điểm của khoảng, "Từ A" là A,
+    "Tới X" là X nhân `[salary].upto_factor`. Khác `salary_ceiling_vnd_month` khi tin ghi khoảng hoặc "Tới X"."""
 
     p25_salary: Stat
     """P25 của lương trong ô, VND một tháng, `kind = percentile`."""

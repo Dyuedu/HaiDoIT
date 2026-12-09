@@ -27,7 +27,7 @@ def test_gh125_p90_p75_so_ky_nang_va_p25_luong_kieu_7_khi_du_mau() -> None:
     assert got.p75_skill_count is not None and got.p75_skill_count.value == 3.0
     assert got.p25_salary is not None and got.p25_salary.value == 10_000_000
     assert {s.cell_id for s in (got.p90_skill_count, got.p75_skill_count, got.p25_salary)} == {CELL}
-    assert got.salary_ceiling_vnd_month == 9_000_000
+    assert got.salary_ceiling_vnd_month == 9_000_000 and got.salary_compared_vnd_month == 8_500_000  # trần tin ghi; trung điểm để so
 
 
 def test_gh125_duoi_nguong_mau_la_null_data() -> None:
@@ -35,15 +35,16 @@ def test_gh125_duoi_nguong_mau_la_null_data() -> None:
     assert got.p90_skill_count is not None and got.p90_skill_count.display is DisplayState.NULL_DATA
     assert got.p90_skill_count.value is None
     assert got.p25_salary is not None and got.p25_salary.display is DisplayState.NULL_DATA
-    assert got.salary_ceiling_vnd_month is None
+    assert got.salary_ceiling_vnd_month is None and got.salary_compared_vnd_month is None
 
 
 def test_gh125_luong_tran_quy_doi_cung_phep_voi_market_va_usd_khong_ty_gia_la_none() -> None:
     sample = _sample({2.0: 30}, {})
     year = market_sign_inputs(sample, cell_id=CELL, min_sample=30, facts=_facts(min=1_000, max=None, currency="usd", period="year"), fx=FX)
+    assert year.salary_compared_vnd_month == 2_083_333  # "Từ A" so ở A
     assert year.salary_ceiling_vnd_month == 2_083_333  # chỉ có cận dưới: dùng cận dưới; 1000 × 25000 / 12, làm tròn nửa lên
     no_fx = market_sign_inputs(sample, cell_id=CELL, min_sample=30, facts=_facts(min=None, max=1_000, currency="usd", period="month"), fx=None)
-    assert no_fx.salary_ceiling_vnd_month is None
+    assert no_fx.salary_ceiling_vnd_month is None and no_fx.salary_compared_vnd_month is None
 
 
 def test_fr31_gh125_ban_gia_danh_gia_d1_o_junior_vi_du_32_tin_da_quet() -> None:

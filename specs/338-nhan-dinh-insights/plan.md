@@ -52,3 +52,7 @@ Không có vi phạm.
 ## Đợt 2026-12-08 (#326)
 
 `web/lib/market-overview-view.ts` đọc `experience_open`, `city_lead` của máy chủ; thêm `haido_api/market_overview.py`, `haido_api/schemas/market.py` vào danh sách file liên quan.
+
+## Đợt 2026-12-09 (#191)
+
+Đợt 2026-12-09 (#191): sửa file chung với issue này (`haido_api/schemas/market.py`): thêm lương đăng tuyển đã giải của tin (cột `salary_vnd_month` và `salary_version`, migration 0019; bảng `[salary]` và `config_version` 2026-12-09.1 ở `config/rules.toml`; thước `salary` của `stat_posting_distributions`; `levels[].pay` của thang cấp bậc). Hành vi và AC của issue này không đổi. Xem `specs/191-luong-theo-cap/plan.md`.

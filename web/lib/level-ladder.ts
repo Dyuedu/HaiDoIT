@@ -37,6 +37,21 @@ export interface LadderLevel {
   cell_id: string;
   /** Số cụm đã quét ở ô của cấp này, so với `min_sample`. */
   n_scanned: number;
+  /** Lương đăng tuyển của cấp (#191, DEC-10): VND một tháng, hoặc chưa đủ dữ liệu. */
+  pay: LadderPay;
+}
+
+export interface PayStat extends Stat {
+  kind: "percentile";
+}
+
+export interface LadderPay {
+  status: "ok" | "not_enough_data";
+  /** Số tin của cấp ghi lương dạng số; hiện ở cả hai trạng thái. */
+  n_stated: number;
+  p25: PayStat;
+  p50: PayStat;
+  p75: PayStat;
 }
 
 export interface RisingSkill {
@@ -129,6 +144,26 @@ function isRate(stat: unknown, cellId: string): stat is RateStat {
   );
 }
 
+/** Giống `LadderPay._nhat_quan` và các kiểm của `LevelLadderData` ở máy chủ; web không tính số mới. */
+function isPay(pay: unknown, level: LadderLevel, cell: Record<string, unknown>, minSample: number): boolean {
+  if (!isRecord(pay) || (pay.status !== "ok" && pay.status !== "not_enough_data") || !isCount(pay.n_stated)) return false;
+  if (pay.n_stated !== (cell.n_by_measure as Record<string, unknown>).salary || pay.n_stated > level.count) return false;
+  if ((pay.n_stated >= minSample) !== (pay.status === "ok")) return false;
+  const stats = [pay.p25, pay.p50, pay.p75];
+  const ok = pay.status === "ok";
+  for (const stat of stats) {
+    if (!isRecord(stat) || stat.kind !== "percentile" || stat.cell_id !== level.cell_id) return false;
+    if (ok ? stat.display !== "shown" || typeof stat.value !== "number" || !(stat.value >= 0) : stat.display !== "null_data" || stat.value !== null) {
+      return false;
+    }
+  }
+  if (ok) {
+    const [a, b, c] = stats.map((s) => (s as Stat).value as number);
+    if (!(a <= b && b <= c)) return false;
+  }
+  return true;
+}
+
 function isRising(item: unknown, lowerCell: string, upperCell: string): item is RisingSkill {
   return (
     isRecord(item) &&
@@ -155,6 +190,7 @@ function isLevelLadderEnvelope(body: unknown, role: string): body is LevelLadder
     if (!isCount(level.count) || !isCount(level.n_scanned) || !isNonEmptyString(level.cell_id)) return false;
     const cell = Object.hasOwn(meta.cells, level.cell_id) ? meta.cells[level.cell_id] : undefined;
     if (!isRecord(cell) || !isRecord(cell.n_by_measure) || cell.n_by_measure.skill_count !== level.n_scanned) return false;
+    if (!isPay(level.pay, level as unknown as LadderLevel, cell, minSample)) return false;
   }
   const steps = data.steps as unknown[];
   for (let i = 0; i < steps.length; i += 1) {

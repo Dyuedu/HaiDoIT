@@ -4,7 +4,7 @@
 
 ## Tóm tắt
 
-API `GET /api/v1/level-ladder?role=` đọc `stat_cells` (số tin mỗi cấp từ `seniority_mix` của ô mọi cấp) và `stat_skill_rates` (tỷ lệ và `n_scanned` của từng ô cấp thô) của snapshot `skill-rates`, hoặc dữ liệu giả, qua một hàm dựng chung `build_level_ladder`: trạng thái bước theo `n_scanned` của hai cấp, kỹ năng có tỷ lệ tăng xếp theo mức tăng, cắt 5. Web thêm trang `/bac-thang-cap-bac` và một liên kết ở hồ sơ kỹ năng. Không bảng, không migration; AC4 (lương) chờ #136.
+API `GET /api/v1/level-ladder?role=` đọc `stat_cells` (số tin mỗi cấp từ `seniority_mix` của ô mọi cấp) và `stat_skill_rates` (tỷ lệ và `n_scanned` của từng ô cấp thô) của snapshot `skill-rates`, hoặc dữ liệu giả, qua một hàm dựng chung `build_level_ladder`: trạng thái bước theo `n_scanned` của hai cấp, kỹ năng có tỷ lệ tăng xếp theo mức tăng, cắt 5. Web thêm trang `/bac-thang-cap-bac` và một liên kết ở hồ sơ kỹ năng. AC1 đến AC3 và AC5 không bảng, không migration; AC4 (lương) làm ở #191 (xem phần Đợt 2026-12-09).
 
 ## File code
 
@@ -25,3 +25,9 @@ API `GET /api/v1/level-ladder?role=` đọc `stat_cells` (số tin mỗi cấp t
 - Ô cấp thô chưa có hàng `stat_skill_rates` cho `n_scanned = 0`: cấp có tin mà chưa quét hiện "0/30", đúng sự thật dữ liệu.
 - `n_scanned > count` là dữ liệu hỏng và làm route 500; chấp nhận như `skill-pairs` (không im lặng sửa).
 - Thứ tự cấp lấy từ thứ tự của `[labels.level]`; đổi thứ tự trong cấu hình đổi thang (có test giữ thứ tự).
+
+## Đợt 2026-12-09 (#191)
+
+AC4: `haido_api/level_ladder.py` (`_pay`, tham số `salary`), `haido_api/schemas/market.py` (`LadderPay`, `LadderLevel.pay`, kiểm Envelope), `haido_api/stat_market.py` (`_ladder_salary` đọc `stat_posting_distributions`), `haido_api/fake_market.py` và `haido_api/fixtures/fake_market.json`, `haido_api/posting_match.py` (`salary_percentiles` dùng chung với `market.salary`), `docs/api/*`, `web/tests/fixtures/level-ladder-*.json`; test: `tests/api/test_gh191_level_pay*.py`, sửa `test_gh118_level_ladder*.py`, `tests/tools/test_gh118_ad7.py`. Xem `specs/191-luong-theo-cap/plan.md`.
+
+- Đợt 2026-12-10 (#191): file chung được sửa cho lương theo DEC-10 ở Soi tin (`haido_api/posting_match.py`, `haido_api/schemas/posting.py`, `haido_api/posting_market_signs.py`, `haido_api/stat_market.py`, `haido_api/fake_market.py`, `docs/api/openapi.json`, `web/lib/posting.ts`, `web/lib/market-comparison-view.ts`, `web/app/components/soi-tin/market-comparison.tsx`, `haido_api/posting_warnings.py`, `web/lib/posting-signals.ts`); kế hoạch của issue này không đổi. Xem `specs/191-luong-theo-cap/plan.md`.

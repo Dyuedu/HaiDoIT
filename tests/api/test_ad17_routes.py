@@ -250,6 +250,8 @@ def test_ad17_display_chi_do_suppression_for_quyet(
         cell = meta["cells"][stat["cell_id"]]
         # #166: cỡ mẫu của `skill_rate` là số tin đã quét kỹ năng; mọi loại khác theo `n` của ô.
         own = {"skill_rate": "skill_count", "language_share": "language_scanned", "pair_share": "skill_count"}.get(stat["kind"])  # #175: mẫu số riêng của phép đo
+        if path == "/api/v1/level-ladder" and stat["kind"] == "percentile":
+            own = "salary"  # #191: phân vị lương theo cấp có mẫu số riêng là số tin ghi lương của ô cấp
         n = cell["n_by_measure"].get(own, cell["n"]) if own else cell["n"]
         assert stat["display"] == suppression_for(stat["kind"], n, min_sample=min_sample)
     for cell in meta["cells"].values():

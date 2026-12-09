@@ -91,9 +91,9 @@ describe("gh118 AC3 — bước chưa đủ mẫu", () => {
   });
 });
 
-/** Mọi chuỗi chữ của view, trừ tên kỹ năng (`name` và `text` của dòng kỹ năng; phần sau tên là `suffix`): tên kỹ năng là từ vựng, không phải lời dự đoán. */
+/** Mọi chuỗi chữ của view, trừ tên kỹ năng (`name` và `text` của dòng kỹ năng; phần sau tên là `suffix`) và ghi chú đơn vị lương `payNote` ("VND mỗi tháng", #191; màn đánh dấu `data-pay-note`): đều không phải lời dự đoán. */
 function copyStrings(node: unknown, key = ""): string[] {
-  if (typeof node === "string") return key === "name" || key === "text" ? [] : [node];
+  if (typeof node === "string") return key === "name" || key === "text" || key === "payNote" ? [] : [node];
   if (Array.isArray(node)) return node.flatMap((v) => copyStrings(v, key));
   if (node && typeof node === "object") return Object.entries(node).flatMap(([k, v]) => copyStrings(v, k));
   return [];

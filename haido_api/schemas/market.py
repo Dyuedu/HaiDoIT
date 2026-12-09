@@ -14,6 +14,7 @@ from haido_api.schemas.skills import SkillCode
 from haido_core.domain.display_policy import DisplayState, MeasureKind
 from haido_core.domain.envelope import (
     LANGUAGE_SCANNED,
+    SALARY,
     SKILL_COUNT,
     WORK_MODEL_STATED,
     CellId,
@@ -874,8 +875,48 @@ RISE_LIMIT = 5
 """Số kỹ năng tăng tỷ lệ tối đa của một bước trên `GET /api/v1/level-ladder` (US-A9 #118)."""
 
 
+class LadderPay(BaseModel):
+    """Lương đăng tuyển của một cấp (#191, #118 AC4, DEC-10 #136): trung vị và khoảng giữa P25–P75, VND một tháng gross, hoặc "chưa đủ dữ liệu".
+
+    Chỉ là lương CÔNG BỐ của các nguồn có công bố, không phải lương thực nhận; không bao giờ là trung bình; không dùng để xếp vai trò."""
+
+    model_config = _CONFIG
+
+    status: Literal["ok", "not_enough_data"]
+    """`ok` khi `n_stated >= meta.thresholds.min_sample` (30); không thì `not_enough_data` và ba mốc là `null_data`, không có số thay thế."""
+
+    n_stated: Ordinal
+    """Số tin của cấp có ghi lương dạng số (X của "X/30"), bằng `meta.cells[cell_id].n_by_measure.salary`. Hiện ở cả hai trạng thái;
+    không bao giờ lớn hơn `LadderLevel.count`. Là số đếm, không bị ẩn dưới ngưỡng."""
+
+    p25: Stat
+    """P25 của lương đăng tuyển (VND một tháng, `kind = percentile`, ô của cấp). `null_data` khi `not_enough_data`."""
+
+    p50: Stat
+    """Trung vị."""
+
+    p75: Stat
+    """P75."""
+
+    @model_validator(mode="after")
+    def _nhat_quan(self) -> Self:
+        stats = (self.p25, self.p50, self.p75)
+        if any(s.kind is not MeasureKind.PERCENTILE for s in stats):
+            raise ValueError("pay: p25, p50, p75 phải là percentile.")
+        if len({s.cell_id for s in stats}) != 1:
+            raise ValueError("pay: p25, p50, p75 phải cùng một ô.")
+        want = DisplayState.SHOWN if self.status == "ok" else DisplayState.NULL_DATA
+        if any(s.display is not want for s in stats):
+            raise ValueError(f"pay: status = {self.status} thì ba mốc phải là {want.value}.")
+        if self.status == "ok":
+            values = [s.value for s in stats]
+            if None in values or not values[0] <= values[1] <= values[2]:  # type: ignore[operator]
+                raise ValueError("pay: p25 <= p50 <= p75.")
+        return self
+
+
 class LadderLevel(BaseModel):
-    """Một cấp của thang: số tin và số tin đã quét kỹ năng (#188, #189)."""
+    """Một cấp của thang: số tin, số tin đã quét kỹ năng và lương đăng tuyển (#188, #189, #191)."""
 
     model_config = _CONFIG
 
@@ -890,6 +931,9 @@ class LadderLevel(BaseModel):
 
     n_scanned: Ordinal
     """Số tin đã quét kỹ năng của ô cấp này (`meta.cells[cell_id].n_by_measure.skill_count`); 0 khi chưa có hàng tỷ lệ."""
+
+    pay: LadderPay
+    """Lương đăng tuyển của cấp (#191), cùng ô `cell_id`. Cấp không có tin vẫn có `pay`, `not_enough_data` với `n_stated = 0`."""
 
 
 class LadderSkill(BaseModel):
@@ -983,6 +1027,15 @@ class LevelLadderData(BaseModel):
             if cell.n_by_measure.get(SKILL_COUNT) != lv.n_scanned:
                 loi.append(f"levels[{lv.level}].n_scanned phải bằng meta.cells[{lv.cell_id!r}].n_by_measure.{SKILL_COUNT}")
             scanned[lv.level] = lv.n_scanned
+            stated = cell.n_by_measure.get(SALARY)
+            if stated != lv.pay.n_stated:
+                loi.append(f"levels[{lv.level}].pay.n_stated phải bằng meta.cells[{lv.cell_id!r}].n_by_measure.{SALARY}")
+            if lv.pay.n_stated > lv.count:
+                loi.append(f"levels[{lv.level}].pay.n_stated không được lớn hơn count")
+            if lv.pay.p50.cell_id != lv.cell_id:
+                loi.append(f"levels[{lv.level}].pay phải thuộc ô {lv.cell_id!r}")
+            if (lv.pay.n_stated >= meta.thresholds.min_sample) != (lv.pay.status == "ok"):
+                loi.append(f"levels[{lv.level}].pay.status phải là ok đúng khi n_stated đạt meta.thresholds.min_sample")
         for step in self.steps:
             enough = scanned.get(step.lower, 0) >= meta.thresholds.min_sample and scanned.get(step.upper, 0) >= meta.thresholds.min_sample
             if enough != (step.status == "ok"):

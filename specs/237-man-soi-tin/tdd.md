@@ -55,3 +55,7 @@ Sửa `errorView(error)` (bỏ tham số `_step`, `retry` theo `error.retryable`
 - Đợt 2026-12-08 (#124 AC4): ghép vào màn Soi tin; `warnings` của `posting-check` dựng bằng `posting_warnings.build_warnings` ở cả nguồn giả và `stat`; mục chờ "đang hoàn thiện" bỏ khỏi `posting-view.ts`. Xem `specs/124-soi-tin-chi-xem-so-sanh/`.
 
 - Đợt 2026-12-08 (#387, #388, #389): `posting-view.ts` thêm `nextSteps` và `learningPathHref` (#387); `match-result.tsx` nhận khối tóm tắt làm khối đầu (#389) và vẽ mục "Kỹ năng còn thiếu"; các test màn cũ không đổi tên và vẫn xanh.
+
+## Đợt 2026-12-10 (#191)
+
+Lý do: sửa file chung để lương ở Soi tin theo DEC-10 (thêm `median`, một giá trị so sánh cho tin dán, D3 theo giá trị ấy, ghi chú lương; vòng sửa review cùng ngày thêm `posting_warnings.py` và `posting-signals.ts`). Không đổi hành vi nào của issue này, nên không có RED riêng. GREEN: các bộ test của issue này chạy trong ba phần pytest và vitest của #191, xanh (số ở `specs/191-luong-theo-cap/tdd.md`, đợt 2026-12-10).

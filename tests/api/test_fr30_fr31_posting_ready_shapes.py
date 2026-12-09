@@ -176,7 +176,7 @@ BAD_MARKET: list[tuple[str, Callable[[dict[str, Any]], None], str]] = [
     ("sparse", lambda b: b["data"]["market"]["salary"].update(position="within"), "not_stated thì không có vị trí"),
     ("sparse", lambda b: b["data"]["market"]["salary"].update(converted={"min_vnd_month": 1, "max_vnd_month": 2, "fx": None}), "not_stated thì không có quy đổi"),
     ("sparse", lambda b: b["data"]["market"]["salary"].update(note="khac"), "câu trung tính là mã cố định"),
-    ("sparse", lambda b: b["data"]["market"].update(salary={"state": "waiting", "position": None, "low": None, "high": None, "converted": None, "note": None}), "trạng thái ngoài tập đóng"),
+    ("sparse", lambda b: b["data"]["market"].update(salary={"state": "waiting", "position": None, "low": None, "median": None, "compared_vnd_month": None, "high": None, "converted": None, "note": None}), "trạng thái ngoài tập đóng"),
 ]
 
 
@@ -198,14 +198,16 @@ def test_fr30_not_numeric_va_not_enough_data_hop_le() -> None:
     body = ready_example("sparse")
     body["data"]["summary"] = None  # #389: tóm tắt dựng từ market/warnings; test này chỉ kiểm hình nên bỏ tóm tắt (bản nguồn trước khi route gắn)
     body["data"]["market"]["salary"] = {
-        "state": "not_numeric", "position": None, "low": None, "high": None, "converted": None, "note": None
+        "state": "not_numeric", "position": None, "low": None, "median": None, "compared_vnd_month": None, "high": None, "converted": None, "note": None
     }
     _validate(body)
     body["data"]["market"]["salary"] = {
         "state": "not_enough_data",
         "position": None,
         "low": stat(None, "vn.backend.junior"),
+        "median": stat(None, "vn.backend.junior"),
         "high": stat(None, "vn.backend.junior"),
+        "compared_vnd_month": None,
         "converted": {"min_vnd_month": 10_000_000, "max_vnd_month": 18_000_000, "fx": None},
         "note": None,
     }
@@ -216,8 +218,9 @@ def test_fr30_not_numeric_va_not_enough_data_hop_le() -> None:
 
 def test_fr30_salary_not_enough_data_nhung_du_mau_la_sai() -> None:
     body = ready_example("full")
-    body["data"]["market"]["salary"].update(state="not_enough_data", position=None)
+    body["data"]["market"]["salary"].update(state="not_enough_data", position=None, compared_vnd_month=None)
     body["data"]["market"]["salary"]["low"] = stat(None, "vn.backend")
+    body["data"]["market"]["salary"]["median"] = stat(None, "vn.backend")
     body["data"]["market"]["salary"]["high"] = stat(None, "vn.backend")
     with pytest.raises(ValidationError):  # n lương = 35 đủ mẫu
         _validate(body)
@@ -252,7 +255,7 @@ def test_fr31_du_kien_cua_tung_dau_hieu_mang_con_so_da_kich_hoat() -> None:
     signs = {s["code"]: s for s in ready_example("full")["data"]["warnings"]["signs"]}
     d1, d3, d4 = signs["d1_wide_skills"]["fact"], signs["d3_high_req_low_pay"]["fact"], signs["d4_reposted"]["fact"]
     assert set(d1) == {"kind", "skill_count", "p90"} and d1["p90"]["kind"] == "percentile"  # D1: số kỹ năng so với P90
-    assert set(d3) == {"kind", "skill_count", "p75_skill_count", "salary_ceiling_vnd_month", "p25_salary"}  # D3: P75 và P25
+    assert set(d3) == {"kind", "skill_count", "p75_skill_count", "salary_ceiling_vnd_month", "compared_vnd_month", "p25_salary"}  # D3: P75 và P25
     assert d3["p75_skill_count"]["kind"] == d3["p25_salary"]["kind"] == "percentile"
     assert set(d4) == {"kind", "reposts", "snapshots_seen"}
     assert signs["d5_unusual_contact"]["fact"]["channels"] == ["zalo", "telegram"] and signs["d5_unusual_contact"]["source_field"] == "contacts"

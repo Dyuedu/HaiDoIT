@@ -44,6 +44,20 @@ class CoverageNoteRule:
 
 
 @dataclass(frozen=True, slots=True)
+class SalaryConfig:
+    """Luật giải chữ lương đăng tuyển của tin (#191, DEC-10 #136, AD-10): một giá trị VND một tháng gross cho mỗi tin."""
+
+    version: str
+    """Phiên bản bộ giải; `ingest` lưu cùng giá trị đã giải. Đổi luật dưới đây thì phải đổi phiên bản để tin cũ được giải lại."""
+    upto_factor: float
+    """"Tới B" góp B nhân hệ số này (DEC-10: 0,9). Trong khoảng (0, 1]."""
+    min_vnd_month: int
+    """Cận dưới của giá trị hợp lệ (VND một tháng, sau khi quy đổi); thấp hơn thì tin không ghi lương."""
+    max_vnd_month: int
+    """Cận trên; cao hơn thì tin không ghi lương. Không vượt cột INTEGER (`INT32_MAX`)."""
+
+
+@dataclass(frozen=True, slots=True)
 class ThetaVersion:
     """Một phiên bản θ đã đóng băng trong `config/theta.toml` (#102)."""
 
@@ -96,6 +110,8 @@ class RulesConfig:
     """Số byte tối đa của thân `POST /api/v1/posting-reads` (AD-9). Kiểm bằng `Content-Length` rồi đếm lúc đọc, trước khi phân tích JSON."""
     posting_ci_below_n: int
     """Cỡ mẫu `n` mà từ đó phân vị của tin dán không còn kèm khoảng tin cậy 95% (FR-30, AD-26): có khoảng khi `min_sample <= n < ci_below_n`."""
+    salary: SalaryConfig
+    """Luật giải lương đăng tuyển (`[salary]`, #191). Ngưỡng 30 tin ghi lương của DEC-10 là `min_sample`, không khóa riêng."""
     always_cities: tuple[str, ...] = ()
     """Nơi luôn có hàng trong `stat_*` (#285); nơi khác chỉ có hàng khi có tin."""
     """Mốc "tối đa N năm kinh nghiệm" của bản đồ (#280), tăng dần, không gồm `any`. Mã của mốc là `str(N)`."""
@@ -196,6 +212,31 @@ def _posting_ci_below_n(raw: dict[str, Any], min_sample: int) -> int:
     if not _plain_int(value) or value <= min_sample:
         raise ConfigError(f"posting_market.ci_below_n phải là số nguyên lớn hơn min_sample ({min_sample}).")
     return value
+
+
+INT32_MAX = 2_147_483_647
+"""Trần của cột `job_posting_facts.salary_vnd_month` (INTEGER)."""
+
+
+def _salary(raw: dict[str, Any]) -> SalaryConfig:
+    """`[salary]` (#191, DEC-10 #136): `parser_version`, `upto_factor` trong (0, 1], cận `min_vnd_month` < `max_vnd_month` <= INT32_MAX."""
+    table = raw.get("salary")
+    if table is None:
+        raise ConfigError("Cấu hình thiếu bảng salary.")
+    keys = {"parser_version", "upto_factor", "min_vnd_month", "max_vnd_month"}
+    if not isinstance(table, dict) or set(table) != keys:
+        raise ConfigError(f"salary phải có đúng các khóa {', '.join(sorted(keys))}.")
+    version, factor = table["parser_version"], table["upto_factor"]
+    low, high = table["min_vnd_month"], table["max_vnd_month"]
+    if not isinstance(version, str) or not version.strip():
+        raise ConfigError("salary.parser_version phải là chuỗi không rỗng.")
+    if isinstance(factor, bool) or not isinstance(factor, int | float) or not 0 < factor <= 1:
+        raise ConfigError("salary.upto_factor phải là số trong khoảng (0, 1].")
+    if not _plain_int(low) or low < 1:
+        raise ConfigError("salary.min_vnd_month phải là số nguyên từ 1 trở lên.")
+    if not _plain_int(high) or not low < high <= INT32_MAX:
+        raise ConfigError(f"salary.max_vnd_month phải là số nguyên lớn hơn min_vnd_month và không quá {INT32_MAX}.")
+    return SalaryConfig(version=version.strip(), upto_factor=float(factor), min_vnd_month=low, max_vnd_month=high)
 
 
 def _years_options(raw: dict[str, Any]) -> tuple[int, ...]:
@@ -523,6 +564,7 @@ def load_rules(path: Path | str | None = None, *, theta_path: Path | str | None 
         posting_max_chars=posting_max_chars,
         posting_max_body_bytes=posting_max_body_bytes,
         posting_ci_below_n=_posting_ci_below_n(raw, min_sample),
+        salary=_salary(raw),
         always_cities=tuple(always),
     )
 

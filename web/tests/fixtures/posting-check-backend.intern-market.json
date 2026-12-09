@@ -148,7 +148,7 @@
       ],
       "level": null,
       "cv_first": [],
-      "config_version": "2026-12-07.1"
+      "config_version": "2026-12-09.1"
     },
     "market": {
       "status": "ready",
@@ -184,12 +184,19 @@
           "display": "shown",
           "cell_id": "vn.backend"
         },
+        "median": {
+          "value": 15000000.0,
+          "kind": "percentile",
+          "display": "shown",
+          "cell_id": "vn.backend"
+        },
         "high": {
           "value": 18000000.0,
           "kind": "percentile",
           "display": "shown",
           "cell_id": "vn.backend"
         },
+        "compared_vnd_month": 31250000,
         "converted": {
           "min_vnd_month": 25000000,
           "max_vnd_month": 37500000,
@@ -220,7 +227,7 @@
       "pay": "above",
       "signs": "not_ready",
       "signs_triggered": null,
-      "config_version": "2026-12-07.1"
+      "config_version": "2026-12-09.1"
     }
   },
   "meta": {

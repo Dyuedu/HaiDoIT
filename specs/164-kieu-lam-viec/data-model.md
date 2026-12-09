@@ -39,3 +39,7 @@ Mỗi ô lấy kiểu làm việc của tin đại diện của cụm (như mọ
 ## Fixture web
 
 `config_version` nằm trong response của `posting-check` nên bảy file `web/tests/fixtures/posting-check-*.json` (backend.intern-have, backend.junior-have, backend.junior, backend.unknown-fee, data_engineer.entry-have, ready-full, ready-sparse) được sinh lại với `2026-12-01.1`, theo cách của #230 (xem `specs/230-hinh-soi-tin/data-model.md`, mục Fixture); `tests/api/test_ad17_web_fixtures.py` xác nhận khớp response của API giả. Vitest chạy lại.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

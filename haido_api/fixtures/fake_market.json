@@ -6748,10 +6748,11 @@
     ]
   },
   "level_ladder": {
-    "_note": "US-A9 (#188): level_ladder[vai trò][cấp] = {n_scanned, n_with{kỹ năng: số tin nhắc}}. Số tin của cấp là seniority_mix của ô `vn.<vai trò>`; tỷ lệ = n_with / n_scanned. Cấp thiếu = chưa quét tin nào (0). Vai trò không có mục ở đây coi như chưa quét cấp nào (mọi bước not_enough_data).",
+    "_note": "US-A9 (#188): level_ladder[vai trò][cấp] = {n_scanned, n_with{kỹ năng: số tin nhắc}, salary_vnd_month{lương VND một tháng: số cụm} (#191, thước `salary` của stat_posting_distributions; cấp thiếu khóa = không tin nào ghi lương)}. Số tin của cấp là seniority_mix của ô `vn.<vai trò>`; tỷ lệ = n_with / n_scanned. Cấp thiếu = chưa quét tin nào (0). Vai trò không có mục ở đây coi như chưa quét cấp nào (mọi bước not_enough_data).",
     "backend": {
       "intern": {
         "n_scanned": 13,
+        "salary_vnd_month": {"8000000": 2, "10000000": 2},
         "n_with": {
           "java": 5,
           "sql": 4,
@@ -6760,6 +6761,7 @@
       },
       "fresher": {
         "n_scanned": 7,
+        "salary_vnd_month": {"9000000": 1, "10000000": 2},
         "n_with": {
           "java": 3,
           "sql": 2
@@ -6767,6 +6769,7 @@
       },
       "junior": {
         "n_scanned": 32,
+        "salary_vnd_month": {"10000000": 6, "12000000": 8, "15000000": 8, "18000000": 5, "20000000": 3},
         "n_with": {
           "java": 21,
           "sql": 19,
@@ -6789,6 +6792,7 @@
       },
       "mid": {
         "n_scanned": 60,
+        "salary_vnd_month": {"15000000": 6, "20000000": 14, "25000000": 16, "30000000": 10, "35000000": 6},
         "n_with": {
           "java": 40,
           "sql": 38,
@@ -6811,6 +6815,7 @@
       },
       "senior": {
         "n_scanned": 38,
+        "salary_vnd_month": {"25000000": 5, "30000000": 10, "40000000": 9, "50000000": 5},
         "n_with": {
           "java": 27,
           "spring_boot": 26,

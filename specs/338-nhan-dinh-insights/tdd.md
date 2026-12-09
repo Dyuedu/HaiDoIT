@@ -54,3 +54,7 @@ Lý do sửa: kiểm lại #326 thấy câu nhận định tự chia `(0 năm + 
 
 - RED: `npx vitest run tests/fr338-market-overview-takeaways.test.tsx` → 5 failed, 2 passed (5 test mới đọc cờ máy chủ; câu vẫn tự tính).
 - GREEN: 7 passed. Chi tiết ở `specs/326-toan-canh-thi-truong/tdd.md`.
+
+## Đợt 2026-12-09 (#191)
+
+Lý do sửa: Đợt 2026-12-09 (#191): sửa file chung với issue này (`haido_api/schemas/market.py`): thêm lương đăng tuyển đã giải của tin (cột `salary_vnd_month` và `salary_version`, migration 0019; bảng `[salary]` và `config_version` 2026-12-09.1 ở `config/rules.toml`; thước `salary` của `stat_posting_distributions`; `levels[].pay` của thang cấp bậc). Hành vi và AC của issue này không đổi. Không có RED riêng cho issue này vì hành vi và AC không đổi (ngoại lệ ghi ở trên, nếu có); test của issue chạy lại trong ba bộ test của `specs/191-luong-theo-cap/tdd.md` (kết quả GREEN ở đó). Một số test cũ chỉ đổi giá trị mong đợi theo head `0019`, danh sách cột và `n_by_measure`.

@@ -80,7 +80,7 @@ def _market(years: float | None | str, skill_count: float | None) -> PostingMark
             "note": "comparisons_not_verdict",
             "years": part(years),
             "skill_count": part(skill_count),
-            "salary": {"state": "not_stated", "position": None, "low": None, "high": None, "converted": None, "note": "salary_not_stated"},
+            "salary": {"state": "not_stated", "position": None, "low": None, "median": None, "compared_vnd_month": None, "high": None, "converted": None, "note": "salary_not_stated"},
         }
     )
 
