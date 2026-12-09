@@ -24,3 +24,5 @@
 
 - [x] Gỡ lake khỏi compose, deploy và test (#391).
 - [ ] Chép bronze trong silo sang GCS rồi xóa volume `deploy_lake_data` (T010 của #391).
+
+- [x] 2026-12-10: 83 file bronze trong silo chép sang `gs://haido-data-bronze/silo-archive/` (khớp số file và byte), volume `deploy_lake_data` đã xóa.
