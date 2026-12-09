@@ -171,3 +171,10 @@ def test_bronze_chi_doc_redacted_va_seen() -> None:
     text = (DAGS / "haido_lib.py").read_text(encoding="utf-8")
     assert "/data/redacted" in text and "/data/seen" in text
     assert "/data/raw" not in text
+
+
+def test_scheduler_cho_api_server_khoe() -> None:
+    """Bật lại sau crawl: scheduler chạy task ngay, nên api-server (Execution API) phải sẵn sàng trước."""
+    services = yaml.safe_load((ROOT / "tools/data_platform/airflow/compose.yml").read_text(encoding="utf-8"))["services"]
+    assert "healthcheck" in services["airflow-api"]
+    assert services["airflow-scheduler"]["depends_on"]["airflow-api"]["condition"] == "service_healthy"

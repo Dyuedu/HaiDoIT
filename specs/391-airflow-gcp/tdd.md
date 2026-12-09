@@ -28,3 +28,10 @@
 - RED: `uv run pytest -q tests/deploy/test_gh391_airflow.py` → 13 failed, 1 passed (chưa sửa deploy; test bronze chỉ đọc redacted/seen vốn đúng).
 - GREEN: `uv run pytest -q tests/deploy` → 152 passed; `uv run pytest -q` → 2923 passed, 559 skipped; `uv run ruff check .` → sạch; `scraper: pytest tests` → 114 passed, 9 skipped; `spark/test_dedupe.py` → 4 passed.
 - Terraform: state chuyển sang `gs://haido-data-tfstate/haido-data`; `terraform plan` → No changes.
+
+## Đợt 2026-12-10 sáng (scheduler chạy trước api-server)
+
+Lý do: lượt bật lại đầu tiên sau crawl (03:11), task `snapshot` của `haido_daily` lỗi `Could not reach the Execution API server ... timed out` vì scheduler xếp task khi api-server chưa sẵn sàng. Thêm healthcheck `/api/v2/monitor/health` cho `airflow-api` và cho scheduler chờ `service_healthy`.
+
+- RED: `uv run pytest -q tests/deploy/test_gh391_airflow.py` → 1 failed (`test_scheduler_cho_api_server_khoe`), 14 passed.
+- GREEN: `uv run pytest -q tests/deploy` → 153 passed. Lệnh healthcheck chạy trong container api trên VPS trả 200.
