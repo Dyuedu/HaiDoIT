@@ -278,6 +278,12 @@ def test_lake_tu_bien_moi_truong_dung_s3():
     assert fs.region == "us-east-1"
 
 
+def test_lake_gs_dung_gcs_va_bucket_tu_endpoint():
+    fs, root = bronze.lake_from_env({"HAIDO_LAKE_ENDPOINT": "gs://haido-data-bronze"})
+    assert isinstance(fs, pafs.GcsFileSystem)
+    assert root == "haido-data-bronze"
+
+
 def test_thieu_endpoint_bao_loi_ro():
     with pytest.raises(bronze.LakeNotConfigured, match="HAIDO_LAKE_ENDPOINT"):
         bronze.lake_from_env({})

@@ -57,3 +57,10 @@ Lý do: log VPS 05–08/12 báo `truncated` cho VietnamWorks mỗi đêm và cho
 
 - RED: `python -m pytest tests/test_bronze.py -q` → 7 failed, 9 passed (test `test_file_ngan_hon_watermark_thi_khong_ghi` và `test_main_thoat_1_khi_co_nguon_bi_cat` được thay bằng hành vi mới).
 - GREEN: `python -m pytest tests -q` → 113 passed, 9 skipped; `uv run pytest -q tests/deploy/test_gh363_bronze_daily.py` → 3 passed.
+
+## Đợt 2026-12-10 (#391)
+
+Lý do: lake chuyển sang GCS và bronze chạy trong Airflow.
+
+- RED: `scraper: pytest tests/test_bronze.py` → 1 failed (`test_lake_gs_dung_gcs_va_bucket_tu_endpoint`: `Invalid S3 connection scheme 'gs'`).
+- GREEN: `scraper: pytest tests` → 114 passed, 9 skipped; `tests/deploy/test_gh363_bronze_daily.py` → 1 passed (hai test về daily.sh đã bỏ). RED/GREEN: `specs/391-airflow-gcp/tdd.md`, đợt 2026-12-10.

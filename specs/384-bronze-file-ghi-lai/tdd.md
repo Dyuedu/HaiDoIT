@@ -28,3 +28,7 @@ uv run pytest -q tests/deploy/test_gh363_bronze_daily.py
 - `cd scraper && python -m pytest tests -q` → **113 passed, 9 skipped** (Python 3.13, pyarrow theo `requirements-vps.txt`).
 - `uv run pytest -q tests/deploy/test_gh363_bronze_daily.py` → **3 passed**.
 - Chưa chạy trên VPS; xem T006.
+
+## Đợt 2026-12-10 (#391)
+
+Lý do: `scraper/bronze.py` nhận endpoint `gs://` và import crawler muộn. Logic chọn dòng mới theo hash không đổi, nên không có RED mới cho hành vi của issue này; test mới cho GCS ở #391. GREEN: `scraper: pytest tests` → 114 passed, 9 skipped. RED/GREEN: `specs/391-airflow-gcp/tdd.md`, đợt 2026-12-10.

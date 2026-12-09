@@ -28,3 +28,9 @@ deploy/.env.example                     # HAIDO_LAKE_*
 tests/deploy/test_gh363_bronze_daily.py # mới
 .github/workflows/ci.yml                # job scraper cài duckdb
 ```
+
+## Cập nhật 2026-12-10 (#391)
+
+- `scraper/bronze.py`: endpoint `gs://<bucket>` dùng `pyarrow.fs.GcsFileSystem`; `crawlers.base` chỉ import khi thiếu `--snapshot`.
+- `deploy/daily.sh`: bỏ bước `run pipeline.py bronze`.
+- `tests/deploy/test_gh363_bronze_daily.py`: bỏ hai test về bước bronze trong daily.sh; chỗ chạy bronze nay kiểm ở `tests/deploy/test_gh391_airflow.py`.

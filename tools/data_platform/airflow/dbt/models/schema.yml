@@ -1,0 +1,42 @@
+version: 2
+models:
+  - name: stg_postings
+    columns:
+      - name: posting_key
+        data_tests: [not_null, unique]
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [zalo, itnavi, careerlink, vietnamworks, topdev, momo, itviec, topcv]
+  - name: stg_listings
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null]
+  - name: mart_active_postings_daily
+    columns:
+      - name: active_postings
+        data_tests: [not_null]
+  - name: mart_city_share_daily
+    columns:
+      - name: city
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Hà Nội', 'TP.HCM', 'Đà Nẵng', 'Khác', 'Không rõ']
+  - name: stg_posting_clusters
+    columns:
+      - name: posting_key
+        data_tests: [not_null, unique]
+  - name: mart_market_size_daily
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null, unique]
+  - name: mart_daily_coverage
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null, unique]
+      - name: sources_present
+        data_tests: [not_null]

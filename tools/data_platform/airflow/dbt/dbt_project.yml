@@ -1,0 +1,14 @@
+name: haido_bq
+version: "0.1.0"
+profile: haido_bq
+model-paths: ["models"]
+test-paths: ["tests"]
+vars:
+  expected_sources: 8   # zalo, itnavi, careerlink, vietnamworks, topdev, momo, itviec, topcv
+  max_drop: 0.5         # nguồn tụt hơn 50% so với ngày trước là lỗi
+models:
+  haido_bq:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

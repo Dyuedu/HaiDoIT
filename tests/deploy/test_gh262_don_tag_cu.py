@@ -22,6 +22,7 @@ REPOS = (
     "ghcr.io/dyuedu/haidoit-warehouse",
     "ghcr.io/dyuedu/haidoit-scraper",
     "ghcr.io/dyuedu/haidoit-scraper-browser",
+    "ghcr.io/dyuedu/haidoit-airflow",
 )
 
 

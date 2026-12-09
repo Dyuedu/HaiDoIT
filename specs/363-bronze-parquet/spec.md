@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Implemented và chạy trên VPS từ 04/12. Sửa 2026-12-08 bởi #384: chọn dòng mới theo hash nội dung thay vì watermark đếm dòng.
+**Status**: Implemented và chạy trên VPS từ 04/12. Sửa 2026-12-08 bởi #384: chọn dòng mới theo hash nội dung thay vì watermark đếm dòng. Sửa 2026-12-10 bởi #391: bronze không còn chạy trong `daily.sh`; Airflow chạy `bronze.py` với `HAIDO_LAKE_ENDPOINT=gs://haido-data-bronze` sau lượt đêm, cùng layout `bronze/{postings,listings}/source=/snapshot_id=/part-k.parquet`.
 
 **Input**: GitHub issue [#363](https://github.com/Dyuedu/HaiDoIT/issues/363) — Write each source's redacted postings to the lake as daily bronze Parquet. Một phần của [DEC-13 #361](https://github.com/Dyuedu/HaiDoIT/issues/361). Cần #362. Phục vụ #364 (replay).
 

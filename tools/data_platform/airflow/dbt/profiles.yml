@@ -1,0 +1,13 @@
+haido_bq:
+  target: vps
+  outputs:
+    vps:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      project: haido-data
+      dataset: haido_marts
+      location: asia-southeast1
+      threads: 2
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 1000000000

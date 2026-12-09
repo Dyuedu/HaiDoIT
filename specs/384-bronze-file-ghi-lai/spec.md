@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Implemented, chờ merge và deploy. Đếm 7 đêm sạch cho #364 từ ngày deploy.
+**Status**: Implemented, chờ merge và deploy. Đếm 7 đêm sạch cho #364 từ ngày deploy. Sửa 2026-12-10 bởi #391: cùng logic hash ghi lên GCS; đếm đêm sạch tính từ lượt Airflow đầu tiên (09/12) thay vì silo.
 
 **Input**: GitHub issue [#384](https://github.com/Dyuedu/HaiDoIT/issues/384) — Bronze must store rewritten raw files, not only appended lines. Sửa `scraper/bronze.py` của [#363](https://github.com/Dyuedu/HaiDoIT/issues/363).
 

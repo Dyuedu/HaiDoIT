@@ -39,8 +39,6 @@ import pyarrow as pa
 import pyarrow.fs as pafs
 import pyarrow.parquet as pq
 
-from crawlers.base import today_snapshot
-
 POSTINGS_SCHEMA = pa.schema([
     ("line_no", pa.int64()),
     ("job_url", pa.string()),
@@ -74,11 +72,16 @@ class Result:
 
 
 def lake_from_env(env=None) -> tuple[pafs.FileSystem, str]:
-    """S3 filesystem and bucket from HAIDO_LAKE_*. Only the S3 API: any S3 backend works."""
+    """Filesystem and bucket from HAIDO_LAKE_*.
+
+    gs://<bucket>: Google Cloud Storage with Application Default Credentials
+    (GOOGLE_APPLICATION_CREDENTIALS). Anything else: an S3 endpoint, any S3 backend."""
     env = os.environ if env is None else env
     endpoint = env.get("HAIDO_LAKE_ENDPOINT")
     if not endpoint:
         raise LakeNotConfigured("HAIDO_LAKE_ENDPOINT not set: the lake is not configured")
+    if endpoint.startswith("gs://"):
+        return pafs.GcsFileSystem(), endpoint[len("gs://"):].strip("/")
     url = urlparse(endpoint if "://" in endpoint else "http://" + endpoint)
     fs = pafs.S3FileSystem(
         endpoint_override=url.netloc,
@@ -199,7 +202,11 @@ def main(argv=None) -> int:
     ap.add_argument("--redacted", default="data/redacted")
     ap.add_argument("--seen", default="data/seen")
     args = ap.parse_args(argv)
-    snapshot = args.snapshot or today_snapshot()
+    if args.snapshot:
+        snapshot = args.snapshot
+    else:  # lazy: the crawler stack is not needed when the snapshot is given (Airflow)
+        from crawlers.base import today_snapshot
+        snapshot = today_snapshot()
     try:
         fs, root = lake_from_env()
     except LakeNotConfigured as exc:
