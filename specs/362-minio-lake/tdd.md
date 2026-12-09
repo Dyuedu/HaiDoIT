@@ -47,3 +47,7 @@ Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô t�
 ## Đợt 2026-12-08 (#139 AC2)
 
 Lý do: cổng FR-22 mở rộng sang tín hiệu và câu nhận định, `deferred.json` bỏ mục `FR-22`. Không đổi hành vi hay AC của issue này, nên không có RED mới. RED/GREEN: `specs/139-cong-tat-dinh-lo-trinh/tdd.md`, đợt 2026-12-08; `check_gates.py` → 10 pass, 0 skip, 0 fail.
+
+## Đợt 2026-12-10 (#391, gỡ lake)
+
+Lý do: chủ dự án chọn GCS làm data lake (#391, DEC-13 #361 sửa ngày 10/12). Hành vi của issue này bị gỡ có chủ đích: `test_gh362_lake.py` xóa, thay bằng `test_gh391_airflow.py::test_compose_scraper_khong_con_lake` và `test_file_lake_da_xoa_va_workflow_khong_chep` (đỏ trước khi gỡ, xanh sau). RED/GREEN: `specs/391-airflow-gcp/tdd.md`, đợt 2026-12-10.

@@ -1,0 +1,117 @@
+# Airflow 3 trên VPS 4 GB (#391): LocalExecutor, parallelism=1, không triggerer.
+# Chỉ mở cổng 127.0.0.1; giới hạn RAM từng service để không làm OOM API/web.
+# Image build trên GitHub Actions; deploy ghi AIRFLOW_IMAGE_TAG vào .env cạnh file này.
+# Cron tắt Airflow lúc 01:50 và start-after-daily.sh bật lại khi daily.sh xong.
+name: haido-airflow
+
+x-airflow: &airflow
+  image: ghcr.io/dyuedu/haidoit-airflow:${AIRFLOW_IMAGE_TAG:?set by vps-deploy.sh in .env}
+  pull_policy: never
+  # Chạy bằng UID của user VPS (gid 0) để đọc được key chmod 600 mà không cần root.
+  user: "${AIRFLOW_UID:?set in .env}:0"
+  environment: &env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__PARALLELISM: "1"
+    AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "1"
+    AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG: "1"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api:8080/execution/
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db/airflow
+    AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_SIZE: "2"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_MAX_OVERFLOW: "2"
+    AIRFLOW__API__WORKERS: "1"
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?set in .env}
+    AIRFLOW__API__SECRET_KEY: ${AIRFLOW_JWT_SECRET:?set in .env}
+    AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "300"
+    AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "False"
+    AIRFLOW__LOGGING__LOGGING_LEVEL: INFO
+    GOOGLE_APPLICATION_CREDENTIALS: /opt/airflow/secrets/gcp-pipeline.json
+    GOOGLE_CLOUD_PROJECT: haido-data
+    # Webhook (Discord/Slack) báo DAG lỗi; trống thì chỉ ghi log.
+    HAIDO_ALERT_WEBHOOK: ${HAIDO_ALERT_WEBHOOK:-}
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ./logs:/opt/airflow/logs
+    - ./secrets:/opt/airflow/secrets:ro
+  depends_on:
+    airflow-db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  airflow-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30"]
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+    mem_limit: 192m
+    restart: unless-stopped
+
+  airflow-init:
+    <<: *airflow
+    command: ["db", "migrate"]
+    restart: "no"
+    mem_limit: 768m
+
+  airflow-api:
+    <<: *airflow
+    command: ["api-server"]
+    ports:
+      - "127.0.0.1:8085:8080"
+    mem_limit: 640m
+    # Scheduler chờ cổng này khỏe: task gọi Execution API ngay khi được xếp lịch.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/v2/monitor/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+  # LocalExecutor: task chạy trong container này, nên dữ liệu và dbt chỉ mount ở đây.
+  airflow-scheduler:
+    <<: *airflow
+    command: ["scheduler"]
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - ./logs:/opt/airflow/logs
+      - ./secrets:/opt/airflow/secrets:ro
+      - ./scraper:/opt/haido/scraper:ro
+      - ./dbt:/opt/haido/dbt:ro
+      - ./spark:/opt/haido/spark:ro
+      - scraper_data:/opt/haido/data:ro
+      - /opt/haidoit/logs:/opt/haido/logs:ro
+    mem_limit: 1g
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+      airflow-api:
+        condition: service_healthy
+
+  airflow-dag-processor:
+    <<: *airflow
+    command: ["dag-processor"]
+    mem_limit: 384m
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+volumes:
+  db:
+  # Volume của daily.sh (deploy/compose.scraper.yml); Airflow chỉ đọc.
+  scraper_data:
+    external: true
+    name: deploy_scraper_data

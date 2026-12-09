@@ -26,3 +26,7 @@ deploy/vps-deploy.sh              # start_lake khi có lake.env
 .github/workflows/deploy.yml      # scp lake-init.sh, lake-policy.json
 tests/deploy/test_gh362_lake.py   # mới
 ```
+
+## Cập nhật 2026-12-10 (#391)
+
+Lake MinIO đã gỡ: xóa `deploy/lake-init.sh`, `deploy/lake-policy.json`, `deploy/lake.env.example`, `tests/deploy/test_gh362_lake.py`; `compose.scraper.yml` bỏ `lake`, `lake-init`, `lake_data`; `deploy.yml` không chép file lake; `vps-deploy.sh` thay `start_lake` bằng `retire_lake`. Xem `specs/391-airflow-gcp/plan.md`.

@@ -11,3 +11,7 @@ Hai test retention và giữ bản cũ khi upload lỗi đã qua. Cần xác min
 ## Phục hồi PostgreSQL cục bộ 2026-12-07
 
 pg_dump định dạng custom và pg_restore với schema haido trên database riêng hoàn tất. Bản phục hồi có 3 phiên, bằng số bản ghi của DB nguồn tại thời điểm dump. Còn cần xác minh thiết lập ngoài VPS trên bucket S3 thật.
+
+## Đợt 2026-12-10 (#391)
+
+Lý do: #391 sửa file chung với issue này (`deploy.yml`, `vps-deploy.sh`, `daily.sh`, `compose.scraper.yml` hoặc `.env.example`) để thêm Airflow và gỡ lake MinIO. Hành vi và AC của issue này không đổi, nên không có RED mới. GREEN: `uv run pytest -q` → 2923 passed, 559 skipped. RED/GREEN: `specs/391-airflow-gcp/tdd.md`, đợt 2026-12-10.

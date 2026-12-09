@@ -1,0 +1,6 @@
+# Crontab của user deploy trên VPS. Cài bằng: crontab /opt/haidoit/deploy/crontab.txt
+CRON_TZ=Asia/Ho_Chi_Minh
+0 2 * * * /opt/haidoit/deploy/daily.sh
+# Airflow (#391): tắt trước lượt crawl để daily.sh đủ RAM, bật lại khi daily.sh xong.
+50 1 * * * cd /opt/haidoit/airflow && docker compose stop >> /opt/haidoit/logs/airflow-cron.log 2>&1
+5 2 * * * /opt/haidoit/airflow/start-after-daily.sh >> /opt/haidoit/logs/airflow-cron.log 2>&1

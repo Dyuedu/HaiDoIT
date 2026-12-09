@@ -8,7 +8,7 @@ Grain: một dòng của `data/redacted/<nguồn>.jsonl`.
 
 | Cột | Kiểu | Ý nghĩa |
 |---|---|---|
-| `line_no` | int64 | Vị trí dòng trong file redacted, từ 0. Cùng với `source` là khóa duy nhất |
+| `line_no` | int64 | Vị trí dòng trong file redacted của lượt ghi, từ 0. Từ #384 không còn là khóa: khóa logic là `source` + SHA-256 của `payload` |
 | `job_url` | string, null được | `job_url` của dòng, để lọc mà không phải parse `payload` |
 | `ingested_at` | timestamp[us, UTC] | Lúc ghi lên lake, không phải lúc crawler lấy về |
 | `payload` | string | Nguyên dòng JSON sau redact |

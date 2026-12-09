@@ -21,6 +21,7 @@ on:
       - "web/**"
       - "config/**"
       - "deploy/**"
+      - "tools/data_platform/airflow/**"
       - "pyproject.toml"
       - "uv.lock"
       - "alembic.ini"
@@ -61,6 +62,9 @@ jobs:
             dockerfile: scraper/Dockerfile
           - app: scraper-browser
             dockerfile: scraper/Dockerfile.browser
+          # Airflow chạy DAG sau lượt đêm (#391). Không build trên VPS: đĩa 33 GB.
+          - app: airflow
+            dockerfile: tools/data_platform/airflow/Dockerfile
     steps:
       - uses: actions/checkout@v7
         with:
@@ -124,8 +128,22 @@ jobs:
           # Lịch đêm đọc hai file này từ VPS_PATH. -p giữ mode 755 của daily.sh cho cron.
           scp -p deploy/compose.scraper.yml deploy/daily.sh "$USER@$HOST:$VPS_PATH/"
           scp deploy/backup.py deploy/backup.env.example "$USER@$HOST:$VPS_PATH/"
-          # Data lake (#362): lake-init đọc hai file này qua bind mount cạnh compose.scraper.yml.
-          scp deploy/lake-init.sh deploy/lake-policy.json deploy/lake.env.example "$USER@$HOST:$VPS_PATH/"
+
+      - name: Copy Airflow files
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          VPS_PATH: ${{ secrets.VPS_PATH }}
+        # #391: DAG, dbt, Spark và bronze.py ở thư mục airflow cạnh VPS_PATH. Chỉ thay thư mục
+        # code; logs/, secrets/ (key GCP) và .env (JWT, UID, tag image) giữ nguyên.
+        run: |
+          AIRFLOW_PATH="$(dirname "$VPS_PATH")/airflow"
+          ssh -o BatchMode=yes "$USER@$HOST" "mkdir -p '$AIRFLOW_PATH' && cd '$AIRFLOW_PATH' && rm -rf dags dbt spark scraper && mkdir -p dags dbt spark scraper logs secrets && chmod 700 secrets"
+          tar czf - -C tools/data_platform/airflow compose.yml start-after-daily.sh dags dbt spark/dedupe.py \
+            | ssh -o BatchMode=yes "$USER@$HOST" "tar xzf - -C '$AIRFLOW_PATH'"
+          scp scraper/bronze.py "$USER@$HOST:$AIRFLOW_PATH/scraper/bronze.py"
+          # Job Spark dùng đúng khóa cụm của domain (#100).
+          scp haido_core/domain/cluster.py "$USER@$HOST:$AIRFLOW_PATH/spark/cluster.py"
 
       - name: Deploy
         env:

@@ -11,7 +11,9 @@ WAREHOUSE_TAG_FILE=.warehouse-tag
 SCRAPER_TAG_FILE=.scraper-tag
 SCRAPER_IMAGE=ghcr.io/dyuedu/haidoit-scraper
 SCRAPER_BROWSER_IMAGE=ghcr.io/dyuedu/haidoit-scraper-browser
-APP_IMAGES="ghcr.io/dyuedu/haidoit-api ghcr.io/dyuedu/haidoit-web $WAREHOUSE_IMAGE $SCRAPER_IMAGE $SCRAPER_BROWSER_IMAGE"
+# Airflow (#391): compose ở thư mục airflow cạnh VPS_PATH, tag đọc từ .env của thư mục đó.
+AIRFLOW_IMAGE=ghcr.io/dyuedu/haidoit-airflow
+APP_IMAGES="ghcr.io/dyuedu/haidoit-api ghcr.io/dyuedu/haidoit-web $WAREHOUSE_IMAGE $SCRAPER_IMAGE $SCRAPER_BROWSER_IMAGE $AIRFLOW_IMAGE"
 # Mỗi lần deploy khỏe ghi một dòng tag vào đây. Thứ tự "mới nhất" lấy từ file này, không
 # từ CreatedAt: image build lại được nên mọi tag cùng CreatedAt (2026-11-19).
 DEPLOY_HISTORY=.deploy-history
@@ -100,14 +102,34 @@ resolve_db_url() {
   esac
 }
 
-# Data lake (#362): bật lake và chạy lake-init khi VPS đã có lake.env. Chưa có thì bỏ qua,
-# deploy API và web vẫn chạy. Lỗi của lake không làm hỏng deploy: lượt đêm vẫn chạy nhịp một.
-start_lake() {
-  if [ ! -f lake.env ]; then
-    echo "chưa có lake.env, bỏ qua data lake (xem lake.env.example)"
+# Airflow (#391): ghi tag image mới vào .env của thư mục airflow. Đang chạy thì up lại bằng
+# image mới. Đang tắt (cron tắt lúc 01:50 để lượt crawl đủ RAM) thì để nguyên:
+# start-after-daily.sh bật lại bằng `docker compose up -d`, tức là bằng tag mới.
+# Chưa có .env (VPS chưa cài Airflow) thì bỏ qua, deploy API và web vẫn chạy.
+deploy_airflow() {
+  local dir="$1" tag="$2"
+  local env="$dir/.env"
+  if [ ! -f "$env" ]; then
+    echo "chưa có $env, bỏ qua Airflow (xem tools/data_platform/airflow)"
     return 0
   fi
-  docker compose -f compose.scraper.yml up -d lake     && docker compose -f compose.scraper.yml run --rm -T lake-init < /dev/null     || echo "LAKE HỎNG: deploy vẫn xong, bronze đêm nay sẽ báo lỗi"
+  if grep -q '^AIRFLOW_IMAGE_TAG=' "$env"; then
+    sed -i "s/^AIRFLOW_IMAGE_TAG=.*/AIRFLOW_IMAGE_TAG=$tag/" "$env"
+  else
+    printf 'AIRFLOW_IMAGE_TAG=%s\n' "$tag" >> "$env"
+  fi
+  if [ -n "$(cd "$dir" && docker compose ps -q airflow-scheduler)" ]; then
+    (cd "$dir" && docker compose up -d)
+  else
+    echo "Airflow đang tắt, cron sẽ bật lại bằng image $tag"
+  fi
+}
+
+# Data lake MinIO (#362) đã thay bằng GCS (#391): dừng container cũ nếu còn. Volume dữ liệu
+# giữ nguyên, chỉ xóa tay sau khi đã chép sang GCS.
+retire_lake() {
+  docker ps -aq --filter label=com.docker.compose.project=deploy --filter label=com.docker.compose.service=lake \
+    | xargs -r docker rm -f >/dev/null || true
 }
 
 main() {
@@ -132,12 +154,13 @@ main() {
   docker pull "$WAREHOUSE_IMAGE:$IMAGE_TAG"
   docker pull "$SCRAPER_IMAGE:$IMAGE_TAG"
   docker pull "$SCRAPER_BROWSER_IMAGE:$IMAGE_TAG"
+  docker pull "$AIRFLOW_IMAGE:$IMAGE_TAG"
   docker logout ghcr.io
   docker compose -f compose.prod.yml run --rm --no-deps -T -e HAIDO_ALLOW_REMOTE_MIGRATION=1 api alembic upgrade head < /dev/null
   docker network inspect haido-edge >/dev/null 2>&1 || docker network create haido-edge
   docker compose -f compose.prod.yml up -d --remove-orphans
   docker compose -f compose.prod.yml ps
-  start_lake
+  retire_lake
 
   local i
   for i in $(seq 1 20); do
@@ -152,6 +175,7 @@ main() {
       mv "$SCRAPER_TAG_FILE.tmp" "$SCRAPER_TAG_FILE"
       echo "lịch đêm dùng tag $IMAGE_TAG cho warehouse và hai image crawler"
       printf '%s\n' "$IMAGE_TAG" >> "$DEPLOY_HISTORY"
+      deploy_airflow "$(dirname "$VPS_PATH")/airflow" "$IMAGE_TAG" || echo "AIRFLOW HỎNG: deploy API và web vẫn xong"
       # Dọn chỉ khi bản mới đã khỏe: deploy hỏng thì còn nguyên các tag để rollback.
       prune_old_tags || echo "dọn image cũ lỗi, deploy vẫn xong"
       return 0

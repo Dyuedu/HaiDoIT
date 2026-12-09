@@ -56,10 +56,7 @@ BEAT_ONE=0
     echo "NHIP MOT HONG, exit $BEAT_ONE: ngay nay co the mat quan sat"
   fi
 
-  # Bronze (#363): ban raw da redact cua ngay len data lake. Hong thi chi mat ban tren lake,
-  # khong doi BEAT_ONE; lan sau chay tiep tu watermark, khong mat dong nao.
-  echo "=== $(date -Is) bronze snapshot=$SNAPSHOT"
-  run pipeline.py bronze || echo "BRONZE HONG: snapshot $SNAPSHOT, nhip mot van giu"
+  # Bronze len GCS do Airflow chay sau khi luot nay xong (#391), khong con o day.
 
   echo "=== $(date -Is) nhip hai"
   run pipeline.py dedupe && run pipeline.py process || echo "nhip hai hong, mai chay lai"

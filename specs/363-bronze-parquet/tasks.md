@@ -19,4 +19,9 @@
 
 ## Phase 3: Kiểm thật
 
+- [x] T009 (#384, 2026-12-08) Chọn dòng mới theo hash nội dung; xem `specs/384-bronze-file-ghi-lai/tasks.md`
 - [x] T008 Docker local: MinIO của #362, chạy bronze bằng key pipeline trên dữ liệu thật trong `scraper/data`, DuckDB đọc qua S3
+
+## Cập nhật 2026-12-10 (#391)
+
+- [x] Bronze ghi lên GCS qua Airflow, bỏ khỏi daily.sh (#391).

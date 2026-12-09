@@ -1,0 +1,16 @@
+version: 2
+sources:
+  - name: haido_raw
+    database: haido-data
+    schema: haido_raw
+    tables:
+      - name: bronze_postings
+        description: Dòng redacted mới (theo hash nội dung) của mỗi nguồn; snapshot_id là ngày lần đầu thấy.
+      - name: bronze_listings
+        description: File seen của mỗi nguồn mỗi ngày; job_urls là các tin đang hiển thị.
+  - name: haido_silver
+    database: haido-data
+    schema: haido_silver
+    tables:
+      - name: posting_clusters
+        description: Cụm tin chéo nguồn do job PySpark (Dataproc) tính; khóa như haido_core.domain.cluster.
