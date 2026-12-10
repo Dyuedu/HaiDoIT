@@ -24,3 +24,7 @@ có mô tả bị cào lại, mô tả rỗng được đánh COMPLETED, tin FAI
 ## Sửa sau (2026-12-04, #362, #363)
 
 `pipeline.py` có action `bronze` (chạy trong `all` sau ingest, hỏng không dừng lượt). Cấu hình nguồn itviec không đổi. Xem `specs/362-minio-lake/`, `specs/363-bronze-parquet/`.
+
+## Đợt 2026-12-10 (#398)
+
+`haido_core/crawl/itviec.py`: khởi động Chrome qua `haido_core/crawl/browser_start.py` (dọn profile, thử lại), thoát theo `crawl_exit_code`.

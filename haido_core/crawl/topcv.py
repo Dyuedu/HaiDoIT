@@ -7,6 +7,7 @@ import random
 import re
 import shutil
 import sqlite3
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -15,6 +16,12 @@ import nodriver as uc
 from bs4 import BeautifulSoup
 
 from haido_core.crawl.base import write_seen
+from haido_core.crawl.browser_start import (
+    clear_profile,
+    crawl_exit_code,
+    start_with_retry,
+    stop_unconnected,
+)
 from haido_core.crawl.redact import scrub_with_log
 
 DB_PATH = os.environ.get("TOPCV_DB", "data/state/topcv_jobs.db")
@@ -128,12 +135,8 @@ class TopCVBrowserClient:
 
     async def start(self):
         print(f"[*] Đang khởi động trình duyệt với Profile cố định tại: {PROFILE_DIR}", flush=True)
-        os.makedirs(PROFILE_DIR, exist_ok=True)
-        # Container lần trước bị kill thì Chrome để lại file khóa, lần sau không mở được profile
-        for lock_name in ("SingletonLock", "SingletonCookie", "SingletonSocket"):
-            lock_file = Path(PROFILE_DIR) / lock_name
-            if lock_file.exists() or lock_file.is_symlink():
-                lock_file.unlink(missing_ok=True)
+        # Container lần trước bị kill thì Chrome để lại file khóa; cache làm Chrome lên chậm (#398)
+        clear_profile(PROFILE_DIR)
 
         # headless=False: trên VPS chạy dưới Xvfb (pipeline.py bọc xvfb-run), trên máy local là cửa sổ thật
         start_kwargs = {
@@ -150,7 +153,12 @@ class TopCVBrowserClient:
         }
         if CHROME_PATH:
             start_kwargs["browser_executable_path"] = CHROME_PATH
-        self.browser = await uc.start(**start_kwargs)
+
+        async def cleanup():
+            await stop_unconnected(uc.util.get_registered_instances(), PROFILE_DIR)
+            clear_profile(PROFILE_DIR)
+
+        self.browser = await start_with_retry(lambda: uc.start(**start_kwargs), cleanup)
         self.page = await self.browser.get("https://www.topcv.vn/")
         await self._wait_for_cloudflare()
 
@@ -776,10 +784,13 @@ async def main():
         print("\n[+] Hoàn tất phiên cào dữ liệu TopCV!", flush=True)
 
     export_jsonl(db_path=DB_PATH, out_path="data/raw/topcv.jsonl")
+    return error
 
 
 if __name__ == "__main__":
     try:
-        uc.loop().run_until_complete(main())
+        run_error = uc.loop().run_until_complete(main())
     except KeyboardInterrupt:
-        pass
+        run_error = "KeyboardInterrupt"
+    # Lỗi thì thoát 1 để pipeline.py in FAILED thay vì OK (#398)
+    sys.exit(crawl_exit_code(run_error))
