@@ -17,7 +17,8 @@ describe("gh118 AC1 — sáu cấp với số tin", () => {
     expect(view.levels.map((l) => l.label)).toEqual(["Intern", "Fresher", "Junior", "Mid", "Senior", "Lead"]);
     expect(view.levels.map((l) => l.countText)).toEqual(["13 tin", "7 tin", "32 tin", "65 tin", "40 tin", "0 tin"]);
     expect(view.heading).toBe("Từ Intern lên Lead: Backend");
-    expect(view.subText).toBe("Số tin theo cấp bậc, toàn quốc, trong 157 tin của vai trò");
+    expect(view.subText).toBe("Số tin theo cấp bậc của vai trò, toàn quốc");
+    expect(view.nText).toBe("Tính trên 157 tin");
     expect(view.steps.map((s) => s.title)).toEqual([
       "Intern → Fresher",
       "Fresher → Junior",
@@ -33,7 +34,7 @@ describe("gh118 AC1 — sáu cấp với số tin", () => {
     tampered.data.n_total = 1234;
     const view = buildLevelLadderView(tampered as never);
     expect(view.levels[3].countText).toBe("999 tin");
-    expect(view.subText).toContain("trong 1.234 tin");
+    expect(view.nText).toBe("Tính trên 1.234 tin");
   });
 });
 

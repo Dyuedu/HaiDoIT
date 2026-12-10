@@ -91,3 +91,7 @@ RED: `tests/api/test_gh191_soi_tin_pay.py` **8 fail, 2 pass** (thiếu `median`,
 ## Đợt 2026-12-10, vòng sửa review (#191)
 
 Lý do: người dùng quyết 2026-12-10 rằng tin dán rút về MỘT giá trị so sánh (trung điểm của khoảng, "Từ A" là A, "Tới X" và "0 - X" là X x `upto_factor`) và `market.salary.compared_vnd_month` đưa giá trị ấy; D3 bắn theo giá trị so, dữ kiện D3 thêm `compared_vnd_month`, nhãn D3 tách "Lương cao nhất tin ghi" và "Mức lương dùng để so". RED/GREEN và số test ở `specs/191-luong-theo-cap/tdd.md` (đợt 2026-12-10, vòng sửa review): API **1821 passed**, web **859 passed**. Kiểm AC của issue này trước khi sửa: không AC nào đổi.
+
+## Đợt 2026-12-10 (#132)
+
+File chung `web/lib/level-ladder-view.ts` và `web/app/components/level-ladder/level-ladder-screen.tsx` đổi câu dẫn (số tin sang ô số riêng, DEC-6); hành vi của issue này không đổi, test của issue này vẫn xanh (web 861 passed).

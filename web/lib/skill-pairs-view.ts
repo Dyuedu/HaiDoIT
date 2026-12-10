@@ -2,7 +2,7 @@
  * Màn "Kỹ năng hay đi cùng nhau" (#117, #186): dựng chữ hiển thị từ envelope của `GET /api/v1/skill-pairs`.
  *
  * Không tính số mới, không sắp xếp lại (AD-22): phần trăm là `share.value` của API qua `formatPercent`; số tin là `count` và `n` của API.
- * Câu không chứa số ngoài ô số riêng của từng dòng và dòng "Chưa đủ dữ liệu (n/min_sample)".
+ * Câu không chứa số (DEC-6, #132); số chỉ nằm trong ô số riêng: dòng của từng cặp, `nText` và dòng "Chưa đủ dữ liệu (n/min_sample)".
  */
 
 import {
@@ -32,8 +32,10 @@ export interface SkillPairLine {
 
 export interface SkillPairsView {
   heading: string;
-  /** "Trong 89 tin entry-level (Intern, Fresher, Junior) của Backend". */
+  /** "Trong các tin entry-level (Intern, Fresher, Junior) của Backend". Không có chữ số (DEC-6, #132). */
   subText: string;
+  /** Ô số riêng của câu trên: "Tính trên 89 tin". */
+  nText: string;
   /** "Chưa đủ dữ liệu (20/30)" khi dưới ngưỡng; `null` khi đủ mẫu. */
   notEnoughText: string | null;
   /** Câu thay danh sách khi đủ mẫu mà không có cặp nào; `null` khi có dòng hoặc dưới ngưỡng. */
@@ -71,7 +73,8 @@ export function buildSkillPairsView(envelope: SkillPairsEnvelope): SkillPairsVie
   });
   return {
     heading: data.skill ? `Kỹ năng hay đi cùng ${data.skill.name}` : PAIRS_HEADING,
-    subText: `Trong ${formatCount(data.n)} tin entry-level (Intern, Fresher, Junior) của ${roleLabel(data.role)}`,
+    subText: `Trong các tin entry-level (Intern, Fresher, Junior) của ${roleLabel(data.role)}`,
+    nText: `Tính trên ${formatCount(data.n)} tin`,
     notEnoughText: notEnough ? notEnoughPairsText(data.n, meta.thresholds.min_sample) : null,
     emptyText: !notEnough && rows.length === 0 ? PAIRS_EMPTY : null,
     rows,

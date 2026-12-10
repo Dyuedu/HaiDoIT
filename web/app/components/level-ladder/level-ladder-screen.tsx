@@ -82,6 +82,7 @@ export function LevelLadderScreen({ role }: { role: string | null }) {
       {view && (
         <>
           <p className="m-0 max-w-[68ch] text-body-md text-text-secondary">{view.subText}</p>
+          <p data-number-cell className="m-0 font-mono text-footer text-text-secondary">{view.nText}</p>
           <table className="w-full max-w-[68ch] border-collapse text-body-md">
             <caption className="pb-2 text-left text-section text-text">Số tin theo cấp bậc</caption>
             <thead>

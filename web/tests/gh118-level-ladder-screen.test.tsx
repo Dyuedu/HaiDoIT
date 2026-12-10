@@ -8,6 +8,7 @@ import SkillProfilePage from "@/app/ho-so-ky-nang/page";
 import backend from "./fixtures/level-ladder-backend.json";
 import notEnough from "./fixtures/level-ladder-data_engineer.not-enough.json";
 import { jsonResponse } from "./helpers/fetch";
+import { sentencesWithDigits } from "./helpers/dec6";
 import { routeSkillProfile } from "./helpers/skill-profile";
 
 // #118 (A9, #192-#193) — màn /bac-thang-cap-bac và liên kết từ hồ sơ kỹ năng.
@@ -53,7 +54,8 @@ describe("gh118 AC1 — bảng sáu cấp", () => {
     expect(rows.map((r) => within(r).getAllByRole("cell")[0].textContent)).toEqual(["13 tin", "7 tin", "32 tin", "65 tin", "40 tin", "0 tin"]);
     expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Cấp bậc", "Số tin", "Lương đăng tuyển"]);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Từ Intern lên Lead: Backend");
-    expect(screen.getByText("Số tin theo cấp bậc, toàn quốc, trong 157 tin của vai trò")).toBeTruthy();
+    expect(screen.getByText("Số tin theo cấp bậc của vai trò, toàn quốc")).toBeTruthy();
+    expect(screen.getByText("Tính trên 157 tin")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Hồ sơ kỹ năng/ }).getAttribute("href")).toBe("/ho-so-ky-nang?role=backend");
     expect(calls).toEqual([{ role: "backend" }]);
   });
@@ -114,8 +116,9 @@ describe("gh118 AC2-AC3 — các bước", () => {
     const empty = structuredClone(backend);
     empty.data.steps[3].skills = [];
     routeLadder(() => jsonResponse(200, empty));
-    await open({ role: "backend" });
+    const { container } = await open({ role: "backend" });
     expect((await screen.findByTestId("ladder-empty")).textContent).toBe("Không có kỹ năng nào tăng tỷ lệ ở bước này.");
+    expect(sentencesWithDigits(container)).toEqual([]); // DEC-6 (#132): câu trong danh sách bước cũng được kiểm
   });
 });
 
@@ -202,5 +205,18 @@ describe("gh118 — liên kết từ hồ sơ kỹ năng", () => {
     const link = screen.getByRole("link", { name: "Xem từ Intern lên Lead" });
     expect(link.getAttribute("href")).toBe("/bac-thang-cap-bac?role=backend");
     await waitFor(() => expect(link).toBeTruthy());
+  });
+});
+
+describe("gh118 DEC-6 (#132) — câu không có chữ số", () => {
+  it("dec6 gh118: đủ mẫu và chưa đủ mẫu, mọi câu (h1, h2, p ngoài bảng và ô số) không có chữ số", async () => {
+    routeLadder();
+    const enough = await open({ role: "backend" });
+    await screen.findByRole("table", { name: "Số tin theo cấp bậc" });
+    expect(sentencesWithDigits(enough.container)).toEqual([]);
+    enough.unmount();
+    const few = await open({ role: "data_engineer" });
+    await screen.findByRole("table", { name: "Số tin theo cấp bậc" });
+    expect(sentencesWithDigits(few.container)).toEqual([]);
   });
 });

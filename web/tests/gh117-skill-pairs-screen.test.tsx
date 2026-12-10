@@ -10,6 +10,7 @@ import analystNone from "./fixtures/skill-pairs-data_analyst.none.json";
 import backendSql from "./fixtures/skill-pairs-backend.sql.json";
 import gameNot from "./fixtures/skill-pairs-game.not-enough.json";
 import { jsonResponse } from "./helpers/fetch";
+import { sentencesWithDigits } from "./helpers/dec6";
 import { routeSkillProfile } from "./helpers/skill-profile";
 
 // #117 (A8, #186-#187) — màn /ky-nang-di-cung và các liên kết từ hồ sơ kỹ năng.
@@ -56,7 +57,8 @@ describe("gh117 AC1 — màn các cặp kỹ năng", () => {
       backend.data.pairs.map((p) => `${p.skills[0].name} + ${p.skills[1].name}`),
     );
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Kỹ năng hay đi cùng nhau");
-    expect(screen.getByText("Trong 52 tin entry-level (Intern, Fresher, Junior) của Backend")).toBeTruthy();
+    expect(screen.getByText("Trong các tin entry-level (Intern, Fresher, Junior) của Backend")).toBeTruthy();
+    expect(screen.getByText("Tính trên 52 tin")).toBeTruthy();
     expect(calls).toEqual([{ role: "backend" }]);
     const back = screen.getByRole("link", { name: /Hồ sơ kỹ năng/ });
     expect(back.getAttribute("href")).toBe("/ho-so-ky-nang?role=backend");
@@ -181,5 +183,18 @@ describe("gh117 AC3 — liên kết từ hồ sơ kỹ năng", () => {
     const link = screen.getByRole("link", { name: "Xem kỹ năng hay đi cùng nhau" });
     expect(link.getAttribute("href")).toBe("/ky-nang-di-cung?role=backend");
     await waitFor(() => expect(link).toBeTruthy());
+  });
+});
+
+describe("gh117 DEC-6 (#132) — câu không có chữ số", () => {
+  it("dec6 gh117: đủ mẫu và chưa đủ mẫu, mọi câu (h1, h2, p ngoài ô số) không có chữ số", async () => {
+    routePairs();
+    const enough = await open({ role: "backend" });
+    await screen.findByRole("list", { name: "Cặp kỹ năng" });
+    expect(sentencesWithDigits(enough.container)).toEqual([]);
+    enough.unmount();
+    const few = await open({ role: "game" });
+    await screen.findByTestId("pairs-not-enough");
+    expect(sentencesWithDigits(few.container)).toEqual([]);
   });
 });
