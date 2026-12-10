@@ -35,3 +35,12 @@ Lý do: lượt bật lại đầu tiên sau crawl (03:11), task `snapshot` củ
 
 - RED: `uv run pytest -q tests/deploy/test_gh391_airflow.py` → 1 failed (`test_scheduler_cho_api_server_khoe`), 14 passed.
 - GREEN: `uv run pytest -q tests/deploy` → 153 passed. Lệnh healthcheck chạy trong container api trên VPS trả 200.
+
+## Đợt 2026-12-10 (sau merge PR #392, chạy thật)
+
+Không đổi code, chỉ ghi kết quả trên VPS.
+
+- Deploy run 48397341606 xanh: 6 image build (có `haidoit-airflow`), file Airflow chép sang `/opt/haidoit/airflow`, `deploy_airflow` bỏ qua vì chưa có `.env`, `retire_lake` dừng container lake.
+- Chuyển `de-lab` sang `/opt/haidoit/airflow`: chép `secrets/`, `logs/`, `.env` + `AIRFLOW_IMAGE_TAG=sha-f61e4d4…`; `docker compose up -d`: scheduler chờ api-server `Healthy` rồi mới chạy. Lịch sử DAG run còn nguyên (volume `haido-airflow_db`). Crontab cài từ `deploy/crontab.txt`.
+- Lượt đêm 2026-12-10: ITviec trắng (`Failed to connect to browser`), `haido_daily` đỏ đúng ở `source_drop_latest` (PASS=23, ERROR=1): test bắt được nguồn tụt. Chạy lại ITviec với profile Chrome mới (profile cũ 481 MB cất ở `state/chrome_itviec_profile.bak-20261210`): 493 tin, `listing_complete=True`; ingest 4.506 observation. Trigger lại `haido_daily` cho 2026-12-10: 5/5 task xanh.
+- Silo: 83 file Parquet (16.015.541 byte) chép sang `gs://haido-data-bronze/silo-archive/`, số file và byte khớp; sau đó xóa volume `deploy_lake_data`, `lake.env*`, `lake-init.sh`, `lake-policy.json` và dòng `HAIDO_LAKE_*` trong `.env` trên VPS.

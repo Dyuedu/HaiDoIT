@@ -10,6 +10,6 @@ Test đứng trước code.
 - [x] T006 `deploy.yml`, `vps-deploy.sh`, `daily.sh`, `compose.scraper.yml`, `crontab.txt`, compose Airflow, `start-after-daily.sh`, callback DAG
 - [x] T007 DAG `haido_daily`, `haido_backfill`, `haido_spark_dedupe`; dbt project; chạy thật trên VPS 09–10/12
 - [x] T008 Terraform: hạ tầng `haido-data`, quyền bổ sung, state sang `gs://haido-data-tfstate`
-- [ ] T009 Sau merge: chuyển `/opt/haidoit/de-lab` sang `/opt/haidoit/airflow`, cài `deploy/crontab.txt`, đặt `AIRFLOW_IMAGE_TAG`
-- [ ] T010 Chép bronze trong silo sang `gs://haido-data-bronze/silo-archive/`, kiểm số object, rồi xóa volume `deploy_lake_data`
-- [ ] T011 Đặt `HAIDO_ALERT_WEBHOOK` trong `/opt/haidoit/airflow/.env` (chờ chủ dự án cấp webhook)
+- [x] T009 Sau merge: chuyển `/opt/haidoit/de-lab` sang `/opt/haidoit/airflow`, cài `deploy/crontab.txt`, đặt `AIRFLOW_IMAGE_TAG`
+- [x] T010 Chép bronze trong silo sang `gs://haido-data-bronze/silo-archive/`, kiểm số object, rồi xóa volume `deploy_lake_data`
+- [ ] T011 Đặt `HAIDO_ALERT_WEBHOOK` trong `/opt/haidoit/airflow/.env`: chủ dự án hoãn ngày 2026-12-10, chưa cần cảnh báo
