@@ -115,3 +115,7 @@ Chạy ngày 2026-12-06 sau đợt "review fixes", mỗi lệnh một lần, ở
 Đợt 2026-12-08 (#108): `haido_api/routes/posting.py` để lỗi ngân sách model (`BudgetExhausted`, `BudgetUnavailable`) đi tới handler chung (429/503) thay vì 502 `read_failed`; `tests/api/posting_samples.py` thêm `input_tokens`, `output_tokens` vào trường chỉ hiện trên màn. Các lỗi khác của nguồn đọc vẫn là 502; AC của issue này không đổi. RED/GREEN ở `specs/108-cong-va-ngan-sach-mo-hinh/tdd.md`.
 
 - Đợt 2026-12-08 (#387, #388, #389): chỉ `schemas/posting.py` thêm kiểu cho bước hai (#387, #389); bước đọc tin không đổi.
+
+## Đợt 2026-12-10 (#391)
+
+Lý do: #391 sửa file chung với issue này (`deploy.yml`, `vps-deploy.sh`, `daily.sh`, `compose.scraper.yml` hoặc `.env.example`) để thêm Airflow và gỡ lake MinIO. Hành vi và AC của issue này không đổi, nên không có RED mới. GREEN: `uv run pytest -q` → 2923 passed, 559 skipped. RED/GREEN: `specs/391-airflow-gcp/tdd.md`, đợt 2026-12-10.

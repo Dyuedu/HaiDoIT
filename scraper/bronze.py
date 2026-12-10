@@ -11,18 +11,22 @@ Reads data/redacted/<source>.jsonl and data/seen/<snapshot>/<source>.json, never
   bronze/listings/source=<s>/snapshot_id=<d>/part-<k>.parquet
       the seen file: listing_complete, unresolved, error, job_urls.
 
-Crawlers append to the raw files and redact keeps the line order, so a source's
-watermark is the number of rows its postings parts already hold. Nothing else keeps
-state: the lake is the record. A part is never overwritten or deleted; new data in the
-same day becomes the next part. The pipeline's key has no delete right either (#362).
+Crawlers do not agree on how they write raw files: some append, Zalo and VietnamWorks
+rewrite theirs every night, TopCV rebuilds its file from SQLite (#384). So a line is
+new when its content hash is not among the payloads already stored for that source,
+whatever its position in the file; line_no is its position in today's file. Nothing
+else keeps state: the lake is the record. A part is never overwritten or deleted; new
+data in the same day becomes the next part. The pipeline's key has no delete right
+either (#362).
 
-Exit 1 when the lake is not configured or a source could not be exported; the nightly
-run logs it and goes on, so beat one never depends on the lake.
+Exit 1 when the lake is not configured; the nightly run logs it and goes on, so beat
+one never depends on the lake.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -34,8 +38,6 @@ from urllib.parse import urlparse
 import pyarrow as pa
 import pyarrow.fs as pafs
 import pyarrow.parquet as pq
-
-from crawlers.base import today_snapshot
 
 POSTINGS_SCHEMA = pa.schema([
     ("line_no", pa.int64()),
@@ -63,17 +65,23 @@ class LakeNotConfigured(RuntimeError):
 class Result:
     dataset: str
     source: str
-    status: str  # written | up_to_date | truncated
+    status: str  # written | up_to_date
     rows: int = 0
     path: str | None = None
+    skipped: int = 0  # lines of the file already in the lake
 
 
 def lake_from_env(env=None) -> tuple[pafs.FileSystem, str]:
-    """S3 filesystem and bucket from HAIDO_LAKE_*. Only the S3 API: any S3 backend works."""
+    """Filesystem and bucket from HAIDO_LAKE_*.
+
+    gs://<bucket>: Google Cloud Storage with Application Default Credentials
+    (GOOGLE_APPLICATION_CREDENTIALS). Anything else: an S3 endpoint, any S3 backend."""
     env = os.environ if env is None else env
     endpoint = env.get("HAIDO_LAKE_ENDPOINT")
     if not endpoint:
         raise LakeNotConfigured("HAIDO_LAKE_ENDPOINT not set: the lake is not configured")
+    if endpoint.startswith("gs://"):
+        return pafs.GcsFileSystem(), endpoint[len("gs://"):].strip("/")
     url = urlparse(endpoint if "://" in endpoint else "http://" + endpoint)
     fs = pafs.S3FileSystem(
         endpoint_override=url.netloc,
@@ -117,25 +125,37 @@ def _read_lines(path: Path) -> list[str]:
         return [line.rstrip("\r\n") for line in fh if line.strip()]
 
 
-def exported_rows(fs: pafs.FileSystem, root: str, source: str) -> int:
-    """The watermark: rows of this source already in the lake, read from Parquet footers."""
-    total = 0
+def _line_hash(line: str) -> bytes:
+    return hashlib.sha256(line.encode("utf-8")).digest()
+
+
+def stored_hashes(fs: pafs.FileSystem, root: str, source: str) -> set[bytes]:
+    """Content hashes of every payload of this source already in the lake.
+
+    Computed from the stored payload column, so parts written before #384 count too."""
+    hashes: set[bytes] = set()
     for path in _parts(fs, _source_dir(root, "postings", source), recursive=True):
         with fs.open_input_file(path) as fh:
-            total += pq.read_metadata(fh).num_rows
-    return total
+            payloads = pq.read_table(fh, columns=["payload"]).column("payload").to_pylist()
+        hashes.update(_line_hash(p) for p in payloads)
+    return hashes
 
 
 def export_postings(fs, root: str, source: str, redacted: Path, snapshot: str, now: datetime) -> Result:
     lines = _read_lines(redacted)
-    done = exported_rows(fs, root, source)
-    if len(lines) < done:
-        return Result("postings", source, "truncated")
-    new = lines[done:]
-    if not new:
-        return Result("postings", source, "up_to_date")
+    known = stored_hashes(fs, root, source)
+    new_at: list[int] = []
+    for i, line in enumerate(lines):
+        h = _line_hash(line)
+        if h not in known:
+            known.add(h)
+            new_at.append(i)
+    skipped = len(lines) - len(new_at)
+    if not new_at:
+        return Result("postings", source, "up_to_date", skipped=skipped)
+    new = [lines[i] for i in new_at]
     table = pa.table({
-        "line_no": list(range(done, done + len(new))),
+        "line_no": new_at,
         "job_url": [json.loads(line).get("job_url") for line in new],
         "ingested_at": [now] * len(new),
         "payload": new,
@@ -144,7 +164,7 @@ def export_postings(fs, root: str, source: str, redacted: Path, snapshot: str, n
     fs.create_dir(directory, recursive=True)
     path = _next_part(fs, directory)
     _write(fs, path, table)
-    return Result("postings", source, "written", len(new), path)
+    return Result("postings", source, "written", len(new), path, skipped)
 
 
 def export_listing(fs, root: str, seen: Path, snapshot: str, now: datetime) -> Result:
@@ -182,7 +202,11 @@ def main(argv=None) -> int:
     ap.add_argument("--redacted", default="data/redacted")
     ap.add_argument("--seen", default="data/seen")
     args = ap.parse_args(argv)
-    snapshot = args.snapshot or today_snapshot()
+    if args.snapshot:
+        snapshot = args.snapshot
+    else:  # lazy: the crawler stack is not needed when the snapshot is given (Airflow)
+        from crawlers.base import today_snapshot
+        snapshot = today_snapshot()
     try:
         fs, root = lake_from_env()
     except LakeNotConfigured as exc:
@@ -191,11 +215,9 @@ def main(argv=None) -> int:
     results = run(fs, root, snapshot, Path(args.redacted), Path(args.seen), datetime.now(timezone.utc))
     for r in results:
         where = f" -> {r.path}" if r.path else ""
-        print(f"bronze {r.dataset:8s} {r.source:13s} {r.status:10s} {r.rows:>6d}{where}", flush=True)
-    bad = [r for r in results if r.status == "truncated"]
-    for r in bad:
-        print(f"bronze: {r.source} redacted file has fewer lines than the lake holds; nothing written", flush=True)
-    return 1 if bad else 0
+        already = f" (already {r.skipped})" if r.dataset == "postings" else ""
+        print(f"bronze {r.dataset:8s} {r.source:13s} {r.status:10s} {r.rows:>6d}{already}{where}", flush=True)
+    return 0
 
 
 if __name__ == "__main__":

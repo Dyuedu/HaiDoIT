@@ -68,46 +68,5 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
 
-  # Data lake (#362, DEC-13 #361). Silo là bản fork MinIO còn được bảo trì; image chính thức
-  # của MinIO không kéo được nữa (kiểm 04/12/2026). Ghim tag và digest. Không mở cổng và tắt
-  # console: chỉ container cùng mạng compose này gọi được http://lake:9000. Key root chỉ ở
-  # lake.env, chỉ lake và lake-init đọc. Scraper dùng key riêng HAIDO_LAKE_* trong .env.
-  lake:
-    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329
-    command: ["server", "/data"]
-    env_file: [lake.env]
-    environment:
-      TZ: Asia/Ho_Chi_Minh
-      MINIO_BROWSER: "off"
-    volumes:
-      - lake_data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-    restart: unless-stopped
-    logging:
-      driver: json-file
-      options: { max-size: "10m", max-file: "3" }
-
-  # Chạy một lần sau mỗi deploy: bucket, policy, user của pipeline. Chạy lại không đổi gì.
-  lake-init:
-    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329
-    entrypoint: ["sh", "/init/lake-init.sh"]
-    env_file: [lake.env]
-    volumes:
-      - ./lake-init.sh:/init/lake-init.sh:ro
-      - ./lake-policy.json:/init/lake-policy.json:ro
-    depends_on:
-      lake:
-        condition: service_healthy
-    restart: "no"
-
 volumes:
   scraper_data:
-  lake_data:

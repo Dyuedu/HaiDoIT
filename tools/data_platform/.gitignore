@@ -1,0 +1,10 @@
+.venv/
+.local/
+.pytest_cache/
+__pycache__/
+dbt/target/
+dbt/logs/
+terraform/.terraform/
+terraform/*.tfstate*
+terraform/*.tfvars
+!terraform/example.tfvars

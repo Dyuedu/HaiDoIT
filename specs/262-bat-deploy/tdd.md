@@ -194,3 +194,7 @@ Lý do: `StatMarket.posting_check` có số thật; sửa chú thích và mô t�
 ## Đợt 2026-12-07 (#121, DEC-14 sửa)
 
 Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ năng có nhiều tài liệu có phân loại (`kind`, `cost`), cho phép tài liệu trả phí có nhãn; và API ghi `not_on_path` (kỹ năng core/common của ô mà lộ trình chưa có) cho story #121. Đợt này sửa file mà issue này từng đụng (`openapi.json`); hành vi và AC của issue này không đổi, nên không có RED mới. RED/GREEN: `specs/371-noi-dung-lo-trinh/tdd.md`.
+
+## Đợt 2026-12-10 (#391)
+
+Lý do: deploy thêm image Airflow và bước chép file Airflow. `test_gh262_don_tag_cu.py` thêm `ghcr.io/dyuedu/haidoit-airflow` vào danh sách repo được dọn tag. RED: `test_gh391_airflow.py` (`test_vps_keo_va_don_image_airflow`, ba test `deploy_airflow`) đỏ trước khi sửa `vps-deploy.sh`. GREEN: `uv run pytest -q tests/deploy` → 152 passed. RED/GREEN: `specs/391-airflow-gcp/tdd.md`, đợt 2026-12-10.

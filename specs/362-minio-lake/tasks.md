@@ -19,3 +19,8 @@
 
 - [x] T006 Docker local: up, init hai lần, ghi và đọc bằng key pipeline, xóa bị từ chối, restart còn dữ liệu
 - [ ] T007 VPS: đo RAM, đĩa trước và sau (khi deploy)
+
+## Cập nhật 2026-12-10 (#391)
+
+- [x] Gỡ lake khỏi compose, deploy và test (#391).
+- [ ] Chép bronze trong silo sang GCS rồi xóa volume `deploy_lake_data` (T010 của #391).
