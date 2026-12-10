@@ -1,5 +1,5 @@
 # Công việc
 
-- [ ] Chạy RED.
-- [ ] Di chuyển entry point và giữ wrapper cho caller cũ.
-- [ ] Kiểm thử lịch crawler và các đường ghi.
+- [x] Chạy RED.
+- [x] Di chuyển entry point và giữ wrapper cho caller cũ.
+- [x] Kiểm thử lịch crawler và các đường ghi.
