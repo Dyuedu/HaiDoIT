@@ -71,7 +71,7 @@ Tra lại từng khóa của file `skills` với từ vựng hiện hành và in
 
 Snapshot 2026-11-20, 4.688 tin IT, từ vựng `seed-2026-11-13` (225 mã). Mẫu số: mọi lượt nhắc thẻ thô (mỗi tin một lượt cho mỗi khóa), gồm cả thẻ địa điểm và danh mục.
 
-| Vai trò | Tin | Lượt nhắc | Có mã (trước) | Tỷ lệ trước | Tỷ lệ sau |
+| Vai trò | Tin | Lượt nhắc | Có mã (trước, `seed-2026-11-23`) | Tỷ lệ trước (`seed-2026-11-23`) | Tỷ lệ sau (`seed-2026-12-10`) |
 |---|---:|---:|---:|---:|---|
 | AI/ML Engineer | 213 | 5.745 | 1.669 | 29,1% | đo sau deploy |
 | BA/PO/PM | 992 | 20.646 | 3.912 | 18,9% | đo sau deploy |
@@ -100,3 +100,39 @@ Snapshot 2026-11-20, 4.688 tin IT, từ vựng `seed-2026-11-13` (225 mã). Mẫ
 | Khóa trong danh sách loại trừ | 0 | 158 |
 | Khóa chưa có mã, chưa loại trừ | 304 | 0 |
 | Lượt nhắc thẻ của các khóa này có mã | 26.750 (56,4%) | 32.802 (69,1%) |
+
+## Tỷ lệ lượt nhắc kỹ năng có mã (#348)
+
+Snapshot 2026-12-10, 6.261 tin IT, từ vựng `seed-2026-11-23` (265 mã); từ vựng sau đợt này là `seed-2026-12-10` (273 mã: thêm `maven`, `juniper`, `wordpress`, `testrail`, `notion`, `sharepoint`, `power_apps`, `wireframing`). Cột "trước" là số đo trên prod (`gaps-2026-12-10.json`); cột "sau" chỉ đo được bằng cách chạy lại `skill_gaps.py` trên prod sau deploy.
+
+| Vai trò | Tin | Lượt nhắc | Có mã (trước, `seed-2026-11-23`) | Tỷ lệ trước (`seed-2026-11-23`) | Tỷ lệ sau (`seed-2026-12-10`) |
+|---|---:|---:|---:|---:|---|
+| AI/ML Engineer | 283 | 8.553 | 2.950 | 34,5% | đo sau deploy |
+| BA/PO/PM | 1.316 | 27.728 | 6.922 | 25,0% | đo sau deploy |
+| Backend | 704 | 16.842 | 8.476 | 50,3% | đo sau deploy |
+| Data Analyst/BI | 241 | 3.807 | 1.459 | 38,3% | đo sau deploy |
+| Data Engineer | 235 | 5.510 | 2.220 | 40,3% | đo sau deploy |
+| Data Scientist | 43 | 862 | 403 | 46,8% | đo sau deploy |
+| DevOps | 345 | 9.585 | 4.861 | 50,7% | đo sau deploy |
+| Embedded | 157 | 3.230 | 827 | 25,6% | đo sau deploy |
+| Frontend | 110 | 2.805 | 1.252 | 44,6% | đo sau deploy |
+| Fullstack | 279 | 7.753 | 3.921 | 50,6% | đo sau deploy |
+| Game | 138 | 3.551 | 622 | 17,5% | đo sau deploy |
+| Hạ tầng/IT support | 917 | 20.689 | 5.126 | 24,8% | đo sau deploy |
+| Mobile | 141 | 3.421 | 1.263 | 36,9% | đo sau deploy |
+| Other | 451 | 7.677 | 2.676 | 34,9% | đo sau deploy |
+| QA/Tester | 475 | 10.017 | 3.754 | 37,5% | đo sau deploy |
+| Security | 320 | 6.780 | 2.520 | 37,2% | đo sau deploy |
+| UI/UX | 106 | 3.206 | 743 | 23,2% | đo sau deploy |
+| **Tổng** | 6.261 | 142.016 | 49.995 | 35,2% | đo sau deploy |
+
+Ở mức khóa (1.065 khóa từ 20 tin, 74.669 lượt nhắc), ngoại tuyến bằng `--after specs/348-ma-ky-nang-sau-278/gaps-2026-12-10.json --min-postings 20`:
+
+| | Trước | Sau |
+|---|---:|---:|
+| Khóa có mã | 581 | 645 |
+| Khóa trong danh sách loại trừ | 158 (của #278) | 420 |
+| Khóa chưa có mã, chưa loại trừ | 326 | 0 |
+| Lượt nhắc thẻ của các khóa này có mã | 46.966 (62,9%) | 48.484 (64,9%) |
+
+Đợt này cũng bỏ `lanh dao` khỏi từ được quét (`scan_skip`, #340): "lãnh đạo" đứng riêng là chữ của JD ("ban lãnh đạo", "chuyên gia, lãnh đạo nội bộ"). `leadership` vẫn có bí danh `ky nang lanh dao`, `kha nang lanh dao`, `tu duy lanh dao`, `kinh nghiem lanh dao`, `vai tro lanh dao`, `lanh dao nhom`, `lanh dao doi`, `dan dat nhom`.

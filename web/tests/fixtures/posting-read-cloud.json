@@ -59,7 +59,7 @@
     },
     "model_id": "fake-reader",
     "prompt_version": "fake-1",
-    "vocab_version": "seed-2026-11-23",
+    "vocab_version": "seed-2026-12-10",
     "input_tokens": null,
     "output_tokens": null
   }

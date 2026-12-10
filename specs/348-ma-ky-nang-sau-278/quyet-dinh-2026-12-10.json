@@ -1,0 +1,3602 @@
+{
+ "note_review": "Bổ sung sau review 2026-12-10: 5 từ chỉ tra thẻ, cùng hướng AC3; ánh xạ thẻ không đổi.",
+ "note": "Quyết định đã duyệt 2026-12-10 (#348, #340), trên skill_gaps.py snapshot 2026-12-10, cửa sổ 60 ngày, ngưỡng 20 tin.",
+ "rows": [
+  {
+   "key": "bridge engineer",
+   "postings": 41,
+   "spelling": "Bridge Engineer",
+   "sources": [
+    "itviec"
+   ],
+   "action": "exclude",
+   "target": "chức danh, không phải kỹ năng"
+  },
+  {
+   "key": "japanese it communication",
+   "postings": 41,
+   "spelling": "Japanese IT Communication",
+   "sources": [
+    "itviec"
+   ],
+   "action": "alias",
+   "target": "japanese"
+  },
+  {
+   "key": "maven",
+   "postings": 41,
+   "spelling": "Maven",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv"
+   ],
+   "action": "new",
+   "target": "maven"
+  },
+  {
+   "key": "phuong bo de - ha noi",
+   "postings": 39,
+   "spelling": "Phường Bồ Đề - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "ui-ux",
+   "postings": 37,
+   "spelling": "UI-UX",
+   "sources": [
+    "itviec",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "ui_design"
+  },
+  {
+   "key": "phuong hong ha - ha noi",
+   "postings": 35,
+   "spelling": "Phường Hồng Hà - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thanh tri - ha noi",
+   "postings": 35,
+   "spelling": "Xã Thanh Trì - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong van mieu - quoc tu giam - ha noi",
+   "postings": 34,
+   "spelling": "Phường Văn Miếu - Quốc Tử Giám - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "dien/tu dong hoa",
+   "postings": 33,
+   "spelling": "Điện/Tự động hoá",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ ngành nghề của site, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu thuong - ha noi",
+   "postings": 33,
+   "spelling": "Phường Phú Thượng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phuc loi - ha noi",
+   "postings": 33,
+   "spelling": "Phường Phúc Lợi - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong thanh liet - ha noi",
+   "postings": 33,
+   "spelling": "Phường Thanh Liệt - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong viet hung - ha noi",
+   "postings": 33,
+   "spelling": "Phường Việt Hưng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong yen so - ha noi",
+   "postings": 33,
+   "spelling": "Phường Yên Sở - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa an khanh - ha noi",
+   "postings": 33,
+   "spelling": "Xã An Khánh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa duong hoa - ha noi",
+   "postings": 33,
+   "spelling": "Xã Dương Hòa - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thien loc - ha noi",
+   "postings": 33,
+   "spelling": "Xã Thiên Lộc - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tay tuu - ha noi",
+   "postings": 32,
+   "spelling": "Phường Tây Tựu - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa dan phuong - ha noi",
+   "postings": 32,
+   "spelling": "Xã Đan Phượng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phuc thinh - ha noi",
+   "postings": 32,
+   "spelling": "Xã Phúc Thịnh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa quang minh - ha noi",
+   "postings": 32,
+   "spelling": "Xã Quang Minh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa quoc oai - ha noi",
+   "postings": 32,
+   "spelling": "Xã Quốc Oai - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thuan an - ha noi",
+   "postings": 32,
+   "spelling": "Xã Thuận An - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "juniper",
+   "postings": 31,
+   "spelling": "Juniper",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "new",
+   "target": "juniper"
+  },
+  {
+   "key": "phuong chuong my - ha noi",
+   "postings": 31,
+   "spelling": "Phường Chương Mỹ - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong kien hung - ha noi",
+   "postings": 31,
+   "spelling": "Phường Kiến Hưng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong linh nam - ha noi",
+   "postings": 31,
+   "spelling": "Phường Lĩnh Nam - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu luong - ha noi",
+   "postings": 31,
+   "spelling": "Phường Phú Lương - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong son tay - ha noi",
+   "postings": 31,
+   "spelling": "Phường Sơn Tây - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong thuong cat - ha noi",
+   "postings": 31,
+   "spelling": "Phường Thượng Cát - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tung thien - ha noi",
+   "postings": 31,
+   "spelling": "Phường Tùng Thiện - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong vinh hung - ha noi",
+   "postings": 31,
+   "spelling": "Phường Vĩnh Hưng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong yen nghia - ha noi",
+   "postings": 31,
+   "spelling": "Phường Yên Nghĩa - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa ba vi - ha noi",
+   "postings": 31,
+   "spelling": "Xã Ba Vì - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa bat bat - ha noi",
+   "postings": 31,
+   "spelling": "Xã Bất Bạt - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa bat trang - ha noi",
+   "postings": 31,
+   "spelling": "Xã Bát Tràng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa binh minh - ha noi",
+   "postings": 31,
+   "spelling": "Xã Bình Minh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa chuong duong - ha noi",
+   "postings": 31,
+   "spelling": "Xã Chương Dương - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa chuyen my - ha noi",
+   "postings": 31,
+   "spelling": "Xã Chuyên Mỹ - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa co do - ha noi",
+   "postings": 31,
+   "spelling": "Xã Cổ Đô - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa da phuc - ha noi",
+   "postings": 31,
+   "spelling": "Xã Đa Phúc - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa dai thanh - ha noi",
+   "postings": 31,
+   "spelling": "Xã Đại Thanh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa dai xuyen - ha noi",
+   "postings": 31,
+   "spelling": "Xã Đại Xuyên - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa dan hoa - ha noi",
+   "postings": 31,
+   "spelling": "Xã Dân Hòa - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa doai phuong - ha noi",
+   "postings": 31,
+   "spelling": "Xã Đoài Phương - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa dong anh - ha noi",
+   "postings": 31,
+   "spelling": "Xã Đông Anh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa ha bang - ha noi",
+   "postings": 31,
+   "spelling": "Xã Hạ Bằng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hat mon - ha noi",
+   "postings": 31,
+   "spelling": "Xã Hát Môn - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hoa phu - ha noi",
+   "postings": 31,
+   "spelling": "Xã Hòa Phú - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hoa xa - ha noi",
+   "postings": 31,
+   "spelling": "Xã Hòa Xá - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hong son - ha noi",
+   "postings": 31,
+   "spelling": "Xã Hồng Sơn - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hong van - ha noi",
+   "postings": 31,
+   "spelling": "Xã Hồng Vân - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hung dao - ha noi",
+   "postings": 31,
+   "spelling": "Xã Hưng Đạo - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa huong son - ha noi",
+   "postings": 31,
+   "spelling": "Xã Hương Sơn - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa kieu phu - ha noi",
+   "postings": 31,
+   "spelling": "Xã Kiều Phú - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa kim anh - ha noi",
+   "postings": 31,
+   "spelling": "Xã Kim Anh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa lien minh - ha noi",
+   "postings": 31,
+   "spelling": "Xã Liên Minh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa me linh - ha noi",
+   "postings": 31,
+   "spelling": "Xã Mê Linh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa minh chau - ha noi",
+   "postings": 31,
+   "spelling": "Xã Minh Châu - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa my duc - ha noi",
+   "postings": 31,
+   "spelling": "Xã Mỹ Đức - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa nam phu - ha noi",
+   "postings": 31,
+   "spelling": "Xã Nam Phù - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa ngoc hoi - ha noi",
+   "postings": 31,
+   "spelling": "Xã Ngọc Hồi - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa noi bai - ha noi",
+   "postings": 31,
+   "spelling": "Xã Nội Bài - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa o dien - ha noi",
+   "postings": 31,
+   "spelling": "Xã Ô Diên - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phu cat - ha noi",
+   "postings": 31,
+   "spelling": "Xã Phú Cát - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phu dong - ha noi",
+   "postings": 31,
+   "spelling": "Xã Phù Đổng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phu nghia - ha noi",
+   "postings": 31,
+   "spelling": "Xã Phú Nghĩa - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phu xuyen - ha noi",
+   "postings": 31,
+   "spelling": "Xã Phú Xuyên - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phuc loc - ha noi",
+   "postings": 31,
+   "spelling": "Xã Phúc Lộc - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phuc son - ha noi",
+   "postings": 31,
+   "spelling": "Xã Phúc Sơn - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phuc tho - ha noi",
+   "postings": 31,
+   "spelling": "Xã Phúc Thọ - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phuong duc - ha noi",
+   "postings": 31,
+   "spelling": "Xã Phượng Dực - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa quang bi - ha noi",
+   "postings": 31,
+   "spelling": "Xã Quảng Bị - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa quang oai - ha noi",
+   "postings": 31,
+   "spelling": "Xã Quảng Oai - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa soc son - ha noi",
+   "postings": 31,
+   "spelling": "Xã Sóc Sơn - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa suoi hai - ha noi",
+   "postings": 31,
+   "spelling": "Xã Suối Hai - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa tam hung - ha noi",
+   "postings": 31,
+   "spelling": "Xã Tam Hưng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa tay phuong - ha noi",
+   "postings": 31,
+   "spelling": "Xã Tây Phương - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thanh oai - ha noi",
+   "postings": 31,
+   "spelling": "Xã Thanh Oai - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thu lam - ha noi",
+   "postings": 31,
+   "spelling": "Xã Thư Lâm - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thuong phuc - ha noi",
+   "postings": 31,
+   "spelling": "Xã Thượng Phúc - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thuong tin - ha noi",
+   "postings": 31,
+   "spelling": "Xã Thường Tín - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa tien thang - ha noi",
+   "postings": 31,
+   "spelling": "Xã Tiến Thắng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa tran phu - ha noi",
+   "postings": 31,
+   "spelling": "Xã Trần Phú - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa trung gia - ha noi",
+   "postings": 31,
+   "spelling": "Xã Trung Giã - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa ung hoa - ha noi",
+   "postings": 31,
+   "spelling": "Xã Ứng Hòa - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa ung thien - ha noi",
+   "postings": 31,
+   "spelling": "Xã Ứng Thiên - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa van dinh - ha noi",
+   "postings": 31,
+   "spelling": "Xã Vân Đình - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa vat lai - ha noi",
+   "postings": 31,
+   "spelling": "Xã Vật Lại - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa vinh thanh - ha noi",
+   "postings": 31,
+   "spelling": "Xã Vĩnh Thanh - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa xuan mai - ha noi",
+   "postings": 31,
+   "spelling": "Xã Xuân Mai - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa yen bai - ha noi",
+   "postings": 31,
+   "spelling": "Xã Yên Bài - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa yen lang - ha noi",
+   "postings": 31,
+   "spelling": "Xã Yên Lãng - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa yen xuan - ha noi",
+   "postings": 31,
+   "spelling": "Xã Yên Xuân - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "mang",
+   "postings": 30,
+   "spelling": "mạng",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "networking"
+  },
+  {
+   "key": "solution architect",
+   "postings": 29,
+   "spelling": "Solution Architect",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "chức danh, không phải kỹ năng"
+  },
+  {
+   "key": "phuong cau kieu - ho chi minh",
+   "postings": 28,
+   "spelling": "Phường Cầu Kiệu - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "tieng anh giao tiep",
+   "postings": 28,
+   "spelling": "Tiếng Anh giao tiếp",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "topdev",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "english"
+  },
+  {
+   "key": "bash shell",
+   "postings": 27,
+   "spelling": "Bash Shell",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "bash"
+  },
+  {
+   "key": "english communication skills",
+   "postings": 27,
+   "spelling": "English communication skills",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "english"
+  },
+  {
+   "key": "make",
+   "postings": 27,
+   "spelling": "Make",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "workflow_automation"
+  },
+  {
+   "key": "phuong phuoc long - ho chi minh",
+   "postings": 27,
+   "spelling": "Phường Phước Long - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "product design",
+   "postings": 27,
+   "spelling": "Product Design",
+   "sources": [
+    "itviec",
+    "topcv",
+    "vietnamworks",
+    "zalo"
+   ],
+   "action": "alias",
+   "target": "ui_design"
+  },
+  {
+   "key": "wordpress",
+   "postings": 27,
+   "spelling": "WordPress",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv"
+   ],
+   "action": "new",
+   "target": "wordpress"
+  },
+  {
+   "key": "xa nha be - ho chi minh",
+   "postings": 27,
+   "spelling": "Xã Nhà Bè - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "he dieu hanh windows",
+   "postings": 26,
+   "spelling": "hệ điều hành Windows",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "windows"
+  },
+  {
+   "key": "linq",
+   "postings": 26,
+   "spelling": "LINQ",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "csharp"
+  },
+  {
+   "key": "may in",
+   "postings": 26,
+   "spelling": "máy in",
+   "sources": [
+    "careerlink",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "helpdesk"
+  },
+  {
+   "key": "phuong cat lai - ho chi minh",
+   "postings": 26,
+   "spelling": "Phường Cát Lái - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong linh xuan - ho chi minh",
+   "postings": 26,
+   "spelling": "Phường Linh Xuân - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong long binh - ho chi minh",
+   "postings": 26,
+   "spelling": "Phường Long Bình - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tay thanh - ho chi minh",
+   "postings": 26,
+   "spelling": "Phường Tây Thạnh - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "testrail",
+   "postings": 26,
+   "spelling": "TestRail",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv"
+   ],
+   "action": "new",
+   "target": "testrail"
+  },
+  {
+   "key": "viec lam product manager tai ha noi",
+   "postings": 26,
+   "spelling": "Việc làm Product Manager tại Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "vulnerability assessment",
+   "postings": 26,
+   "spelling": "Vulnerability Assessment",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "penetration_testing"
+  },
+  {
+   "key": "xa cu chi - ho chi minh",
+   "postings": 26,
+   "spelling": "Xã Củ Chi - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "games",
+   "postings": 25,
+   "spelling": "Games",
+   "sources": [
+    "itviec",
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ lĩnh vực, không phải kỹ năng"
+  },
+  {
+   "key": "gemini",
+   "postings": 25,
+   "spelling": "Gemini",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "llm"
+  },
+  {
+   "key": "linux server",
+   "postings": 25,
+   "spelling": "Linux Server",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "linux"
+  },
+  {
+   "key": "mobile apps",
+   "postings": 25,
+   "spelling": "Mobile Apps",
+   "sources": [
+    "itviec",
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ lĩnh vực, mơ hồ giữa Android và iOS"
+  },
+  {
+   "key": "notion",
+   "postings": 25,
+   "spelling": "Notion",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv"
+   ],
+   "action": "new",
+   "target": "notion"
+  },
+  {
+   "key": "ocr",
+   "postings": 25,
+   "spelling": "OCR",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "computer_vision"
+  },
+  {
+   "key": "phuong an nhon - ho chi minh",
+   "postings": 25,
+   "spelling": "Phường An Nhơn - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong an phu - ho chi minh",
+   "postings": 25,
+   "spelling": "Phường An Phú - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong di an - ho chi minh",
+   "postings": 25,
+   "spelling": "Phường Dĩ An - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong long truong - ho chi minh",
+   "postings": 25,
+   "spelling": "Phường Long Trường - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu tho - ho chi minh",
+   "postings": 25,
+   "spelling": "Phường Phú Thọ - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu tho hoa - ho chi minh",
+   "postings": 25,
+   "spelling": "Phường Phú Thọ Hòa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan thoi hiep - ho chi minh",
+   "postings": 25,
+   "spelling": "Phường Tân Thới Hiệp - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong vuon lai - ho chi minh",
+   "postings": 25,
+   "spelling": "Phường Vườn Lài - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "sharepoint",
+   "postings": 25,
+   "spelling": "SharePoint",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "new",
+   "target": "sharepoint"
+  },
+  {
+   "key": "sprint planning",
+   "postings": 25,
+   "spelling": "sprint planning",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "scrum"
+  },
+  {
+   "key": "technical support",
+   "postings": 25,
+   "spelling": "Technical Support",
+   "sources": [
+    "careerlink",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "chức danh, không phải kỹ năng"
+  },
+  {
+   "key": "xa chau duc - ho chi minh",
+   "postings": 25,
+   "spelling": "Xã Châu Đức - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hiep phuoc - ho chi minh",
+   "postings": 25,
+   "spelling": "Xã Hiệp Phước - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hoc mon - ho chi minh",
+   "postings": 25,
+   "spelling": "Xã Hóc Môn - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "camera",
+   "postings": 24,
+   "spelling": "camera",
+   "sources": [
+    "careerlink",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "thiết bị, không phải kỹ năng"
+  },
+  {
+   "key": "chuyen doi so",
+   "postings": 24,
+   "spelling": "chuyển đổi số",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "thẻ lĩnh vực, không phải kỹ năng"
+  },
+  {
+   "key": "phuong an hoi tay - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường An Hội Tây - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong an lac - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường An Lạc - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh hoa - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Bình Hòa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh loi trung - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Bình Lợi Trung - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh tay - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Bình Tây - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong cho quan - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Chợ Quán - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong dien hong - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Diên Hồng - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong dong hoa - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Đông Hòa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong dong hung thuan - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Đông Hưng Thuận - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan tao - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Tân Tạo - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan uyen - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Tân Uyên - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong thoi an - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Thới An - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong thoi hoa - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Thới Hòa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong vinh hoi - ho chi minh",
+   "postings": 24,
+   "spelling": "Phường Vĩnh Hội - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "root cause analysis",
+   "postings": 24,
+   "spelling": "root cause analysis",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "troubleshooting"
+  },
+  {
+   "key": "viec lam quan ly du an tai ha noi",
+   "postings": 24,
+   "spelling": "Việc làm Quản Lý Dự Án tại Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "xa binh hung - ho chi minh",
+   "postings": 24,
+   "spelling": "Xã Bình Hưng - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa xuan thoi son - ho chi minh",
+   "postings": 24,
+   "spelling": "Xã Xuân Thới Sơn - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "alerting",
+   "postings": 23,
+   "spelling": "alerting",
+   "sources": [
+    "itviec",
+    "topcv",
+    "vietnamworks",
+    "zalo"
+   ],
+   "action": "alias",
+   "target": "observability"
+  },
+  {
+   "key": "authorization",
+   "postings": 23,
+   "spelling": "authorization",
+   "sources": [
+    "itviec",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "iam"
+  },
+  {
+   "key": "doc hieu tai lieu ky thuat",
+   "postings": 23,
+   "spelling": "đọc hiểu tài liệu kỹ thuật",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "kỹ năng chung, không chỉ ra ngôn ngữ"
+  },
+  {
+   "key": "ha tang mang",
+   "postings": 23,
+   "spelling": "hạ tầng mạng",
+   "sources": [
+    "careerlink",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "networking"
+  },
+  {
+   "key": "phuong an dong - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường An Đông - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong an phu dong - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường An Phú Đông - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong ben cat - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Bến Cát - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh co - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Bình Cơ - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh dong - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Bình Đông - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh hung hoa - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Bình Hưng Hòa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh tien - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Bình Tiên - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong chanh hung - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Chánh Hưng - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu lam - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Phú Lâm - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong rach dua - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Rạch Dừa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan hoa - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Tân Hòa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tay nam - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Tây Nam - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong thuan giao - ho chi minh",
+   "postings": 23,
+   "spelling": "Phường Thuận Giao - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "power apps",
+   "postings": 23,
+   "spelling": "Power Apps",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "new",
+   "target": "power_apps"
+  },
+  {
+   "key": "product strategy",
+   "postings": 23,
+   "spelling": "Product strategy",
+   "sources": [
+    "itviec",
+    "topcv",
+    "vietnamworks",
+    "zalo"
+   ],
+   "action": "alias",
+   "target": "product_management"
+  },
+  {
+   "key": "quang cao/sang tao",
+   "postings": 23,
+   "spelling": "Quảng cáo/Sáng tạo",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ ngành nghề của site, không phải kỹ năng"
+  },
+  {
+   "key": "swagger",
+   "postings": 23,
+   "spelling": "Swagger",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "rest_api"
+  },
+  {
+   "key": "threat intelligence",
+   "postings": 23,
+   "spelling": "Threat Intelligence",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks",
+    "zalo"
+   ],
+   "action": "alias",
+   "target": "cybersecurity"
+  },
+  {
+   "key": "viec lam thuc tap sinh tai ha noi",
+   "postings": 23,
+   "spelling": "Việc làm Thực Tập Sinh tại Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "wpf",
+   "postings": 23,
+   "spelling": "WPF",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "dotnet"
+  },
+  {
+   "key": "xa bau bang - ho chi minh",
+   "postings": 23,
+   "spelling": "Xã Bàu Bàng - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phu hoa dong - ho chi minh",
+   "postings": 23,
+   "spelling": "Xã Phú Hòa Đông - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa tan nhut - ho chi minh",
+   "postings": 23,
+   "spelling": "Xã Tân Nhựt - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa vinh loc - ho chi minh",
+   "postings": 23,
+   "spelling": "Xã Vĩnh Lộc - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "apache",
+   "postings": 22,
+   "spelling": "Apache",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "tên tổ chức, mơ hồ (Apache HTTP, Kafka, Spark…)"
+  },
+  {
+   "key": "cqrs",
+   "postings": 22,
+   "spelling": "CQRS",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "software_architecture"
+  },
+  {
+   "key": "dac khu con dao - ho chi minh",
+   "postings": 22,
+   "spelling": "Đặc khu Côn Đảo - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "dashboards",
+   "postings": 22,
+   "spelling": "dashboards",
+   "sources": [
+    "itviec",
+    "momo",
+    "topcv",
+    "vietnamworks",
+    "zalo"
+   ],
+   "action": "alias",
+   "target": "business_intelligence"
+  },
+  {
+   "key": "file server",
+   "postings": 22,
+   "spelling": "File Server",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "system_administration"
+  },
+  {
+   "key": "frontend",
+   "postings": 22,
+   "spelling": "Frontend",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "topdev",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "tên vai trò, không phải kỹ năng"
+  },
+  {
+   "key": "frontend developer",
+   "postings": 22,
+   "spelling": "Frontend Developer",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "chức danh, không phải kỹ năng"
+  },
+  {
+   "key": "luu tru",
+   "postings": 22,
+   "spelling": "lưu trữ",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "từ chung, không chỉ ra kỹ năng cụ thể"
+  },
+  {
+   "key": "migration",
+   "postings": 22,
+   "spelling": "migration",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "topdev",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "từ chung, không chỉ ra kỹ năng cụ thể"
+  },
+  {
+   "key": "miro",
+   "postings": 22,
+   "spelling": "Miro",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "zalo"
+   ],
+   "action": "new",
+   "target": "wireframing"
+  },
+  {
+   "key": "phuong an hoi dong - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường An Hội Đông - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong ba ria - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Bà Rịa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh duong - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Bình Dương - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh phu - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Bình Phú - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh quoi - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Bình Quới - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh tan - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Bình Tân - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh thoi - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Bình Thới - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong binh tri dong - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Bình Trị Đông - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong chanh hiep - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Chánh Hiệp - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong chanh phu hoa - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Chánh Phú Hòa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong cho lon - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Chợ Lớn - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong hoa binh - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Hòa Bình - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong hoa loi - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Hòa Lợi - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong lai thieu - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Lái Thiêu - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong long huong - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Long Hương - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong long nguyen - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Long Nguyên - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong long phuoc - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Long Phước - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong minh phung - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Minh Phụng - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu an - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Phú An - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu dinh - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Phú Định - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu loi - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Phú Lợi - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu my - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Phú Mỹ - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu thanh - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Phú Thạnh - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phu thuan - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Phú Thuận - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong phuoc thang - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Phước Thắng - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tam binh - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tam Bình - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tam long - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tam Long - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tam thang - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tam Thắng - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan dong hiep - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tân Đông Hiệp - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan hai - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tân Hải - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan hiep - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tân Hiệp - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan khanh - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tân Khánh - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan phuoc - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tân Phước - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan son - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tân Sơn - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong tan thanh - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Tân Thành - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong thong tay hoi - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Thông Tây Hội - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong thu dau mot - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Thủ Dầu Một - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong thuan an - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Thuận An - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong vinh tan - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Vĩnh Tân - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "phuong vung tau - ho chi minh",
+   "postings": 22,
+   "spelling": "Phường Vũng Tàu - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "quan tri va van hanh bao mat",
+   "postings": 22,
+   "spelling": "Quản trị và vận hành bảo mật",
+   "sources": [
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "cybersecurity"
+  },
+  {
+   "key": "stored procedures",
+   "postings": 22,
+   "spelling": "stored procedures",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "sql"
+  },
+  {
+   "key": "test strategy",
+   "postings": 22,
+   "spelling": "Test Strategy",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "zalo"
+   ],
+   "action": "alias",
+   "target": "test_design"
+  },
+  {
+   "key": "thiet ke api",
+   "postings": 22,
+   "spelling": "thiết kế API",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "api"
+  },
+  {
+   "key": "viec lam business analyst tai phuong cau giay - ha noi",
+   "postings": 22,
+   "spelling": "Việc làm Business Analyst tại Phường Cầu Giấy - Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "xa an long - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã An Long - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa an nhon tay - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã An Nhơn Tây - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa an thoi dong - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã An Thới Đông - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa ba diem - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Bà Điểm - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa bac tan uyen - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Bắc Tân Uyên - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa bau lam - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Bàu Lâm - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa binh chanh - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Bình Chánh - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa binh chau - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Bình Châu - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa binh gia - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Bình Giã - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa binh khanh - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Bình Khánh - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa binh loi - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Bình Lợi - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa binh my - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Bình Mỹ - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa can gio - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Cần Giờ - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa chau pha - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Châu Pha - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa dat do - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Đất Đỏ - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa dau tieng - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Dầu Tiếng - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa dong thanh - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Đông Thạnh - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa ho tram - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Hồ Tràm - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hoa hiep - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Hòa Hiệp - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hoa hoi - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Hòa Hội - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa hung long - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Hưng Long - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa kim long - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Kim Long - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa long dien - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Long Điền - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa long hai - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Long Hải - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa long hoa - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Long Hòa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa long son - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Long Sơn - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa minh thanh - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Minh Thạnh - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa ngai giao - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Ngãi Giao - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa nghia thanh - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Nghĩa Thành - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa nhuan duc - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Nhuận Đức - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phu giao - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Phú Giáo - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phuoc hai - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Phước Hải - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phuoc hoa - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Phước Hòa - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa phuoc thanh - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Phước Thành - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa tan an hoi - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Tân An Hội - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa tan vinh loc - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Tân Vĩnh Lộc - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thai my - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Thái Mỹ - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thanh an - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Thanh An - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa thuong tan - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Thường Tân - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa tru van tho - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Trừ Văn Thố - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa xuan son - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Xuân Sơn - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "xa xuyen moc - ho chi minh",
+   "postings": 22,
+   "spelling": "Xã Xuyên Mộc - Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "địa điểm, không phải kỹ năng"
+  },
+  {
+   "key": "ad",
+   "postings": 21,
+   "spelling": "AD",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "windows_server"
+  },
+  {
+   "key": "balsamiq",
+   "postings": 21,
+   "spelling": "Balsamiq",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "topdev"
+   ],
+   "action": "alias",
+   "target": "wireframing"
+  },
+  {
+   "key": "entity framework core",
+   "postings": 21,
+   "spelling": "Entity Framework Core",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "entity_framework"
+  },
+  {
+   "key": "excel nang cao",
+   "postings": 21,
+   "spelling": "Excel nâng cao",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "excel"
+  },
+  {
+   "key": "hrm",
+   "postings": 21,
+   "spelling": "HRM",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "lĩnh vực nghiệp vụ (phần mềm nhân sự), không phải kỹ năng"
+  },
+  {
+   "key": "javascript (es6+)",
+   "postings": 21,
+   "spelling": "JavaScript (ES6+)",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "javascript"
+  },
+  {
+   "key": "kiem thu va danh gia bao mat",
+   "postings": 21,
+   "spelling": "Kiểm thử và đánh giá bảo mật",
+   "sources": [
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "penetration_testing"
+  },
+  {
+   "key": "rpa",
+   "postings": 21,
+   "spelling": "RPA",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "workflow_automation"
+  },
+  {
+   "key": "sao luu du lieu",
+   "postings": 21,
+   "spelling": "sao lưu dữ liệu",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "backup"
+  },
+  {
+   "key": "thiet bi mang",
+   "postings": 21,
+   "spelling": "thiết bị mạng",
+   "sources": [
+    "careerlink",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "networking"
+  },
+  {
+   "key": "tieng anh doc hieu tai lieu ky thuat",
+   "postings": 21,
+   "spelling": "Tiếng Anh đọc hiểu tài liệu kỹ thuật",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "english"
+  },
+  {
+   "key": "tieng nhat n2",
+   "postings": 21,
+   "spelling": "Tiếng Nhật N2",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "japanese"
+  },
+  {
+   "key": "tu van giai phap",
+   "postings": 21,
+   "spelling": "tư vấn giải pháp",
+   "sources": [
+    "careerlink",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "công việc presales chung, không phải kỹ năng cụ thể"
+  },
+  {
+   "key": "viec lam data analyst tai ha noi",
+   "postings": 21,
+   "spelling": "Việc làm Data Analyst tại Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "viec lam developer tai ha noi",
+   "postings": 21,
+   "spelling": "Việc làm Developer tại Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "viec lam ky su tai ha noi",
+   "postings": 21,
+   "spelling": "Việc làm Kỹ Sư tại Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "vien thong",
+   "postings": 21,
+   "spelling": "Viễn thông",
+   "sources": [
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "thẻ ngành nghề, không phải kỹ năng"
+  },
+  {
+   "key": "web",
+   "postings": 21,
+   "spelling": "Web",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "từ chung, không chỉ ra kỹ năng cụ thể"
+  },
+  {
+   "key": "automation tester",
+   "postings": 20,
+   "spelling": "Automation Tester",
+   "sources": [
+    "topcv",
+    "topdev",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "chức danh, không phải kỹ năng"
+  },
+  {
+   "key": "axure",
+   "postings": 20,
+   "spelling": "Axure",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "topdev",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "wireframing"
+  },
+  {
+   "key": "bao mat du lieu",
+   "postings": 20,
+   "spelling": "bảo mật dữ liệu",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "cybersecurity"
+  },
+  {
+   "key": "cloud engineer",
+   "postings": 20,
+   "spelling": "Cloud Engineer",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "chức danh, không phải kỹ năng"
+  },
+  {
+   "key": "database administrator (dba)",
+   "postings": 20,
+   "spelling": "Database Administrator (DBA)",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "chức danh, không phải kỹ năng"
+  },
+  {
+   "key": "database design",
+   "postings": 20,
+   "spelling": "database design",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "topdev",
+    "vietnamworks",
+    "zalo"
+   ],
+   "action": "alias",
+   "target": "data_modeling"
+  },
+  {
+   "key": "exploratory testing",
+   "postings": 20,
+   "spelling": "exploratory testing",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "momo",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "manual_testing"
+  },
+  {
+   "key": "index",
+   "postings": 20,
+   "spelling": "index",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "query_optimization"
+  },
+  {
+   "key": "ky su lap trinh plc/scada",
+   "postings": 20,
+   "spelling": "Kỹ sư lập trình PLC/SCADA",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "chức danh, không phải kỹ năng"
+  },
+  {
+   "key": "mpls",
+   "postings": 20,
+   "spelling": "MPLS",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "networking"
+  },
+  {
+   "key": "nac",
+   "postings": 20,
+   "spelling": "NAC",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "momo",
+    "topcv"
+   ],
+   "action": "alias",
+   "target": "network_security"
+  },
+  {
+   "key": "poc",
+   "postings": 20,
+   "spelling": "PoC",
+   "sources": [
+    "careerlink",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "exclude",
+   "target": "từ chung, không chỉ ra kỹ năng cụ thể"
+  },
+  {
+   "key": "quan tri co so du lieu",
+   "postings": 20,
+   "spelling": "quản trị cơ sở dữ liệu",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "databases"
+  },
+  {
+   "key": "quan tri rui ro",
+   "postings": 20,
+   "spelling": "quản trị rủi ro",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "risk_management"
+  },
+  {
+   "key": "rbac",
+   "postings": 20,
+   "spelling": "RBAC",
+   "sources": [
+    "itviec",
+    "momo",
+    "topcv",
+    "topdev"
+   ],
+   "action": "alias",
+   "target": "iam"
+  },
+  {
+   "key": "reverse proxy",
+   "postings": 20,
+   "spelling": "Reverse Proxy",
+   "sources": [
+    "itviec",
+    "topcv",
+    "topdev"
+   ],
+   "action": "alias",
+   "target": "system_administration"
+  },
+  {
+   "key": "scalability",
+   "postings": 20,
+   "spelling": "scalability",
+   "sources": [
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "system_design"
+  },
+  {
+   "key": "theo doi tien do",
+   "postings": 20,
+   "spelling": "theo dõi tiến độ",
+   "sources": [
+    "careerlink",
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "project_management"
+  },
+  {
+   "key": "ung dung ai",
+   "postings": 20,
+   "spelling": "ứng dụng AI",
+   "sources": [
+    "itnavi",
+    "itviec",
+    "topcv",
+    "vietnamworks"
+   ],
+   "action": "alias",
+   "target": "ai_tools"
+  },
+  {
+   "key": "viec lam engineer tai ba ria-vung tau",
+   "postings": 20,
+   "spelling": "Việc làm Engineer tại Bà Rịa-Vũng Tàu",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "viec lam engineer tai binh duong",
+   "postings": 20,
+   "spelling": "Việc làm Engineer tại Bình Dương",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "viec lam engineer tai ho chi minh",
+   "postings": 20,
+   "spelling": "Việc làm Engineer tại Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "viec lam project manager tai ba ria-vung tau",
+   "postings": 20,
+   "spelling": "Việc làm Project Manager tại Bà Rịa-Vũng Tàu",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "viec lam project manager tai binh duong",
+   "postings": 20,
+   "spelling": "Việc làm Project Manager tại Bình Dương",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "viec lam project manager tai ho chi minh",
+   "postings": 20,
+   "spelling": "Việc làm Project Manager tại Hồ Chí Minh",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "viec lam system engineer tai ha noi",
+   "postings": 20,
+   "spelling": "Việc làm System Engineer tại Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  },
+  {
+   "key": "viec lam tester tai ha noi",
+   "postings": 20,
+   "spelling": "Việc làm Tester tại Hà Nội",
+   "sources": [
+    "topcv"
+   ],
+   "action": "exclude",
+   "target": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng"
+  }
+ ],
+ "new": {
+  "maven": {
+   "name_en": "Maven",
+   "name_vi": "Maven",
+   "keys": [
+    "maven"
+   ],
+   "scan_skip": false
+  },
+  "juniper": {
+   "name_en": "Juniper",
+   "name_vi": "Juniper",
+   "keys": [
+    "juniper"
+   ],
+   "scan_skip": false
+  },
+  "wordpress": {
+   "name_en": "WordPress",
+   "name_vi": "WordPress",
+   "keys": [
+    "wordpress"
+   ],
+   "scan_skip": false
+  },
+  "testrail": {
+   "name_en": "TestRail",
+   "name_vi": "TestRail",
+   "keys": [
+    "testrail"
+   ],
+   "scan_skip": false
+  },
+  "notion": {
+   "name_en": "Notion",
+   "name_vi": "Notion",
+   "keys": [
+    "notion"
+   ],
+   "scan_skip": false
+  },
+  "sharepoint": {
+   "name_en": "SharePoint",
+   "name_vi": "SharePoint",
+   "keys": [
+    "sharepoint"
+   ],
+   "scan_skip": false
+  },
+  "power_apps": {
+   "name_en": "Power Apps",
+   "name_vi": "Power Apps",
+   "keys": [
+    "power apps"
+   ],
+   "scan_skip": false
+  },
+  "wireframing": {
+   "name_en": "Wireframing",
+   "name_vi": "Thiết kế wireframe",
+   "keys": [
+    "miro",
+    "balsamiq",
+    "axure"
+   ],
+   "scan_skip": false
+  }
+ },
+ "composite": {},
+ "scan_skip": [
+  "lanh dao",
+  "mang",
+  "make",
+  "ad",
+  "index",
+  "dashboards",
+  "scalability",
+  "ung dung ai",
+  "bao mat du lieu",
+  "theo doi tien do",
+  "may in",
+  "nac",
+  "alerting",
+  "authorization",
+  "product design"
+ ],
+ "leadership": {
+  "code": "leadership",
+  "scan_skip": [
+   "lanh dao"
+  ],
+  "add_aliases": [
+   "tu duy lanh dao",
+   "kinh nghiem lanh dao",
+   "vai tro lanh dao",
+   "lanh dao nhom",
+   "lanh dao doi",
+   "dan dat nhom"
+  ],
+  "keep_aliases": "giữ nguyên bí danh hiện có"
+ }
+}

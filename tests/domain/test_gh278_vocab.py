@@ -94,10 +94,12 @@ def test_gh278_ac1_moi_the_tu_20_tin_co_ma_hoac_nam_trong_danh_sach_loai_tru() -
 
 def test_gh278_ac1_the_da_loai_tru_co_ly_do_va_so_tin_bang_chung() -> None:
     exclusions = load_exclusions()
-    assert exclusions.snapshot == GAPS["meta"]["snapshot"] == "2026-11-20"
+    # #348 (2026-12-10) thêm 262 dòng ở snapshot 2026-12-10 vào cuối file; 158 dòng đầu vẫn là của #278.
+    assert GAPS["meta"]["snapshot"] == "2026-11-20"
+    assert exclusions.snapshot == "2026-12-10"
     postings = {s["key"]: s["postings"] for s in GAPS["skills"]}
-    assert len(exclusions.entries) == 158
-    for entry in exclusions.entries:
+    assert len(exclusions.entries) == 158 + 262
+    for entry in exclusions.entries[:158]:
         assert entry.reason.strip()
         assert entry.postings == postings[entry.key] >= MIN_POSTINGS, entry.key
 
@@ -256,7 +258,7 @@ def test_gh278_225_ma_cu_van_con() -> None:
 def test_gh278_40_ma_moi_co_ten_anh_viet_va_nguon() -> None:
     by_code = {s.code: s for s in load_seed_skills()}
     assert len(DECISION["new"]) == 40
-    assert len(by_code) == 225 + 40
+    assert len(by_code) == 225 + 40 + 8  # #348 thêm 8 mã (2026-12-10)
     for code in DECISION["new"]:
         skill = by_code[code]
         assert skill.name_en.strip()
