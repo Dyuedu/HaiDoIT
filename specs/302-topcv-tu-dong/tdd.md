@@ -159,3 +159,7 @@ Lý do sửa: Đợt 2026-12-09 (#191): sửa file chung với issue này (`conf
 ## Đợt 2026-12-10 (#391)
 
 Lý do: #391 sửa file chung với issue này (`deploy.yml`, `vps-deploy.sh`, `daily.sh`, `compose.scraper.yml` hoặc `.env.example`) để thêm Airflow và gỡ lake MinIO. Hành vi và AC của issue này không đổi, nên không có RED mới. GREEN: `uv run pytest -q` → 2923 passed, 559 skipped. RED/GREEN: `specs/391-airflow-gcp/tdd.md`, đợt 2026-12-10.
+
+## Đợt 2026-12-10 (#398)
+
+Lý do: #398 sửa `haido_core/crawl/topcv.py`: `start` dùng `clear_profile` và `start_with_retry` (Chrome chậm thì thử lại tối đa 3 lần), crawl có `error` thì thoát 1. AC của issue này không đổi, nên không có RED riêng; RED/GREEN ở `specs/398-chrome-khoi-dong-cham/tdd.md`. GREEN: `scraper: pytest tests` → 124 passed, 9 skipped.

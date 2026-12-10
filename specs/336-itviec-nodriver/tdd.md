@@ -49,3 +49,7 @@ Sửa: thêm `--playwright` vào parser `main()`, đưa `queue_batch()` và
 Lý do: `pipeline.py` có action `bronze` (chạy trong `all` sau ingest, hỏng không dừng lượt). Cấu hình nguồn itviec không đổi. Không đổi hành vi hay AC của issue này, nên không có RED mới.
 
 - GREEN: `cd scraper && python -m pytest tests -q` → 106 passed, 9 skipped.
+
+## Đợt 2026-12-10 (#398)
+
+Lý do: #398 sửa `haido_core/crawl/itviec.py`: `start` dùng `clear_profile` và `start_with_retry` (Chrome chậm thì thử lại tối đa 3 lần), crawl có `error` thì thoát 1. AC của issue này không đổi, nên không có RED riêng; RED/GREEN ở `specs/398-chrome-khoi-dong-cham/tdd.md`. GREEN: `scraper: pytest tests` → 124 passed, 9 skipped.

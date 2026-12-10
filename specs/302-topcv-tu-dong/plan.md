@@ -68,3 +68,7 @@ scraper/crawlers/topcv.py                    trang rỗng để lại thử sau,
 ## Đợt 2026-12-09 (#191)
 
 Đợt 2026-12-09 (#191): sửa file chung với issue này (`config/rules.toml`): thêm lương đăng tuyển đã giải của tin (cột `salary_vnd_month` và `salary_version`, migration 0019; bảng `[salary]` và `config_version` 2026-12-09.1 ở `config/rules.toml`; thước `salary` của `stat_posting_distributions`; `levels[].pay` của thang cấp bậc). Hành vi và AC của issue này không đổi. Xem `specs/191-luong-theo-cap/plan.md`.
+
+## Đợt 2026-12-10 (#398)
+
+`haido_core/crawl/topcv.py`: khởi động Chrome qua `haido_core/crawl/browser_start.py` (dọn profile, thử lại), thoát theo `crawl_exit_code`.

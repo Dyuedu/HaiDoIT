@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import sqlite3
+import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -29,6 +30,12 @@ from haido_core.crawl.browser_polite import (
     PAGE_RECYCLE_EVERY,
     browser_polite,
     fresh_page,
+)
+from haido_core.crawl.browser_start import (
+    clear_profile,
+    crawl_exit_code,
+    start_with_retry,
+    stop_unconnected,
 )
 from haido_core.crawl.polite import CAPTCHA_MARKERS, BlockedError
 from haido_core.crawl.redact import scrub_with_log
@@ -455,11 +462,8 @@ def _nodriver_main() -> None:
 
         async def start(self):
             print(f"[*] Khởi động trình duyệt với Profile tại: {PROFILE_DIR}", flush=True)
-            os.makedirs(PROFILE_DIR, exist_ok=True)
-            for lock in ("SingletonLock", "SingletonCookie", "SingletonSocket"):
-                p = Path(PROFILE_DIR) / lock
-                if p.exists() or p.is_symlink():
-                    p.unlink(missing_ok=True)
+            # Dọn khoá và cache; Chrome chậm thì thử lại (#398)
+            clear_profile(PROFILE_DIR)
 
             kw = {
                 "headless": False,
@@ -474,7 +478,12 @@ def _nodriver_main() -> None:
             }
             if CHROME_PATH:
                 kw["browser_executable_path"] = CHROME_PATH
-            self.browser = await uc.start(**kw)
+
+            async def cleanup():
+                await stop_unconnected(uc.util.get_registered_instances(), PROFILE_DIR)
+                clear_profile(PROFILE_DIR)
+
+            self.browser = await start_with_retry(lambda: uc.start(**kw), cleanup)
             self.page = await self.browser.get("https://itviec.com/")
             await self._wait_cf()
 
@@ -883,8 +892,11 @@ def _nodriver_main() -> None:
             print("\n[+] Hoàn tất phiên cào ITviec!", flush=True)
 
         export_jsonl(db_path=DB_PATH, out_path=OUT_PATH)
+        return error
 
-    uc.loop().run_until_complete(_run())
+    error = uc.loop().run_until_complete(_run())
+    # Lỗi thì thoát 1 để pipeline.py in FAILED thay vì OK (#398)
+    sys.exit(crawl_exit_code(error))
 
 
 if __name__ == "__main__":
