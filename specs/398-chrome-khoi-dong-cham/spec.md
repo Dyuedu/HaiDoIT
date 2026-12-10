@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Implemented, chờ merge. Đã thử trên VPS bằng image đang chạy với code mới gắn vào (không build image trên VPS).
+**Status**: Implemented, chờ merge. Đã thử trên VPS bằng image đang chạy với code mới gắn vào (không build image trên VPS). Đợt 2026-12-10 (#400): hành vi và AC của issue này không đổi.
 
 **Input**: Issue #398 (https://github.com/Dyuedu/HaiDoIT/issues/398). Phục vụ #326.
 

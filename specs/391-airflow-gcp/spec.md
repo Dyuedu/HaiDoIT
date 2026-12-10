@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Implemented, chờ merge. Đã chạy thật trên VPS và GCP từ 09/12 (bản thử ở `/opt/haidoit/de-lab`); sau merge chuyển sang `/opt/haidoit/airflow` do deploy quản lý.
+**Status**: Implemented, chờ merge. Đã chạy thật trên VPS và GCP từ 09/12 (bản thử ở `/opt/haidoit/de-lab`); sau merge chuyển sang `/opt/haidoit/airflow` do deploy quản lý. Đợt 2026-12-10 (#400): AC2 (Airflow tắt trong giờ crawl) chỉ còn đúng ở chế độ dự phòng `deploy/crontab.daily-sh.txt`; mặc định lượt đêm chạy bằng DAG `haido_crawl` và Airflow bật cả đêm (chủ dự án yêu cầu bước 2 ngày 10/12).
 
 **Input**: Issue #391 (https://github.com/Dyuedu/HaiDoIT/issues/391). Cập nhật DEC-13 #361; thay data lake MinIO của #362.
 
@@ -20,6 +20,8 @@ Chủ dự án chọn stack DE ngày 10/12/2026 sau một đợt chạy thử: A
 2. **Given** snapshot D đã nạp, **When** chạy lại DAG cho D, **Then** số dòng của D trong BigQuery không đổi (xóa rồi chèn phần của D trong một transaction).
 
 ### AC2 — Airflow tắt trong giờ crawl
+
+> Từ #400: chỉ áp dụng khi cài `deploy/crontab.daily-sh.txt` (dự phòng). `deploy/crontab.txt` mặc định chạy lượt đêm bằng `haido_crawl`, xem `specs/400-crawl-tren-airflow/spec.md`.
 
 1. **Given** cron của user deploy, **When** đến 01:50, **Then** `docker compose stop` tắt Airflow; **When** 02:05, **Then** `start-after-daily.sh` chờ `daily.lock` được nhả rồi `docker compose up -d`.
 2. **Given** deploy chạy lúc Airflow đang tắt, **When** `vps-deploy.sh` xong, **Then** chỉ ghi tag image mới, không bật Airflow.

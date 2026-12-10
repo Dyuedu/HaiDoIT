@@ -3,6 +3,9 @@ FROM apache/airflow:slim-3.4.0-python3.12
 # Phiên bản theo constraints chính thức của Airflow 3.4.0.
 RUN pip install --no-cache-dir asyncpg psycopg2-binary google-cloud-bigquery google-cloud-storage pyarrow \
     --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.12.txt"
+# docker CLI + compose: DAG haido_crawl chạy crawler bằng compose.scraper.yml qua socket của host (#400).
+COPY --from=docker:29-cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker:29-cli /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
 # dbt ở venv riêng để không đụng dependency của Airflow.
 USER root
 RUN python -m venv /opt/dbt \

@@ -10,12 +10,13 @@ File cấu hình chính của production là **`compose.prod.yml`** (API, web) v
 | `compose.scraper.yml` | Scraper, kho, chạy theo lượt đêm | `daily.sh` |
 | `compose.proxy.yml` | Nginx Proxy Manager (TLS, domain) | cài tay một lần |
 | `.env.example` | Mẫu `.env` cho hai compose trên | người vận hành |
-| `daily.sh` | Lượt đêm: crawl, redact, ingest, kho, backup | cron 02:00 |
-| `crontab.txt` | Crontab của user deploy (daily.sh, tắt/bật Airflow) | `crontab crontab.txt` |
+| `daily.sh` | Lượt đêm: crawl, redact, ingest, kho, backup. `daily.sh step <bước>` chạy một bước (#400) | DAG `haido_crawl` của Airflow gọi từng bước; cron dự phòng gọi cả lượt |
+| `crontab.txt` | Crontab mặc định: lượt đêm chạy bằng DAG `haido_crawl`, cron chỉ chắc Airflow đang bật | `crontab crontab.txt` + unpause `haido_crawl` |
+| `crontab.daily-sh.txt` | Crontab dự phòng: daily.sh 02:00, tắt Airflow 01:50, bật lại sau | `crontab crontab.daily-sh.txt` + pause `haido_crawl` |
 | `backup.py`, `backup.env.example` | Backup DB ra ngoài VPS (#107) | `daily.sh` |
 | `vps-deploy.sh` | Kéo image, up, dọn tag cũ | workflow Deploy đẩy qua ssh, không nằm trên VPS |
 
-Workflow Deploy chép các file trên (trừ `compose.proxy.yml`, `crontab.txt`) lên VPS mỗi lần deploy.
+Workflow Deploy chép các file trên (trừ `compose.proxy.yml`) lên VPS mỗi lần deploy. Chép crontab không tự cài: đổi chế độ bằng lệnh `crontab` ở cột cuối.
 
 ## Build image (GitHub Actions)
 

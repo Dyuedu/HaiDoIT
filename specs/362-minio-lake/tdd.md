@@ -51,3 +51,7 @@ Lý do: cổng FR-22 mở rộng sang tín hiệu và câu nhận định, `defe
 ## Đợt 2026-12-10 (#391, gỡ lake)
 
 Lý do: chủ dự án chọn GCS làm data lake (#391, DEC-13 #361 sửa ngày 10/12). Hành vi của issue này bị gỡ có chủ đích: `test_gh362_lake.py` xóa, thay bằng `test_gh391_airflow.py::test_compose_scraper_khong_con_lake` và `test_file_lake_da_xoa_va_workflow_khong_chep` (đỏ trước khi gỡ, xanh sau). RED/GREEN: `specs/391-airflow-gcp/tdd.md`, đợt 2026-12-10.
+
+## Đợt 2026-12-10 (#400)
+
+Lý do: #400 sửa file chung với issue này (`deploy/daily.sh` thêm chế độ `step` cho DAG `haido_crawl` và đo RAM, `scraper/pipeline.py` thêm `crawl --strict`, `deploy/vps-deploy.sh` ghi `DOCKER_GID` và không tạo lại Airflow giữa lượt đêm, `deploy.yml` chép hai file crontab). Lượt `daily.sh` đầy đủ giữ nguyên thứ tự và lệnh. Hành vi và AC của issue này không đổi, nên không có RED riêng; RED/GREEN ở `specs/400-crawl-tren-airflow/tdd.md`. GREEN: `uv run pytest -q tests/deploy` → 176 passed; `scraper: pytest tests` → 127 passed, 9 skipped.

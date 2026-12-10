@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-20
 
-**Status**: Done. Đợt 2026-12-10 (#398): Chrome khởi động chậm thì thử lại tối đa 3 lần, dọn cache profile trước khi mở, crawl có lỗi thì thoát 1 (pipeline in FAILED). AC của issue này không đổi.
+**Status**: Done. Đợt 2026-12-10 (#398): Chrome khởi động chậm thì thử lại tối đa 3 lần, dọn cache profile trước khi mở, crawl có lỗi thì thoát 1 (pipeline in FAILED). AC của issue này không đổi. Đợt 2026-12-10 (#400): hành vi và AC của issue này không đổi.
 
 **Input**: Issue #336 — ITviec crawler: add nodriver path, fix queue and export bugs
 

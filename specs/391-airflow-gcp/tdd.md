@@ -44,3 +44,10 @@ Không đổi code, chỉ ghi kết quả trên VPS.
 - Chuyển `de-lab` sang `/opt/haidoit/airflow`: chép `secrets/`, `logs/`, `.env` + `AIRFLOW_IMAGE_TAG=sha-f61e4d4…`; `docker compose up -d`: scheduler chờ api-server `Healthy` rồi mới chạy. Lịch sử DAG run còn nguyên (volume `haido-airflow_db`). Crontab cài từ `deploy/crontab.txt`.
 - Lượt đêm 2026-12-10: ITviec trắng (`Failed to connect to browser`), `haido_daily` đỏ đúng ở `source_drop_latest` (PASS=23, ERROR=1): test bắt được nguồn tụt. Chạy lại ITviec với profile Chrome mới (profile cũ 481 MB cất ở `state/chrome_itviec_profile.bak-20261210`): 493 tin, `listing_complete=True`; ingest 4.506 observation. Trigger lại `haido_daily` cho 2026-12-10: 5/5 task xanh.
 - Silo: 83 file Parquet (16.015.541 byte) chép sang `gs://haido-data-bronze/silo-archive/`, số file và byte khớp; sau đó xóa volume `deploy_lake_data`, `lake.env*`, `lake-init.sh`, `lake-policy.json` và dòng `HAIDO_LAKE_*` trong `.env` trên VPS.
+
+## Đợt 2026-12-10 (#400)
+
+Lý do: lượt đêm chuyển sang DAG `haido_crawl`; lịch tắt/bật Airflow của AC2 chuyển sang `deploy/crontab.daily-sh.txt`. Compose thêm socket docker và mount cho scheduler, Dockerfile thêm docker CLI, `deploy_airflow` ghi `DOCKER_GID` và không `up -d` khi `daily.lock` bận.
+
+- RED: `uv run pytest -q tests/deploy` → `test_crontab_dung_truoc_crawl_va_bat_lai_sau` đỏ (`StopIteration`: `crontab.txt` không còn dòng stop), `test_deploy_airflow_dang_chay_thi_up_lai` đỏ (bản đầu coi thiếu thư mục log là khoá bận).
+- GREEN: test crontab đọc file dự phòng; `deploy_airflow` coi thiếu thư mục log là không bận → `uv run pytest -q tests/deploy` → 176 passed.

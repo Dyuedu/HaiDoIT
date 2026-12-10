@@ -44,3 +44,7 @@ GCP: GCS haido-data-bronze / haido-data-artifacts; BigQuery haido_raw, haido_sil
 | `tests/deploy/test_gh363_bronze_daily.py` | Bỏ hai test bronze trong daily.sh |
 | `tests/deploy/test_gh362_lake.py` | Xóa (lake đã gỡ) |
 | `tests/deploy/test_gh262_don_tag_cu.py` | Thêm image airflow vào danh sách dọn tag |
+
+## Đợt 2026-12-10 (#400)
+
+`compose.yml` (scheduler: socket docker, `group_add`, mount deploy/logs), `Dockerfile` (docker CLI + compose), `deploy/crontab.txt` (mặc định Airflow) và `deploy/crontab.daily-sh.txt` (lịch của AC2), `vps-deploy.sh` (`DOCKER_GID`, không `up -d` khi `daily.lock` bận).

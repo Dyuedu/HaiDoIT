@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-06
 
-**Status**: Cài đặt xong, chờ merge (lát 3 của story #124); đợt 2026-12-06 "review fixes" đã áp. CHƯA XONG: phép đo trên prod của #238 (10 tin, mỗi tin ≤ 15 giây) và lần chạy bộ injection với model thật (#108) đều chờ deploy và khóa `ANTHROPIC_API_KEY` (xem `tdd.md`, mục "Đo trên prod"). Mọi test hiện tại dùng câu trả lời GIẢ của model.
+**Status**: Cài đặt xong, chờ merge (lát 3 của story #124); đợt 2026-12-06 "review fixes" đã áp. CHƯA XONG: phép đo trên prod của #238 (10 tin, mỗi tin ≤ 15 giây) và lần chạy bộ injection với model thật (#108) đều chờ deploy và khóa `ANTHROPIC_API_KEY` (xem `tdd.md`, mục "Đo trên prod"). Mọi test hiện tại dùng câu trả lời GIẢ của model. Đợt 2026-12-10 (#400): hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issues [#231](https://github.com/Dyuedu/HaiDoIT/issues/231) (Cap the size and the rate of a pasted posting), [#232](https://github.com/Dyuedu/HaiDoIT/issues/232) (Read a pasted posting through the model's synchronous path), [#238](https://github.com/Dyuedu/HaiDoIT/issues/238) (Finish a pasted posting within 15 seconds), [#239](https://github.com/Dyuedu/HaiDoIT/issues/239) (Test the pasted-posting match). Phục vụ story #124 (Soi tin). Lát 1 là `specs/234-soi-tin-that/`, lát 2 là `specs/237-man-soi-tin/`; hình response do `specs/230-hinh-soi-tin/` chốt và **không đổi** ở đây.
 

@@ -88,7 +88,9 @@ def test_vps_keo_va_don_image_airflow() -> None:
 # --- tắt khi crawl, bật lại sau ---------------------------------------------------------
 
 def test_crontab_dung_truoc_crawl_va_bat_lai_sau() -> None:
-    lines = [line for line in CRONTAB.read_text(encoding="utf-8").splitlines() if "airflow" in line]
+    # Từ #400 lịch này chỉ còn ở crontab dự phòng; mặc định lượt đêm chạy bằng DAG haido_crawl.
+    fallback = DEPLOY_DIR / "crontab.daily-sh.txt"
+    lines = [line for line in fallback.read_text(encoding="utf-8").splitlines() if "airflow" in line]
     stop = next(line for line in lines if "docker compose stop" in line)
     start = next(line for line in lines if "start-after-daily.sh" in line)
     assert stop.startswith("50 1 * * *")

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Retired 2026-12-10 bởi #391 (quyết định của chủ dự án): data lake chuyển sang GCS. Service `lake`/`lake-init`, `deploy/lake-init.sh`, `lake-policy.json`, `lake.env.example`, `HAIDO_LAKE_*` trong `.env.example` và `tests/deploy/test_gh362_lake.py` đã gỡ; deploy dừng container lake. Volume `deploy_lake_data` giữ tới khi bronze trong silo được chép sang GCS (T010 của #391). Các AC của issue này không còn áp dụng.
+**Status**: Retired 2026-12-10 bởi #391 (quyết định của chủ dự án): data lake chuyển sang GCS. Service `lake`/`lake-init`, `deploy/lake-init.sh`, `lake-policy.json`, `lake.env.example`, `HAIDO_LAKE_*` trong `.env.example` và `tests/deploy/test_gh362_lake.py` đã gỡ; deploy dừng container lake. Volume `deploy_lake_data` giữ tới khi bronze trong silo được chép sang GCS (T010 của #391). Các AC của issue này không còn áp dụng. Đợt 2026-12-10 (#400): hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#362](https://github.com/Dyuedu/HaiDoIT/issues/362) — Run MinIO privately on the VPS as the data lake. Một phần của [DEC-13 #361](https://github.com/Dyuedu/HaiDoIT/issues/361). Phục vụ #363.
 
