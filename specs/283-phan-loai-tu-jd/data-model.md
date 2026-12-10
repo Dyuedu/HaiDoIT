@@ -55,3 +55,7 @@ Không đổi cột. Số trong `stat_cells` và `stat_city_shares` đổi theo 
 ## Đợt 2026-11-16 (#101)
 
 `job_posting_facts.vocab_version` (text, nullable) thêm ở migration 0009: phiên bản từ vựng đã quét `skills`; NULL ở dữ kiện cũ. Không đổi gì khác của bảng.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

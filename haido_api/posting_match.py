@@ -9,15 +9,18 @@ Quy ước về nhóm (FR-29, bản giả; bản thật #234 theo cùng quy ư�
 - kỹ năng của tin mà ô không có dòng hiện: nhóm `specific` ("hiếm ở ô"), tỷ lệ thật của ô nếu nguồn đưa `raw_rates` (bản thật), không thì 0;
 - ô không có dòng nào hiện số (dưới ngưỡng mẫu, kể cả sau khi quay về): `not_enough_data`, không nhóm, tỷ lệ `null_data`.
 `build_market` (#125, FR-30, #240–#242) dựng mục `market`: số năm và số kỹ năng của tin thành phân vị (hạng giữa, phép 5) so với
-phân bố của cùng ô; lương công bố (đã quy về VND một tháng, AD-10) so với khoảng giữa P25 đến P75 của ô (DEC-10 đề xuất ở #136).
+phân bố của cùng ô; lương công bố (đã quy về VND một tháng, AD-10, rút về một giá trị theo luật mỗi tin của DEC-10: `posting_salary_value`) so với khoảng
+giữa P25 đến P75 của ô.
 Ngưỡng do `suppression_for` quyết (một chỗ duy nhất so với `min_sample`); khoảng tin cậy 95% chỉ khi `min_sample <= n < ci_below_n`
 (AD-26), seed từ snapshot, ô và thước đo (#105). Nguồn chỉ đưa phân bố (giá trị → số tin); không nguồn nào tự so ngưỡng.
 """
 
 import math
+from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 
 from haido_api.schemas.market import SkillLabel, SkillRatesData
 from haido_api.schemas.posting import (
@@ -35,13 +38,14 @@ from haido_api.schemas.posting import (
     PostingSalaryConversion,
     match_percent,
 )
+from haido_core.config import load_rules
 from haido_core.domain.display_policy import DisplayState, MeasureKind, suppression_for
 from haido_core.domain.envelope import CellMeta, Stat
 from haido_core.domain.percentiles import PercentileCalculator, percentile_rank
 from haido_core.domain.registry import PercentileRequest, PercentileResult
 from haido_core.vocab.skills import find_seed_skill
 
-__all__ = ["MarketSample", "build_market", "build_match", "match_percent"]
+__all__ = ["MarketSample", "build_market", "build_match", "match_percent", "posting_salary_value"]
 
 _GROUP_OF_THETA: dict[str, GroupCode] = {"core": "core", "common": "common", "company_specific": "specific"}
 
@@ -128,7 +132,7 @@ BOOTSTRAP_DRAWS = 1000
 """Số lần bootstrap của khoảng tin cậy 95% (AD-26). Cố định để cùng snapshot ra cùng số (#105)."""
 
 SALARY_LOW, SALARY_HIGH = 25.0, 75.0
-"""Khoảng giữa của lương (DEC-10, đề xuất ở #136): P25 đến P75, không dùng trung bình."""
+"""Khoảng giữa của lương (DEC-10 #136): P25 đến P75, kèm trung vị `SALARY_MID`, không dùng trung bình."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,6 +158,26 @@ def _expand(histogram: Mapping[float, int]) -> list[float]:
 
 def _half_up(value: float) -> int:
     return math.floor(value + 0.5)
+
+
+SALARY_MID = 50.0
+"""Trung vị của lương (DEC-10 #136): dùng cho lương theo cấp của thang cấp bậc (#191), cùng phép tính với P25 và P75 ở trên."""
+
+
+def salary_percentiles(histogram: Mapping[float, int], points: Sequence[float] = (SALARY_LOW, SALARY_MID, SALARY_HIGH)) -> list[int]:
+    """Các phân vị `points` của lương đăng tuyển (VND một tháng) từ phân bố giá trị → số tin, làm tròn nửa lên về đồng (phép 5, không
+    bootstrap). MỘT chỗ duy nhất tính lương của ô: mục `market` (#125) và lương theo cấp (#191) cùng gọi, nên hai màn ra cùng số.
+
+    Raises:
+        ValueError: phân bố rỗng hoặc có số tin âm.
+    """
+    values = tuple(_expand(histogram))
+    if not values:
+        raise ValueError("Phân bố lương rỗng: không có phân vị.")
+    results = PercentileCalculator().percentiles(
+        [PercentileRequest(values=values, percentile=p, seed="salary", draws=0) for p in points]
+    )
+    return [_half_up(r.value or 0.0) for r in results]  # type: ignore[union-attr]
 
 
 def _seed(snapshot_date: date, cell_id: str, measure: str) -> str:
@@ -209,42 +233,65 @@ def convert_salary(facts: PostingFacts, fx: PostingFxRate | None) -> PostingSala
     return PostingSalaryConversion(min_vnd_month=one(salary.min), max_vnd_month=one(salary.max), fx=used)
 
 
-def _position(converted: PostingSalaryConversion, low: float, high: float) -> str:
-    bottom = converted.min_vnd_month if converted.min_vnd_month is not None else converted.max_vnd_month
-    top = converted.max_vnd_month if converted.max_vnd_month is not None else converted.min_vnd_month
-    assert bottom is not None and top is not None  # PostingSalaryConversion luôn có một đầu
-    if top < low:
+def _decimal_half_up(value: Decimal) -> int:
+    return int(value.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+
+def posting_salary_value(converted: PostingSalaryConversion, upto_factor: float | None = None) -> int | None:
+    """MỘT giá trị (VND một tháng) của lương tin dán khi so với thị trường, cùng luật mỗi tin của mẫu (`haido_core/domain/salary.py`,
+    DEC-10; người dùng chốt 2026-12-10 cho Soi tin): khoảng "A - B" là trung điểm, "Từ A" là A, "Tới X" (không cận dưới) hoặc "0 - X"
+    là X x `upto_factor`. Quy đổi tiền tệ và theo năm đã xong ở `converted`. Dùng Decimal và làm tròn nửa lên như `salary.py`.
+
+    `None` khi giá trị là 0 ("Tới 0", "0 - 0"): tin không có số lương dùng được, không phải "thấp hơn". Số tin đã nêu vẫn ở `converted`.
+    `upto_factor` mặc định là `[salary].upto_factor` của `config/rules.toml`.
+    """
+    low, high = converted.min_vnd_month, converted.max_vnd_month
+    if high is not None and not low:  # "Tới X" và "0 - X"
+        factor = load_rules().salary.upto_factor if upto_factor is None else upto_factor
+        value = _decimal_half_up(Decimal(high) * Decimal(str(factor)))
+    elif low is not None and high is not None:
+        value = _decimal_half_up(Decimal(low + high) / 2)
+    else:
+        value = low if low is not None else high or 0  # "Từ A"
+    return value or None
+
+
+def _position(value: int, low: float, high: float) -> str:
+    """Giá trị so sánh với `[P25, P75]`, biên tính là trong khoảng."""
+    if value < low:
         return "below"
-    if bottom > high:
+    if value > high:
         return "above"
     return "within"
 
 
 def _salary_part(
-    facts: PostingFacts, values: list[float], *, cell_id: str, min_sample: int, fx: PostingFxRate | None
+    facts: PostingFacts, values: list[float], *, cell_id: str, min_sample: int, fx: PostingFxRate | None, upto_factor: float | None
 ) -> PostingSalaryComparison:
     converted = convert_salary(facts, fx)
+    none = {"position": None, "low": None, "median": None, "high": None, "compared_vnd_month": None}
+    value = None if converted is None else posting_salary_value(converted, upto_factor)
+    if converted is not None and value is None:  # lương 0: không có số để so
+        return PostingSalaryComparison(state="not_numeric", **none, converted=None, note=None)
     if converted is None:
         if facts.salary_non_numeric:
-            return PostingSalaryComparison(state="not_numeric", position=None, low=None, high=None, converted=None, note=None)
+            return PostingSalaryComparison(state="not_numeric", **none, converted=None, note=None)
         # #125 AC4: tin không ghi lương là sự thật trung tính, không phải cảnh báo.
-        return PostingSalaryComparison(
-            state="not_stated", position=None, low=None, high=None, converted=None, note="salary_not_stated"
-        )
+        return PostingSalaryComparison(state="not_stated", **none, converted=None, note="salary_not_stated")
     if suppression_for(MeasureKind.PERCENTILE, len(values), min_sample=min_sample) is DisplayState.NULL_DATA:
+        hidden = _pct(None, cell_id)
         return PostingSalaryComparison(
-            state="not_enough_data", position=None, low=_pct(None, cell_id), high=_pct(None, cell_id), converted=converted, note=None
+            state="not_enough_data", position=None, low=hidden, median=hidden, high=hidden, compared_vnd_month=None,
+            converted=converted, note=None,
         )
-    calc = PercentileCalculator()
-    p25, p75 = calc.percentiles(
-        [PercentileRequest(values=tuple(values), percentile=p, seed=cell_id, draws=0) for p in (SALARY_LOW, SALARY_HIGH)]
-    )  # type: ignore[misc]
-    low, high = _half_up(p25.value or 0.0), _half_up(p75.value or 0.0)
+    low, mid, high = salary_percentiles(Counter(values))
     return PostingSalaryComparison(
         state="compared",
-        position=_position(converted, low, high),  # type: ignore[arg-type]
+        position=_position(value, low, high),  # type: ignore[arg-type]
         low=_pct(low, cell_id),
+        median=_pct(mid, cell_id),
         high=_pct(high, cell_id),
+        compared_vnd_month=value,
         converted=converted,
         note=None,
     )
@@ -261,6 +308,7 @@ def build_market(
     min_sample: int,
     ci_below_n: int,
     fx: PostingFxRate | None,
+    upto_factor: float | None = None,
 ) -> PostingMarket:
     """Mục `market` của `posting-check` (#125): ba so sánh trên cùng ô `cell_id`, kèm mã câu "so sánh, không phải phán quyết".
 
@@ -274,6 +322,7 @@ def build_market(
         snapshot_date: cho seed của khoảng tin cậy (#105).
         min_sample, ci_below_n: ngưỡng mẫu và mốc trên của khoảng tin cậy (`config/rules.toml`).
         fx: tỷ giá của snapshot cho lương USD; `None` khi nguồn không có.
+        upto_factor: hệ số của "Tới X" (DEC-10); `None` là `[salary].upto_factor` của `config/rules.toml`.
     """
     measures = {YEARS: sample.experience_years, SKILL_COUNT: sample.skill_count, SALARY: sample.salary_vnd_month}
     values = {m: _expand(h) for m, h in measures.items()}
@@ -289,7 +338,7 @@ def build_market(
     skill_count = _percentile_part(
         float(len(dict.fromkeys(posting_skills))), values[SKILL_COUNT], measure=SKILL_COUNT, **common  # type: ignore[arg-type]
     )
-    salary = _salary_part(facts, values[SALARY], cell_id=cell_id, min_sample=min_sample, fx=fx)
+    salary = _salary_part(facts, values[SALARY], cell_id=cell_id, min_sample=min_sample, fx=fx, upto_factor=upto_factor)
     return PostingMarket(
         status="ready", cell_id=cell_id, years=years, skill_count=skill_count, salary=salary, note="comparisons_not_verdict"
     )

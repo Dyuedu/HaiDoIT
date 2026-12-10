@@ -31,3 +31,7 @@ note = "..."
 ## Hợp đồng API
 
 `meta.thresholds` thêm `theta_version` (chuỗi không rỗng). Xem `docs/api/envelope-meta.md` và `docs/api/openapi.json`.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

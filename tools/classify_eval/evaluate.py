@@ -59,7 +59,7 @@ def main() -> None:
             )
         }
     cfg, rules = load_classify_config(), load_rules()
-    labeler, v1 = FactLabeler(cfg), V1Classifier(v1_config())
+    labeler, v1 = FactLabeler(cfg, rules.salary), V1Classifier(v1_config())
     rows = []
     for key, lab in labels.items():
         url, site, title, job_level, exp_level, desc = by_key[key]

@@ -8,37 +8,169 @@
         "level": "intern",
         "count": 0,
         "cell_id": "vn.data_engineer.intern",
-        "n_scanned": 0
+        "n_scanned": 0,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 0,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.intern"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.intern"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.intern"
+          }
+        }
       },
       {
         "level": "fresher",
         "count": 0,
         "cell_id": "vn.data_engineer.fresher",
-        "n_scanned": 0
+        "n_scanned": 0,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 0,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.fresher"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.fresher"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.fresher"
+          }
+        }
       },
       {
         "level": "junior",
         "count": 4,
         "cell_id": "vn.data_engineer.junior",
-        "n_scanned": 4
+        "n_scanned": 4,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 0,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.junior"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.junior"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.junior"
+          }
+        }
       },
       {
         "level": "mid",
         "count": 0,
         "cell_id": "vn.data_engineer.mid",
-        "n_scanned": 0
+        "n_scanned": 0,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 0,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.mid"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.mid"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.mid"
+          }
+        }
       },
       {
         "level": "senior",
         "count": 18,
         "cell_id": "vn.data_engineer.senior",
-        "n_scanned": 18
+        "n_scanned": 18,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 0,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.senior"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.senior"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.senior"
+          }
+        }
       },
       {
         "level": "lead",
         "count": 0,
         "cell_id": "vn.data_engineer.lead",
-        "n_scanned": 0
+        "n_scanned": 0,
+        "pay": {
+          "status": "not_enough_data",
+          "n_stated": 0,
+          "p25": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.lead"
+          },
+          "p50": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.lead"
+          },
+          "p75": {
+            "value": null,
+            "kind": "percentile",
+            "display": "null_data",
+            "cell_id": "vn.data_engineer.lead"
+          }
+        }
       }
     ],
     "steps": [
@@ -129,10 +261,12 @@
           "intern": 0
         },
         "n_by_measure": {
-          "skill_count": 0
+          "skill_count": 0,
+          "salary": 0
         },
         "insufficient_by_measure": {
-          "skill_count": true
+          "skill_count": true,
+          "salary": true
         }
       },
       "vn.data_engineer.fresher": {
@@ -142,10 +276,12 @@
           "fresher": 0
         },
         "n_by_measure": {
-          "skill_count": 0
+          "skill_count": 0,
+          "salary": 0
         },
         "insufficient_by_measure": {
-          "skill_count": true
+          "skill_count": true,
+          "salary": true
         }
       },
       "vn.data_engineer.junior": {
@@ -155,10 +291,12 @@
           "junior": 4
         },
         "n_by_measure": {
-          "skill_count": 4
+          "skill_count": 4,
+          "salary": 0
         },
         "insufficient_by_measure": {
-          "skill_count": true
+          "skill_count": true,
+          "salary": true
         }
       },
       "vn.data_engineer.mid": {
@@ -168,10 +306,12 @@
           "mid": 0
         },
         "n_by_measure": {
-          "skill_count": 0
+          "skill_count": 0,
+          "salary": 0
         },
         "insufficient_by_measure": {
-          "skill_count": true
+          "skill_count": true,
+          "salary": true
         }
       },
       "vn.data_engineer.senior": {
@@ -181,10 +321,12 @@
           "senior": 18
         },
         "n_by_measure": {
-          "skill_count": 18
+          "skill_count": 18,
+          "salary": 0
         },
         "insufficient_by_measure": {
-          "skill_count": true
+          "skill_count": true,
+          "salary": true
         }
       },
       "vn.data_engineer.lead": {
@@ -194,10 +336,12 @@
           "lead": 0
         },
         "n_by_measure": {
-          "skill_count": 0
+          "skill_count": 0,
+          "salary": 0
         },
         "insufficient_by_measure": {
-          "skill_count": true
+          "skill_count": true,
+          "salary": true
         }
       }
     }

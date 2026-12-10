@@ -56,7 +56,7 @@ def test_gh240_so_nam_cua_cum_va_so_ky_nang_cua_cum_da_quet() -> None:
     rows = _run(postings, [_cell("junior", 5)])
     assert _hist(rows, EXPERIENCE_YEARS) == {1.0: 2, 2.0: 1}
     assert _hist(rows, SKILL_COUNT) == {0.0: 1, 1.0: 1, 2.0: 1, 3.0: 1}
-    assert _hist(rows, SALARY) == {}  # kho chưa lưu lương của tin: không có hàng lương (xem spec, đợt 2026-12-08)
+    assert _hist(rows, SALARY) == {}  # tin không mang lương đã giải (#191 làm có lương: xem test_gh191_posting_distributions_salary.py)
 
 
 def test_gh240_so_ky_nang_la_hop_trong_cum_va_chi_ma_trong_tu_vung() -> None:

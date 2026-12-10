@@ -23,3 +23,7 @@ Không đổi cột. Hàng của một nơi chỉ được ghi khi nơi đó có
 - `abroad_phrases` (đọc ở `location` và dòng địa chỉ), `abroad_location_phrases` (chỉ ở `location`: "quốc tế", "international", "nước ngoài"), `remote_phrases`.
 - `[address]`: `keys` (biểu thức dòng địa chỉ: địa điểm, địa chỉ, nơi làm việc, work location, office…), `next_lines` (số dòng sau tiêu đề được đọc kèm).
 - Bỏ `other_city_phrases`.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

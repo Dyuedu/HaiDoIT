@@ -12,6 +12,10 @@ import type { PostingCheckEnvelope, PostingPercentile, PostingSalaryComparison, 
 export const VERDICT_NOTE = "Đây là so sánh để bạn tự kiểm, không phải kết luận về tin.";
 export const EXPLAIN =
   "Phân vị cho biết tin này đứng ở đâu so với các tin cùng vai trò và cấp bậc: càng cao thì tin càng đòi nhiều hơn các tin tương tự.";
+/** Ghi chú lương của Soi tin (DEC-10 #136, #191): lương đăng tuyển, không phải lương thực nhận; khoảng giữa chưa gồm tin USD. Phần tử in
+ * nó mang `data-pay-note` (miễn kiểm từ cấm vì có "tháng"). */
+export const PAY_NOTE =
+  "Lương đăng tuyển (VND mỗi tháng) từ các nguồn có công bố, không phải lương thực nhận. Khoảng giữa chưa gồm tin ghi lương bằng USD.";
 export const PENDING_TEXT = "Phần so sánh số năm kinh nghiệm, số kỹ năng và lương với thị trường đang hoàn thiện, chưa có số để hiện.";
 
 export type ComparisonKey = "years" | "skill_count" | "salary";
@@ -35,6 +39,8 @@ export interface MarketComparisonView {
   explain: string | null;
   /** Câu "không phải kết luận" (#242): luôn có khi có so sánh, `null` khi chưa sẵn sàng. */
   verdictNote: string | null;
+  /** Ghi chú "lương đăng tuyển, không phải lương thực nhận" (DEC-10): luôn có khi có so sánh; `null` khi chưa sẵn sàng. */
+  payNote: string | null;
   /** Câu "đang hoàn thiện" khi API chưa có mục này (`not_ready`). */
   pendingText: string | null;
 }
@@ -68,6 +74,7 @@ function percentileRow(key: "years" | "skill_count", part: PostingPercentile, n:
 }
 
 function money(low: number | null, high: number | null): string {
+  if (low === 0 && high !== null && high !== 0) return `đến ${formatCount(high)} đ/tháng`; // "0–X" là "Tới X"
   if (low !== null && high !== null) return low === high ? `${formatCount(low)} đ/tháng` : `${formatCount(low)}–${formatCount(high)} đ/tháng`;
   if (low !== null) return `từ ${formatCount(low)} đ/tháng`;
   return `đến ${formatCount(high ?? 0)} đ/tháng`;
@@ -82,7 +89,17 @@ function salaryRow(part: PostingSalaryComparison, n: number | undefined, minSamp
   const fx = part.converted?.fx ? `quy đổi theo ${formatCount(part.converted.fx.rate)} đ/USD` : null;
   if (part.state === "compared" && part.converted && part.position && part.low?.value != null && part.high?.value != null) {
     const where = `${POSITION[part.position]} ${money(part.low.value, part.high.value)}`;
-    return { ...base, value: convertedText(part.converted), detail: fx ? `${where}; ${fx}` : where };
+    const parts: string[] = [];
+    // Giá trị so sánh do máy chủ đưa (DEC-10); chỉ in khi khác mức tin ghi ("Từ A" và một số duy nhất thì trùng, khỏi lặp).
+    const stated = [part.converted.min_vnd_month, part.converted.max_vnd_month];
+    if (part.compared_vnd_month !== null && !stated.includes(part.compared_vnd_month)) {
+      parts.push(`so ở mức ${money(part.compared_vnd_month, part.compared_vnd_month)}`);
+    }
+    parts.push(where);
+    if (part.median?.value != null) parts.push(`trung vị ${money(part.median.value, part.median.value)}`);
+    if (n !== undefined) parts.push(`${formatCount(n)} tin ghi lương`);
+    if (fx) parts.push(fx);
+    return { ...base, value: convertedText(part.converted), detail: parts.join("; ") };
   }
   if (part.state === "not_enough_data") {
     const amount = part.converted ? convertedText(part.converted) : null;
@@ -95,7 +112,7 @@ function salaryRow(part: PostingSalaryComparison, n: number | undefined, minSamp
 export function buildMarketComparison(envelope: PostingCheckEnvelope): MarketComparisonView {
   const { market } = envelope.data;
   if (market.status !== "ready") {
-    return { ready: false, title: TITLE, rows: [], explain: null, verdictNote: null, pendingText: PENDING_TEXT };
+    return { ready: false, title: TITLE, rows: [], explain: null, verdictNote: null, payNote: null, pendingText: PENDING_TEXT };
   }
   const by = envelope.meta.cells[market.cell_id]?.n_by_measure ?? {};
   const minSample = envelope.meta.thresholds.min_sample;
@@ -109,6 +126,7 @@ export function buildMarketComparison(envelope: PostingCheckEnvelope): MarketCom
     ],
     explain: EXPLAIN,
     verdictNote: VERDICT_NOTE,
+    payNote: PAY_NOTE,
     pendingText: null,
   };
 }

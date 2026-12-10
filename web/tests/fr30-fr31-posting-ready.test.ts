@@ -160,11 +160,12 @@ describe("bộ kiểm từ chối hình ready sai", () => {
   it("market sparse: các trạng thái hợp lệ còn lại", () => {
     const env = clone(sparse);
     env.data.market.years = { state: "not_stated", percentile: null, ci_low: null, ci_high: null };
-    env.data.market.salary = { state: "not_numeric", position: null, low: null, high: null, converted: null, note: null };
+    env.data.market.salary = { state: "not_numeric", position: null, low: null, median: null, high: null, compared_vnd_month: null, converted: null, note: null };
     expect(accepts(env)).toBe(true);
     env.data.market.salary = { ...env.data.market.salary, state: "not_enough_data", converted: { min_vnd_month: 1, max_vnd_month: 2, fx: null } };
     env.data.market.salary.low = { ...env.data.market.skill_count.percentile, value: null, display: "null_data" };
     env.data.market.salary.high = { ...env.data.market.salary.low };
+    env.data.market.salary.median = { ...env.data.market.salary.low };
     expect(accepts(env)).toBe(true);
   });
 });

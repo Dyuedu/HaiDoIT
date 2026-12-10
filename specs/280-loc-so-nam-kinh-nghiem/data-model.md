@@ -58,3 +58,7 @@ Một head: `0006_haido_years_filter`.
 - `years_unstated_cell_id: CellId | null` — ô `vn.<role>[.<level>].ynone`; `meta.cells[...].n` là số cụm toàn quốc của (vai trò, cấp) không ghi số năm; `null` khi `years = any`.
 
 Đổi so với bản đầu: bản đầu để `years_unstated: int` thẳng trong `data`, nhưng `Envelope` (AD-17) từ chối mọi số đứng trần ngoài `Stat` trong `data`. Số đếm nằm ở `meta.cells[...].n` như mọi số đếm khác, giống `total_cell_id`.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

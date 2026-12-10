@@ -19,3 +19,7 @@ CHECK: `ck_stat_skill_pairs_order` (`skill_a COLLATE "C" < skill_b COLLATE "C"`:
 Chỉ ô entry toàn quốc, số năm `any`; thưa; vai trò có `n_scanned` dưới `min_sample` không có hàng. Không có khóa ngoại tới `stat_cells` (như `stat_language_shares`); `replace_stats` kiểm `n_scanned` không vượt `n` của ô entry. `replace_stats` xóa rồi ghi bảng này trong cùng giao dịch với các bảng `stat_*` khác (cùng chỗ với `stat_language_shares`).
 
 Hạ cấp bỏ bảng. Không đổi bảng nào khác, không đổi cấu hình (`rules.toml`, `classify.toml`), không đổi `REGISTRY.md`.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

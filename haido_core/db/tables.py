@@ -1,4 +1,4 @@
-"""Bảng của schema `haido` (Story 1.4, #93). Phải khớp migration `0002_haido_snapshot`, `0003_haido_city_share`, `0004_haido_stat_sources`, `0005_haido_city_share_level` và `0006_haido_years_filter` và `0009_haido_skill_rates` (về sau: 0012, 0017, `0018_haido_posting_distributions`).
+"""Bảng của schema `haido` (Story 1.4, #93). Phải khớp migration `0002_haido_snapshot`, `0003_haido_city_share`, `0004_haido_stat_sources`, `0005_haido_city_share_level` và `0006_haido_years_filter` và `0009_haido_skill_rates` (về sau: 0012, 0017, `0018_haido_posting_distributions`, `0019_haido_fact_salary`).
 
 Chỉ `haido_core/steps/` ghi các bảng này. `haido_api` không đọc `job_*` (AD-5, AD-7).
 """
@@ -76,6 +76,10 @@ job_posting_facts = sa.Table(
     sa.Column("vocab_version", sa.Text()),  # #101: phiên bản từ vựng đã quét `skills`; NULL ở dữ kiện cũ
     # #176: {"english": "plus", "japanese": "required"}; NULL ở dữ kiện cũ và ở tin không có JD. Không chứa chữ nào của JD (AD-11).
     sa.Column("languages", JSONB()),
+    # #191 (DEC-10 #136): lương đăng tuyển đã giải, VND một tháng gross; NULL là tin không ghi lương dạng số dùng được, hoặc dữ kiện cũ
+    # chưa được giải (khi đó `salary_version` cũng NULL). Chữ lương không được lưu (AD-11).
+    sa.Column("salary_vnd_month", sa.Integer()),
+    sa.Column("salary_version", sa.Text()),  # phiên bản bộ giải (`rules.salary.version`) đã giải `salary_vnd_month`; NULL ở dữ kiện cũ
 )
 
 job_observations = sa.Table(

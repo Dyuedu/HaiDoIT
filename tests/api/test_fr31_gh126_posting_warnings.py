@@ -207,19 +207,19 @@ def test_fr31_d1_d3_kich_hoat_khi_co_so_cua_o() -> None:
     read = _read(BACKEND_TEXT)
     n = len(_match().skills)
     market = MarketSignInputs(
-        p90_skill_count=_pct(float(n)), p75_skill_count=_pct(float(n - 1)), p25_salary=_pct(20_000_000.0), salary_ceiling_vnd_month=18_000_000
+        p90_skill_count=_pct(float(n)), p75_skill_count=_pct(float(n - 1)), p25_salary=_pct(20_000_000.0), salary_ceiling_vnd_month=18_000_000, salary_compared_vnd_month=18_000_000
     )
     w = _warnings(read, market=market)
     d1, d3 = _sign(w, "d1_wide_skills"), _sign(w, "d3_high_req_low_pay")
     assert d1.status == "triggered" and d1.fact.skill_count == n
     assert d3.status == "triggered" and d3.fact.salary_ceiling_vnd_month == 18_000_000
     calm = MarketSignInputs(
-        p90_skill_count=_pct(float(n + 1)), p75_skill_count=_pct(float(n + 1)), p25_salary=_pct(10_000_000.0), salary_ceiling_vnd_month=18_000_000
+        p90_skill_count=_pct(float(n + 1)), p75_skill_count=_pct(float(n + 1)), p25_salary=_pct(10_000_000.0), salary_ceiling_vnd_month=18_000_000, salary_compared_vnd_month=18_000_000
     )
     w2 = _warnings(read, market=calm)
     assert _sign(w2, "d1_wide_skills").status == "not_triggered"
     assert _sign(w2, "d3_high_req_low_pay").status == "not_triggered"
-    hidden = MarketSignInputs(p90_skill_count=_pct(None), p75_skill_count=_pct(None), p25_salary=_pct(None), salary_ceiling_vnd_month=18_000_000)
+    hidden = MarketSignInputs(p90_skill_count=_pct(None), p75_skill_count=_pct(None), p25_salary=_pct(None), salary_ceiling_vnd_month=18_000_000, salary_compared_vnd_month=18_000_000)
     assert _sign(_warnings(read, market=hidden), "d1_wide_skills").status == "not_evaluable"
 
 

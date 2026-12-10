@@ -507,12 +507,12 @@ Chỉ mã và số (AD-22). `role`, `level` bắt buộc (cùng mã với `skill
   - `note`: `"comparisons_not_verdict"` (bắt buộc khi `ready`, `null` khi `not_ready`): mã câu "so sánh với thị trường, không phải phán quyết về tin" (#125 AC 5, #242); chữ do web dựng.
   - `cell_id`: ô của ba so sánh, **có thể khác** `data.cell_id` của `match`. Cỡ mẫu "chưa đủ dữ liệu (X/30 ...)" lấy ở `meta.cells[market.cell_id].n_by_measure` theo thước của chính trường: `years` là `experience_years` (số tin có số năm), `skill_count` là `skill_count`, `salary` là `salary` (số tin có lương), không phải `n` của ô và không phải ô của `match`.
   - `years`, `skill_count`: `{state: compared|not_enough_data|not_stated, percentile: Stat(percentile, 0 đến 100)|null, ci_low: Stat|null, ci_high: Stat|null}`. `not_enough_data` thì `percentile` là `null_data`; `not_stated` (tin không ghi, chỉ `years`) thì mọi trường `null`. `ci_low` và `ci_high` là khoảng tin cậy 95% (AD-26), đi cặp, bao `percentile`, chỉ có khi `compared` và `min_sample <= n < ci_below_n` (30 đến 99 tin có đúng trường đó; `[posting_market] ci_below_n` của `config/rules.toml`); `Envelope` kiểm điều này với `meta`.
-  - `salary`: `{state: compared|not_enough_data|not_stated|not_numeric, position: below|within|above|null, low: Stat|null, high: Stat|null, converted: {min_vnd_month, max_vnd_month, fx: {rate, unit: "vnd_per_usd", fx_version}|null}|null, note: "salary_not_stated"|null}`. Lương của tin được quy về VND một tháng gross trước khi so (AD-10): USD theo tỷ giá cố định của snapshot (`fx.rate` VND cho một USD, kèm `fx_version`), lương theo năm chia 12; nên không còn trạng thái "không so được vì không phải VND một tháng". `low`, `high` là P25 và P75 của ô (VND một tháng). `not_stated`: tin không công bố lương, câu trung tính `salary_not_stated` (#125, không phải cảnh báo). `not_numeric`: tin nói về lương mà không có số ("thỏa thuận"). `not_enough_data`: tin có lương số nhưng ô dưới 30 tin có lương; `converted` vẫn có.
+  - `salary`: `{state: compared|not_enough_data|not_stated|not_numeric, position: below|within|above|null, low: Stat|null, median: Stat|null, high: Stat|null, compared_vnd_month: number|null, converted: {min_vnd_month, max_vnd_month, fx: {rate, unit: "vnd_per_usd", fx_version}|null}|null, note: "salary_not_stated"|null}`. Lương của tin được quy về VND một tháng gross trước khi so (AD-10): USD theo tỷ giá cố định của snapshot (`fx.rate` VND cho một USD, kèm `fx_version`), lương theo năm chia 12; nên không còn trạng thái "không so được vì không phải VND một tháng". `low`, `median`, `high` là P25, trung vị (P50) và P75 của ô (VND một tháng; không có trung bình, DEC-10). `compared_vnd_month` là MỘT giá trị mà lương tin được so với `[low, high]` (người dùng chốt 2026-12-10): cùng luật mỗi tin với mẫu thị trường (`haido_core/domain/salary.py`), khoảng "A - B" là trung điểm, "Từ A" là A, "Tới X" hoặc "0 - X" là X nhân `[salary].upto_factor`, đã quy VND một tháng; số dương khi `compared`, `null` ở mọi trạng thái khác. `position` là giá trị ấy so với P25 đến P75, biên tính là `within`; `converted` vẫn là số tin đã nêu. Lương 0 ("Tới 0") là `not_numeric`, không phải `below`. Web in `compared_vnd_month`, không tự tính (AD-22). `not_stated`: tin không công bố lương, câu trung tính `salary_not_stated` (#125, không phải cảnh báo). `not_numeric`: tin nói về lương mà không có số ("thỏa thuận"). `not_enough_data`: tin có lương số nhưng ô dưới 30 tin có lương; `converted` vẫn có.
   - Số tiền và tỷ giá của chính tin là `Ordinal` (số nguyên VND), phân vị và P25, P75 là `Stat`.
 - `warnings` (#126, FR-31): `not_ready` là `{status: "not_ready", checklist: [], signs: [], collected_match: null, salary_note: null, disclaimer: null}`. Hình `ready`:
   - `checklist`: đủ bốn mục `company_named`, `salary_stated`, `duties_described`, `title_matches_level` mỗi mục `{code, present: bool|null}`; `null` là "không biết" (ví dụ `title_matches_level` khi tin không có chức danh cho biết cấp), khác `false`.
   - `signs`: **đủ bảy** dấu hiệu theo thứ tự D1 đến D7 (`d1_wide_skills`, `d2_specific_heavy`, `d3_high_req_low_pay`, `d4_reposted`, `d5_unusual_contact`, `d6_fee_first`, `d7_no_company`), mỗi cái `{code, status: triggered|not_triggered|not_evaluable, reason, fact, action, source_field}`. `reason` chỉ có khi `not_evaluable`: `not_in_data` (D4: "không đánh giá được: tin chưa có trong dữ liệu"), `not_enough_data` (D1, D2, D3: ô chưa đủ mẫu để có P90, P75, P25 hay nhóm kỹ năng của D2, vốn chỉ có khi n ≥ 30), `no_numeric_salary` (D3). D5, D6, D7 luôn đánh giá được từ chính tin. `fact` (kiểu theo `code`, có `kind`) và `action` (mã câu gợi ý, một-một với dấu hiệu) chỉ có khi `triggered`; `source_field` là `contacts` (D5), `fee_mentions` (D6) hoặc `null`.
-  - Dữ kiện: D1 `{skill_count, p90: Stat}`; D2 `{recognised_count, specific_count}` (không tính kỹ năng chưa nhận diện); D3 `{skill_count, p75_skill_count: Stat, salary_ceiling_vnd_month, p25_salary: Stat}`; D4 `{reposts, snapshots_seen}`; D5 `{channels}` (chỉ `zalo`, `telegram`, `personal_email`; màn lọc `contact_quotes` của bước một theo kênh); D6 `{quote_count}` (màn trích `fee_mentions[0 : quote_count]`); D7 `{}`. Mã của D1 đến D7 và của gợi ý là mã câu, câu chữ ở web (FR-25/31/47: không dùng "lừa đảo", "tin giả", "tin ma").
+  - Dữ kiện: D1 `{skill_count, p90: Stat}`; D2 `{recognised_count, specific_count}` (không tính kỹ năng chưa nhận diện); D3 `{skill_count, p75_skill_count: Stat, salary_ceiling_vnd_month, compared_vnd_month, p25_salary: Stat}` (D3 bắn khi `skill_count ≥ P75` và `compared_vnd_month ≤ P25`, cùng giá trị với `market.salary.compared_vnd_month`; `salary_ceiling_vnd_month` vẫn là mức cao nhất tin ghi, để màn hiện cạnh giá trị so sánh; lương 0 thì `no_numeric_salary`); D4 `{reposts, snapshots_seen}`; D5 `{channels}` (chỉ `zalo`, `telegram`, `personal_email`; màn lọc `contact_quotes` của bước một theo kênh); D6 `{quote_count}` (màn trích `fee_mentions[0 : quote_count]`); D7 `{}`. Mã của D1 đến D7 và của gợi ý là mã câu, câu chữ ở web (FR-25/31/47: không dùng "lừa đảo", "tin giả", "tin ma").
   - `collected_match`: `{repost_count, snapshots_seen}` hoặc `null` (không khớp: D4 là `not_evaluable`); site, ngày thấy đầu và link ở `collected` của bước một.
   - `salary_note`: `salary_not_stated` khi tin không ghi lương, dòng trung tính của FR-31 ("Tin không công bố khoảng lương. Bạn có thể tham khảo phân vị lương của vai trò này (nếu đủ mẫu) khi đàm phán."), không phải dấu hiệu.
   - `disclaimer`: `signs_are_hints`, mã câu cố định FR-31 đặt ngay dưới các dấu hiệu ("Dấu hiệu là gợi ý để bạn tự kiểm tra. Đa số tin bị gắn dấu hiệu vẫn là tin thật."). Có khi và chỉ khi `ready`.
@@ -692,17 +692,25 @@ của `config/rules.toml` (không có `all`); mã lạ là 422. `skill` (tùy ch
 
 ## `GET /api/v1/level-ladder?role=` (US-A9 #118, #188 đến #190)
 
-Một vai trò thay đổi thế nào từ Intern đến Lead: số tin mỗi cấp và, ở mỗi bước giữa hai cấp liền kề, các kỹ năng có tỷ lệ tăng. Đọc cùng nguồn với
-`skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`; bản giả đọc `level_ladder` và `cells` của `fake_market.json`, bản thật đọc `stat_cells` và `stat_skill_rates`).
-`role` là mã của `config/rules.toml`; `all` và mã lạ là 422. Không có snapshot đọc được có tỷ lệ kỹ năng: 404 `unknown_cell`. Không có bảng hay migration mới.
+Một vai trò thay đổi thế nào từ Intern đến Lead: số tin mỗi cấp, lương đăng tuyển của từng cấp (#191) và, ở mỗi bước giữa hai cấp liền kề, các kỹ năng có tỷ lệ tăng. Đọc cùng nguồn với
+`skill-rates` (`HAIDO_MARKET_SOURCE_SKILL_RATES`; bản giả đọc `level_ladder` và `cells` của `fake_market.json`, bản thật đọc `stat_cells`, `stat_skill_rates` và `stat_posting_distributions`).
+`role` là mã của `config/rules.toml`; `all` và mã lạ là 422. Không có snapshot đọc được có tỷ lệ kỹ năng: 404 `unknown_cell`; snapshot mới nhất chưa có hàng `stat_posting_distributions` nào (tính trước migration 0018) cũng 404 `unknown_cell` kèm `snapshot_date`, không in "0/30 tin ghi lương". Web chỉ đổi đơn vị VND sang triệu để in (chia 10^6), không tính thống kê nào (#191). Không có bảng mới (#191 thêm hai cột `job_posting_facts.salary_vnd_month`, `salary_version`, migration 0019).
 
 ```json
 {
   "data": {
     "role": "backend", "cell_id": "vn.backend", "n_total": 157,
     "levels": [
-      { "level": "intern", "count": 13, "cell_id": "vn.backend.intern", "n_scanned": 13 },
-      { "level": "mid", "count": 65, "cell_id": "vn.backend.mid", "n_scanned": 60 }
+      { "level": "intern", "count": 13, "cell_id": "vn.backend.intern", "n_scanned": 13,
+        "pay": { "status": "not_enough_data", "n_stated": 4,
+                 "p25": { "value": null, "kind": "percentile", "display": "null_data", "cell_id": "vn.backend.intern" },
+                 "p50": { "value": null, "kind": "percentile", "display": "null_data", "cell_id": "vn.backend.intern" },
+                 "p75": { "value": null, "kind": "percentile", "display": "null_data", "cell_id": "vn.backend.intern" } } },
+      { "level": "mid", "count": 65, "cell_id": "vn.backend.mid", "n_scanned": 60,
+        "pay": { "status": "ok", "n_stated": 52,
+                 "p25": { "value": 20000000, "kind": "percentile", "display": "shown", "cell_id": "vn.backend.mid" },
+                 "p50": { "value": 25000000, "kind": "percentile", "display": "shown", "cell_id": "vn.backend.mid" },
+                 "p75": { "value": 30000000, "kind": "percentile", "display": "shown", "cell_id": "vn.backend.mid" } } }
     ],
     "steps": [
       { "lower": "intern", "upper": "fresher", "status": "not_enough_data", "skills": [] },
@@ -712,7 +720,7 @@ Một vai trò thay đổi thế nào từ Intern đến Lead: số tin mỗi c�
                       "upper": { "value": 0.5, "kind": "skill_rate", "display": "shown", "cell_id": "vn.backend.mid" } } ] }
     ]
   },
-  "meta": { "cells": { "vn.backend": { "n": 157, "…": "…" }, "vn.backend.mid": { "n": 65, "n_by_measure": { "skill_count": 60 }, "insufficient_by_measure": { "skill_count": false } } }, "…": "…" }
+  "meta": { "cells": { "vn.backend": { "n": 157, "…": "…" }, "vn.backend.mid": { "n": 65, "n_by_measure": { "skill_count": 60, "salary": 52 }, "insufficient_by_measure": { "skill_count": false, "salary": false } } }, "…": "…" }
 }
 ```
 
@@ -728,7 +736,15 @@ Một vai trò thay đổi thế nào từ Intern đến Lead: số tin mỗi c�
   Máy chủ chọn và xếp bằng hiệu hai tỷ lệ đã lưu nhưng KHÔNG trả hiệu; response chỉ có hai `Stat` `skill_rate` (`lower`, `upper`) của hai ô cấp. Web chỉ in hai tỷ lệ, không tính, không sắp xếp lại (AD-22).
   Kỹ năng thiếu hàng ở cấp dưới có tỷ lệ 0 ở đó. `ok` mà `skills` rỗng là hợp lệ (không kỹ năng nào tăng). Mã đã lưu mà bộ từ vựng hiện hành không còn thì bị bỏ trước khi xếp hạng và cắt.
 - Cùng snapshot với `skill-rates` (snapshot đọc được mới nhất có tỷ lệ kỹ năng), không trộn hai snapshot.
-- Không có lương theo cấp (AC4 của #118 chờ quy tắc của #136) và không có trường nào về thời gian hay xác suất lên cấp (AC5).
+- `levels[].pay` (#191, AC4 của #118, DEC-10 #136): lương đăng tuyển của cấp, VND một tháng gross, là `{status, n_stated, p25, p50, p75}`; mọi cấp đều có, kể cả cấp không có tin.
+  `n_stated` là số tin (cụm) của cấp có ghi lương dạng số (X của "X/30"), bằng `meta.cells[cell_id].n_by_measure.salary`, không lớn hơn `count`; hiện ở CẢ hai trạng thái (`Ordinal`, không bị ẩn).
+  `status = ok` khi `n_stated >= meta.thresholds.min_sample` (29 chưa đủ, 30 đủ; ngưỡng là `min_sample` của chính sách hiển thị, không khóa riêng). Khi `ok`, `p25`, `p50`, `p75` là `Stat`
+  `kind = percentile`, `display = shown`, ô của cấp, làm tròn nửa lên về đồng bằng cùng hàm với `market.salary` của `posting-check` (#125; `salary_percentiles`), nên hai màn ra cùng số
+  với cùng phân bố; không bootstrap, không khoảng tin cậy, không trung bình. Khi `not_enough_data` ba `Stat` là `null_data` (`value = null`): KHÔNG có số thay thế.
+  Mỗi tin một giá trị (`haido_core/domain/salary.py`): khoảng lấy trung điểm, "Từ A" lấy A, "Tới B" lấy B nhân `[salary].upto_factor` (0,9), theo năm chia 12, USD chưa có giá trị tới khi có tỷ giá (#104),
+  "Thỏa thuận", "Thương lượng", "Cạnh tranh" và lương ẩn không tính là ghi lương; mỗi cụm một giá trị (trung vị dưới của các tin thành viên trong ô). Đây là lương ĐĂNG TUYỂN của các nguồn có công bố, không phải lương thực nhận,
+  và không dùng để xếp vai trò hay cấp theo lương (thứ tự cấp luôn là thang). Đọc từ `stat_posting_distributions` (thước `salary`, ô cấp, nhánh `all`, mọi số năm, toàn quốc) của cùng snapshot, không tổng hợp trong SQL (AD-7);
+  snapshot chưa có hàng lương là 0/30, không phải lỗi. `n_stated > count` là lỗi máy chủ. Không có trường nào về thời gian hay xác suất lên cấp (AC5).
 
 ## Sinh lại `openapi.json`
 

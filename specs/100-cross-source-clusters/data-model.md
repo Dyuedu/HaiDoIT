@@ -42,3 +42,7 @@ Phần tử đầu là đại diện.
 ## MatchDecision
 
 Một cặp. `matched` đúng khi hai tin cùng khóa và phạm vi đúng: `in_source` đòi cùng nguồn, `cross_source` đòi khác nguồn. Thiếu khóa thì không khớp.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

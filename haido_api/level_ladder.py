@@ -8,9 +8,11 @@ import logging
 from collections.abc import Mapping, Sequence
 from itertools import pairwise
 
+from haido_api.posting_match import salary_percentiles
 from haido_api.schemas.market import (
     RISE_LIMIT,
     LadderLevel,
+    LadderPay,
     LadderSkill,
     LadderStep,
     LevelLadderData,
@@ -18,7 +20,7 @@ from haido_api.schemas.market import (
 )
 from haido_core.config import UNKNOWN, RulesConfig
 from haido_core.domain.display_policy import DisplayState, MeasureKind, suppression_for
-from haido_core.domain.envelope import SKILL_COUNT, CellMeta, Stat
+from haido_core.domain.envelope import SALARY, SKILL_COUNT, CellMeta, Stat
 from haido_core.domain.population import NATIONWIDE
 from haido_core.vocab.skills import find_seed_skill
 
@@ -43,6 +45,24 @@ def _skill_ref(code: str) -> SkillRef | None:
     return None if seed is None else SkillRef(code=seed.code, name=seed.name_vi)
 
 
+def _pay(cell_id: str, histogram: Mapping[float, int], *, count: int, min_sample: int, role: str, level: str) -> LadderPay:
+    """Lương đăng tuyển của một cấp (#191, DEC-10 #136): `n_stated` là tổng phân bố; đủ `min_sample` (`suppression_for`) thì P25, P50, P75 đúng cách
+    tính của `market.salary` (#125, `salary_percentiles`), không thì ba mốc `null_data` và không có số thay thế."""
+    if any(n < 0 for n in histogram.values()):
+        raise ValueError(f"Phân bố lương của cấp {level} của vai trò {role} có số tin âm.")
+    n_stated = sum(histogram.values())
+    if n_stated > count:
+        raise ValueError(f"Cấp {level} của vai trò {role} có {n_stated} tin ghi lương (salary), nhiều hơn {count} tin của cấp.")
+    shown = suppression_for(MeasureKind.PERCENTILE, n_stated, min_sample=min_sample) is DisplayState.SHOWN
+    if not shown:
+        hidden = Stat(value=None, kind=MeasureKind.PERCENTILE, display=DisplayState.NULL_DATA, cell_id=cell_id)
+        return LadderPay(status="not_enough_data", n_stated=n_stated, p25=hidden, p50=hidden, p75=hidden)
+    p25, p50, p75 = (
+        Stat(value=float(v), kind=MeasureKind.PERCENTILE, display=DisplayState.SHOWN, cell_id=cell_id) for v in salary_percentiles(histogram)
+    )
+    return LadderPay(status="ok", n_stated=n_stated, p25=p25, p50=p50, p75=p75)
+
+
 def build_level_ladder(
     *,
     role: str,
@@ -52,9 +72,13 @@ def build_level_ladder(
     scanned: Mapping[str, int],
     rates: Mapping[str, Mapping[str, float]],
     min_sample: int,
+    salary: Mapping[str, Mapping[float, int]] | None = None,
 ) -> tuple[LevelLadderData, dict[str, CellMeta]]:
     """`seniority_mix` là cơ cấu cấp của ô mọi cấp (thiếu cấp = 0 tin); `scanned[cấp]` là `n_scanned` của ô `(vai trò, cấp)`, `rates[cấp][kỹ năng]`
     là tỷ lệ đã lưu (cấp không có hàng thì thiếu khóa). Trả `data` và các mục `meta.cells` (ô của vai trò và ô của từng cấp).
+
+    `salary[cấp]` là phân bố lương đăng tuyển đã lưu của ô cấp (giá trị VND một tháng → số cụm; thiếu cấp = không tin nào ghi lương) cho `pay` của
+    từng cấp (#191): `ok` khi số tin ghi lương đạt `min_sample`, không thì `not_enough_data`; không đưa `salary` thì mọi cấp 0 tin ghi lương.
 
     Bước là `ok` khi `n_scanned` của cả hai cấp đạt `min_sample` (`suppression_for`), không thì `not_enough_data` và `skills` rỗng. Bước `ok` lấy kỹ
     năng có tỷ lệ cấp trên lớn hơn cấp dưới, xếp theo mức tăng giảm dần, tỷ lệ cấp trên giảm dần, mã tăng dần, cắt ở `RISE_LIMIT`. Mã không còn
@@ -79,14 +103,15 @@ def build_level_ladder(
             raise ValueError(f"Cấp {level} của vai trò {role} có n_scanned = {n_scanned} lớn hơn {count} tin của cấp.")
         cell_id = level_cell_id(role, level)
         hidden = suppression_for(MeasureKind.SKILL_RATE, n_scanned, min_sample=min_sample) is DisplayState.NULL_DATA
+        pay = _pay(cell_id, (salary or {}).get(level, {}), count=count, min_sample=min_sample, role=role, level=level)
         cells[cell_id] = CellMeta(
             n=count,
             fallback_label=None,
             seniority_mix={level: count},
-            n_by_measure={SKILL_COUNT: n_scanned},
-            insufficient_by_measure={SKILL_COUNT: hidden},
+            n_by_measure={SKILL_COUNT: n_scanned, SALARY: pay.n_stated},
+            insufficient_by_measure={SKILL_COUNT: hidden, SALARY: pay.status != "ok"},
         )
-        counted.append(LadderLevel(level=level, count=count, cell_id=cell_id, n_scanned=n_scanned))
+        counted.append(LadderLevel(level=level, count=count, cell_id=cell_id, n_scanned=n_scanned, pay=pay))
     steps: list[LadderStep] = []
     for lower, upper in pairwise(counted):
         enough = all(

@@ -155,7 +155,7 @@
         "java",
         "sql"
       ],
-      "config_version": "2026-12-07.1"
+      "config_version": "2026-12-09.1"
     },
     "market": {
       "status": "ready",
@@ -201,12 +201,19 @@
           "display": "null_data",
           "cell_id": "vn.backend.junior"
         },
+        "median": {
+          "value": null,
+          "kind": "percentile",
+          "display": "null_data",
+          "cell_id": "vn.backend.junior"
+        },
         "high": {
           "value": null,
           "kind": "percentile",
           "display": "null_data",
           "cell_id": "vn.backend.junior"
         },
+        "compared_vnd_month": null,
         "converted": {
           "min_vnd_month": 10000000,
           "max_vnd_month": 18000000,
@@ -319,7 +326,7 @@
       "pay": "not_enough_data",
       "signs": "ready",
       "signs_triggered": 1,
-      "config_version": "2026-12-07.1"
+      "config_version": "2026-12-09.1"
     }
   },
   "meta": {

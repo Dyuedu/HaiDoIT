@@ -48,3 +48,7 @@ Với R vai trò (cả `all`) và L cấp lọc (cả `all`): `stat_cells` có `
 ## `data.level` (API, mới)
 
 `CitySharesData.level: str` là cấp đã dùng (`all` khi không gửi `level`). Không có bảng hay cột nào mới cho trường này.
+
+## Đợt 2026-12-09 (#191)
+
+`haido.job_posting_facts` thêm hai cột `salary_vnd_month` (integer, NULL được) và `salary_version` (text, NULL được), revision `0019_haido_fact_salary`. Không đổi bảng hay cột nào khác của issue này. Xem `specs/191-luong-theo-cap/data-model.md`.

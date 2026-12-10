@@ -44,7 +44,7 @@ def test_ad4_gh240_aggregate_ghi_phan_bo_so_nam_va_so_ky_nang_cua_o(env: Env, sc
     assert got[("backend", "junior", "experience_years")] == {1.0: 10, 2.0: 10}
     assert got[("backend", "junior", "skill_count")] == {2.0: 16, 1.0: 16}
     assert got[("backend", "entry", "experience_years")] == {1.0: 10, 2.0: 10}
-    assert ("backend", "junior", "salary") not in got  # kho chưa lưu lương của tin
+    assert ("backend", "junior", "salary") not in got  # tin của hạt giống này không có chữ lương, nên không có hàng lương (#191 làm có lương: test_gh191_aggregate_salary_step.py)
     assert result.posting_distributions == sum(len(h) for h in got.values())
     scanned = {
         (r.role, r.seniority): r.n_scanned

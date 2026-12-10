@@ -21,7 +21,7 @@ Chạy riêng từng nhóm: `tests/api`, `tests/steps tests/db tests/tools tests
 6. AD-17: `meta.cells` có ô vai trò và ô từng cấp với `n` và `skill_count`, `insufficient_by_measure` khớp, `Envelope` kiểm số đếm; `n_scanned > count`, tỷ lệ ngoài 0..1, `n_scanned` không thống nhất là lỗi; cấp lạ trong `seniority_mix` bị bỏ và ghi cảnh báo (đợt sửa review) (`test_ad17_gh118_*`).
 7. API (giả và thật): `all`, mã lạ, thiếu `role` là 422; chưa có snapshot hoặc vai trò không có ô: 404 `unknown_cell`; snapshot `open` không đọc được; MỘT snapshot, của `skill-rates`, không trộn bản cũ.
 8. AD-7: đường đọc không `MAX/MIN/SUM/AVG/COUNT/GROUP BY`, không nhắc `job_*`; SQL thực chạy chỉ chạm `stat_*` (`tests/tools/test_gh118_ad7.py`, `test_ad7_gh118_api_chi_doc_stat_*`).
-9. AC4 bị chặn bởi #136: response không có trường lương; AC5: không có trường thời gian hay xác suất.
+9. AC4 (cập nhật 2026-12-09, #191): `levels[].pay`, xem `specs/191-luong-theo-cap/tdd.md`; AC5: không có trường thời gian hay xác suất.
 10. Fixture web sinh từ API giả và so bằng nhau (`tests/api/test_ad17_web_fixtures.py`).
 11. Web: xem mục "Web".
 
@@ -138,3 +138,11 @@ Lý do: #125 sửa `haido_api/fake_market.py` (chỉ `posting_check` và hàm m�
 - Đợt 2026-12-08 (#387, #388, #389): sửa `haido_api/routes/market.py`, `docs/api/openapi.json`, `docs/api/envelope-meta.md`, `tests/api/test_ad17_ordinal_allowlist.py` cho phần `posting-check` (#387, #388, #389: `next_steps`, `summary`, bảng `[posting_summary]`); hành vi và AC của issue này không đổi.
 
 - Đợt 2026-12-08 (#125 nguồn `stat`, migration 0018 `stat_posting_distributions`): `haido_api/stat_market.py` (`StatMarket.posting_check` đọc `stat_posting_distributions` cho mục `market` và D1, D3); `haido_api/fake_market.py` (`build_warnings` của bản giả nhận `market=market_sign_inputs(...)` (D1, D3 đánh giá được)). Hành vi và AC của issue này không đổi. Xem `specs/125-so-sanh-thi-truong/`.
+
+## Đợt 2026-12-09 (#191)
+
+Lý do sửa: AC4 (lương theo cấp) làm ở backend theo DEC-10 #136. Test của #118 đổi: `test_gh118_level_ladder.py` (test AC4 "không có lương" thành "không có trường dự đoán", tập khóa `levels[]` thêm `pay`, `n_by_measure` thêm `salary`), `test_gh118_level_ladder_builder.py` và `test_gh118_level_ladder_stat.py` (`n_by_measure` có `salary`; so bản giả với bản thật gieo thêm phân bố lương), `tests/tools/test_gh118_ad7.py` (`_ladder_salary` vào đường đọc, thêm một test), `tests/api/test_ad17_ordinal_allowlist.py` (`LadderPay.n_stated`). RED và GREEN của đợt này nằm ở `specs/191-luong-theo-cap/tdd.md` (RED nhóm API: 37 failed, 51 passed; các test mới `test_gh191_level_pay*.py` ở đó). Các đợt cũ giữ nguyên, không xóa. Fixture `level-ladder-*.json` sinh lại từ API giả (có `pay`).
+
+## Đợt 2026-12-10 (#191)
+
+Lý do: sửa file chung để lương ở Soi tin theo DEC-10 (thêm `median`, một giá trị so sánh cho tin dán, D3 theo giá trị ấy, ghi chú lương; vòng sửa review cùng ngày thêm `posting_warnings.py` và `posting-signals.ts`). Không đổi hành vi nào của issue này, nên không có RED riêng. GREEN: các bộ test của issue này chạy trong ba phần pytest và vitest của #191, xanh (số ở `specs/191-luong-theo-cap/tdd.md`, đợt 2026-12-10).

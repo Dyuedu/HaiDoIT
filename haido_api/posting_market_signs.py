@@ -3,14 +3,16 @@
 Hàm thuần, dùng chung cho nguồn giả và nguồn `stat` (AD-22: máy chủ tính, web chỉ in), nên hai nguồn không lệch nhau. P90, P75 của
 số kỹ năng và P25 của lương là phép 5 kiểu 7 (`PercentileCalculator`, không bootstrap). Dưới ngưỡng mẫu thì `null_data` theo
 `suppression_for`, và dấu hiệu tương ứng thành `not_enough_data` ở `posting_warnings`. P25 lương làm tròn nửa lên như
-`market.salary.low`, nên D3 so cùng con số mà màn in. Lương trần của tin quy đổi bằng chính `convert_salary` của mục `market`;
-tin ghi lương ngoại tệ mà nguồn không có tỷ giá thì không có lương trần (không đoán tỷ giá).
+`market.salary.low`, nên D3 so cùng con số mà màn in. Lương của tin quy đổi bằng chính `convert_salary` của mục `market`, rồi rút về một
+giá trị so sánh bằng `posting_salary_value` (DEC-10, người dùng chốt 2026-12-10), cùng hàm với `market.salary`: D3 bắn theo giá trị ấy.
+`salary_ceiling_vnd_month` vẫn là mức cao nhất tin ghi, để màn hiện cạnh giá trị so sánh. Tin ghi lương ngoại tệ mà nguồn không có tỷ giá,
+hoặc lương 0, thì không có giá trị nào (không đoán tỷ giá).
 """
 
 import math
 from collections.abc import Mapping, Sequence
 
-from haido_api.posting_match import MarketSample, convert_salary
+from haido_api.posting_match import MarketSample, convert_salary, posting_salary_value
 from haido_api.posting_warnings import MarketSignInputs
 from haido_api.schemas.posting import PostingFacts, PostingFxRate
 from haido_core.domain.display_policy import DisplayState, MeasureKind, suppression_for
@@ -44,15 +46,21 @@ def _at(values: list[float], marks: Sequence[float], *, cell_id: str, min_sample
 
 
 def market_sign_inputs(
-    sample: MarketSample, *, cell_id: str, min_sample: int, facts: PostingFacts, fx: PostingFxRate | None
+    sample: MarketSample, *, cell_id: str, min_sample: int, facts: PostingFacts, fx: PostingFxRate | None,
+    upto_factor: float | None = None,
 ) -> MarketSignInputs:
     """`MarketSignInputs` của ô `cell_id` (ô của mục `market`) cho `build_warnings`."""
     p90, p75 = _at(_values(sample.skill_count), (90.0, 75.0), cell_id=cell_id, min_sample=min_sample)
     (p25,) = _at(_values(sample.salary_vnd_month), (25.0,), cell_id=cell_id, min_sample=min_sample, round_half_up=True)
     ceiling: int | None = None
+    compared: int | None = None
     salary = facts.salary
     if salary is not None and not (salary.currency == "usd" and fx is None):
         converted = convert_salary(facts, fx)
         if converted is not None:
-            ceiling = converted.max_vnd_month if converted.max_vnd_month is not None else converted.min_vnd_month
-    return MarketSignInputs(p90_skill_count=p90, p75_skill_count=p75, p25_salary=p25, salary_ceiling_vnd_month=ceiling)
+            compared = posting_salary_value(converted, upto_factor)  # cùng hàm với `market.salary` (DEC-10, #191)
+            if compared is not None:  # lương 0 không có giá trị nào
+                ceiling = converted.max_vnd_month if converted.max_vnd_month is not None else converted.min_vnd_month
+    return MarketSignInputs(
+        p90_skill_count=p90, p75_skill_count=p75, p25_salary=p25, salary_ceiling_vnd_month=ceiling, salary_compared_vnd_month=compared
+    )

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-21
 
-**Status**: Implemented. Đợt 2026-12-08 (#326, AD-22): câu về kinh nghiệm và câu về Hà Nội / TP.HCM đọc cờ máy chủ (`experience_open`, `city_lead`) thay vì tự chia và tự so trên trình duyệt; scenario 2–4 và FR-001 sửa theo.
+**Status**: Implemented. Đợt 2026-12-08 (#326, AD-22): câu về kinh nghiệm và câu về Hà Nội / TP.HCM đọc cờ máy chủ (`experience_open`, `city_lead`) thay vì tự chia và tự so trên trình duyệt; scenario 2–4 và FR-001 sửa theo. Đợt 2026-12-09 (#191): sửa file chung với issue này (`haido_api/schemas/market.py`): thêm lương đăng tuyển đã giải của tin (cột `salary_vnd_month` và `salary_version`, migration 0019; bảng `[salary]` và `config_version` 2026-12-09.1 ở `config/rules.toml`; thước `salary` của `stat_posting_distributions`; `levels[].pay` của thang cấp bậc). Hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#338](https://github.com/Dyuedu/HaiDoIT/issues/338) — Add interpretive commentary to the Insights page.
 

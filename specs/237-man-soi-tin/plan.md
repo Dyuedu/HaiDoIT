@@ -31,3 +31,5 @@ Next.js (App Router), React 19 `useSyncExternalStore`, Tailwind token của các
 ## Rủi ro
 
 - Mục `market` hoặc `warnings` sang `ready` (#240–#247) thì màn vẫn hiện "đang hoàn thiện" cho tới khi có lát vẽ chúng; ghi rõ ở báo cáo, không hiện số.
+
+- Đợt 2026-12-10 (#191): file chung được sửa cho lương theo DEC-10 ở Soi tin (`haido_api/posting_match.py`, `haido_api/schemas/posting.py`, `haido_api/posting_market_signs.py`, `haido_api/stat_market.py`, `haido_api/fake_market.py`, `docs/api/openapi.json`, `web/lib/posting.ts`, `web/lib/market-comparison-view.ts`, `web/app/components/soi-tin/market-comparison.tsx`, `haido_api/posting_warnings.py`, `web/lib/posting-signals.ts`); kế hoạch của issue này không đổi. Xem `specs/191-luong-theo-cap/plan.md`.

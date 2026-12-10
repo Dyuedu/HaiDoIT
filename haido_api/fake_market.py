@@ -126,7 +126,7 @@ class FakeMarket:
         self._language_shares: dict[str, dict[str, Any]] = raw["language_shares"]
         # Cặp kỹ năng (#184): skill_pairs[vai trò] = [{skills: [a, b] (a < b), count}]; mẫu số là n_by_measure.skill_count của ô `vn.<vai trò>.entry`.
         self._skill_pairs: dict[str, list[dict[str, Any]]] = raw["skill_pairs"]
-        # Thang cấp bậc (#188): level_ladder[vai trò][cấp] = {n_scanned, n_with}; số tin mỗi cấp là seniority_mix của ô `vn.<vai trò>`.
+        # Thang cấp bậc (#188): level_ladder[vai trò][cấp] = {n_scanned, n_with, salary_vnd_month (#191)}; số tin mỗi cấp là seniority_mix của ô `vn.<vai trò>`.
         self._level_ladder: dict[str, dict[str, dict[str, Any]]] = {k: v for k, v in raw["level_ladder"].items() if not k.startswith("_")}
         # Chi tiết thành phố (#180): city_detail[thành phố][cấp[.y<N>]] là số đếm thô của các ô; thành phố khác là `unknown_cell`.
         self._city_detail: dict[str, dict[str, list[dict[str, Any]]]] = {
@@ -142,7 +142,7 @@ class FakeMarket:
             role: entry["skills"] for role, entry in path_raw["roles"].items()
         }
         self._topics = {role: topics_of(entry) for role, entry in path_raw["roles"].items()}
-        rules = load_rules()
+        rules = self._rules = load_rules()
         self._roles: tuple[str, ...] = tuple(rules.roles)
         self._posting_weights = dict(rules.posting_match_weights)
         self._config_version = rules.config_version
@@ -443,6 +443,9 @@ class FakeMarket:
             scanned={level: entry["n_scanned"] for level, entry in stored.items()},
             rates={level: {skill: n / entry["n_scanned"] for skill, n in entry["n_with"].items()} for level, entry in stored.items()},
             min_sample=self._thresholds.min_sample,
+            salary={  # #191: phân bố lương đăng tuyển của từng ô cấp, `{giá trị VND một tháng: số cụm}`
+                level: {float(value): n for value, n in entry.get("salary_vnd_month", {}).items()} for level, entry in stored.items()
+            },
         )
         meta = self._meta([], {}).model_copy(update={"cells": cells})
         return Envelope[LevelLadderData](data=data, meta=meta)
@@ -509,18 +512,20 @@ class FakeMarket:
                 min_sample=self._thresholds.min_sample,
                 ci_below_n=self._ci_below_n,
                 fx=self._posting_fx,
+                upto_factor=self._rules.salary.upto_factor,
             ),
             warnings=build_warnings(  # #126: #244–#246; D1, D3 đọc số của cùng ô với `market` (#125)
                 facts,
                 level=level,
                 match=match,
-                level_groups=load_rules().level_groups,
+                level_groups=self._rules.level_groups,
                 market=market_sign_inputs(
                     self._posting_sample(rates.data.cell_id),
                     cell_id=rates.data.cell_id,
                     min_sample=self._thresholds.min_sample,
                     facts=facts,
                     fx=self._posting_fx,
+                    upto_factor=self._rules.salary.upto_factor,
                 ),
             ),
         )

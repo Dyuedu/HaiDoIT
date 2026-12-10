@@ -80,12 +80,30 @@ def _seed(engine: Engine) -> None:
         )
 
 
+def _mark_distributions(engine: Engine, *, insert: bool) -> None:
+    with engine.begin() as conn:
+        if insert:
+            conn.execute(
+                text(
+                    "INSERT INTO haido.stat_posting_distributions (snapshot_id, role, branch, seniority, years, scope, measure, value, n) "
+                    "VALUES (:d, 'ai_ml', 'all', 'all', 'any', 'ha_noi', 'experience_years', 1, 1)"
+                ),
+                {"d": S},
+            )
+        else:
+            conn.execute(text("DELETE FROM haido.stat_posting_distributions WHERE snapshot_id = :d"), {"d": S})
+
+
 def test_ad17_103_moi_route_co_so_nguon_stat_tra_data_va_meta(pg_engine: Engine) -> None:
     _seed(pg_engine)
     client = _stat_client(pg_engine)
     for path in sorted(REAL):
         params = SAMPLE_QUERY[path] | ({"role": NOT_READY_ROLE} if path == "/api/v1/learning-path" else {})  # vai trò có nội dung là `ready`: cần ô đủ số (#371)
+        if path == "/api/v1/level-ladder":
+            _mark_distributions(pg_engine, insert=True)  # #191: không có hàng phân bố nào là 404; hàng này chỉ sống trong lúc gọi ladder
         resp = client.get(path, params=params)
+        if path == "/api/v1/level-ladder":
+            _mark_distributions(pg_engine, insert=False)  # posting-check đọc cả bảng này và đòi tổng khớp ô, nên gỡ ngay
         assert resp.status_code == 200, (path, resp.text)
         body = resp.json()
         assert set(body) == {"data", "meta"}, path

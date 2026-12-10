@@ -8,3 +8,7 @@ Không đổi schema. Không bảng mới, không cột mới, không revision A
 | `stat_skill_rates` | `seniority`, `skill`, `rate`, `n_scanned` của ô `(vai trò, nhánh all, cấp thô, mọi số năm, vn)` | tỷ lệ ở hai cấp, cỡ mẫu của bước |
 
 Không đổi cấu hình (`rules.toml`), không đổi `REGISTRY.md`. Dữ liệu giả thêm khóa `level_ladder` vào `haido_api/fixtures/fake_market.json`.
+
+## Đợt 2026-12-09 (#191)
+
+AC4 đổi phần "Không đổi schema": `job_posting_facts` thêm `salary_vnd_month` và `salary_version` (revision `0019_haido_fact_salary`, head mới); API đọc thêm `stat_posting_distributions` (`seniority`, `value`, `n` của thước `measure = 'salary'`, ô `(vai trò, nhánh all, cấp thô, mọi số năm, vn)`) cho `levels[].pay`. Cấu hình: bảng `[salary]` mới và `config_version` 2026-12-09.1. Xem `specs/191-luong-theo-cap/data-model.md`.

@@ -1,7 +1,7 @@
 """Đọc bảng của scraper (cầu nối C-11) bằng `SELECT`, qua engine chỉ-đọc.
 
 Lấy lượt chạy, quan sát và các cột dữ kiện của tin. Từ #283 đọc thêm mô tả JD để bước `ingest` phân loại
-trong bộ nhớ; mô tả không được ghi xuống schema `haido` (DoD dòng 9).
+trong bộ nhớ; mô tả không được ghi xuống schema `haido` (DoD dòng 9). Từ #191 đọc thêm chữ lương (`jobs.salary`) để giải thành số, cũng chỉ trong bộ nhớ.
 Tên bảng ghi rõ schema `public`: user trùng tên schema `haido` sẽ tìm schema đó trước.
 Khi Story 1.2 và 1.3 chuyển crawl vào `haido_core`, chỉ file này đổi.
 """
@@ -43,6 +43,8 @@ class SourceFactsRow:
     """Mô tả JD (`description_consolidated`, rỗng thì `description`), #283. Chỉ dùng trong bộ nhớ."""
     work_model: str | None = None
     """Kiểu làm việc nguồn tự ghi (`jobs.work_model`, #164; chỉ ITviec có). Không phải cột LLM `work_model_category`."""
+    salary_text: str | None = None
+    """Chữ lương nguồn đăng (`jobs.salary`, #191), ví dụ "12 - 18 triệu". Chỉ dùng trong bộ nhớ: `ingest` giải thành số rồi bỏ chữ (AD-11)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,10 +106,10 @@ class ScraperPostgresReader:
 
 _FACT_COLUMNS = (
     "j.job_url, j.title, j.company, j.location, j.experience_level, j.job_level, j.years_experience_min, "
-    "coalesce(nullif(j.description_consolidated, ''), j.description), j.work_model"
+    "coalesce(nullif(j.description_consolidated, ''), j.description), j.work_model, j.salary"
 )
 
 
 def _fact(r: Sequence[object]) -> SourceFactsRow:
     years = r[6]
-    return SourceFactsRow(*r[:6], None if years is None else float(years), r[7], r[8])  # type: ignore[arg-type]
+    return SourceFactsRow(*r[:6], None if years is None else float(years), r[7], r[8], r[9])  # type: ignore[arg-type]

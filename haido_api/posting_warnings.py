@@ -74,7 +74,10 @@ class MarketSignInputs:
     """P25 lương của ô, VND một tháng (D3). `null_data` khi ô chưa đủ tin có lương."""
 
     salary_ceiling_vnd_month: int | None = None
-    """Lương trần của tin đã quy VND một tháng (cùng phép quy của `market.salary.converted`)."""
+    """Mức cao nhất tin ghi, đã quy VND một tháng (cùng phép quy của `market.salary.converted`): để hiện, không để so."""
+
+    salary_compared_vnd_month: int | None = None
+    """Giá trị so sánh của lương tin (`posting_salary_value`, cùng hàm với `market.salary.compared_vnd_month`): D3 so giá trị này với P25."""
 
 
 def facts_of_read(read: PostingReadData) -> PostingFacts:
@@ -170,20 +173,23 @@ def sign_d2(groups: Sequence[str | None], thresholds: SignThresholds = DEFAULT_T
 
 
 def sign_d3(facts: PostingFacts, skill_count: int, market: MarketSignInputs | None) -> PostingWarningSign:
-    """D3: tin có lương số, ô đủ tin có lương; số kỹ năng ≥ P75 trong khi lương trần ≤ P25."""
-    if facts.salary is None:
+    """D3: tin có lương số, ô đủ tin có lương; số kỹ năng ≥ P75 trong khi giá trị so sánh của lương tin ≤ P25 (DEC-10: trung điểm của
+    khoảng, "Từ A" là A, "Tới X" là X x hệ số). Fact ghi cả mức cao nhất tin ghi lẫn giá trị đã so."""
+    if facts.salary is None or not (facts.salary.min or facts.salary.max):  # không có lương, hoặc lương 0 (không có số)
         return _unknown("d3_high_req_low_pay", "no_numeric_salary")
     p75 = _shown(market.p75_skill_count if market else None)
     p25 = _shown(market.p25_salary if market else None)
     ceiling = market.salary_ceiling_vnd_month if market else None
-    if p75 is None or p25 is None or p75.value is None or p25.value is None or ceiling is None:
+    compared = market.salary_compared_vnd_month if market else None
+    if p75 is None or p25 is None or p75.value is None or p25.value is None or ceiling is None or compared is None:
         return _unknown("d3_high_req_low_pay", "not_enough_data")
-    if skill_count >= p75.value and ceiling <= p25.value:
+    if skill_count >= p75.value and compared <= p25.value:
         fact = HighReqLowPayFact(
             kind="d3_high_req_low_pay",
             skill_count=skill_count,
             p75_skill_count=p75,
             salary_ceiling_vnd_month=ceiling,
+            compared_vnd_month=compared,
             p25_salary=p25,
         )
         return _triggered("d3_high_req_low_pay", fact)

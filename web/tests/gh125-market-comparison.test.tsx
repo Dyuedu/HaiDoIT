@@ -40,7 +40,7 @@ describe("FR-30 #125 so với tin tương tự", () => {
   it("AC3: lương so với khoảng giữa khi đủ mẫu; không thì chưa đủ dữ liệu (X/30 tin ghi lương)", () => {
     const shown = buildMarketComparison(env(internMarket)).rows.find((r) => r.key === "salary");
     expect(shown?.value).toBe("25.000.000–37.500.000 đ/tháng");
-    expect(shown?.detail).toBe("cao hơn khoảng giữa 12.000.000–18.000.000 đ/tháng; quy đổi theo 25.000 đ/USD");
+    expect(shown?.detail).toBe("so ở mức 31.250.000 đ/tháng; cao hơn khoảng giữa 12.000.000–18.000.000 đ/tháng; trung vị 15.000.000 đ/tháng; 35 tin ghi lương; quy đổi theo 25.000 đ/USD");
     render(<MarketComparison envelope={env(juniorMarket)} />);
     const row = rowOf(/Lương/);
     expect(within(row).getByText("chưa đủ dữ liệu (9/30 tin ghi lương)")).toBeTruthy();
@@ -74,7 +74,7 @@ describe("FR-30 #125 so với tin tương tự", () => {
   it("DEC-6 và FR-47: câu ngoài ô dữ liệu không có chữ số, không có từ cấm", () => {
     for (const body of [internMarket, juniorMarket, junior, dataEngineer]) {
       const view = buildMarketComparison(env(body));
-      for (const sentence of [view.explain, view.verdictNote, view.pendingText]) {
+      for (const sentence of [view.explain, view.verdictNote, view.payNote, view.pendingText]) {
         if (sentence) expect(sentence).not.toMatch(/\d/);
       }
       const all = JSON.stringify(view).toLowerCase();

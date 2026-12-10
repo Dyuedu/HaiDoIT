@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-15
 
-**Status**: Code xong, test xanh. Đêm 16/11 đủ; đêm 17/11 trang rỗng tạm thời làm lượt chưa đủ, đã thêm tải lại (User Story 5). Còn chờ ba đêm liền trên VPS (AC cuối). Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi. Đợt 2026-12-07 (#115, review fixes): #115 sửa 1 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi.
+**Status**: Code xong, test xanh. Đêm 16/11 đủ; đêm 17/11 trang rỗng tạm thời làm lượt chưa đủ, đã thêm tải lại (User Story 5). Còn chờ ba đêm liền trên VPS (AC cuối). Cập nhật 2026-12-01 (#164): thêm kiểu làm việc (cột `work_model`, bốn số của `stat_cells` (NULL là chưa đo), migration 0011; `classify_version` và `config_version` của `rules.toml` cùng tăng như #283 FR-005); hành vi và AC của issue này không đổi. Đợt 2026-12-07 (#115, review fixes): #115 sửa 1 file mã mà issue này từng đụng (chỉ thêm, chi tiết ở plan.md); test riêng của issue này không đổi; hành vi và AC của issue này không đổi. Đợt 2026-12-09 (#191): sửa file chung với issue này (`config/rules.toml`): thêm lương đăng tuyển đã giải của tin (cột `salary_vnd_month` và `salary_version`, migration 0019; bảng `[salary]` và `config_version` 2026-12-09.1 ở `config/rules.toml`; thước `salary` của `stat_posting_distributions`; `levels[].pay` của thang cấp bậc). Hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#296](https://github.com/Dyuedu/HaiDoIT/issues/296) — Keep walking the ITnavi listing past a page with no new id.
 

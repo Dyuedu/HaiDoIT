@@ -197,7 +197,8 @@ function factCells(fact: PostingSignFact): FactCell[] {
       return [
         { label: "Số kỹ năng tin yêu cầu", value: formatCount(fact.skill_count) },
         { label: "P75 số kỹ năng của vai trò", value: statText(fact.p75_skill_count) },
-        { label: "Lương trần của tin", value: vndMonth(fact.salary_ceiling_vnd_month) },
+        { label: "Lương cao nhất tin ghi", value: vndMonth(fact.salary_ceiling_vnd_month) },
+        { label: "Mức lương dùng để so", value: vndMonth(fact.compared_vnd_month) },
         { label: "P25 lương của vai trò", value: fact.p25_salary.value === null ? "chưa đủ dữ liệu" : vndMonth(fact.p25_salary.value) },
       ];
     case "d4_reposted":

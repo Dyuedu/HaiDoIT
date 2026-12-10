@@ -159,7 +159,7 @@
         "docker",
         "mysql"
       ],
-      "config_version": "2026-12-07.1"
+      "config_version": "2026-12-09.1"
     },
     "market": {
       "status": "ready",
@@ -195,12 +195,19 @@
           "display": "shown",
           "cell_id": "vn.backend"
         },
+        "median": {
+          "value": 15000000.0,
+          "kind": "percentile",
+          "display": "shown",
+          "cell_id": "vn.backend"
+        },
         "high": {
           "value": 20000000.0,
           "kind": "percentile",
           "display": "shown",
           "cell_id": "vn.backend"
         },
+        "compared_vnd_month": 8500000,
         "converted": {
           "min_vnd_month": 8000000,
           "max_vnd_month": 9000000,
@@ -274,6 +281,7 @@
               "cell_id": "vn.backend"
             },
             "salary_ceiling_vnd_month": 9000000,
+            "compared_vnd_month": 8500000,
             "p25_salary": {
               "value": 12000000.0,
               "kind": "percentile",
@@ -351,7 +359,7 @@
       "pay": "below",
       "signs": "ready",
       "signs_triggered": 6,
-      "config_version": "2026-12-07.1"
+      "config_version": "2026-12-09.1"
     }
   },
   "meta": {

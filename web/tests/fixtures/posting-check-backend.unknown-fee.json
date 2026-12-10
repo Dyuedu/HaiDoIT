@@ -43,7 +43,7 @@
       ],
       "level": null,
       "cv_first": [],
-      "config_version": "2026-12-07.1"
+      "config_version": "2026-12-09.1"
     },
     "market": {
       "status": "ready",
@@ -69,7 +69,9 @@
         "state": "not_stated",
         "position": null,
         "low": null,
+        "median": null,
         "high": null,
+        "compared_vnd_month": null,
         "converted": null,
         "note": "salary_not_stated"
       },
@@ -92,7 +94,7 @@
       "pay": "not_stated",
       "signs": "not_ready",
       "signs_triggered": null,
-      "config_version": "2026-12-07.1"
+      "config_version": "2026-12-09.1"
     }
   },
   "meta": {

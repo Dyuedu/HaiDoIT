@@ -41,6 +41,11 @@ export function MarketComparison({ envelope }: MarketComparisonProps) {
             </tbody>
           </table>
           {view.explain && <p className="m-0 text-caption text-text-secondary">{view.explain}</p>}
+          {view.payNote && (
+            <p data-testid="market-pay-note" data-pay-note className="m-0 text-caption text-text-secondary">
+              {view.payNote}
+            </p>
+          )}
           {view.verdictNote && <p className="m-0 text-body-md text-text-secondary">{view.verdictNote}</p>}
         </>
       ) : (

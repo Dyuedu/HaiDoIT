@@ -31,7 +31,11 @@ def _snapshot(engine: Engine, day: str = S, status: str = "published") -> None:
             conn.execute(text("INSERT INTO haido.stat_sources (snapshot_id, source) VALUES (:d, :s)"), {"d": day, "s": source})
 
 
-def _cell(engine: Engine, role: str, seniority: str, n: int, mix: dict[str, int] | None = None, day: str = S) -> None:
+def _cell(
+    engine: Engine, role: str, seniority: str, n: int, mix: dict[str, int] | None = None, day: str = S, *, marked: bool = True
+) -> None:
+    """Ô `stat_cells`. Ô mọi cấp kèm một hàng phân bố `experience_years` làm dấu "snapshot đã tính phân bố" (#191: không có hàng nào là 404);
+    `marked=False` dựng snapshot tính trước migration 0018."""
     with engine.begin() as conn:
         conn.execute(
             text(
@@ -40,6 +44,8 @@ def _cell(engine: Engine, role: str, seniority: str, n: int, mix: dict[str, int]
             ),
             {"d": day, "r": role, "s": seniority, "n": n, "mix": json.dumps(mix if mix is not None else ({seniority: n} if seniority != "all" else {}))},
         )
+    if marked and seniority == "all":
+        _dist(engine, role, "all", {1.0: 1}, measure="experience_years", day=day)
 
 
 def _rates(engine: Engine, role: str, seniority: str, scanned: int, rates: dict[str, int], day: str = S) -> None:
@@ -55,12 +61,25 @@ def _rates(engine: Engine, role: str, seniority: str, scanned: int, rates: dict[
             )
 
 
+def _dist(engine: Engine, role: str, level: str, hist: dict[float, int], measure: str = "salary", day: str = S) -> None:
+    """(#191) Hàng `stat_posting_distributions` của ô `(role, level)`; ô `stat_cells` phải có trước."""
+    with engine.begin() as conn:
+        for value, n in hist.items():
+            conn.execute(
+                text(
+                    "INSERT INTO haido.stat_posting_distributions (snapshot_id, role, branch, seniority, years, scope, measure, value, n) "
+                    "VALUES (:d, :r, 'all', :s, 'any', 'vn', :m, :v, :n)"
+                ),
+                {"d": day, "r": role, "s": level, "m": measure, "v": value, "n": n},
+            )
+
+
 MIX = {"intern": 8, "junior": 40, "mid": 50, "senior": 31, "unknown": 3}
 
 
-def _seed(engine: Engine, day: str = S) -> None:
+def _seed(engine: Engine, day: str = S, *, marked: bool = True) -> None:
     _snapshot(engine, day)
-    _cell(engine, "backend", "all", sum(MIX.values()), MIX, day)
+    _cell(engine, "backend", "all", sum(MIX.values()), MIX, day, marked=marked)
     for level, n in MIX.items():
         if level != "unknown":
             _cell(engine, "backend", level, n, day=day)
@@ -230,8 +249,8 @@ def test_ad17_gh118_envelope_hop_dong_va_meta_o_cap(pg_engine: Engine) -> None:
     _seed(pg_engine)
     body = _get(pg_engine)
     cells = body["meta"]["cells"]
-    assert cells["vn.backend.senior"]["n"] == 31 and cells["vn.backend.senior"]["n_by_measure"] == {"skill_count": 29}
-    assert cells["vn.backend.senior"]["insufficient_by_measure"] == {"skill_count": True}
+    assert cells["vn.backend.senior"]["n"] == 31 and cells["vn.backend.senior"]["n_by_measure"] == {"skill_count": 29, "salary": 0}
+    assert cells["vn.backend.senior"]["insufficient_by_measure"] == {"skill_count": True, "salary": True}
     assert cells["vn.backend.lead"]["n"] == 0 and body["meta"]["thresholds"]["min_sample"] == 30
 
 
@@ -258,6 +277,8 @@ def test_ad17_gh118_ban_that_va_ban_gia_cung_so_thi_cung_data(pg_engine: Engine)
             _cell(pg_engine, role, level, n)
             if level in stored and stored[level]["n_with"]:
                 _rates(pg_engine, role, level, stored[level]["n_scanned"], stored[level]["n_with"])
+            if level in stored:  # #191: phân bố lương đăng tuyển của cấp, để `pay` của hai bản cũng bằng nhau
+                _dist(pg_engine, role, level, {float(v): n for v, n in stored[level].get("salary_vnd_month", {}).items()})
     for role in roles:
         real = _client(pg_engine).get(PATH, params={"role": role})
         fake = TestClient(create_app({op: FakeMarket() for op in SOURCE_ENV})).get(PATH, params={"role": role})
