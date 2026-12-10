@@ -200,6 +200,8 @@ def main() -> None:
                         help="pass --limit N to each crawler")
     parser.add_argument("--no-headless", action="store_true",
                         help="show browser window for Playwright crawlers")
+    parser.add_argument("--strict", action="store_true",
+                        help="crawl: exit 1 when a source fails (one Airflow task per source, #400)")
     args = parser.parse_args()
 
     sources = [s.strip() for s in args.sources.split(",") if s.strip()] if args.sources else ORDER
@@ -239,6 +241,8 @@ def main() -> None:
         for name, n in counts.items():
             print(f"  {name:15s} {n:>6d} jobs", flush=True)
         print(f"  {'TOTAL':15s} {total:>6d} jobs", flush=True)
+        if args.strict and not all(results.values()):
+            sys.exit(1)
 
     if args.action in ("all", "redact"):
         if not run_script("redact", "redact.py"):

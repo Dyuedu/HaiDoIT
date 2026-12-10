@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Implemented, chờ merge. Tag `archive/bmad` mới có ở local, cần push.
+**Status**: Implemented, chờ merge. Tag `archive/bmad` mới có ở local, cần push. Đợt 2026-12-10 (#400): hành vi và AC của issue này không đổi.
 
 **Input**: GitHub issue [#369](https://github.com/Dyuedu/HaiDoIT/issues/369) — Trim the repo root to the folders the product uses.
 

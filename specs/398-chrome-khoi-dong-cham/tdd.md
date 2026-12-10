@@ -34,3 +34,7 @@
 - `pytest -q tests/test_gh398_chrome_khoi_dong.py` → 10 passed; `scraper: pytest tests` → 124 passed, 9 skipped; `uv run pytest -q` → 3065 passed, 582 skipped (chạy trước khi thêm test đợt 2, không đụng test gốc); ruff sạch.
 - VPS `--cpus 0.35`: lần 1 FAIL 3,2 s, nghỉ 5 s, lần 2 OK; `--cpus 0.45`: lần 1 OK; còn 0 tiến trình Chrome.
 - VPS `pipeline.py crawl --sources itviec,topcv` với `CHROME_PATH=/bin/false`, thư mục data tạm: mỗi nguồn 3 lần thử, `[itviec] FAILED (exit 1)`, `[topcv] FAILED (exit 1)`, `CRAWL SUMMARY` ghi FAILED, `pipeline.py` thoát 0.
+
+## Đợt 2026-12-10 (#400)
+
+Lý do: #400 sửa file chung với issue này (`deploy/daily.sh` thêm chế độ `step` cho DAG `haido_crawl` và đo RAM, `scraper/pipeline.py` thêm `crawl --strict`, `deploy/vps-deploy.sh` ghi `DOCKER_GID` và không tạo lại Airflow giữa lượt đêm, `deploy.yml` chép hai file crontab). Lượt `daily.sh` đầy đủ giữ nguyên thứ tự và lệnh. Hành vi và AC của issue này không đổi, nên không có RED riêng; RED/GREEN ở `specs/400-crawl-tren-airflow/tdd.md`. GREEN: `uv run pytest -q tests/deploy` → 176 passed; `scraper: pytest tests` → 127 passed, 9 skipped.

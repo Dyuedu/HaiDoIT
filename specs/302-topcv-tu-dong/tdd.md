@@ -163,3 +163,7 @@ Lý do: #391 sửa file chung với issue này (`deploy.yml`, `vps-deploy.sh`, `
 ## Đợt 2026-12-10 (#398)
 
 Lý do: #398 sửa `haido_core/crawl/topcv.py`: `start` dùng `clear_profile` và `start_with_retry` (Chrome chậm thì thử lại tối đa 3 lần), crawl có `error` thì thoát 1. AC của issue này không đổi, nên không có RED riêng; RED/GREEN ở `specs/398-chrome-khoi-dong-cham/tdd.md`. GREEN: `scraper: pytest tests` → 124 passed, 9 skipped.
+
+## Đợt 2026-12-10 (#400)
+
+Lý do: #400 sửa file chung với issue này (`deploy/daily.sh` thêm chế độ `step` cho DAG `haido_crawl` và đo RAM, `scraper/pipeline.py` thêm `crawl --strict`, `deploy/vps-deploy.sh` ghi `DOCKER_GID` và không tạo lại Airflow giữa lượt đêm, `deploy.yml` chép hai file crontab). Lượt `daily.sh` đầy đủ giữ nguyên thứ tự và lệnh. Hành vi và AC của issue này không đổi, nên không có RED riêng; RED/GREEN ở `specs/400-crawl-tren-airflow/tdd.md`. GREEN: `uv run pytest -q tests/deploy` → 176 passed; `scraper: pytest tests` → 127 passed, 9 skipped.

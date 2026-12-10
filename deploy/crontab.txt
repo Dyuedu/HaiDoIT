@@ -1,6 +1,6 @@
 # Crontab của user deploy trên VPS. Cài bằng: crontab /opt/haidoit/deploy/crontab.txt
+# Lượt đêm chạy bằng DAG haido_crawl của Airflow lúc 02:00 (#400), không còn daily.sh trong cron.
+# Dự phòng: crontab /opt/haidoit/deploy/crontab.daily-sh.txt (daily.sh + tắt/bật Airflow).
 CRON_TZ=Asia/Ho_Chi_Minh
-0 2 * * * /opt/haidoit/deploy/daily.sh
-# Airflow (#391): tắt trước lượt crawl để daily.sh đủ RAM, bật lại khi daily.sh xong.
-50 1 * * * cd /opt/haidoit/airflow && docker compose stop >> /opt/haidoit/logs/airflow-cron.log 2>&1
-5 2 * * * /opt/haidoit/airflow/start-after-daily.sh >> /opt/haidoit/logs/airflow-cron.log 2>&1
+# Airflow phải đang chạy trước 02:00 (ví dụ sau khi đổi từ cron dự phòng hoặc lỡ tay stop).
+45 1 * * * cd /opt/haidoit/airflow && docker compose up -d >> /opt/haidoit/logs/airflow-cron.log 2>&1

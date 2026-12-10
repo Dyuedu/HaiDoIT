@@ -127,6 +127,7 @@ jobs:
           scp deploy/compose.prod.yml "$USER@$HOST:$VPS_PATH/compose.prod.yml"
           # Lịch đêm đọc hai file này từ VPS_PATH. -p giữ mode 755 của daily.sh cho cron.
           scp -p deploy/compose.scraper.yml deploy/daily.sh "$USER@$HOST:$VPS_PATH/"
+          scp deploy/crontab.txt deploy/crontab.daily-sh.txt "$USER@$HOST:$VPS_PATH/"
           scp deploy/backup.py deploy/backup.env.example "$USER@$HOST:$VPS_PATH/"
 
       - name: Copy Airflow files

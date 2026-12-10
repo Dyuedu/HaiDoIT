@@ -198,3 +198,7 @@ Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ
 ## Đợt 2026-12-10 (#391)
 
 Lý do: deploy thêm image Airflow và bước chép file Airflow. `test_gh262_don_tag_cu.py` thêm `ghcr.io/dyuedu/haidoit-airflow` vào danh sách repo được dọn tag. RED: `test_gh391_airflow.py` (`test_vps_keo_va_don_image_airflow`, ba test `deploy_airflow`) đỏ trước khi sửa `vps-deploy.sh`. GREEN: `uv run pytest -q tests/deploy` → 152 passed. RED/GREEN: `specs/391-airflow-gcp/tdd.md`, đợt 2026-12-10.
+
+## Đợt 2026-12-10 (#400)
+
+Lý do: #400 sửa file chung với issue này (`deploy/daily.sh` thêm chế độ `step` cho DAG `haido_crawl` và đo RAM, `scraper/pipeline.py` thêm `crawl --strict`, `deploy/vps-deploy.sh` ghi `DOCKER_GID` và không tạo lại Airflow giữa lượt đêm, `deploy.yml` chép hai file crontab). Lượt `daily.sh` đầy đủ giữ nguyên thứ tự và lệnh. Hành vi và AC của issue này không đổi, nên không có RED riêng; RED/GREEN ở `specs/400-crawl-tren-airflow/tdd.md`. GREEN: `uv run pytest -q tests/deploy` → 176 passed; `scraper: pytest tests` → 127 passed, 9 skipped.

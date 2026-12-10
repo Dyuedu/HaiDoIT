@@ -106,6 +106,15 @@ resolve_db_url() {
 # image mới. Đang tắt (cron tắt lúc 01:50 để lượt crawl đủ RAM) thì để nguyên:
 # start-after-daily.sh bật lại bằng `docker compose up -d`, tức là bằng tag mới.
 # Chưa có .env (VPS chưa cài Airflow) thì bỏ qua, deploy API và web vẫn chạy.
+set_env_var() {
+  local file="$1" key="$2" value="$3"
+  if grep -q "^$key=" "$file"; then
+    sed -i "s/^$key=.*/$key=$value/" "$file"
+  else
+    printf '%s=%s\n' "$key" "$value" >> "$file"
+  fi
+}
+
 deploy_airflow() {
   local dir="$1" tag="$2"
   local env="$dir/.env"
@@ -113,13 +122,21 @@ deploy_airflow() {
     echo "chưa có $env, bỏ qua Airflow (xem tools/data_platform/airflow)"
     return 0
   fi
-  if grep -q '^AIRFLOW_IMAGE_TAG=' "$env"; then
-    sed -i "s/^AIRFLOW_IMAGE_TAG=.*/AIRFLOW_IMAGE_TAG=$tag/" "$env"
-  else
-    printf 'AIRFLOW_IMAGE_TAG=%s\n' "$tag" >> "$env"
+  set_env_var "$env" AIRFLOW_IMAGE_TAG "$tag"
+  # Scheduler gọi docker của host (#400): nhóm của socket.
+  local sock="${DOCKER_SOCK:-/var/run/docker.sock}"
+  if [ -e "$sock" ]; then
+    set_env_var "$env" DOCKER_GID "$(stat -c %g "$sock")"
   fi
   if [ -n "$(cd "$dir" && docker compose ps -q airflow-scheduler)" ]; then
-    (cd "$dir" && docker compose up -d)
+    # Đang có bước của lượt đêm (giữ daily.lock) thì không tạo lại scheduler giữa task;
+    # image mới dùng từ lần up -d sau (cron 01:45 hoặc deploy kế tiếp).
+    local logs="${LOG_DIR:-/opt/haidoit/logs}"
+    if [ ! -d "$logs" ] || ( exec 9>"$logs/daily.lock" && flock -n 9 ); then
+      (cd "$dir" && docker compose up -d)
+    else
+      echo "Lượt đêm đang chạy, chưa tạo lại Airflow; tag $tag dùng từ lần up -d sau"
+    fi
   else
     echo "Airflow đang tắt, cron sẽ bật lại bằng image $tag"
   fi
