@@ -99,6 +99,7 @@ export function SkillPairsScreen({ role, skill }: { role: string | null; skill: 
           ) : (
             <>
               <p className="m-0 max-w-[68ch] text-body-md text-text-secondary">{view.subText}</p>
+              <p data-number-cell className="m-0 font-mono text-footer text-text-secondary">{view.nText}</p>
               {view.emptyText ? (
                 <p data-testid="pairs-empty" className="m-0 text-body-md text-text-secondary">
                   {view.emptyText}
@@ -108,7 +109,7 @@ export function SkillPairsScreen({ role, skill }: { role: string | null; skill: 
                   {view.rows.map((row) => (
                     <li key={row.key} className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-panel px-4 py-3">
                       <h2 className="m-0 break-words text-body-md font-semibold text-text">{row.title}</h2>
-                      <p className="m-0 break-words font-mono text-caption text-text-secondary">{row.detailText}</p>
+                      <p data-number-cell className="m-0 break-words font-mono text-caption text-text-secondary">{row.detailText}</p>
                     </li>
                   ))}
                 </ol>

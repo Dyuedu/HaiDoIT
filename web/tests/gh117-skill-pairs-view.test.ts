@@ -33,7 +33,8 @@ describe("gh117 AC1 — đủ mẫu: các cặp theo thứ tự API", () => {
     expect(view.rows[0].detailText).toBe("50,0% tin có cả hai (26/52)");
     expect(view.rows[1].detailText).toBe("40,4% tin có cả hai (21/52)");
     expect(view.heading).toBe("Kỹ năng hay đi cùng nhau");
-    expect(view.subText).toBe("Trong 52 tin entry-level (Intern, Fresher, Junior) của Backend");
+    expect(view.subText).toBe("Trong các tin entry-level (Intern, Fresher, Junior) của Backend");
+    expect(view.nText).toBe("Tính trên 52 tin");
   });
 
   it("ad22 gh117: web in nguyên share và count của API, không chia lại, không tự sắp xếp", () => {

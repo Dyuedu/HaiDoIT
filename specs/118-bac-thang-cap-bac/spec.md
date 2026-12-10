@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Implemented, chờ merge (2026-12-09). AC1 đến AC5 làm xong (Python và web), kết quả ở `tdd.md`; AC4 (lương, #191) làm xong cả backend (`levels[].pay`) và màn web theo DEC-10 #136, xem `specs/191-luong-theo-cap/`.
+**Status**: Đợt 2026-12-10 (#132): câu dẫn bỏ số, số tin sang ô số riêng; AC không đổi. Implemented, chờ merge (2026-12-09). AC1 đến AC5 làm xong (Python và web), kết quả ở `tdd.md`; AC4 (lương, #191) làm xong cả backend (`levels[].pay`) và màn web theo DEC-10 #136, xem `specs/191-luong-theo-cap/`.
 
 **Input**: GitHub issue [#118](https://github.com/Dyuedu/HaiDoIT/issues/118) (story US-A9) và các task [#188](https://github.com/Dyuedu/HaiDoIT/issues/188) (hình dạng response và dữ liệu giả), [#189](https://github.com/Dyuedu/HaiDoIT/issues/189) (đếm tin mỗi cấp), [#190](https://github.com/Dyuedu/HaiDoIT/issues/190) (kỹ năng tăng tỷ lệ giữa hai cấp), [#191](https://github.com/Dyuedu/HaiDoIT/issues/191) (lương theo cấp, backend xong 2026-12-09), [#192](https://github.com/Dyuedu/HaiDoIT/issues/192) (màn hình), [#193](https://github.com/Dyuedu/HaiDoIT/issues/193) (kiểm thử).
 

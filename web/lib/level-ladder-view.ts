@@ -65,8 +65,10 @@ export interface LadderStepView {
 
 export interface LevelLadderView {
   heading: string;
-  /** "Số tin theo cấp bậc, toàn quốc, trong 157 tin của vai trò". */
+  /** "Số tin theo cấp bậc của vai trò, toàn quốc". Không có chữ số (DEC-6, #132). */
   subText: string;
+  /** Ô số riêng của câu trên: "Tính trên 157 tin". */
+  nText: string;
   levels: LadderLevelRow[];
   steps: LadderStepView[];
   note: string;
@@ -107,7 +109,8 @@ export function buildLevelLadderView(envelope: LevelLadderEnvelope): LevelLadder
   });
   return {
     heading: `${LADDER_TITLE}: ${roleLabel(data.role)}`,
-    subText: `Số tin theo cấp bậc, toàn quốc, trong ${formatCount(data.n_total)} tin của vai trò`,
+    subText: "Số tin theo cấp bậc của vai trò, toàn quốc",
+    nText: `Tính trên ${formatCount(data.n_total)} tin`,
     levels: data.levels.map((l) => ({
       key: l.level,
       label: levelLabel(l.level),

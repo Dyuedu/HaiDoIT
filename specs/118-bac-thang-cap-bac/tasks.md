@@ -34,3 +34,6 @@ Task test đứng trước task code.
 - [x] T011 Fixture web sinh từ API giả và so trong `tests/api/test_ad17_web_fixtures.py`
 - [x] T012 Chạy bộ test có Postgres, `ruff`, `tools/gates/check_gates.py`
 - [x] T013 Ghi đợt "2026-12-08 (#118)" cho các issue cũ đã đụng các file chung (plan, spec, tdd)
+
+- [x] T-DEC6 Test: câu trên màn không có chữ số ngoài ô số (#132), chạy RED thật
+- [x] T-DEC6 Code: câu dẫn bỏ số, thêm `nText` "Tính trên <n> tin"

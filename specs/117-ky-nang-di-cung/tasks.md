@@ -30,3 +30,6 @@ Task test đứng trước task code.
 - [x] T012 Code: `haido_api/stat_market.py`, `haido_api/skill_pairs.py`, `web/lib/skill-pairs-view.ts`, `web/app/components/skill-profile/skill-list.tsx`
 - [x] T013 Sửa test cũ `fr22-mo-lo-trinh-tu-ky-nang` (#153) và `fr18-fr19-us-a2-ac` (#154) cho liên kết lộ trình; ghi vào spec các issue đã đụng
 - [x] T014 Đổi tên test mang mã AD; chạy lại bản test cũ của head Alembic trên cây mới (RED thật, ghi ở `tdd.md`)
+
+- [x] T-DEC6 Test: câu trên màn không có chữ số ngoài ô số (#132), chạy RED thật
+- [x] T-DEC6 Code: câu dẫn bỏ số, thêm `nText` "Tính trên <n> tin"

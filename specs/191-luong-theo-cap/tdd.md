@@ -132,3 +132,7 @@ Hành vi: (1) `posting_salary_value` (Decimal) thay `posting_salary_band`, dùng
 - Sửa code như `plan.md` (đợt 2026-12-10); sinh lại fixture web (AD-17, `posting-check-*.json`) và `docs/api/openapi.json`; cập nhật `docs/api/envelope-meta.md`; test cũ đổi theo hợp đồng (`posting_examples.py`, `test_fr30_fr31_posting_ready_shapes.py`, `test_gh387_gh389_posting_summary.py`, `test_ad17_ordinal_allowlist.py`, `test_gh125_market_signs.py`, `test_fr31_gh126_posting_warnings.py`, `test_gh191_market_salary_end_to_end.py`, `fr30-fr31-posting-ready.test.ts`, `gh125-market-comparison.test.tsx`). Ca "cận dưới 0" viết lại để phân biệt hai cách đọc (0 - 8,5 triệu là `below`, 0 - 23 triệu là `above`); thêm trung điểm 5 - 9 triệu là `below`, biên P25 và P75, 29 và 30 tin ghi lương, lương 0 là `not_numeric`, nhãn D3.
 - `tests/api/test_gh191_soi_tin_pay.py`: **36 passed**. Web `npx vitest run`: **859 passed (67 file)**; `npx tsc --noEmit`, `npm run lint`, `npm run build` sạch; `ruff check haido_api haido_core tests` sạch.
 - `tests/api`: **1821 passed**. `tests/steps tests/db tests/tools tests/domain` (có Postgres): **1293 passed**. Phần còn lại (`tests` trừ bốn thư mục trên và `tests/api`, có Postgres): **529 passed, 0 skipped**. `tests/api/test_ad17_web_fixtures.py` xanh (fixture khớp API giả).
+
+## Đợt 2026-12-10 (#132)
+
+File chung `web/lib/level-ladder-view.ts` và `web/app/components/level-ladder/level-ladder-screen.tsx` đổi câu dẫn (số tin sang ô số riêng, DEC-6); hành vi của issue này không đổi, test của issue này vẫn xanh (web 861 passed).

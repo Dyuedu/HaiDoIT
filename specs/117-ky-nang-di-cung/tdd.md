@@ -147,3 +147,19 @@ Lý do sửa: Đợt 2026-12-09 (#191): sửa file chung với issue này (`docs
 ## Đợt 2026-12-10 (#191)
 
 Lý do: sửa file chung để lương ở Soi tin theo DEC-10 (thêm `median`, một giá trị so sánh cho tin dán, D3 theo giá trị ấy, ghi chú lương; vòng sửa review cùng ngày thêm `posting_warnings.py` và `posting-signals.ts`). Không đổi hành vi nào của issue này, nên không có RED riêng. GREEN: các bộ test của issue này chạy trong ba phần pytest và vitest của #191, xanh (số ở `specs/191-luong-theo-cap/tdd.md`, đợt 2026-12-10).
+
+## Đợt 2026-12-10 (#132, DEC-6): câu dẫn không có chữ số
+
+Lý do: DEC-6 (#132) đòi màn của #110, #114, #117, #118 có test bảo đảm câu không chứa chữ số ngoài ô số; #117 và #118 chưa có test này.
+
+Lệnh: `cd web && npx vitest run tests/gh117-skill-pairs-screen.test.tsx tests/gh118-level-ladder-screen.test.tsx -t dec6`
+
+Hành vi: mọi `h1`, `h2`, `h3`, `p` ngoài ô số (bảng, `data-number-cell`, khung "Nguồn và lưu ý", dòng "Chưa đủ dữ liệu (X/30)"), kể cả câu trong danh sách (vd. "Không có kỹ năng nào tăng tỷ lệ ở bước này."), không có chữ số, ở ca đủ mẫu và ca chưa đủ mẫu. Hàm kiểm chung: `web/tests/helpers/dec6.ts` (`sentencesWithDigits`).
+
+RED (chạy thật): 2 failed. Câu dẫn nhúng số tin: "Trong 52 tin entry-level (Intern, Fresher, Junior) của Backend" (#117) và "Số tin theo cấp bậc, toàn quốc, trong 157 tin của vai trò" (#118).
+
+Sửa: câu dẫn bỏ số ("Trong các tin entry-level (Intern, Fresher, Junior) của Backend", "Số tin theo cấp bậc của vai trò, toàn quốc"); số tin sang ô số riêng `nText` "Tính trên <n> tin" (`data-number-cell`, cùng kiểu với `nText` của lộ trình học #121; dòng số của từng cặp ở #117 cũng gắn `data-number-cell`). Số vẫn là `data.n` / `data.n_total` của API (AD-22). Sửa test cũ in câu dẫn cũ: `gh117-skill-pairs-screen`, `gh117-skill-pairs-view`, `gh118-level-ladder-screen`, `gh118-level-ladder-view`.
+
+Review (1 Sonnet): thu hẹp miễn trừ của helper (bỏ `ol`/`ul`, khung nguồn nhận theo tiêu đề "Nguồn và lưu ý"), thêm kiểm câu ở ca bước rỗng của #118, chữ ô số đổi sang `text-text-secondary` cho đủ tương phản.
+
+GREEN: hai test dec6 qua; toàn bộ web `npx vitest run` 67 file, 861 passed; `tsc --noEmit`, `lint`, `build` sạch.
