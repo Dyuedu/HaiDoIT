@@ -29,3 +29,10 @@
 - Sau DAG, compose, Dockerfile, crontab, workflow, `vps-deploy.sh`: `uv run pytest -q tests/deploy` → 2 failed: `test_gh391_airflow.py::test_crontab_dung_truoc_crawl_va_bat_lai_sau` (lịch tắt/bật chuyển sang file dự phòng — cập nhật test của #391) và `test_deploy_airflow_dang_chay_thi_up_lai` (lỗi thật của bản đầu: thiếu thư mục log thì coi như khoá bận; sửa thành thiếu thư mục thì không bận).
 - Sau sửa: `uv run pytest -q tests/deploy` → 176 passed; `scraper: pytest tests` → 127 passed, 9 skipped; `uv run ruff check .` → sạch.
 - Parse DAG bằng Airflow 3.4.0 trên VPS: `import_errors {}`, 15 task, `crawl_*` `retries=1`, `priority_weight` 8→1, `redact_ingest`/`beat_two`/`backup`/`done` `none_skipped`.
+
+## Đợt 2026-12-10 (sau merge PR #401, chạy thật trên VPS)
+
+- Deploy: image Airflow `sha-32b14c5`, `.env` có `DOCKER_GID=988`; trong scheduler `id` có nhóm 988, `docker` 29.9.3 client/server, Compose v5.8.1, `/opt/haidoit/logs` ghi được.
+- Dry run `airflow dags test haido_crawl -c '{"snapshot": "2099-01-01", "dry_run": true}'` → DagRun `success` sau 73 s, 15 task xanh; mỗi bước tạo container `deploy-scraper-run-*`, `deploy-scraper-browser-run-*`, `deploy-warehouse-run-*` thật; log ngày có `RAM: MemAvailable thap nhat` 1.843–1.915 MB, `chua co backup.env, bo qua backup`, dòng cuối `xong`. Đã xoá log thử.
+- Chuyển: `crontab /opt/haidoit/deploy/crontab.txt`, `airflow dags unpause haido_crawl`. Airflow lập ngay lượt `scheduled__2026-12-09T19:00:00+00:00` (snapshot 10/12, `catchup=False` vẫn chạy lượt gần nhất); guard in `snapshot 2026-12-10 da xong, bo qua luot Airflow` và bỏ qua cả lượt — đúng kịch bản AC4.2. Lượt kế: `2026-12-10T19:00:00+00:00` (02:00 ngày 11/12 giờ VN).
+- Ghi chú: giờ trong các dòng `===` do bước Airflow ghi là UTC (container không đặt TZ); snapshot do DAG tính theo giờ VN nên không ảnh hưởng dữ liệu.
