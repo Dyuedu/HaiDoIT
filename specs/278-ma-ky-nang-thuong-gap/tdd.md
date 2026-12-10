@@ -177,3 +177,7 @@ Lý do: DEC-14 (#371) được người dùng sửa ngày 2026-12-07: mỗi kỹ
 ## Đợt 2026-12-08 (#139 AC2)
 
 Lý do: cổng FR-22 mở rộng sang tín hiệu và câu nhận định, `deferred.json` bỏ mục `FR-22`. Không đổi hành vi hay AC của issue này, nên không có RED mới. RED/GREEN: `specs/139-cong-tat-dinh-lo-trinh/tdd.md`, đợt 2026-12-08; `check_gates.py` → 10 pass, 0 skip, 0 fail.
+
+Đợt 2026-12-10 (#340, #348): từ vựng đổi phiên bản (`seed-2026-12-10`, 273 mã; `skills_excluded.json` 420 dòng; fixture `skills.json` và `posting-read-*.json` sinh lại); hành vi của issue này không đổi. Xem `specs/340-lanh-dao-khong-phai-ban-lanh-dao/` và `specs/348-ma-ky-nang-sau-278/`.
+
+Trong đợt này `tests/domain/test_gh278_vocab.py` đổi kỳ vọng vì từ vựng và danh sách loại trừ lớn lên: số mã 265 thành 273, số dòng loại trừ 158 thành 420 (158 dòng đầu vẫn kiểm theo `gaps-2026-11-20.json`), `snapshot` của danh sách loại trừ `2026-12-10`. Không AC nào của #278 đổi nghĩa.

@@ -1,7 +1,7 @@
 {
-  "version": "excluded-2026-11-23",
-  "snapshot": "2026-11-20",
-  "note": "Thẻ có từ 20 tin trở lên ở snapshot 2026-11-20 mà cố ý không gán mã kỹ năng (#278). Mỗi dòng có lý do và số tin làm bằng chứng.",
+  "version": "excluded-2026-12-10",
+  "snapshot": "2026-12-10",
+  "note": "Thẻ có từ 20 tin trở lên ở snapshot 2026-11-20 mà cố ý không gán mã kỹ năng (#278). Mỗi dòng có lý do và số tin làm bằng chứng. Đợt 2026-12-10 (#348): thêm 262 thẻ ở snapshot 2026-12-10; mỗi dòng giữ số tin bằng chứng của snapshot lúc loại trừ.",
   "entries": [
     {
       "key": "cong nghe thong tin",
@@ -949,6 +949,1578 @@
       "key": "xa thach that - ha noi",
       "spelling": "Xã Thạch Thất - Hà Nội",
       "reason": "địa điểm, không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "bridge engineer",
+      "spelling": "Bridge Engineer",
+      "reason": "chức danh, không phải kỹ năng",
+      "postings": 41
+    },
+    {
+      "key": "phuong bo de - ha noi",
+      "spelling": "Phường Bồ Đề - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 39
+    },
+    {
+      "key": "phuong hong ha - ha noi",
+      "spelling": "Phường Hồng Hà - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 35
+    },
+    {
+      "key": "xa thanh tri - ha noi",
+      "spelling": "Xã Thanh Trì - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 35
+    },
+    {
+      "key": "phuong van mieu - quoc tu giam - ha noi",
+      "spelling": "Phường Văn Miếu - Quốc Tử Giám - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 34
+    },
+    {
+      "key": "dien/tu dong hoa",
+      "spelling": "Điện/Tự động hoá",
+      "reason": "thẻ ngành nghề của site, không phải kỹ năng",
+      "postings": 33
+    },
+    {
+      "key": "phuong phu thuong - ha noi",
+      "spelling": "Phường Phú Thượng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 33
+    },
+    {
+      "key": "phuong phuc loi - ha noi",
+      "spelling": "Phường Phúc Lợi - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 33
+    },
+    {
+      "key": "phuong thanh liet - ha noi",
+      "spelling": "Phường Thanh Liệt - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 33
+    },
+    {
+      "key": "phuong viet hung - ha noi",
+      "spelling": "Phường Việt Hưng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 33
+    },
+    {
+      "key": "phuong yen so - ha noi",
+      "spelling": "Phường Yên Sở - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 33
+    },
+    {
+      "key": "xa an khanh - ha noi",
+      "spelling": "Xã An Khánh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 33
+    },
+    {
+      "key": "xa duong hoa - ha noi",
+      "spelling": "Xã Dương Hòa - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 33
+    },
+    {
+      "key": "xa thien loc - ha noi",
+      "spelling": "Xã Thiên Lộc - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 33
+    },
+    {
+      "key": "phuong tay tuu - ha noi",
+      "spelling": "Phường Tây Tựu - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 32
+    },
+    {
+      "key": "xa dan phuong - ha noi",
+      "spelling": "Xã Đan Phượng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 32
+    },
+    {
+      "key": "xa phuc thinh - ha noi",
+      "spelling": "Xã Phúc Thịnh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 32
+    },
+    {
+      "key": "xa quang minh - ha noi",
+      "spelling": "Xã Quang Minh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 32
+    },
+    {
+      "key": "xa quoc oai - ha noi",
+      "spelling": "Xã Quốc Oai - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 32
+    },
+    {
+      "key": "xa thuan an - ha noi",
+      "spelling": "Xã Thuận An - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 32
+    },
+    {
+      "key": "phuong chuong my - ha noi",
+      "spelling": "Phường Chương Mỹ - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "phuong kien hung - ha noi",
+      "spelling": "Phường Kiến Hưng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "phuong linh nam - ha noi",
+      "spelling": "Phường Lĩnh Nam - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "phuong phu luong - ha noi",
+      "spelling": "Phường Phú Lương - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "phuong son tay - ha noi",
+      "spelling": "Phường Sơn Tây - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "phuong thuong cat - ha noi",
+      "spelling": "Phường Thượng Cát - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "phuong tung thien - ha noi",
+      "spelling": "Phường Tùng Thiện - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "phuong vinh hung - ha noi",
+      "spelling": "Phường Vĩnh Hưng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "phuong yen nghia - ha noi",
+      "spelling": "Phường Yên Nghĩa - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa ba vi - ha noi",
+      "spelling": "Xã Ba Vì - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa bat bat - ha noi",
+      "spelling": "Xã Bất Bạt - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa bat trang - ha noi",
+      "spelling": "Xã Bát Tràng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa binh minh - ha noi",
+      "spelling": "Xã Bình Minh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa chuong duong - ha noi",
+      "spelling": "Xã Chương Dương - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa chuyen my - ha noi",
+      "spelling": "Xã Chuyên Mỹ - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa co do - ha noi",
+      "spelling": "Xã Cổ Đô - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa da phuc - ha noi",
+      "spelling": "Xã Đa Phúc - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa dai thanh - ha noi",
+      "spelling": "Xã Đại Thanh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa dai xuyen - ha noi",
+      "spelling": "Xã Đại Xuyên - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa dan hoa - ha noi",
+      "spelling": "Xã Dân Hòa - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa doai phuong - ha noi",
+      "spelling": "Xã Đoài Phương - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa dong anh - ha noi",
+      "spelling": "Xã Đông Anh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa ha bang - ha noi",
+      "spelling": "Xã Hạ Bằng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa hat mon - ha noi",
+      "spelling": "Xã Hát Môn - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa hoa phu - ha noi",
+      "spelling": "Xã Hòa Phú - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa hoa xa - ha noi",
+      "spelling": "Xã Hòa Xá - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa hong son - ha noi",
+      "spelling": "Xã Hồng Sơn - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa hong van - ha noi",
+      "spelling": "Xã Hồng Vân - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa hung dao - ha noi",
+      "spelling": "Xã Hưng Đạo - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa huong son - ha noi",
+      "spelling": "Xã Hương Sơn - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa kieu phu - ha noi",
+      "spelling": "Xã Kiều Phú - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa kim anh - ha noi",
+      "spelling": "Xã Kim Anh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa lien minh - ha noi",
+      "spelling": "Xã Liên Minh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa me linh - ha noi",
+      "spelling": "Xã Mê Linh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa minh chau - ha noi",
+      "spelling": "Xã Minh Châu - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa my duc - ha noi",
+      "spelling": "Xã Mỹ Đức - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa nam phu - ha noi",
+      "spelling": "Xã Nam Phù - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa ngoc hoi - ha noi",
+      "spelling": "Xã Ngọc Hồi - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa noi bai - ha noi",
+      "spelling": "Xã Nội Bài - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa o dien - ha noi",
+      "spelling": "Xã Ô Diên - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa phu cat - ha noi",
+      "spelling": "Xã Phú Cát - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa phu dong - ha noi",
+      "spelling": "Xã Phù Đổng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa phu nghia - ha noi",
+      "spelling": "Xã Phú Nghĩa - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa phu xuyen - ha noi",
+      "spelling": "Xã Phú Xuyên - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa phuc loc - ha noi",
+      "spelling": "Xã Phúc Lộc - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa phuc son - ha noi",
+      "spelling": "Xã Phúc Sơn - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa phuc tho - ha noi",
+      "spelling": "Xã Phúc Thọ - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa phuong duc - ha noi",
+      "spelling": "Xã Phượng Dực - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa quang bi - ha noi",
+      "spelling": "Xã Quảng Bị - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa quang oai - ha noi",
+      "spelling": "Xã Quảng Oai - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa soc son - ha noi",
+      "spelling": "Xã Sóc Sơn - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa suoi hai - ha noi",
+      "spelling": "Xã Suối Hai - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa tam hung - ha noi",
+      "spelling": "Xã Tam Hưng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa tay phuong - ha noi",
+      "spelling": "Xã Tây Phương - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa thanh oai - ha noi",
+      "spelling": "Xã Thanh Oai - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa thu lam - ha noi",
+      "spelling": "Xã Thư Lâm - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa thuong phuc - ha noi",
+      "spelling": "Xã Thượng Phúc - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa thuong tin - ha noi",
+      "spelling": "Xã Thường Tín - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa tien thang - ha noi",
+      "spelling": "Xã Tiến Thắng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa tran phu - ha noi",
+      "spelling": "Xã Trần Phú - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa trung gia - ha noi",
+      "spelling": "Xã Trung Giã - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa ung hoa - ha noi",
+      "spelling": "Xã Ứng Hòa - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa ung thien - ha noi",
+      "spelling": "Xã Ứng Thiên - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa van dinh - ha noi",
+      "spelling": "Xã Vân Đình - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa vat lai - ha noi",
+      "spelling": "Xã Vật Lại - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa vinh thanh - ha noi",
+      "spelling": "Xã Vĩnh Thanh - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa xuan mai - ha noi",
+      "spelling": "Xã Xuân Mai - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa yen bai - ha noi",
+      "spelling": "Xã Yên Bài - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa yen lang - ha noi",
+      "spelling": "Xã Yên Lãng - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "xa yen xuan - ha noi",
+      "spelling": "Xã Yên Xuân - Hà Nội",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 31
+    },
+    {
+      "key": "solution architect",
+      "spelling": "Solution Architect",
+      "reason": "chức danh, không phải kỹ năng",
+      "postings": 29
+    },
+    {
+      "key": "phuong cau kieu - ho chi minh",
+      "spelling": "Phường Cầu Kiệu - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 28
+    },
+    {
+      "key": "phuong phuoc long - ho chi minh",
+      "spelling": "Phường Phước Long - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 27
+    },
+    {
+      "key": "xa nha be - ho chi minh",
+      "spelling": "Xã Nhà Bè - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 27
+    },
+    {
+      "key": "phuong cat lai - ho chi minh",
+      "spelling": "Phường Cát Lái - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 26
+    },
+    {
+      "key": "phuong linh xuan - ho chi minh",
+      "spelling": "Phường Linh Xuân - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 26
+    },
+    {
+      "key": "phuong long binh - ho chi minh",
+      "spelling": "Phường Long Bình - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 26
+    },
+    {
+      "key": "phuong tay thanh - ho chi minh",
+      "spelling": "Phường Tây Thạnh - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 26
+    },
+    {
+      "key": "viec lam product manager tai ha noi",
+      "spelling": "Việc làm Product Manager tại Hà Nội",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 26
+    },
+    {
+      "key": "xa cu chi - ho chi minh",
+      "spelling": "Xã Củ Chi - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 26
+    },
+    {
+      "key": "games",
+      "spelling": "Games",
+      "reason": "thẻ lĩnh vực, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "mobile apps",
+      "spelling": "Mobile Apps",
+      "reason": "thẻ lĩnh vực, mơ hồ giữa Android và iOS",
+      "postings": 25
+    },
+    {
+      "key": "phuong an nhon - ho chi minh",
+      "spelling": "Phường An Nhơn - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "phuong an phu - ho chi minh",
+      "spelling": "Phường An Phú - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "phuong di an - ho chi minh",
+      "spelling": "Phường Dĩ An - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "phuong long truong - ho chi minh",
+      "spelling": "Phường Long Trường - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "phuong phu tho - ho chi minh",
+      "spelling": "Phường Phú Thọ - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "phuong phu tho hoa - ho chi minh",
+      "spelling": "Phường Phú Thọ Hòa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "phuong tan thoi hiep - ho chi minh",
+      "spelling": "Phường Tân Thới Hiệp - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "phuong vuon lai - ho chi minh",
+      "spelling": "Phường Vườn Lài - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "technical support",
+      "spelling": "Technical Support",
+      "reason": "chức danh, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "xa chau duc - ho chi minh",
+      "spelling": "Xã Châu Đức - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "xa hiep phuoc - ho chi minh",
+      "spelling": "Xã Hiệp Phước - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "xa hoc mon - ho chi minh",
+      "spelling": "Xã Hóc Môn - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 25
+    },
+    {
+      "key": "camera",
+      "spelling": "camera",
+      "reason": "thiết bị, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "chuyen doi so",
+      "spelling": "chuyển đổi số",
+      "reason": "thẻ lĩnh vực, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong an hoi tay - ho chi minh",
+      "spelling": "Phường An Hội Tây - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong an lac - ho chi minh",
+      "spelling": "Phường An Lạc - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong binh hoa - ho chi minh",
+      "spelling": "Phường Bình Hòa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong binh loi trung - ho chi minh",
+      "spelling": "Phường Bình Lợi Trung - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong binh tay - ho chi minh",
+      "spelling": "Phường Bình Tây - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong cho quan - ho chi minh",
+      "spelling": "Phường Chợ Quán - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong dien hong - ho chi minh",
+      "spelling": "Phường Diên Hồng - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong dong hoa - ho chi minh",
+      "spelling": "Phường Đông Hòa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong dong hung thuan - ho chi minh",
+      "spelling": "Phường Đông Hưng Thuận - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong tan tao - ho chi minh",
+      "spelling": "Phường Tân Tạo - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong tan uyen - ho chi minh",
+      "spelling": "Phường Tân Uyên - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong thoi an - ho chi minh",
+      "spelling": "Phường Thới An - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong thoi hoa - ho chi minh",
+      "spelling": "Phường Thới Hòa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "phuong vinh hoi - ho chi minh",
+      "spelling": "Phường Vĩnh Hội - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "viec lam quan ly du an tai ha noi",
+      "spelling": "Việc làm Quản Lý Dự Án tại Hà Nội",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "xa binh hung - ho chi minh",
+      "spelling": "Xã Bình Hưng - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "xa xuan thoi son - ho chi minh",
+      "spelling": "Xã Xuân Thới Sơn - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 24
+    },
+    {
+      "key": "doc hieu tai lieu ky thuat",
+      "spelling": "đọc hiểu tài liệu kỹ thuật",
+      "reason": "kỹ năng chung, không chỉ ra ngôn ngữ",
+      "postings": 23
+    },
+    {
+      "key": "phuong an dong - ho chi minh",
+      "spelling": "Phường An Đông - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong an phu dong - ho chi minh",
+      "spelling": "Phường An Phú Đông - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong ben cat - ho chi minh",
+      "spelling": "Phường Bến Cát - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong binh co - ho chi minh",
+      "spelling": "Phường Bình Cơ - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong binh dong - ho chi minh",
+      "spelling": "Phường Bình Đông - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong binh hung hoa - ho chi minh",
+      "spelling": "Phường Bình Hưng Hòa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong binh tien - ho chi minh",
+      "spelling": "Phường Bình Tiên - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong chanh hung - ho chi minh",
+      "spelling": "Phường Chánh Hưng - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong phu lam - ho chi minh",
+      "spelling": "Phường Phú Lâm - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong rach dua - ho chi minh",
+      "spelling": "Phường Rạch Dừa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong tan hoa - ho chi minh",
+      "spelling": "Phường Tân Hòa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong tay nam - ho chi minh",
+      "spelling": "Phường Tây Nam - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "phuong thuan giao - ho chi minh",
+      "spelling": "Phường Thuận Giao - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "quang cao/sang tao",
+      "spelling": "Quảng cáo/Sáng tạo",
+      "reason": "thẻ ngành nghề của site, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "viec lam thuc tap sinh tai ha noi",
+      "spelling": "Việc làm Thực Tập Sinh tại Hà Nội",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "xa bau bang - ho chi minh",
+      "spelling": "Xã Bàu Bàng - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "xa phu hoa dong - ho chi minh",
+      "spelling": "Xã Phú Hòa Đông - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "xa tan nhut - ho chi minh",
+      "spelling": "Xã Tân Nhựt - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "xa vinh loc - ho chi minh",
+      "spelling": "Xã Vĩnh Lộc - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 23
+    },
+    {
+      "key": "apache",
+      "spelling": "Apache",
+      "reason": "tên tổ chức, mơ hồ (Apache HTTP, Kafka, Spark…)",
+      "postings": 22
+    },
+    {
+      "key": "dac khu con dao - ho chi minh",
+      "spelling": "Đặc khu Côn Đảo - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "frontend",
+      "spelling": "Frontend",
+      "reason": "tên vai trò, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "frontend developer",
+      "spelling": "Frontend Developer",
+      "reason": "chức danh, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "luu tru",
+      "spelling": "lưu trữ",
+      "reason": "từ chung, không chỉ ra kỹ năng cụ thể",
+      "postings": 22
+    },
+    {
+      "key": "migration",
+      "spelling": "migration",
+      "reason": "từ chung, không chỉ ra kỹ năng cụ thể",
+      "postings": 22
+    },
+    {
+      "key": "phuong an hoi dong - ho chi minh",
+      "spelling": "Phường An Hội Đông - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong ba ria - ho chi minh",
+      "spelling": "Phường Bà Rịa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong binh duong - ho chi minh",
+      "spelling": "Phường Bình Dương - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong binh phu - ho chi minh",
+      "spelling": "Phường Bình Phú - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong binh quoi - ho chi minh",
+      "spelling": "Phường Bình Quới - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong binh tan - ho chi minh",
+      "spelling": "Phường Bình Tân - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong binh thoi - ho chi minh",
+      "spelling": "Phường Bình Thới - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong binh tri dong - ho chi minh",
+      "spelling": "Phường Bình Trị Đông - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong chanh hiep - ho chi minh",
+      "spelling": "Phường Chánh Hiệp - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong chanh phu hoa - ho chi minh",
+      "spelling": "Phường Chánh Phú Hòa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong cho lon - ho chi minh",
+      "spelling": "Phường Chợ Lớn - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong hoa binh - ho chi minh",
+      "spelling": "Phường Hòa Bình - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong hoa loi - ho chi minh",
+      "spelling": "Phường Hòa Lợi - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong lai thieu - ho chi minh",
+      "spelling": "Phường Lái Thiêu - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong long huong - ho chi minh",
+      "spelling": "Phường Long Hương - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong long nguyen - ho chi minh",
+      "spelling": "Phường Long Nguyên - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong long phuoc - ho chi minh",
+      "spelling": "Phường Long Phước - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong minh phung - ho chi minh",
+      "spelling": "Phường Minh Phụng - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong phu an - ho chi minh",
+      "spelling": "Phường Phú An - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong phu dinh - ho chi minh",
+      "spelling": "Phường Phú Định - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong phu loi - ho chi minh",
+      "spelling": "Phường Phú Lợi - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong phu my - ho chi minh",
+      "spelling": "Phường Phú Mỹ - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong phu thanh - ho chi minh",
+      "spelling": "Phường Phú Thạnh - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong phu thuan - ho chi minh",
+      "spelling": "Phường Phú Thuận - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong phuoc thang - ho chi minh",
+      "spelling": "Phường Phước Thắng - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tam binh - ho chi minh",
+      "spelling": "Phường Tam Bình - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tam long - ho chi minh",
+      "spelling": "Phường Tam Long - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tam thang - ho chi minh",
+      "spelling": "Phường Tam Thắng - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tan dong hiep - ho chi minh",
+      "spelling": "Phường Tân Đông Hiệp - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tan hai - ho chi minh",
+      "spelling": "Phường Tân Hải - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tan hiep - ho chi minh",
+      "spelling": "Phường Tân Hiệp - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tan khanh - ho chi minh",
+      "spelling": "Phường Tân Khánh - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tan phuoc - ho chi minh",
+      "spelling": "Phường Tân Phước - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tan son - ho chi minh",
+      "spelling": "Phường Tân Sơn - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong tan thanh - ho chi minh",
+      "spelling": "Phường Tân Thành - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong thong tay hoi - ho chi minh",
+      "spelling": "Phường Thông Tây Hội - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong thu dau mot - ho chi minh",
+      "spelling": "Phường Thủ Dầu Một - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong thuan an - ho chi minh",
+      "spelling": "Phường Thuận An - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong vinh tan - ho chi minh",
+      "spelling": "Phường Vĩnh Tân - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "phuong vung tau - ho chi minh",
+      "spelling": "Phường Vũng Tàu - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "viec lam business analyst tai phuong cau giay - ha noi",
+      "spelling": "Việc làm Business Analyst tại Phường Cầu Giấy - Hà Nội",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa an long - ho chi minh",
+      "spelling": "Xã An Long - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa an nhon tay - ho chi minh",
+      "spelling": "Xã An Nhơn Tây - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa an thoi dong - ho chi minh",
+      "spelling": "Xã An Thới Đông - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa ba diem - ho chi minh",
+      "spelling": "Xã Bà Điểm - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa bac tan uyen - ho chi minh",
+      "spelling": "Xã Bắc Tân Uyên - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa bau lam - ho chi minh",
+      "spelling": "Xã Bàu Lâm - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa binh chanh - ho chi minh",
+      "spelling": "Xã Bình Chánh - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa binh chau - ho chi minh",
+      "spelling": "Xã Bình Châu - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa binh gia - ho chi minh",
+      "spelling": "Xã Bình Giã - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa binh khanh - ho chi minh",
+      "spelling": "Xã Bình Khánh - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa binh loi - ho chi minh",
+      "spelling": "Xã Bình Lợi - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa binh my - ho chi minh",
+      "spelling": "Xã Bình Mỹ - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa can gio - ho chi minh",
+      "spelling": "Xã Cần Giờ - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa chau pha - ho chi minh",
+      "spelling": "Xã Châu Pha - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa dat do - ho chi minh",
+      "spelling": "Xã Đất Đỏ - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa dau tieng - ho chi minh",
+      "spelling": "Xã Dầu Tiếng - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa dong thanh - ho chi minh",
+      "spelling": "Xã Đông Thạnh - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa ho tram - ho chi minh",
+      "spelling": "Xã Hồ Tràm - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa hoa hiep - ho chi minh",
+      "spelling": "Xã Hòa Hiệp - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa hoa hoi - ho chi minh",
+      "spelling": "Xã Hòa Hội - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa hung long - ho chi minh",
+      "spelling": "Xã Hưng Long - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa kim long - ho chi minh",
+      "spelling": "Xã Kim Long - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa long dien - ho chi minh",
+      "spelling": "Xã Long Điền - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa long hai - ho chi minh",
+      "spelling": "Xã Long Hải - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa long hoa - ho chi minh",
+      "spelling": "Xã Long Hòa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa long son - ho chi minh",
+      "spelling": "Xã Long Sơn - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa minh thanh - ho chi minh",
+      "spelling": "Xã Minh Thạnh - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa ngai giao - ho chi minh",
+      "spelling": "Xã Ngãi Giao - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa nghia thanh - ho chi minh",
+      "spelling": "Xã Nghĩa Thành - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa nhuan duc - ho chi minh",
+      "spelling": "Xã Nhuận Đức - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa phu giao - ho chi minh",
+      "spelling": "Xã Phú Giáo - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa phuoc hai - ho chi minh",
+      "spelling": "Xã Phước Hải - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa phuoc hoa - ho chi minh",
+      "spelling": "Xã Phước Hòa - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa phuoc thanh - ho chi minh",
+      "spelling": "Xã Phước Thành - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa tan an hoi - ho chi minh",
+      "spelling": "Xã Tân An Hội - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa tan vinh loc - ho chi minh",
+      "spelling": "Xã Tân Vĩnh Lộc - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa thai my - ho chi minh",
+      "spelling": "Xã Thái Mỹ - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa thanh an - ho chi minh",
+      "spelling": "Xã Thanh An - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa thuong tan - ho chi minh",
+      "spelling": "Xã Thường Tân - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa tru van tho - ho chi minh",
+      "spelling": "Xã Trừ Văn Thố - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa xuan son - ho chi minh",
+      "spelling": "Xã Xuân Sơn - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "xa xuyen moc - ho chi minh",
+      "spelling": "Xã Xuyên Mộc - Hồ Chí Minh",
+      "reason": "địa điểm, không phải kỹ năng",
+      "postings": 22
+    },
+    {
+      "key": "hrm",
+      "spelling": "HRM",
+      "reason": "lĩnh vực nghiệp vụ (phần mềm nhân sự), không phải kỹ năng",
+      "postings": 21
+    },
+    {
+      "key": "tu van giai phap",
+      "spelling": "tư vấn giải pháp",
+      "reason": "công việc presales chung, không phải kỹ năng cụ thể",
+      "postings": 21
+    },
+    {
+      "key": "viec lam data analyst tai ha noi",
+      "spelling": "Việc làm Data Analyst tại Hà Nội",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 21
+    },
+    {
+      "key": "viec lam developer tai ha noi",
+      "spelling": "Việc làm Developer tại Hà Nội",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 21
+    },
+    {
+      "key": "viec lam ky su tai ha noi",
+      "spelling": "Việc làm Kỹ Sư tại Hà Nội",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 21
+    },
+    {
+      "key": "vien thong",
+      "spelling": "Viễn thông",
+      "reason": "thẻ ngành nghề, không phải kỹ năng",
+      "postings": 21
+    },
+    {
+      "key": "web",
+      "spelling": "Web",
+      "reason": "từ chung, không chỉ ra kỹ năng cụ thể",
+      "postings": 21
+    },
+    {
+      "key": "automation tester",
+      "spelling": "Automation Tester",
+      "reason": "chức danh, không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "cloud engineer",
+      "spelling": "Cloud Engineer",
+      "reason": "chức danh, không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "database administrator (dba)",
+      "spelling": "Database Administrator (DBA)",
+      "reason": "chức danh, không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "ky su lap trinh plc/scada",
+      "spelling": "Kỹ sư lập trình PLC/SCADA",
+      "reason": "chức danh, không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "poc",
+      "spelling": "PoC",
+      "reason": "từ chung, không chỉ ra kỹ năng cụ thể",
+      "postings": 20
+    },
+    {
+      "key": "viec lam engineer tai ba ria-vung tau",
+      "spelling": "Việc làm Engineer tại Bà Rịa-Vũng Tàu",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "viec lam engineer tai binh duong",
+      "spelling": "Việc làm Engineer tại Bình Dương",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "viec lam engineer tai ho chi minh",
+      "spelling": "Việc làm Engineer tại Hồ Chí Minh",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "viec lam project manager tai ba ria-vung tau",
+      "spelling": "Việc làm Project Manager tại Bà Rịa-Vũng Tàu",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "viec lam project manager tai binh duong",
+      "spelling": "Việc làm Project Manager tại Bình Dương",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "viec lam project manager tai ho chi minh",
+      "spelling": "Việc làm Project Manager tại Hồ Chí Minh",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "viec lam system engineer tai ha noi",
+      "spelling": "Việc làm System Engineer tại Hà Nội",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
+      "postings": 20
+    },
+    {
+      "key": "viec lam tester tai ha noi",
+      "spelling": "Việc làm Tester tại Hà Nội",
+      "reason": "thẻ danh mục của TopCV (\"Việc làm … tại …\"), không phải kỹ năng",
       "postings": 20
     }
   ]

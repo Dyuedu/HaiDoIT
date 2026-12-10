@@ -468,7 +468,7 @@ Response `{data}`, **không có `meta`**: không có Stat của thị trường,
   "contacts": ["company_email", "company_site"],
   "contact_quotes": [{ "channel": "company_email", "quote": "Gửi CV về địa chỉ email của công ty" }],
   "fee_mentions": [], "collected": null,
-  "model_id": "fake-reader", "prompt_version": "fake-1", "vocab_version": "seed-2026-11-23" } }
+  "model_id": "fake-reader", "prompt_version": "fake-1", "vocab_version": "seed-2026-12-10" } }
 ```
 
 - `is_posting = false` với `reason = not_posting | too_short | not_it`: mọi trường còn lại rỗng, `null` hoặc `false`; không có gì để khớp. `not_it` là tin tuyển dụng mà không thuộc IT (UX-DR44: "Tin này có vẻ không thuộc lĩnh vực IT"); `not_posting` là chữ không phải tin tuyển dụng; `too_short` là dưới 200 ký tự.

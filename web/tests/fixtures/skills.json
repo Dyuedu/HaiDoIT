@@ -1,6 +1,6 @@
 {
   "data": {
-    "vocab_version": "seed-2026-11-23",
+    "vocab_version": "seed-2026-12-10",
     "skills": [
       {
         "code": "ab_testing",
@@ -47,7 +47,8 @@
           "cursor",
           "claude",
           "claude code",
-          "ai tools"
+          "ai tools",
+          "ứng dụng AI"
         ]
       },
       {
@@ -105,7 +106,8 @@
           "API Gateway",
           "API design",
           "tích hợp API",
-          "webhook"
+          "webhook",
+          "thiết kế API"
         ]
       },
       {
@@ -206,7 +208,8 @@
           "disaster recovery",
           "restore",
           "veeam",
-          "backup/restore"
+          "backup/restore",
+          "sao lưu dữ liệu"
         ]
       },
       {
@@ -216,7 +219,8 @@
         "aliases": [
           "shell script",
           "shell scripting",
-          "bash script"
+          "bash script",
+          "Bash Shell"
         ]
       },
       {
@@ -284,7 +288,8 @@
         "name_en": "Business intelligence",
         "name_vi": "Trí tuệ doanh nghiệp (BI)",
         "aliases": [
-          "bi"
+          "bi",
+          "dashboards"
         ]
       },
       {
@@ -409,7 +414,8 @@
           "opencv",
           "yolo",
           "image processing",
-          "xu ly anh"
+          "xu ly anh",
+          "OCR"
         ]
       },
       {
@@ -444,7 +450,8 @@
         "name_vi": "C#",
         "aliases": [
           "c sharp",
-          "csharp"
+          "csharp",
+          "LINQ"
         ]
       },
       {
@@ -473,7 +480,10 @@
           "Cloud Security",
           "bảo mật hệ thống",
           "Vulnerability Management",
-          "Application Security"
+          "Application Security",
+          "Threat Intelligence",
+          "Quản trị và vận hành bảo mật",
+          "bảo mật dữ liệu"
         ]
       },
       {
@@ -515,7 +525,8 @@
         "aliases": [
           "data modelling",
           "star schema",
-          "dimensional modeling"
+          "dimensional modeling",
+          "database design"
         ]
       },
       {
@@ -542,7 +553,8 @@
         "aliases": [
           "Database",
           "relational databases",
-          "RDBMS"
+          "RDBMS",
+          "quản trị cơ sở dữ liệu"
         ]
       },
       {
@@ -624,7 +636,8 @@
           "asp.net core",
           "asp.net mvc",
           ".net framework",
-          "net core"
+          "net core",
+          "WPF"
         ]
       },
       {
@@ -693,7 +706,10 @@
           "ielts",
           "toefl",
           "đọc hiểu tài liệu tiếng Anh",
-          "đọc hiểu tài liệu kỹ thuật tiếng Anh"
+          "đọc hiểu tài liệu kỹ thuật tiếng Anh",
+          "Tiếng Anh giao tiếp",
+          "English communication skills",
+          "Tiếng Anh đọc hiểu tài liệu kỹ thuật"
         ]
       },
       {
@@ -701,7 +717,8 @@
         "name_en": "Entity Framework",
         "name_vi": "Entity Framework",
         "aliases": [
-          "ef core"
+          "ef core",
+          "Entity Framework Core"
         ]
       },
       {
@@ -733,7 +750,8 @@
         "name_vi": "Excel",
         "aliases": [
           "microsoft excel",
-          "ms excel"
+          "ms excel",
+          "Excel nâng cao"
         ]
       },
       {
@@ -946,7 +964,8 @@
           "cai dat phan mem",
           "sua chua may tinh",
           "phan cung may tinh",
-          "IT Support"
+          "IT Support",
+          "máy in"
         ]
       },
       {
@@ -992,7 +1011,9 @@
           "pam",
           "authentication",
           "phân quyền",
-          "access control"
+          "access control",
+          "authorization",
+          "RBAC"
         ]
       },
       {
@@ -1082,7 +1103,9 @@
           "jlpt",
           "n1",
           "n2",
-          "n3"
+          "n3",
+          "Japanese IT Communication",
+          "Tiếng Nhật N2"
         ]
       },
       {
@@ -1105,7 +1128,8 @@
           "js",
           "ecmascript",
           "es6",
-          "AJAX"
+          "AJAX",
+          "JavaScript (ES6+)"
         ]
       },
       {
@@ -1154,6 +1178,14 @@
         "name_en": "JSON",
         "name_vi": "JSON",
         "aliases": []
+      },
+      {
+        "code": "juniper",
+        "name_en": "Juniper",
+        "name_vi": "Juniper",
+        "aliases": [
+          "juniper"
+        ]
       },
       {
         "code": "kafka",
@@ -1216,7 +1248,13 @@
           "quan ly nhom",
           "mentoring",
           "coaching",
-          "Team Management"
+          "Team Management",
+          "tu duy lanh dao",
+          "kinh nghiem lanh dao",
+          "vai tro lanh dao",
+          "lanh dao nhom",
+          "lanh dao doi",
+          "dan dat nhom"
         ]
       },
       {
@@ -1230,7 +1268,8 @@
           "red hat",
           "rhel",
           "unix",
-          "debian"
+          "debian",
+          "Linux Server"
         ]
       },
       {
@@ -1240,7 +1279,8 @@
         "aliases": [
           "llms",
           "llm",
-          "large language model"
+          "large language model",
+          "Gemini"
         ]
       },
       {
@@ -1283,7 +1323,8 @@
           "manual test",
           "test thu cong",
           "functional testing",
-          "kiem thu chuc nang"
+          "kiem thu chuc nang",
+          "exploratory testing"
         ]
       },
       {
@@ -1300,6 +1341,14 @@
         "name_vi": "MATLAB",
         "aliases": [
           "simulink"
+        ]
+      },
+      {
+        "code": "maven",
+        "name_en": "Maven",
+        "name_vi": "Maven",
+        "aliases": [
+          "maven"
         ]
       },
       {
@@ -1418,7 +1467,9 @@
         "code": "network_security",
         "name_en": "Network security",
         "name_vi": "Bảo mật mạng",
-        "aliases": []
+        "aliases": [
+          "NAC"
+        ]
       },
       {
         "code": "networking",
@@ -1450,7 +1501,11 @@
           "LAN",
           "Wireshark",
           "Ethernet",
-          "NAT"
+          "NAT",
+          "mạng",
+          "hạ tầng mạng",
+          "thiết bị mạng",
+          "MPLS"
         ]
       },
       {
@@ -1497,6 +1552,14 @@
         "aliases": []
       },
       {
+        "code": "notion",
+        "name_en": "Notion",
+        "name_vi": "Notion",
+        "aliases": [
+          "notion"
+        ]
+      },
+      {
         "code": "oauth",
         "name_en": "OAuth / JWT",
         "name_vi": "OAuth / JWT",
@@ -1527,7 +1590,8 @@
           "new relic",
           "monitoring",
           "logging",
-          "CloudWatch"
+          "CloudWatch",
+          "alerting"
         ]
       },
       {
@@ -1589,7 +1653,9 @@
           "pentesting",
           "burp suite",
           "metasploit",
-          "nmap"
+          "nmap",
+          "Vulnerability Assessment",
+          "Kiểm thử và đánh giá bảo mật"
         ]
       },
       {
@@ -1651,6 +1717,14 @@
         "aliases": []
       },
       {
+        "code": "power_apps",
+        "name_en": "Power Apps",
+        "name_vi": "Power Apps",
+        "aliases": [
+          "power apps"
+        ]
+      },
+      {
         "code": "power_bi",
         "name_en": "Power BI",
         "name_vi": "Power BI",
@@ -1697,7 +1771,8 @@
         "aliases": [
           "product backlog",
           "roadmap san pham",
-          "product roadmap"
+          "product roadmap",
+          "Product strategy"
         ]
       },
       {
@@ -1709,7 +1784,8 @@
           "prince2",
           "IT Project Management",
           "lập kế hoạch",
-          "MS Project"
+          "MS Project",
+          "theo dõi tiến độ"
         ]
       },
       {
@@ -1767,7 +1843,8 @@
         "name_vi": "Tối ưu truy vấn",
         "aliases": [
           "performance tuning",
-          "indexing"
+          "indexing",
+          "index"
         ]
       },
       {
@@ -1859,14 +1936,17 @@
           "web api",
           "web service",
           "web services",
-          "REST"
+          "REST",
+          "Swagger"
         ]
       },
       {
         "code": "risk_management",
         "name_en": "Risk management",
         "name_vi": "Quản lý rủi ro",
-        "aliases": []
+        "aliases": [
+          "quản trị rủi ro"
+        ]
       },
       {
         "code": "rtos",
@@ -1948,7 +2028,8 @@
         "name_en": "Scrum",
         "name_vi": "Scrum",
         "aliases": [
-          "scrum master"
+          "scrum master",
+          "sprint planning"
         ]
       },
       {
@@ -1989,6 +2070,14 @@
         ]
       },
       {
+        "code": "sharepoint",
+        "name_en": "SharePoint",
+        "name_vi": "SharePoint",
+        "aliases": [
+          "sharepoint"
+        ]
+      },
+      {
         "code": "siem",
         "name_en": "SIEM",
         "name_vi": "SIEM",
@@ -2022,7 +2111,8 @@
           "System Architecture",
           "Solution Architecture",
           "kiến trúc hệ thống",
-          "Enterprise Architecture"
+          "Enterprise Architecture",
+          "CQRS"
         ]
       },
       {
@@ -2092,7 +2182,8 @@
           "plsql",
           "truy van sql",
           "cau lenh sql",
-          "SQL cơ bản"
+          "SQL cơ bản",
+          "stored procedures"
         ]
       },
       {
@@ -2150,7 +2241,9 @@
         "aliases": [
           "System Admin",
           "IT Infrastructure",
-          "IT Operations"
+          "IT Operations",
+          "File Server",
+          "Reverse Proxy"
         ]
       },
       {
@@ -2161,7 +2254,8 @@
           "distributed system",
           "distributed systems",
           "he thong phan tan",
-          "High Availability"
+          "High Availability",
+          "scalability"
         ]
       },
       {
@@ -2234,7 +2328,16 @@
           "test scenario",
           "test scenarios",
           "kich ban kiem thu",
-          "viet test case"
+          "viet test case",
+          "Test Strategy"
+        ]
+      },
+      {
+        "code": "testrail",
+        "name_en": "TestRail",
+        "name_vi": "TestRail",
+        "aliases": [
+          "testrail"
         ]
       },
       {
@@ -2260,7 +2363,8 @@
         "name_en": "Troubleshooting",
         "name_vi": "Xử lý sự cố",
         "aliases": [
-          "phân tích log"
+          "phân tích log",
+          "root cause analysis"
         ]
       },
       {
@@ -2297,7 +2401,9 @@
           "mockups",
           "UI/UX Design",
           "prototype",
-          "Design Systems"
+          "Design Systems",
+          "UI-UX",
+          "Product Design"
         ]
       },
       {
@@ -2439,7 +2545,9 @@
         "code": "windows",
         "name_en": "Windows",
         "name_vi": "Windows",
-        "aliases": []
+        "aliases": [
+          "hệ điều hành Windows"
+        ]
       },
       {
         "code": "windows_server",
@@ -2453,7 +2561,26 @@
           "exchange server",
           "microsoft 365",
           "office 365",
-          "o365"
+          "o365",
+          "AD"
+        ]
+      },
+      {
+        "code": "wireframing",
+        "name_en": "Wireframing",
+        "name_vi": "Thiết kế wireframe",
+        "aliases": [
+          "miro",
+          "balsamiq",
+          "axure"
+        ]
+      },
+      {
+        "code": "wordpress",
+        "name_en": "WordPress",
+        "name_vi": "WordPress",
+        "aliases": [
+          "wordpress"
         ]
       },
       {
@@ -2462,7 +2589,9 @@
         "name_vi": "Tự động hóa quy trình",
         "aliases": [
           "Power Automate",
-          "n8n"
+          "n8n",
+          "Make",
+          "RPA"
         ]
       },
       {

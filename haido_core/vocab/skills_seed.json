@@ -1,5 +1,5 @@
 {
-  "version": "seed-2026-11-23",
+  "version": "seed-2026-12-10",
   "note": "Danh sách mồi cho hồ sơ trình duyệt (#205).",
   "composites": {
     "c/c++": [
@@ -97,7 +97,22 @@
     "it support",
     "presentation",
     "khoa hoc du lieu",
-    "tri tue nhan tao"
+    "tri tue nhan tao",
+    "lanh dao",
+    "mang",
+    "make",
+    "ad",
+    "index",
+    "dashboards",
+    "scalability",
+    "ung dung ai",
+    "bao mat du lieu",
+    "theo doi tien do",
+    "may in",
+    "nac",
+    "alerting",
+    "authorization",
+    "product design"
   ],
   "skills": [
     {
@@ -149,7 +164,8 @@
         "cursor",
         "claude",
         "claude code",
-        "ai tools"
+        "ai tools",
+        "ứng dụng AI"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -213,7 +229,8 @@
         "API Gateway",
         "API design",
         "tích hợp API",
-        "webhook"
+        "webhook",
+        "thiết kế API"
       ],
       "source": "gh-278: thẻ kỹ năng của snapshot 2026-11-20"
     },
@@ -324,7 +341,8 @@
         "disaster recovery",
         "restore",
         "veeam",
-        "backup/restore"
+        "backup/restore",
+        "sao lưu dữ liệu"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -335,7 +353,8 @@
       "aliases": [
         "shell script",
         "shell scripting",
-        "bash script"
+        "bash script",
+        "Bash Shell"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -410,7 +429,8 @@
       "name_en": "Business intelligence",
       "name_vi": "Trí tuệ doanh nghiệp (BI)",
       "aliases": [
-        "bi"
+        "bi",
+        "dashboards"
       ],
       "source": "base-2026-11: tagged on 10 of 3469 postings"
     },
@@ -549,7 +569,8 @@
         "opencv",
         "yolo",
         "image processing",
-        "xu ly anh"
+        "xu ly anh",
+        "OCR"
       ],
       "source": "base-2026-11: tagged on 13 of 3469 postings"
     },
@@ -588,7 +609,8 @@
       "name_vi": "C#",
       "aliases": [
         "c sharp",
-        "csharp"
+        "csharp",
+        "LINQ"
       ],
       "source": "base-2026-11: tagged on 43 of 3469 postings"
     },
@@ -619,7 +641,10 @@
         "Cloud Security",
         "bảo mật hệ thống",
         "Vulnerability Management",
-        "Application Security"
+        "Application Security",
+        "Threat Intelligence",
+        "Quản trị và vận hành bảo mật",
+        "bảo mật dữ liệu"
       ],
       "source": "base-2026-11: tagged on 49 of 3469 postings"
     },
@@ -666,7 +691,8 @@
       "aliases": [
         "data modelling",
         "star schema",
-        "dimensional modeling"
+        "dimensional modeling",
+        "database design"
       ],
       "source": "base-2026-11: tagged on 14 of 3469 postings"
     },
@@ -696,7 +722,8 @@
       "aliases": [
         "Database",
         "relational databases",
-        "RDBMS"
+        "RDBMS",
+        "quản trị cơ sở dữ liệu"
       ],
       "source": "gh-278: thẻ kỹ năng của snapshot 2026-11-20"
     },
@@ -788,7 +815,8 @@
         "asp.net core",
         "asp.net mvc",
         ".net framework",
-        "net core"
+        "net core",
+        "WPF"
       ],
       "source": "base-2026-11: tagged on 45 of 3469 postings"
     },
@@ -863,7 +891,10 @@
         "ielts",
         "toefl",
         "đọc hiểu tài liệu tiếng Anh",
-        "đọc hiểu tài liệu kỹ thuật tiếng Anh"
+        "đọc hiểu tài liệu kỹ thuật tiếng Anh",
+        "Tiếng Anh giao tiếp",
+        "English communication skills",
+        "Tiếng Anh đọc hiểu tài liệu kỹ thuật"
       ],
       "source": "base-2026-11: tagged on 135 of 3469 postings"
     },
@@ -872,7 +903,8 @@
       "name_en": "Entity Framework",
       "name_vi": "Entity Framework",
       "aliases": [
-        "ef core"
+        "ef core",
+        "Entity Framework Core"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -907,7 +939,8 @@
       "name_vi": "Excel",
       "aliases": [
         "microsoft excel",
-        "ms excel"
+        "ms excel",
+        "Excel nâng cao"
       ],
       "source": "base-2026-11: tagged on 7 of 3469 postings"
     },
@@ -1145,7 +1178,8 @@
         "cai dat phan mem",
         "sua chua may tinh",
         "phan cung may tinh",
-        "IT Support"
+        "IT Support",
+        "máy in"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -1196,7 +1230,9 @@
         "pam",
         "authentication",
         "phân quyền",
-        "access control"
+        "access control",
+        "authorization",
+        "RBAC"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -1296,7 +1332,9 @@
         "jlpt",
         "n1",
         "n2",
-        "n3"
+        "n3",
+        "Japanese IT Communication",
+        "Tiếng Nhật N2"
       ],
       "source": "base-2026-11: tagged on 6 of 3469 postings"
     },
@@ -1321,7 +1359,8 @@
         "js",
         "ecmascript",
         "es6",
-        "AJAX"
+        "AJAX",
+        "JavaScript (ES6+)"
       ],
       "source": "base-2026-11: tagged on 43 of 3469 postings"
     },
@@ -1377,6 +1416,15 @@
       "name_vi": "JSON",
       "aliases": [],
       "source": "gh-278: thẻ kỹ năng của snapshot 2026-11-20"
+    },
+    {
+      "code": "juniper",
+      "name_en": "Juniper",
+      "name_vi": "Juniper",
+      "aliases": [
+        "juniper"
+      ],
+      "source": "gh-348: thẻ của site, snapshot 2026-12-10"
     },
     {
       "code": "kafka",
@@ -1445,7 +1493,13 @@
         "quan ly nhom",
         "mentoring",
         "coaching",
-        "Team Management"
+        "Team Management",
+        "tu duy lanh dao",
+        "kinh nghiem lanh dao",
+        "vai tro lanh dao",
+        "lanh dao nhom",
+        "lanh dao doi",
+        "dan dat nhom"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -1460,7 +1514,8 @@
         "red hat",
         "rhel",
         "unix",
-        "debian"
+        "debian",
+        "Linux Server"
       ],
       "source": "base-2026-11: tagged on 50 of 3469 postings"
     },
@@ -1471,7 +1526,8 @@
       "aliases": [
         "llms",
         "llm",
-        "large language model"
+        "large language model",
+        "Gemini"
       ],
       "source": "base-2026-11: tagged on 4 of 3469 postings"
     },
@@ -1519,7 +1575,8 @@
         "manual test",
         "test thu cong",
         "functional testing",
-        "kiem thu chuc nang"
+        "kiem thu chuc nang",
+        "exploratory testing"
       ],
       "source": "base-2026-11: tagged on 6 of 3469 postings"
     },
@@ -1540,6 +1597,15 @@
         "simulink"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
+    },
+    {
+      "code": "maven",
+      "name_en": "Maven",
+      "name_vi": "Maven",
+      "aliases": [
+        "maven"
+      ],
+      "source": "gh-348: thẻ của site, snapshot 2026-12-10"
     },
     {
       "code": "mcu",
@@ -1669,7 +1735,9 @@
       "code": "network_security",
       "name_en": "Network security",
       "name_vi": "Bảo mật mạng",
-      "aliases": [],
+      "aliases": [
+        "NAC"
+      ],
       "source": "base-2026-11: tagged on 8 of 3469 postings"
     },
     {
@@ -1702,7 +1770,11 @@
         "LAN",
         "Wireshark",
         "Ethernet",
-        "NAT"
+        "NAT",
+        "mạng",
+        "hạ tầng mạng",
+        "thiết bị mạng",
+        "MPLS"
       ],
       "source": "base-2026-11: tagged on 32 of 3469 postings"
     },
@@ -1755,6 +1827,15 @@
       "source": "base-2026-11: tagged on 10 of 3469 postings"
     },
     {
+      "code": "notion",
+      "name_en": "Notion",
+      "name_vi": "Notion",
+      "aliases": [
+        "notion"
+      ],
+      "source": "gh-348: thẻ của site, snapshot 2026-12-10"
+    },
+    {
       "code": "oauth",
       "name_en": "OAuth / JWT",
       "name_vi": "OAuth / JWT",
@@ -1787,7 +1868,8 @@
         "new relic",
         "monitoring",
         "logging",
-        "CloudWatch"
+        "CloudWatch",
+        "alerting"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -1856,7 +1938,9 @@
         "pentesting",
         "burp suite",
         "metasploit",
-        "nmap"
+        "nmap",
+        "Vulnerability Assessment",
+        "Kiểm thử và đánh giá bảo mật"
       ],
       "source": "base-2026-11: tagged on 14 of 3469 postings"
     },
@@ -1926,6 +2010,15 @@
       "source": "base-2026-11: tagged on 7 of 3469 postings"
     },
     {
+      "code": "power_apps",
+      "name_en": "Power Apps",
+      "name_vi": "Power Apps",
+      "aliases": [
+        "power apps"
+      ],
+      "source": "gh-348: thẻ của site, snapshot 2026-12-10"
+    },
+    {
       "code": "power_bi",
       "name_en": "Power BI",
       "name_vi": "Power BI",
@@ -1977,7 +2070,8 @@
       "aliases": [
         "product backlog",
         "roadmap san pham",
-        "product roadmap"
+        "product roadmap",
+        "Product strategy"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -1990,7 +2084,8 @@
         "prince2",
         "IT Project Management",
         "lập kế hoạch",
-        "MS Project"
+        "MS Project",
+        "theo dõi tiến độ"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -2054,7 +2149,8 @@
       "name_vi": "Tối ưu truy vấn",
       "aliases": [
         "performance tuning",
-        "indexing"
+        "indexing",
+        "index"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -2156,7 +2252,8 @@
         "web api",
         "web service",
         "web services",
-        "REST"
+        "REST",
+        "Swagger"
       ],
       "source": "base-2026-11: tagged on 25 of 3469 postings"
     },
@@ -2164,7 +2261,9 @@
       "code": "risk_management",
       "name_en": "Risk management",
       "name_vi": "Quản lý rủi ro",
-      "aliases": [],
+      "aliases": [
+        "quản trị rủi ro"
+      ],
       "source": "gh-278: thẻ kỹ năng của snapshot 2026-11-20"
     },
     {
@@ -2256,7 +2355,8 @@
       "name_en": "Scrum",
       "name_vi": "Scrum",
       "aliases": [
-        "scrum master"
+        "scrum master",
+        "sprint planning"
       ],
       "source": "base-2026-11: tagged on 12 of 3469 postings"
     },
@@ -2302,6 +2402,15 @@
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
     {
+      "code": "sharepoint",
+      "name_en": "SharePoint",
+      "name_vi": "SharePoint",
+      "aliases": [
+        "sharepoint"
+      ],
+      "source": "gh-348: thẻ của site, snapshot 2026-12-10"
+    },
+    {
       "code": "siem",
       "name_en": "SIEM",
       "name_vi": "SIEM",
@@ -2337,7 +2446,8 @@
         "System Architecture",
         "Solution Architecture",
         "kiến trúc hệ thống",
-        "Enterprise Architecture"
+        "Enterprise Architecture",
+        "CQRS"
       ],
       "source": "base-2026-11: tagged on 21 of 3469 postings"
     },
@@ -2414,7 +2524,8 @@
         "plsql",
         "truy van sql",
         "cau lenh sql",
-        "SQL cơ bản"
+        "SQL cơ bản",
+        "stored procedures"
       ],
       "source": "base-2026-11: tagged on 143 of 3469 postings"
     },
@@ -2479,7 +2590,9 @@
       "aliases": [
         "System Admin",
         "IT Infrastructure",
-        "IT Operations"
+        "IT Operations",
+        "File Server",
+        "Reverse Proxy"
       ],
       "source": "gh-278: thẻ kỹ năng của snapshot 2026-11-20"
     },
@@ -2491,7 +2604,8 @@
         "distributed system",
         "distributed systems",
         "he thong phan tan",
-        "High Availability"
+        "High Availability",
+        "scalability"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -2572,9 +2686,19 @@
         "test scenario",
         "test scenarios",
         "kich ban kiem thu",
-        "viet test case"
+        "viet test case",
+        "Test Strategy"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
+    },
+    {
+      "code": "testrail",
+      "name_en": "TestRail",
+      "name_vi": "TestRail",
+      "aliases": [
+        "testrail"
+      ],
+      "source": "gh-348: thẻ của site, snapshot 2026-12-10"
     },
     {
       "code": "time_management",
@@ -2601,7 +2725,8 @@
       "name_en": "Troubleshooting",
       "name_vi": "Xử lý sự cố",
       "aliases": [
-        "phân tích log"
+        "phân tích log",
+        "root cause analysis"
       ],
       "source": "gh-278: thẻ kỹ năng của snapshot 2026-11-20"
     },
@@ -2641,7 +2766,9 @@
         "mockups",
         "UI/UX Design",
         "prototype",
-        "Design Systems"
+        "Design Systems",
+        "UI-UX",
+        "Product Design"
       ],
       "source": "gh-283: bản nháp quét JD, snapshot 2026-11-12"
     },
@@ -2797,7 +2924,9 @@
       "code": "windows",
       "name_en": "Windows",
       "name_vi": "Windows",
-      "aliases": [],
+      "aliases": [
+        "hệ điều hành Windows"
+      ],
       "source": "gh-278: thẻ kỹ năng của snapshot 2026-11-20"
     },
     {
@@ -2812,9 +2941,30 @@
         "exchange server",
         "microsoft 365",
         "office 365",
-        "o365"
+        "o365",
+        "AD"
       ],
       "source": "base-2026-11: tagged on 8 of 3469 postings"
+    },
+    {
+      "code": "wireframing",
+      "name_en": "Wireframing",
+      "name_vi": "Thiết kế wireframe",
+      "aliases": [
+        "miro",
+        "balsamiq",
+        "axure"
+      ],
+      "source": "gh-348: thẻ của site, snapshot 2026-12-10"
+    },
+    {
+      "code": "wordpress",
+      "name_en": "WordPress",
+      "name_vi": "WordPress",
+      "aliases": [
+        "wordpress"
+      ],
+      "source": "gh-348: thẻ của site, snapshot 2026-12-10"
     },
     {
       "code": "workflow_automation",
@@ -2822,7 +2972,9 @@
       "name_vi": "Tự động hóa quy trình",
       "aliases": [
         "Power Automate",
-        "n8n"
+        "n8n",
+        "Make",
+        "RPA"
       ],
       "source": "gh-278: thẻ kỹ năng của snapshot 2026-11-20"
     },
