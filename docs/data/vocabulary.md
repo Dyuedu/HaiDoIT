@@ -103,28 +103,30 @@ Snapshot 2026-11-20, 4.688 tin IT, từ vựng `seed-2026-11-13` (225 mã). Mẫ
 
 ## Tỷ lệ lượt nhắc kỹ năng có mã (#348)
 
-Snapshot 2026-12-10, 6.261 tin IT, từ vựng `seed-2026-11-23` (265 mã); từ vựng sau đợt này là `seed-2026-12-10` (273 mã: thêm `maven`, `juniper`, `wordpress`, `testrail`, `notion`, `sharepoint`, `power_apps`, `wireframing`). Cột "trước" là số đo trên prod (`gaps-2026-12-10.json`); cột "sau" chỉ đo được bằng cách chạy lại `skill_gaps.py` trên prod sau deploy.
+Snapshot 2026-12-10, 6.261 tin IT, từ vựng `seed-2026-11-23` (265 mã); từ vựng sau đợt này là `seed-2026-12-10` (273 mã: thêm `maven`, `juniper`, `wordpress`, `testrail`, `notion`, `sharepoint`, `power_apps`, `wireframing`). Cột "trước" là số đo trên prod (`gaps-2026-12-10.json`). Cột "sau" là `skill_gaps.py` chạy lại trên prod 2026-12-11, sau deploy và sau khi `ingest` quét lại: snapshot 2026-12-11, 6.362 tin IT, `seed-2026-12-10`. Hai cột đo trên hai snapshot liền nhau nên tập tin không trùng hẳn (cửa sổ 60 ngày trượt một ngày); so tỷ lệ, không so số tuyệt đối.
 
-| Vai trò | Tin | Lượt nhắc | Có mã (trước, `seed-2026-11-23`) | Tỷ lệ trước (`seed-2026-11-23`) | Tỷ lệ sau (`seed-2026-12-10`) |
-|---|---:|---:|---:|---:|---|
-| AI/ML Engineer | 283 | 8.553 | 2.950 | 34,5% | đo sau deploy |
-| BA/PO/PM | 1.316 | 27.728 | 6.922 | 25,0% | đo sau deploy |
-| Backend | 704 | 16.842 | 8.476 | 50,3% | đo sau deploy |
-| Data Analyst/BI | 241 | 3.807 | 1.459 | 38,3% | đo sau deploy |
-| Data Engineer | 235 | 5.510 | 2.220 | 40,3% | đo sau deploy |
-| Data Scientist | 43 | 862 | 403 | 46,8% | đo sau deploy |
-| DevOps | 345 | 9.585 | 4.861 | 50,7% | đo sau deploy |
-| Embedded | 157 | 3.230 | 827 | 25,6% | đo sau deploy |
-| Frontend | 110 | 2.805 | 1.252 | 44,6% | đo sau deploy |
-| Fullstack | 279 | 7.753 | 3.921 | 50,6% | đo sau deploy |
-| Game | 138 | 3.551 | 622 | 17,5% | đo sau deploy |
-| Hạ tầng/IT support | 917 | 20.689 | 5.126 | 24,8% | đo sau deploy |
-| Mobile | 141 | 3.421 | 1.263 | 36,9% | đo sau deploy |
-| Other | 451 | 7.677 | 2.676 | 34,9% | đo sau deploy |
-| QA/Tester | 475 | 10.017 | 3.754 | 37,5% | đo sau deploy |
-| Security | 320 | 6.780 | 2.520 | 37,2% | đo sau deploy |
-| UI/UX | 106 | 3.206 | 743 | 23,2% | đo sau deploy |
-| **Tổng** | 6.261 | 142.016 | 49.995 | 35,2% | đo sau deploy |
+| Vai trò | Tin (12-10) | Lượt nhắc (12-10) | Có mã (`seed-2026-11-23`) | Tỷ lệ trước | Tin (12-11) | Lượt nhắc (12-11) | Có mã (`seed-2026-12-10`) | Tỷ lệ sau |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| AI/ML Engineer | 283 | 8.553 | 2.950 | 34,5% | 292 | 8.831 | 3.199 | 36,2% |
+| BA/PO/PM | 1.316 | 27.728 | 6.922 | 25,0% | 1.331 | 28.010 | 7.365 | 26,3% |
+| Backend | 704 | 16.842 | 8.476 | 50,3% | 714 | 17.103 | 8.809 | 51,5% |
+| Data Analyst/BI | 241 | 3.807 | 1.459 | 38,3% | 245 | 3.844 | 1.518 | 39,5% |
+| Data Engineer | 235 | 5.510 | 2.220 | 40,3% | 245 | 5.734 | 2.383 | 41,6% |
+| Data Scientist | 43 | 862 | 403 | 46,8% | 44 | 894 | 431 | 48,2% |
+| DevOps | 345 | 9.585 | 4.861 | 50,7% | 351 | 9.772 | 5.079 | 52,0% |
+| Embedded | 157 | 3.230 | 827 | 25,6% | 159 | 3.277 | 883 | 26,9% |
+| Frontend | 110 | 2.805 | 1.252 | 44,6% | 111 | 2.833 | 1.283 | 45,3% |
+| Fullstack | 279 | 7.753 | 3.921 | 50,6% | 281 | 7.791 | 4.033 | 51,8% |
+| Game | 138 | 3.551 | 622 | 17,5% | 139 | 3.561 | 630 | 17,7% |
+| Hạ tầng/IT support | 917 | 20.689 | 5.126 | 24,8% | 935 | 20.939 | 5.516 | 26,3% |
+| Mobile | 141 | 3.421 | 1.263 | 36,9% | 144 | 3.462 | 1.275 | 36,8% |
+| Other | 451 | 7.677 | 2.676 | 34,9% | 455 | 7.745 | 2.775 | 35,8% |
+| QA/Tester | 475 | 10.017 | 3.754 | 37,5% | 484 | 10.224 | 3.962 | 38,8% |
+| Security | 320 | 6.780 | 2.520 | 37,2% | 325 | 6.978 | 2.753 | 39,5% |
+| UI/UX | 106 | 3.206 | 743 | 23,2% | 107 | 3.214 | 770 | 24,0% |
+| **Tổng** | 6.261 | 142.016 | 49.995 | 35,2% | 6.362 | 144.212 | 52.664 | 36,5% |
+
+Số tin của mỗi thẻ đổi theo từng snapshot: chỉ giữa hai snapshot liền nhau 2026-12-10 và 2026-12-11 đã có thêm 10 khóa vượt 20 tin, chưa có mã, chưa loại trừ (`servicenow`, `sit`, `capacity planning`, `internet`, `phan quyen truy cap`, `tu duy san pham`, `vault` và 3 thẻ "việc làm thực tập sinh tại …" của TopCV). Việc rà các thẻ này và biến bước rà thành việc lặp lại nằm ở #403.
 
 Ở mức khóa (1.065 khóa từ 20 tin, 74.669 lượt nhắc), ngoại tuyến bằng `--after specs/348-ma-ky-nang-sau-278/gaps-2026-12-10.json --min-postings 20`:
 
