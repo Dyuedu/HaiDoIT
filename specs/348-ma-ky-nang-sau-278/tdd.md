@@ -72,9 +72,18 @@ GREEN: `tests/domain/test_gh348_vocab.py` + `test_gh340_leadership.py` → **38 
 
 ## Không đo được trong PR này
 
-- AC1 trên prod chờ deploy (T020).
-- Tỷ lệ lượt nhắc có mã theo vai trò sau đợt này: cần `skill_gaps.py` trên prod sau deploy (T020).
+- AC1 trên prod chờ deploy (T020). Đã đo 2026-12-11, xem mục dưới.
+- Tỷ lệ lượt nhắc có mã theo vai trò sau đợt này: cần `skill_gaps.py` trên prod sau deploy (T020). Đã đo 2026-12-11, xem mục dưới.
 
-Ghi chú: bằng chứng quét lại cho AC4 (và #340 AC3) là `tests/steps/test_gh283_ingest_classify.py::test_dat29_d3_doi_tu_vung_thi_ingest_ke_tiep_quet_lai_tin_trong_cua_so`; quét lại trên prod chờ T020. Việc tiếp theo ngoài phạm vi (đổi `classify_version`, phân loại lại): thêm `notion`, `sharepoint`, `wireframing`, `power_apps` vào `non_technical_skills` và `testrail` vào `qa_software_skills` trong `config/classify.toml`.
+Ghi chú: bằng chứng quét lại cho AC4 (và #340 AC3) là `tests/steps/test_gh283_ingest_classify.py::test_dat29_d3_doi_tu_vung_thi_ingest_ke_tiep_quet_lai_tin_trong_cua_so`; quét lại trên prod đã kiểm 2026-12-11 (T020, mục dưới). Việc tiếp theo ngoài phạm vi (đổi `classify_version`, phân loại lại): thêm `notion`, `sharepoint`, `wireframing`, `power_apps` vào `non_technical_skills` và `testrail` vào `qa_software_skills` trong `config/classify.toml`.
 
 - `gaps-2026-12-10.json` chỉ giữ kỹ năng có từ 20 tin (như `gaps-2026-11-20.json` của #278; `roles` giữ nguyên). Bản đầy đủ 8,8 MB vượt giới hạn quét của GitGuardian; đầu ra `skill_gaps.py --after ... --min-postings 20` của hai bản giống hệt nhau.
+
+## Kiểm trên prod (2026-12-11, T020)
+
+Không đổi code; chỉ đo. `tools/vocab/skill_gaps.py` chạy chỉ đọc trong container `haido-prod-api-1` (image `sha-32b14c5`, main sau #401, đã gồm PR #397): snapshot 2026-12-11, 6.362 tin IT trong cửa sổ 60 ngày, `vocab_version` `seed-2026-12-10` (273 mã). Cả 10.046 dòng `job_posting_facts` của snapshot đã mang `seed-2026-12-10` (ingest đã quét lại), và `stat_skill_rates` cũng vậy.
+
+- **326 khóa đã quyết định 2026-12-10**: không khóa nào còn trong danh sách khóa từ 20 tin chưa có mã, chưa loại trừ; danh sách đó chỉ còn 10 khóa mới dưới đây.
+- **Khóa mới vượt 20 tin ở snapshot 2026-12-11** (chưa có mã, chưa loại trừ): 10 khóa: `servicenow` 21, `sit` 21, `capacity planning` 20, `internet` 20, `phan quyen truy cap` 20, `tu duy san pham` 20, `vault` 20, `viec lam thuc tap sinh tai ba ria-vung tau` 20, `viec lam thuc tap sinh tai binh duong` 20, `viec lam thuc tap sinh tai ho chi minh` 20.
+- **AC1**: theo câu chữ cũ ("snapshot mới nhất") thì chưa đạt vì 10 khóa trên. Người dùng chọn 2026-12-11 sửa AC1 thành snapshot quyết định 2026-12-10 (đạt) và chuyển việc rà thẻ mới sang #403 (gồm 10 khóa này). Không sửa code cho khớp AC.
+- **AC4 (tỷ lệ theo vai trò trước và sau)**: tổng 52.664 / 144.212 lượt nhắc thẻ có mã (36,5%), trước là 35,2% trên snapshot 2026-12-10. Bảng đầy đủ ở `docs/data/vocabulary.md`. Hai cột đo trên hai snapshot liền nhau; Mobile giảm nhẹ 36,9% → 36,8%, còn mọi vai trò khác tăng.

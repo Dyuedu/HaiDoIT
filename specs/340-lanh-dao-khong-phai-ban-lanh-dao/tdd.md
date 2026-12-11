@@ -49,4 +49,12 @@ Hòa số: 986/1.784 của issue và 944 của ta là đếm trên văn bản th
 
 ## AC3: quét lại
 
-`version` đổi được test ở đây; việc `ingest` kế tiếp quét lại tin trong cửa sổ được chứng minh bằng `tests/steps/test_gh283_ingest_classify.py::test_dat29_d3_doi_tu_vung_thi_ingest_ke_tiep_quet_lai_tin_trong_cua_so`. Quét lại trên prod chờ deploy (T020).
+`version` đổi được test ở đây; việc `ingest` kế tiếp quét lại tin trong cửa sổ được chứng minh bằng `tests/steps/test_gh283_ingest_classify.py::test_dat29_d3_doi_tu_vung_thi_ingest_ke_tiep_quet_lai_tin_trong_cua_so`. Quét lại trên prod kiểm 2026-12-11 (T020), xem mục dưới.
+
+## Kiểm trên prod (2026-12-11, T020)
+
+Không đổi code; chỉ đo, chỉ đọc, trong container `haido-prod-api-1` (image `sha-32b14c5`, main sau #401, đã gồm PR #397).
+
+- **Quét lại**: cả 10.046 dòng `job_posting_facts` của snapshot 2026-12-11 mang `vocab_version` `seed-2026-12-10`.
+- **Số tin có `leadership`**: 995 / 10.046 dòng (mọi dòng của snapshot, không chỉ tin IT trong cửa sổ). Không so được với số trước trên prod: bảng chỉ giữ dữ kiện ở snapshot mới nhất (snapshot 2026-12-10 chỉ còn 127 dòng), nên số trước/sau của AC2 vẫn là số đo trên mẫu 2026-11-05.
+- **Khớp từ cụm nào** (đọc lại văn bản của 995 tin bằng `ScraperPostgresReader.read_facts`, rồi `requirement_text` và `find_mentions` với từ vựng hiện hành; một tin có thể khớp nhiều cụm): `leadership` 476, `mentoring` 210, `quan ly doi` 182, `coaching` 152, `quan ly nhom` 68, `ky nang lanh dao` 60, `team management` 35, `kha nang lanh dao` 31, `dan dat nhom` 24, `lanh dao doi` 12, `vai tro lanh dao` 8, `kinh nghiem lanh dao` 6, `lanh dao nhom` 4, `tu duy lanh dao` 4. **Không tin nào khớp "lanh dao" đứng riêng** (0 / 995). Tỷ lệ cao hơn mẫu (khoảng 9,9% so với 2,63%); chưa đo nguyên nhân, nhưng phần lớn lượt khớp là bí danh có sẵn trước #340 (`leadership`, `mentoring`, `coaching`, `quan ly doi`), và tập đo khác mẫu (mọi nguồn, mọi dòng của snapshot).

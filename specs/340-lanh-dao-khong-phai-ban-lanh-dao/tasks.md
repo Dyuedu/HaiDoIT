@@ -14,4 +14,4 @@
 
 ## Phase 3: Sau merge
 
-- [ ] T020 Sau deploy, `ingest` quét lại tin trong cửa sổ vì `vocab_version` đổi; kiểm số tin `leadership` trên prod
+- [x] T020 Sau deploy, `ingest` quét lại tin trong cửa sổ vì `vocab_version` đổi; kiểm số tin `leadership` trên prod

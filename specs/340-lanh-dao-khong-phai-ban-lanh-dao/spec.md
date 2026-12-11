@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Implemented, chờ merge. AC1 kiểm bằng test. AC3: đổi phiên bản từ vựng kiểm bằng test, và `ingest` kế tiếp quét lại tin trong cửa sổ đã được chứng minh bằng `tests/steps/test_gh283_ingest_classify.py::test_dat29_d3_doi_tu_vung_thi_ingest_ke_tiep_quet_lai_tin_trong_cua_so`; quét lại trên prod chờ deploy (T020). AC2 đo trên mẫu thô 2026-11-05 (số liệu trong tdd.md); tác dụng thực tế nhỏ (9 tin, khoảng 0,5 điểm phần trăm).
+**Status**: Done (2026-12-11). AC1 kiểm bằng test. AC3: đổi phiên bản từ vựng kiểm bằng test, và `ingest` kế tiếp quét lại tin trong cửa sổ đã được chứng minh bằng `tests/steps/test_gh283_ingest_classify.py::test_dat29_d3_doi_tu_vung_thi_ingest_ke_tiep_quet_lai_tin_trong_cua_so`; quét lại trên prod kiểm 2026-12-11 (T020, số liệu trong tdd.md). AC2 đo trên mẫu thô 2026-11-05 (số liệu trong tdd.md); tác dụng thực tế nhỏ (9 tin, khoảng 0,5 điểm phần trăm).
 
 **Input**: GitHub issue [#340](https://github.com/Dyuedu/HaiDoIT/issues/340) (task): bỏ "lãnh đạo" đứng riêng khỏi chữ được quét để mã `leadership` không phồng lên vì chữ của JD.
 

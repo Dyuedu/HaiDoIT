@@ -21,4 +21,4 @@ Test đứng trước code; mỗi test mới phải đỏ trước (tdd.md).
 
 ## Phase 3: Sau merge
 
-- [ ] T020 Sau deploy, chạy `skill_gaps.py` trên prod: bảng "sau" theo vai trò, 0 khóa thiếu
+- [x] T020 Sau deploy, chạy `skill_gaps.py` trên prod: bảng "sau" theo vai trò, 0 khóa thiếu

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Implemented, chờ merge. AC1 (phần ngoại tuyến), AC2, AC3, AC4 kiểm bằng test và `--after`. AC1 trên prod và bảng "sau" theo vai trò chờ deploy (T020); bằng chứng quét lại AC4 nêu ở "Giới hạn đã biết".
+**Status**: Done (2026-12-11). AC2, AC3, AC4 kiểm bằng test và `--after`; AC1 và bảng "sau" theo vai trò kiểm trên prod 2026-12-11 (T020, số liệu trong tdd.md). AC1 sửa câu chữ 2026-12-11 với sự đồng ý của người dùng: "snapshot mới nhất" thành snapshot quyết định 2026-12-10; thẻ vượt 20 tin sau đó chuyển sang #403.
 
 **Input**: GitHub issue [#348](https://github.com/Dyuedu/HaiDoIT/issues/348) (task, tiếp #278).
 
@@ -17,7 +17,7 @@ Snapshot 2026-12-10 (prod): 6.261 tin IT trong cửa sổ 60 ngày, 1.065 khóa 
 - Tiếp cách làm của #278: dữ liệu ở `skills_seed.json` và `skills_excluded.json`, không đổi code nạp.
 - `scan_skip` chỉ ảnh hưởng quét văn bản JD; thẻ của site vẫn tra ra mã.
 - `notion` không thêm vào `non_technical_skills` của `config/classify.toml`: đổi file đó đổi `classify_version` và luật phân loại, ngoài phạm vi issue.
-- Bằng chứng quét lại (AC4): `tests/steps/test_gh283_ingest_classify.py::test_dat29_d3_doi_tu_vung_thi_ingest_ke_tiep_quet_lai_tin_trong_cua_so` chứng minh `ingest` kế tiếp quét lại tin trong cửa sổ khi `version` đổi; quét lại trên prod chờ deploy (T020).
+- Bằng chứng quét lại (AC4): `tests/steps/test_gh283_ingest_classify.py::test_dat29_d3_doi_tu_vung_thi_ingest_ke_tiep_quet_lai_tin_trong_cua_so` chứng minh `ingest` kế tiếp quét lại tin trong cửa sổ khi `version` đổi; quét lại trên prod đã kiểm 2026-12-11 (T020, số liệu trong tdd.md).
 - Bảng "sau" theo vai trò cần chạy `skill_gaps.py` trên prod sau deploy; offline chỉ đo được mức khóa.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -59,7 +59,7 @@ Snapshot 2026-12-10 (prod): 6.261 tin IT trong cửa sổ 60 ngày, 1.065 khóa 
 
 ## Giới hạn đã biết
 
-- AC1 trên prod chờ deploy (T020); tỷ lệ theo vai trò sau đợt này chưa đo (cần prod).
+- Số tin của mỗi thẻ đổi theo từng snapshot (cửa sổ 60 ngày, tin mới vào): chỉ giữa hai snapshot liền nhau 2026-12-10 và 2026-12-11 đã có thêm 10 thẻ vượt 20 tin (ServiceNow, SIT, capacity planning, internet, phân quyền truy cập, tư duy sản phẩm, Vault, 3 thẻ "Việc làm thực tập sinh tại …" của TopCV). Vì vậy AC1 gắn với snapshot quyết định 2026-12-10, còn việc rà định kỳ nằm ở #403.
 - Việc tiếp theo, ngoài phạm vi (sẽ đổi `classify_version` và phân loại lại): thêm `notion`, `sharepoint`, `wireframing`, `power_apps` vào `non_technical_skills` và `testrail` vào `qa_software_skills` trong `config/classify.toml`.
 - Từ vựng này vẫn là bản mồi; bộ v1 do giảng viên duyệt (#96) chưa làm.
 
