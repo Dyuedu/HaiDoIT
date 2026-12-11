@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Implemented, chờ merge. DAG tạo ra ở trạng thái pause; chuyển sang chạy thật bằng cách cài `deploy/crontab.txt` và unpause `haido_crawl` sau khi dry run trên VPS xanh. AC3 (đo RAM 3 đêm) chỉ đóng được sau 3 đêm chạy thật.
+**Status**: Đã merge (PR #401) và chuyển sang chạy thật ngày 10/12/2026: `deploy/crontab.txt` đã cài, `haido_crawl` đã unpause, lượt đầu 02:00 ngày 11/12. AC3 (đo RAM 3 đêm) còn mở tới 13/12. Crontab cũ lưu ở `/opt/haidoit/logs/crontab-before-400.txt`.
 
 **Input**: Issue #400 (https://github.com/Dyuedu/HaiDoIT/issues/400). Phục vụ #326. Thay đổi AC2 của #391 (Airflow tắt trong giờ crawl): từ #400 việc đó chỉ còn ở cron dự phòng.
 
