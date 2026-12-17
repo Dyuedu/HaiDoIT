@@ -27,6 +27,8 @@ Dự phòng (`deploy/crontab.daily-sh.txt`): 01:50 tắt Airflow, 02:00 `daily.s
 
 ## DAG
 
+![Airflow 3.4 DAGs Preview](airflow_preview.png)
+
 | DAG | Việc | Lịch |
 |---|---|---|
 | `haido_crawl` | Crawl từng nguồn (thử lại 1 lần), redact, ingest, kho, nhịp hai, backup, ghi `xong`. Tạo ở trạng thái pause | 02:00 |
